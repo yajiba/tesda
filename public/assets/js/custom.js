@@ -71,7 +71,6 @@ jQuery(document).ready(function($) {
                 }
             },{
                 data: null,
-                name: 'actions', 
                 title: 'Actions',
                 render: function(data, type, row) {
                     return `
