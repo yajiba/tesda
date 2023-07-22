@@ -44,9 +44,12 @@ Route::middleware('auth')->group(function () {
     })->name('admin.dashboard');
 
     Route::get('admin/students', [AdminController::class, 'students'])->name('student.list');
-
+    Route::get('admin/student/{id}', [AdminController::class, 'show_student_update'])->name('student.update');
+    
+    //Datatables
+    Route::get('student/list', [StudentController::class, 'list']);
   
  
 });
-Route::get('student/list', [StudentController::class, 'list']);
+
 require __DIR__.'/auth.php';

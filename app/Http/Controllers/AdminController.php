@@ -16,4 +16,14 @@ class AdminController extends Controller
         ]);
         
     }
+    public function show_student_update($id)
+    {
+        $student = Student::find($id);
+        $data = 'Your data goes here';
+        return view('student.update', [
+            'student' =>  $student,
+            'page_title' => $student->fname." ".$student->lname
+        ]);
+        
+    }
 }

@@ -1,4 +1,5 @@
 jQuery(document).ready(function($) {
+   
     var base_url = 'http://127.0.0.1:8000/';
     
     var table = $('#student-table').DataTable({
@@ -75,7 +76,7 @@ jQuery(document).ready(function($) {
                 render: function(data, type, row) {
                     return `
                     <div id="table-action">
-                        <a href="/update/${data.id}" class="btn btn-sm btn-primary table-action">
+                        <a href="/admin/student/${data.id}" class="btn btn-sm btn-primary table-action">
                             <i class="fas fa-edit"></i>
                         </a>
                         <a href="/delete/${data.id}" class="btn btn-sm btn-danger table-action" onclick="return confirm('Are you sure you want to delete this student?');">
@@ -89,4 +90,8 @@ jQuery(document).ready(function($) {
             // Add more columns as needed
         ]
     });
+});
+$(window).on('load',function(){
+    
+    $('#student-table_length label select').addClass('form-control');
 });
