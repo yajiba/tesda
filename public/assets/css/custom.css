@@ -1,0 +1,16 @@
+#user-profile{
+    width: 200px;
+    padding: 10px
+}
+#user-profile li{
+    padding: 10px;
+}
+.container{
+    max-width: 100%;
+}
+div#table-action {
+    display: flex;
+    justify-content: space-between;
+}div#table-action a {
+  margin: 5px
+}
