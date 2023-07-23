@@ -136,7 +136,7 @@
                         {{ __('Already registered?') }}
                     </a>
                     
-                    <x-primary-button  id="kt_login_signin_submit" class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3">
+                    <x-primary-button  class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3">
                         {{ __('Register') }}
                     </x-primary-button>
                 </div>

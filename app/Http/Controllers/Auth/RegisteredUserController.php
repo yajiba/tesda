@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
             'fname' => ['required', 'string', 'max:255'],
             'lname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
         $user = User::create([
@@ -42,9 +42,8 @@ class RegisteredUserController extends Controller
             'lname' => $request->lname,
             'mname' => $request->mname,
             'email' => $request->email,
-            'type' => 1,
-            'status' => 1,
-            'password' => Hash::make($request->password),
+            'roles_id' => 1,
+            'password' => Hash::make($request->password)
         ]);
 
         event(new Registered($user));

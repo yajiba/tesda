@@ -109,8 +109,12 @@
         data-menu-vertical="1"
          data-menu-scroll="1" data-menu-dropdown-timeout="500" 			>
         <!--begin::Menu Nav-->
+        <?php
+            $currentURL = request()->url();
+            $page = explode("/", $currentURL);
+        ?>
         <ul class="menu-nav ">
-            <li class="menu-item  {{ Request::is('admin/dashboard') ? ' menu-item-active' : '' }}" aria-haspopup="true"><a href="{{route('admin.dashboard')}}" class="menu-link "><span class="svg-icon menu-icon"><!--begin::Svg Icon | path:('/assets/media/svg/icons/Design/Layers.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+            <li class="menu-item  {{($page[4] == 'dashboard') ? ' menu-item-active' : '' }}" aria-haspopup="true"><a href="/{{Auth::user()->roles->name}}/dashboard" class="menu-link "><span class="svg-icon menu-icon"><!--begin::Svg Icon | path:('/assets/media/svg/icons/Design/Layers.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
                 <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                     <polygon points="0 0 24 0 24 24 0 24"></polygon>
                     <path d="M12.9336061,16.072447 L19.36,10.9564761 L19.5181585,10.8312381 C20.1676248,10.3169571 20.2772143,9.3735535 19.7629333,8.72408713 C19.6917232,8.63415859 19.6104327,8.55269514 19.5206557,8.48129411 L12.9336854,3.24257445 C12.3871201,2.80788259 11.6128799,2.80788259 11.0663146,3.24257445 L4.47482784,8.48488609 C3.82645598,9.00054628 3.71887192,9.94418071 4.23453211,10.5925526 C4.30500305,10.6811601 4.38527899,10.7615046 4.47382636,10.8320511 L4.63,10.9564761 L11.0659024,16.0730648 C11.6126744,16.5077525 12.3871218,16.5074963 12.9336061,16.072447 Z" fill="#000000" fill-rule="nonzero"></path>
@@ -118,10 +122,12 @@
                 </g>
                 </svg><!--end::Svg Icon--></span><span class="menu-text">Dashboard</span></a>
             </li>
-            <li class="menu-item {{ Request::is('admin/students') ? ' menu-item-active' : '' }}" aria-haspopup="true"><a href="{{route('student.list')}}" class="menu-link "><span class="svg-icon menu-icon"><i class="
+            @if(Auth::user()->roles->name != 'student')
+            <li class="menu-item {{($page[4] == 'dashboard') ?  ' menu-item-active' : '' }}" aria-haspopup="true"><a href="{{route('student.list')}}" class="menu-link "><span class="svg-icon menu-icon"><i class="
                 fas fa-users"></i></span>
                <span class="menu-text">Students</span></a>
             </li>
+            @endif
                		
         </ul> 
         <!--end::Menu Nav-->
@@ -144,9 +150,9 @@
             <div id="kt_header_menu" class="header-menu header-menu-mobile  header-menu-layout-default ">
                 <!--begin::Header Nav-->
                 <ul class="menu-nav ">
-                    @if(Auth::user()->type == 1)
-                        <h3>Administrator Module</h3>
-                    @endif
+                  
+                        <h3>{{ucwords(Auth::user()->roles->name)}} Module</h3>
+                  
                   
                     					</ul>
                 <!--end::Header Nav-->

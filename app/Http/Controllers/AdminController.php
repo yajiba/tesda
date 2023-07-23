@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Student;
+use App\Models\User;
 
 class AdminController extends Controller
 {
     public function view()
     {
-        $students = Student::all();
+        $students = User::all();
         return view('student.list', [
             'students' =>  $students,
             'page_title' => 'Students'
@@ -18,8 +18,7 @@ class AdminController extends Controller
     }
     public function show_student_update($id)
     {
-        $student = Student::find($id);
-        $data = 'Your data goes here';
+        $student = User::find($id);
         return view('student.update', [
             'student' =>  $student,
             'page_title' => $student->fname." ".$student->lname

@@ -23,22 +23,15 @@ Route::get('/', function () {
 });
 
 Route::get('dashboard', function () {
-    if(Auth::user()->type ==1) {
-        return redirect()->route('admin.dashboard');
-    }
+    $user = Auth::user();
+     return redirect()->route(''.$user->roles->name.'.dashboard');
+    
     
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 
 
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
@@ -48,8 +41,18 @@ Route::middleware('auth')->group(function () {
     
     //Datatables
     Route::get('student/list', [StudentController::class, 'list']);
-  
- 
 });
+
+Route::middleware(['auth', 'role:student'])->group(function () {
+    Route::get('student/dashboard', [StudentController::class, 'index'])->name('student.dashboard');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+
 
 require __DIR__.'/auth.php';

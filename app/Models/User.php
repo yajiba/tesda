@@ -22,9 +22,14 @@ class User extends Authenticatable
         'lname',
         'mname',
         'status',
-        'type',
+        'role',
         'email',
         'password',
+        'address',
+        'contact_no',
+        'photo',
+        'gender',
+        'birthdate',
     ];
 
     /**
@@ -45,4 +50,19 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function roles()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function hasAnyRole($roles)
+    {
+        return $this->roles()->whereIn('name', $roles)->exists();
+    }
+
+    public function hasRole($role)
+    {
+        return $this->roles()->where('name', $role)->exists();
+    }
 }

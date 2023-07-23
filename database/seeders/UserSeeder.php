@@ -2,11 +2,12 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Faker\Factory as Faker;
-use App\Models\Student;
+use App\Models\User;
 
-class StudentSeeder extends Seeder
+class UserSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -29,7 +30,7 @@ class StudentSeeder extends Seeder
             $mobilePrefixes = ['0817', '0905', '0906', '0915', '0916', '0917', '0925', '0926', '0927', '0935', '0936', '0937', '0945', '0956', '0957', '0975', '0977', '0979', '0995', '0996', '0997'];
             $mobileNumber = $faker->randomElement($mobilePrefixes) . $faker->numberBetween(1000000, 9999999);
 
-            Student::create([
+            User::create([
                 'fname' => $firstName,
                 'lname' => $faker->lastName,
                 'mname' => $faker->firstNameMale,
@@ -38,7 +39,7 @@ class StudentSeeder extends Seeder
                 'password' => bcrypt('password'), // You may set a default password
                 'address' => $faker->address,
                 'contact_no' => $mobileNumber,
-                'gender' => $gender,
+                'roles_id' => $faker->randomElement(['1', '4']),
                 'birthdate' => $faker->date('Y-m-d', '-18 years'), // Generate birthdates within the last 18 years
                 'status' => $faker->randomElement(['1', '0']),
             ]);
