@@ -10,14 +10,8 @@ use Yajra\DataTables\DataTables;
 class StudentController extends Controller
 {
     public function index() {
-        
-        $currentURL = request()->url();
-        $page = explode("/", $currentURL);
-        $students = User::all();
         return view('student.dashboard', [
-            'students' =>  $students,
-            'page_title' => 'Students',
-            'page' => $page[4]
+            'page_title' => 'Dashboard',
         ]);
     }
     public function list(Request $request)

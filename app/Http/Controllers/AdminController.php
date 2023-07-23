@@ -9,9 +9,11 @@ class AdminController extends Controller
 {
     public function view()
     {
-        $students = User::all();
+        $users = User::whereHas('roles', function ($query) {
+            $query->where('id', 4); 
+        })->get();
         return view('student.list', [
-            'students' =>  $students,
+            'students' =>  $users,
             'page_title' => 'Students'
         ]);
         
