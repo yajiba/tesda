@@ -22,7 +22,7 @@ class User extends Authenticatable
         'lname',
         'mname',
         'status',
-        'role',
+        'roles_id',
         'email',
         'password',
         'address',
