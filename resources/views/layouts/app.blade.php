@@ -24,7 +24,10 @@
         <link href="{{asset('/assets/css/themes/layout/brand/dark.css')}}" rel="stylesheet" type="text/css"/>
         <link href="{{asset('/assets/css/themes/layout/aside/dark.css')}}" rel="stylesheet" type="text/css"/> 
         <!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 
+<!-- Font Awesome CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
 
 <!-- DataTables CSS -->
 <link href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -79,7 +82,7 @@
 <div class="brand flex-column-auto " id="kt_brand">
     <!--begin::Logo-->
     <a href="index.html" class="brand-logo">
-        <img alt="Logo" src="{{asset('/assets/media/logos/logo-light.png')}}"/>
+       DOPI
     </a>
     <!--end::Logo-->
 
@@ -141,6 +144,10 @@
             <div id="kt_header_menu" class="header-menu header-menu-mobile  header-menu-layout-default ">
                 <!--begin::Header Nav-->
                 <ul class="menu-nav ">
+                    @if(Auth::user()->type == 1)
+                        <h3>Administrator Module</h3>
+                    @endif
+                  
                     					</ul>
                 <!--end::Header Nav-->
             </div>
@@ -981,7 +988,8 @@
              <!-- jQuery -->
                     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 
-                   
+                    <!-- Bootstrap JS -->
+                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
                     <!-- DataTables JS -->
                     <script src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.min.js"></script>

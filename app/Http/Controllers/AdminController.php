@@ -7,7 +7,7 @@ use App\Models\Student;
 
 class AdminController extends Controller
 {
-    public function students()
+    public function view()
     {
         $students = Student::all();
         return view('student.list', [

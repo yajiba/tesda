@@ -43,7 +43,7 @@ Route::middleware('auth')->group(function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
 
-    Route::get('admin/students', [AdminController::class, 'students'])->name('student.list');
+    Route::get('admin/students', [AdminController::class, 'view'])->name('student.list');
     Route::get('admin/student/{id}', [AdminController::class, 'show_student_update'])->name('student.update');
     
     //Datatables
