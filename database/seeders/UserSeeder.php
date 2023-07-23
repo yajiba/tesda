@@ -39,6 +39,7 @@ class UserSeeder extends Seeder
                 'password' => bcrypt('password'), // You may set a default password
                 'address' => $faker->address,
                 'contact_no' => $mobileNumber,
+                'gender' => $gender,
                 'roles_id' => $faker->randomElement(['1', '4']),
                 'birthdate' => $faker->date('Y-m-d', '-18 years'), // Generate birthdates within the last 18 years
                 'status' => $faker->randomElement(['1', '0']),
