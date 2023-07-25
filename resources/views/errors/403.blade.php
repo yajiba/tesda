@@ -16,7 +16,7 @@ License: You must have a valid license purchased only from themeforest(the above
     <!--begin::Head-->
     <head><base href="../../../">
                 <meta charset="utf-8"/>
-        <title>Metronic | Error Page - 6</title>
+        <title>DOPI | 403 Error Page</title>
         <meta name="description" content=""/>
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 
