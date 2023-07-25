@@ -81,7 +81,7 @@
 <!--begin::Brand-->
 <div class="brand flex-column-auto " id="kt_brand">
     <!--begin::Logo-->
-    <a href="index.html" class="brand-logo">
+    <a href="/{{Auth::user()->roles->name}}/dashboard" class="brand-logo">
        DOPI
     </a>
     <!--end::Logo-->
