@@ -42,7 +42,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('students/{status}', [StudentController::class, 'datatable_list']);
 
     //add new student
-    Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
+    Route::post('/admin/add-new-student-details',[AdminController::class, 'addNewStudentDetails']); 
 
 });
 

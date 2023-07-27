@@ -3,7 +3,6 @@
     <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->
         <x-pages.sub-header />
-        
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
