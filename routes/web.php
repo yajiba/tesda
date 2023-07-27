@@ -40,8 +40,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('admin/student/{id}', [AdminController::class, 'show_student_update'])->name('student.update');
     
     //Datatables
-    Route::get('student/list', [StudentController::class, 'list']);
+    Route::get('students', [StudentController::class, 'datatable_list']);
+    Route::get('students/{status}', [StudentController::class, 'datatable_list']);
+
+    Route::post('admin/add-student', [AdminController::class, 'add_student']);
 });
+
 
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('student/dashboard', [StudentController::class, 'index'])->name('student.dashboard');

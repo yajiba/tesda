@@ -14,13 +14,52 @@ class StudentController extends Controller
             'page_title' => 'Dashboard',
         ]);
     }
-    public function list(Request $request)
+    public function datatable_list($status = null)
     {   
-        $users = User::whereHas('roles', function ($query) {
-            $query->where('id', 4); 
-        })->get();
+        if($status == null) {
+            $users = User::whereHas('roles', function ($query) {
+                $query->where('id', 4); 
+            })->get();
+        }else{
+            $users = User::whereHas('roles', function ($query) {
+                $query->where('id', 4); 
+            })
+            ->where('status', $status) 
+            ->get();
+        }
     
         return DataTables::of($users)->make(true);
         
     }
+
+    public function list($status = null)
+    {   
+        if($status == null) {
+            $users = User::whereHas('roles', function ($query) {
+                $query->where('id', 4); 
+            })->get();
+        }else {
+            $users = User::whereHas('roles', function ($query) {
+                $query->where('id', 4);
+            })
+            ->where('status', $status) 
+            ->get();
+        }
+       
+        if($users->count() > 0) {
+            return response()->json([
+                'status' => 'success',
+                'count' => $users->count(),
+                'data' =>  $users,
+                'type' => $status
+            ],200);
+        }else {
+            return response()->json([
+                'status' => 'failed',
+                'data' =>  'No records found'
+            ],404);
+        }
+       
+        
+    } 
 }
