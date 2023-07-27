@@ -29,8 +29,6 @@ Route::get('dashboard', function () {
     
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-
-
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('admin/dashboard', function () {
         return view('admin.dashboard');
@@ -43,7 +41,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('students', [StudentController::class, 'datatable_list']);
     Route::get('students/{status}', [StudentController::class, 'datatable_list']);
 
-    Route::post('admin/add-student', [AdminController::class, 'add_student']);
+    //add new student
+    Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
+
 });
 
 
