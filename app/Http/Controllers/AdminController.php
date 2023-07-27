@@ -83,5 +83,5 @@ class AdminController extends Controller
         return view('student.list'); 
     }
 
-
+   
 }
