@@ -6,7 +6,7 @@
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
-            <div class="container ">
+            <div class="container-fluid ">
                 <div class="card card-custom">
                     <!--begin::Header-->
                     <div class="card-header flex-wrap border-0 pt-6 pb-0">
@@ -22,11 +22,11 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
-                                    data-target="#exampleModalSizeLg"><!--updateStudentModal-->
+                                    data-target="#updateStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Student
                                 </a>
-                                {{-- <x-pages.add-student-modal /> --}}
-                                <x-pages.student.add-student-modal-neil />
+                                <x-pages.student.add-student-modal /> 
+                                {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
                             <div class="dropdown dropdown-inline">

@@ -23,6 +23,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::get('students/', [StudentController::class, 'list']);
 Route::get('students/{status}', [StudentController::class, 'list']);
+
 Route::middleware(['auth', 'role:admin'])->group(function () {
   
    

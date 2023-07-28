@@ -215,7 +215,7 @@
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
-            <div class="container ">
+            <div class="container-fluid ">
                 <div class="card card-custom">
                     <!--begin::Header-->
                     <div class="card-header flex-wrap border-0 pt-6 pb-0">

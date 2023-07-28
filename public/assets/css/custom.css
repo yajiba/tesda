@@ -5,9 +5,7 @@
 #user-profile li{
     padding: 10px;
 }
-.container{
-    max-width: 100%;
-}
+
 div#table-action {
     display: flex;
     justify-content: space-between;

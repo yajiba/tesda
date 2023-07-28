@@ -1,5 +1,19 @@
-jQuery(document).ready(function($) {
-    var BASE_URL = 'http://127.0.0.1:8000/';
+function baseUrlAction(){
+    return location.protocol + "//" + location.host + "";
+}
+function error_alert(message, type){
+    var row="";
+    row += '<div class="alert alert-custom alert-notice alert-light-'+type+' fade show mb-5" role="alert">'; 
+    row += '<div class="alert-icon"><i class="flaticon-warning"></i></div>';
+    row += '<div class="alert-text">'+message+'</div>';
+    row += '<div class="alert-close">';
+        row += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+            row += '<span aria-hidden="true"><i class="ki ki-close"></i></span>';
+        row += '</button>';
+    row += '</div>';
+    return row;
+}
+$(function() {
     var student_colDefs = [
         { width: '10px', targets: [0] },
         { width: '80px', targets: [1] },
@@ -116,7 +130,7 @@ jQuery(document).ready(function($) {
                         </a>
                     </div>
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Delete Student">
-                        <a href="/delete/${data.id}" title="Delete Student" onclick="return confirm('Are you sure you want to delete this student?');">
+                        <a href="/delete/${data.id}" data-toggle="tooltip" title="Delete Student" onclick="return confirm('Are you sure you want to delete this student?');">
                             <i class="la la-trash"></i>
                         </a>
                     </div>
@@ -131,7 +145,7 @@ jQuery(document).ready(function($) {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: BASE_URL+'students',
+        ajax: baseUrlAction()+'/students',
         columnDefs:student_colDefs,
         order: [[1, 'asc']],
         columns: student_cols
@@ -143,10 +157,72 @@ jQuery(document).ready(function($) {
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: BASE_URL+'students/'+$(this).val(),
+            ajax: baseUrlAction()+'/students/'+$(this).val(),
             columnDefs:student_colDefs,
             order: [[1, 'asc']],
             columns: student_cols
         });
+    });
+
+    //Add New Student 
+    $("#addNewStudent").click(function(){
+        $("#addNewStudent").html("Processing...");
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/add-new-student-details',
+            data:{
+                fname: $('#fname').val(),
+                mname: $('#mname').val(),
+                lname: $('#lname').val(),
+                email: $('#email').val(),
+                mobile: $('#mobile').val(),
+                gender: $('#gender').val(),
+                bday: $('#bdate').val(),
+                address: $('#address').val()
+            },
+            success:function(resp){
+                var row="";
+                if( $.trim(resp) == "true" ){
+                    row += error_alert("New user details has been added","success");
+                    setTimeout(function(){
+                        $('#fname').val("");
+                        $('#mname').val("");
+                        $('#lname').val("");
+                        $('#email').val("");
+                        $('#mobile').val("");
+                        $('#address').val("");
+                        table.destroy();
+                        table = $('#student-table').DataTable({
+                            responsive: true,
+                            processing: true,
+                            serverSide: true,
+                            ajax: BASE_URL+'students',
+                            columnDefs:student_colDefs,
+                            order: [[1, 'asc']],
+                            columns: student_cols
+                        });
+                        $(".alert-area-display").fadeOut('slow');
+                        $('.modal-header .close').trigger('click');
+                    }, 3000)
+                }else if( $.trim(resp) =="false" ){
+                    console.log("Not Added");
+                }else{
+                    count=0;
+                        ERR="";
+                        for(var a=0; a<resp.length; a++ ){
+                            ERR +='<li>' + resp[a] +'</li>';
+                        }
+                        row += error_alert(ERR,"warning");
+                } 
+                setTimeout(function(){
+                    $(".alert-area-display").html(row).fadeIn('slow');
+                   
+                    $("#addNewStudent").html("Submit").fadeIn("slow");
+                }, 500);
+            }, error:function(err){
+                console.log(err);
+            }
+        }); 
     });
 });
