@@ -32,7 +32,7 @@
                 id="kt_dashboard_daterangepicker" data-toggle="tooltip" title="" data-placement="left"
                 data-original-title="Select dashboard daterange">
                 <span class="text-muted font-size-base font-weight-bold mr-2"
-                    id="kt_dashboard_daterangepicker_title">Today: {{ date('F j, Y') }}</span>
+                    id="kt_dashboard_daterangepicker_title">Today: <span id="current-time"></span></span>
                 <span class="text-primary font-size-base font-weight-bolder"
                     id="kt_dashboard_daterangepicker_date"></span>
             </a>
