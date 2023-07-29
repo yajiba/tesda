@@ -14,13 +14,7 @@ class StudentController extends Controller
             'page_title' => 'Dashboard',
         ]);
     }
-    public function profile() {
-        $user = User::find(Auth::user()->id);
-        return view('student.profile', [
-            'page_title' => 'Profile',
-            'user' => $user,
-        ]);
-    }
+   
     public function datatable_list($status = null)
     {   
         if($status == null) {

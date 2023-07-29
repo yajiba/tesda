@@ -1,8 +1,62 @@
 $(function() {
     $('[data-toggle="tooltip"]').tooltip();
-  
     getCurrentTime();
     setInterval(getCurrentTime, 1000);
+
+    function updateProfileForm() {
+        var row="";
+        $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/profile/update',
+            data:{
+                fname: $('#fname').val(),
+                mname: $('#mname').val(),
+                lname: $('#lname').val(),
+                email: $('#email').val(),
+                contact_no: $('#mobile').val(),
+                gender: $('#gender').val(),
+                birthdate: $('#bdate').val(),
+                address: $('#address').val()
+            },
+            success:function(resp){
+                console.log(resp);
+                if(resp.status == "success") {
+                    row += error_alert(resp.message,"success");
+                    $("#updateProfile").html("Update").fadeIn("slow");
+                    $(".alert-area-display").html(row).fadeIn('slow');
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow'); 
+                }, 3000)
+            }, error:function(err){
+                console.log(err);
+                var error = err.responseJSON.errors;
+                var result = Object.keys(error).map((key) => [key, error[key]]);
+            
+                ERR="";
+                for(var a=0; a<result.length; a++ ){
+                    ERR +='<li>' + result[a][1] +'</li>';
+                }
+                row += error_alert(ERR,"warning");
+                $(".alert-area-display").html(row).fadeIn('slow');
+                $("#updateProfile").html("Update").fadeIn("slow");
+            },
+        });
+      
+    }
+
+    $("#update-profile").submit(function(e){
+        e.preventDefault(); 
+        $('#updateProfile').html("Updating...");
+      if ($(this)[0].checkValidity()) {
+        updateProfileForm();
+      } else {
+        $(this)[0].reportValidity();
+        $("#updateProfile").html("Update").fadeIn("slow");
+      }
+        
+    });
    
 });
 function getCurrentTime() {

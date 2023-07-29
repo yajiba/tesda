@@ -34,8 +34,9 @@ var KTBootstrapDatepicker = function () {
         });
 
         // input group layout 
-        $('#kt_datepicker_2, #kt_datepicker_2_validate').datepicker({
+        $('#kt_datepicker_2, #kt_datepicker_2_validate,#bdate,.datepicker').datepicker({
             rtl: KTUtil.isRTL(),
+            format: 'yyyy-mm-dd',
             todayHighlight: true,
             orientation: "bottom left",
             templates: arrows

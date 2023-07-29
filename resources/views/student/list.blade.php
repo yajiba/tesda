@@ -22,9 +22,10 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
-                                    data-target="#updateStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
+                                    data-target="#addStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Student
                                 </a>
+                                
                                 <x-pages.student.add-student-modal /> 
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
