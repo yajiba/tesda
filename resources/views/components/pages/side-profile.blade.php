@@ -9,11 +9,9 @@
                 <div class="pb-5">
                     <!--begin::Header-->
                     <div class="d-flex flex-column flex-center">
-
-                        <div class="image-input image-input-outline image-input-circle" id="kt_user_avatar"
-                            style="background-image: url(/assets/media/users/blank.png)">
-                            <div class="image-input-wrapper" style="background-image: url({{ $user->photo }})">
-                            </div>
+                        <!--begin::Symbol-->
+                        <div class="image-input image-input-outline image-input-circle" style="background-image: url(/assets/media/users/blank.png)">
+                            <div class="image-input-wrapper" style="background-image: url({{ $user->photo }})"></div>
                         </div>
                         <!--end::Symbol-->
 

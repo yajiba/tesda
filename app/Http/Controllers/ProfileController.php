@@ -8,12 +8,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
-
+use App\Models\User;
 class ProfileController extends Controller
 {
     /**
      * Display the user's profile form.
      */
+    public function profile() {
+        return view('profile', [
+            'page_title' => 'Profile',
+            'user' => Auth::user(),
+        ]);
+    }
     public function edit(Request $request): View
     {
         return view('profile.edit', [
@@ -24,18 +30,34 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(Request $request)
     {
-        $request->user()->fill($request->validated());
+        // Perform data validation if required
+        $validatedData = $request->validate([
+            'fname' => 'required|string|max:255',
+            'mname' => 'nullable|string|max:255',
+            'lname' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'contact_no' => 'required|string|max:15',
+            'birthdate' => 'required|string',
+            'gender' => 'required|in:Male,Female',
+            'address' => 'required|string|max:255',
+        ]);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+       $user = auth()->user();
 
-        $request->user()->save();
+       // Update the user's profile with the validated data
+       if($user->update($validatedData)){
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Profile updated successfully'
+                
+            ],200);
+       }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+      
     }
+
 
     /**
      * Delete the user's account.
