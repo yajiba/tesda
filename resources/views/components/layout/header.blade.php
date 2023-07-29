@@ -996,13 +996,15 @@
                         data-close-others="true">
                         <i class="fa fa-angle-down"></i>
                     </a>
+                    
                     <ul class="dropdown-menu dropdown-menu-default" id="user-profile">
-                        <li>
-                            <a href="{{ route('profile.edit') }}">
-                                <i class="icon-user"></i> My Profile </a>
+                        <li class="navi-item">
+                            <a href="/{{ Auth::user()->roles->name }}/profile" class="navi-link">
+                                <span class="navi-icon"><i class="la la-user"></i></span>
+                                <span class="navi-text">My Profile</span>
+                            </a>
                         </li>
-
-                        <li>
+                        <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <x-dropdown-link :href="route('logout')"

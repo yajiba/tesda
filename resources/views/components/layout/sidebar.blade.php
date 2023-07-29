@@ -34,6 +34,11 @@
                         <span class="menu-text">Students</span></a>
                 </li>
             @endif
+            <li class="menu-item {{ $page[4] == 'profile' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                href="/{{ Auth::user()->roles->name }}/profile" class="menu-link "><span class="svg-icon menu-icon"><i
+                        class="fas fa-user"></i></span>
+                <span class="menu-text">Profile</span></a>
+        </li>
 
         </ul>
         <!--end::Menu Nav-->

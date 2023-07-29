@@ -6,12 +6,19 @@ use Illuminate\Http\Request;
 use App\Models\User;
 
 use Yajra\DataTables\DataTables;
-
+use Auth;
 class StudentController extends Controller
 {
     public function index() {
         return view('student.dashboard', [
             'page_title' => 'Dashboard',
+        ]);
+    }
+    public function profile() {
+        $user = User::find(Auth::user()->id);
+        return view('student.profile', [
+            'page_title' => 'Profile',
+            'user' => $user,
         ]);
     }
     public function datatable_list($status = null)

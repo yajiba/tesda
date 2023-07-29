@@ -43,3 +43,5 @@ function error_alert(message, type){
     row += '</div>';
     return row;
 }
+
+
