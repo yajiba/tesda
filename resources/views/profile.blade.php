@@ -65,7 +65,7 @@
                                             <input type="hidden" value="{{$user->id}}" id="userid" />
                                             <!--begin::Heading-->
                                             <div class="row">
-                                                <div class="col-lg-9 col-xl-6 offset-xl-3">
+                                                <div class="col-lg-9 col-xl-6 offset-xl-2">
                                                     <h3 class="font-size-h6 mb-5">Personal Information:</h3>
                                                 </div>
                                             </div>
@@ -78,7 +78,7 @@
                                                     <div class="image-input image-input-outline image-input-circle"
                                                         id="kt_user_avatar"
                                                         style="background-image: url(/assets/media/users/blank.png)">
-                                                        <div class="image-input-wrapper"
+                                                        <div class="image-input-wrapper" id="photo"
                                                             style="background-image: url({{$user->photo}})">
                                                         </div>
 
@@ -89,7 +89,7 @@
                                                             <i class="fa fa-pen icon-sm text-muted"></i>
                                                             <input type="file" name="profile_avatar"
                                                                 accept=".png, .jpg, .jpeg" />
-                                                            <input type="hidden" name="profile_avatar_remove" />
+                                                            <input type="hidden" name="profile_avatar_remove" id="profile_avatar_remove" />
                                                         </label>
 
                                                         <span
