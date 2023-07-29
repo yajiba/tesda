@@ -5,11 +5,23 @@ $(function() {
 
     function updateProfileForm() {
         var row="";
+        var $element = $('#photo');
+        var backgroundImage = $element.css('background-image');
+        var base64DataURI = backgroundImage.replace(/^url\(['"](.+)['"]\)/, '$1');
+
+        var photo = base64DataURI;
+        if(photo == 'none'){
+            photo = "";
+        }
+        console.log(photo);
+     
+
         $.ajax({
             type:'POST',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             url:  baseUrlAction()+'/profile/update',
             data:{
+                photo: photo,
                 fname: $('#fname').val(),
                 mname: $('#mname').val(),
                 lname: $('#lname').val(),

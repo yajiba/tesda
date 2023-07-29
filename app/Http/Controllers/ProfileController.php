@@ -42,6 +42,7 @@ class ProfileController extends Controller
             'birthdate' => 'required|string',
             'gender' => 'required|in:Male,Female',
             'address' => 'required|string|max:255',
+            'photo' => 'nullable|string',
         ]);
 
        $user = auth()->user();
