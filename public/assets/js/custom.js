@@ -96,8 +96,6 @@ function getCurrentTime() {
     const formattedHours = hours % 12 || 12;
   
     const formattedTime = `${padZero(formattedHours)}:${padZero(minutes)} ${amPm}`;
-  
-    // Using async/await here to wait for the asynchronous formatting process
     (async () => {
       const formated_date = await formatAndSetDate(now);
       document.getElementById('current-time').textContent = formated_date + " " + formattedTime;
