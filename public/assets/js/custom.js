@@ -13,9 +13,6 @@ $(function() {
         if(photo == 'none'){
             photo = "";
         }
-        console.log(photo);
-     
-
         $.ajax({
             type:'POST',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -47,6 +44,7 @@ $(function() {
                 var result = Object.keys(error).map((key) => [key, error[key]]);
             
                 ERR="";
+              
                 for(var a=0; a<result.length; a++ ){
                     ERR +='<li>' + result[a][1] +'</li>';
                 }

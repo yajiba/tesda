@@ -61,3 +61,8 @@
   .login.login-1 .login-content .login-form {
     width: 100%;
     max-width: 100%; } }
+
+    div#kt_login {
+      background: url(/assets/media/bg/bg-3.jpg);
+      /* background-size: cover; */
+  }

@@ -96,7 +96,8 @@
                 <div class="brand flex-column-auto " id="kt_brand">
                     <!--begin::Logo-->
                     <a href="/{{ Auth::user()->roles->name }}/" class="brand-logo">
-                        DOPI
+                        <img src="/assets/media/dopi-logo.png" class="max-h-70px" alt=""/>
+                        <span>DAVAO ORIENTAL <br/>POLYTECHNIC INSTITUTE</span>
                     </a>
                     <!--end::Logo-->
 

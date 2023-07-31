@@ -20,12 +20,7 @@ class ProfileController extends Controller
             'user' => Auth::user(),
         ]);
     }
-    public function edit(Request $request): View
-    {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
-    }
+   
 
     /**
      * Update the user's profile information.
@@ -37,8 +32,8 @@ class ProfileController extends Controller
             'fname' => 'required|string|max:255',
             'mname' => 'nullable|string|max:255',
             'lname' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'contact_no' => 'required|string|max:15',
+            'email' => 'required|email|max:255|unique:users,email,'.Auth::user()->id.',id',
+            'contact_no' => 'required|numeric|min:10',
             'birthdate' => 'required|string',
             'gender' => 'required|in:Male,Female',
             'address' => 'required|string|max:255',
@@ -52,7 +47,6 @@ class ProfileController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Profile updated successfully'
-                
             ],200);
        }
 
