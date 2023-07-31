@@ -1,5 +1,5 @@
 <!--begin::Modal Content-->
-<div class="modal fade" id="updateStudentModal" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop"
+<div class="modal fade" id="addStudentModal" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop"
     aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
