@@ -183,7 +183,7 @@
                                                 <div class="col-lg-9 col-xl-6">
                                                     <div class="input-group input-group-lg input-group-solid">
                                                         <div class="input-group-prepend"><span class="input-group-text"><i class="la la-mobile"></i></span></div>
-                                                        <input type="tel" id="mobile" class="form-control form-control-lg form-control-solid"
+                                                        <input type="tel" id="mobile" class="form-control form-control-lg form-control-solid" minlength="10" maxlength="10"
                                                              placeholder="9091434467" value="{{$user->contact_no}}"  required/>
                                                     </div>
                                                  </div>
