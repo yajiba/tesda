@@ -1,13 +1,89 @@
 $(function() {
     $('[data-toggle="tooltip"]').tooltip();
-  
     getCurrentTime();
     setInterval(getCurrentTime, 1000);
+
+    function updateProfileForm() {
+        var row="";
+        var $element = $('#photo');
+        var backgroundImage = $element.css('background-image');
+        var base64DataURI = backgroundImage.replace(/^url\(['"](.+)['"]\)/, '$1');
+
+        var photo = base64DataURI;
+        if(photo == 'none'){
+            photo = "";
+        }
+        $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/profile/update',
+            data:{
+                photo: photo,
+                fname: $('#fname').val(),
+                mname: $('#mname').val(),
+                lname: $('#lname').val(),
+                contact_no: $('#mobile').val(),
+                gender: $('#gender').val(),
+                birthdate: $('#bdate').val(),
+                address: $('#address').val()
+            },
+            success:function(resp){
+                console.log(resp);
+                if(resp.status == "success") {
+                    row += error_alert(resp.message,"success");
+                    $("#updateProfile").html("Update").fadeIn("slow");
+                    $(".alert-area-display").html(row).fadeIn('slow');
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow'); 
+                }, 3000)
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                
+                row += error_alert(ERR,"warning");
+                $(".alert-area-display").html(row).fadeIn('slow');
+                $("#updateProfile").html("Update").fadeIn("slow");
+            },
+        });
+      
+    }
+
+    $("#update-profile").submit(function (e) {
+        e.preventDefault();
+        $('#updateProfile').html("Updating...");
+      
+        if ($(this)[0].checkValidity()) {
+          updateProfileForm();
+        } else {
+          $(this)[0].reportValidity();
+          $("#updateProfile").html("Update").fadeIn("slow");
+        }
+    });
    
 });
+async function formatAndSetDate(now) {
+    return new Promise((resolve) => {
+      const formated_date = new Date(now).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      resolve(formated_date);
+    });
+}
 function getCurrentTime() {
     const now = Date.now();
-    var formated_date = new Date(now).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
     const performanceTime = performance.now();
     const accurateTimestamp = now + performanceTime % 1000;
   
@@ -17,15 +93,16 @@ function getCurrentTime() {
     const seconds = dateObj.getSeconds();
   
     const amPm = hours >= 12 ? 'PM' : 'AM';
-    const formattedHours = hours % 12 || 12; 
+    const formattedHours = hours % 12 || 12;
   
     const formattedTime = `${padZero(formattedHours)}:${padZero(minutes)} ${amPm}`;
-    
-    document.getElementById('current-time').textContent = formated_date+" "+formattedTime;
-   
-  }
+    (async () => {
+      const formated_date = await formatAndSetDate(now);
+      document.getElementById('current-time').textContent = formated_date + " " + formattedTime;
+    })();
+}
   
-  function padZero(value) {
+ function padZero(value) {
     return value.toString().padStart(2, '0');
   }
 function baseUrlAction(){
@@ -43,3 +120,5 @@ function error_alert(message, type){
     row += '</div>';
     return row;
 }
+
+

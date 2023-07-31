@@ -24,38 +24,42 @@ Route::get('/', function () {
 
 Route::get('dashboard', function () {
     $user = Auth::user();
-     return redirect()->route(''.$user->roles->name.'.dashboard');
-    
-    
+    return redirect()->route(''.$user->roles->name.'.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('admin/dashboard', function () {
+    Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
 
-    Route::get('admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
-    Route::get('admin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');
+    Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
+    Route::get('a/dmin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');
     
     //Datatables
-    Route::get('students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
-    Route::get('students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
+    Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
+    Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
 
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
     //edit student details
     Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']); 
 
+   
 });
 
 Route::middleware(['auth', 'role:student'])->group(function () {
-    Route::get('student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
+    Route::get('/student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
+   
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
+    Route::get('/student/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
+   
+   
+    Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
 
 require __DIR__.'/auth.php';

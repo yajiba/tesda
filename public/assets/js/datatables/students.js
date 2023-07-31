@@ -60,18 +60,21 @@ $(function() {
                     };
 
                     var user_img = '';
-
-                    if (data.gender == 'F') {
+                  
+                    if (data.gender == 'Female') {
                         user_img = avatarsGirl[number].file;
                     } else {
                         user_img = avatarsBoy[number].file;
                     }
+                    var avatar_image ='<img class="h-75 align-self-end list-photo" src="/assets/media/svg/avatars/' + user_img + '" alt="photo"/>';
+                          
+                    if(data.photo !== null){
+                        avatar_image = '<img class="h-75 align-self-end list-photo" src="'+data.photo+'" alt="photo"/>';
+                    }
 
                     var output = '<div class="d-flex align-items-center">\
                         <div class="symbol symbol-50 symbol-sm flex-shrink-0">\
-                            <div class="symbol-label">\
-                                <img class="h-75 align-self-end" src="/assets/media/svg/avatars/' + user_img + '" alt="photo"/>\
-                            </div>\
+                            <div class="symbol-label">'+avatar_image+'</div>\
                         </div>\
                     </div>';
 
@@ -238,7 +241,6 @@ $(function() {
                 } 
                 setTimeout(function(){
                     $(".alert-area-display").html(row).fadeIn('slow');
-                   
                     $("#addNewStudent").html("Submit").fadeIn("slow");
                 }, 500);
             }, error:function(err){

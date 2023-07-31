@@ -2,7 +2,7 @@
     <!--begin::Content-->
     <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->
-        <x-pages.student.sub-header :pagetitle="$page_title" />
+        <x-pages.sub-header :pagetitle="$page_title" />
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
@@ -22,9 +22,10 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
-                                    data-target="#updateStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
+                                    data-target="#addStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Student
                                 </a>
+                                
                                 <x-pages.student.add-student-modal /> 
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->

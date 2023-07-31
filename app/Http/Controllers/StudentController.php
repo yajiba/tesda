@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 
 use Yajra\DataTables\DataTables;
-
+use Auth;
 class StudentController extends Controller
 {
     public function index() {
@@ -14,6 +14,7 @@ class StudentController extends Controller
             'page_title' => 'Dashboard',
         ]);
     }
+   
     public function datatable_list($status = null)
     {   
         if($status == null) {

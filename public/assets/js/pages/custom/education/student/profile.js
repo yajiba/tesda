@@ -7,6 +7,7 @@ var KTAppsEducationStudentProfile = function () {
 
 	var initAvatar = function() {
 		avatar = new KTImageInput('kt_user_avatar');
+		
 	}
 
 	return {
