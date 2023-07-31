@@ -110,6 +110,7 @@
                         </table>
                          
                     </div>
+                    <x-pages.student.edit-student-modal /> 
                     <!--end::Body-->
                 </div>
             </div>

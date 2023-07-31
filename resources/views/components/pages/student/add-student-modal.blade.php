@@ -12,6 +12,9 @@
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
                     <form class="form pt-9">
+                        <div class="form-group mb-8 alert-area-display">
+                                                  
+                        </div>
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">First Name</label>
                             <div class="col-lg-9 col-xl-6">
@@ -63,7 +66,6 @@
                                     <div class="input-group-prepend"><span class="input-group-text"><i class="la la-location-arrow"></i></span></div>
                                     <textarea id="address" class="form-control form-control-solid" rows="3" placeholder="Prk. Kapwa Poblacion Lupon Davao Oriental"></textarea>
                                 </div>
-                              
                             </div>
                         </div>
                         <div class="form-group row">
@@ -89,10 +91,9 @@
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
+                        <div class="form-group  alert-area-display"></div>
                     </form>
-                  
-                </div>
-                <div class="form-group  alert-area-display"></div>
+                </div>     
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"

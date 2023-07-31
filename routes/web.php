@@ -43,9 +43,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
+    //edit student details
+    Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']); 
 
 });
-
 
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
@@ -56,7 +57,5 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
-
 
 require __DIR__.'/auth.php';

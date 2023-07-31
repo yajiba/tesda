@@ -124,11 +124,12 @@ $(function() {
                             <i class="la la-eye"></i>
                         </a>
                     </div>
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
-                        <a href="/admin/student/${data.id}" class="table-action" title="Edit Student">
+                    <div class="editStudentModal" aria-label="${data.id}||${data.fname}||${data.mname}||${data.lname}||${data.gender}||${data.birthdate}||${data.address}||${data.contact_no}||${data.email}" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
+                        <button style="border:none" class="editStudentModal table-action" title="Edit Student" aria-haspopup="true" aria-expanded="false" >
                             <i class="la la-edit"></i>
-                        </a>
+                        </button>
                     </div>
+                  
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Delete Student">
                         <a href="/delete/${data.id}" data-toggle="tooltip" title="Delete Student" onclick="return confirm('Are you sure you want to delete this student?');">
                             <i class="la la-trash"></i>
@@ -163,6 +164,26 @@ $(function() {
             columns: student_cols
         });
     });
+    
+    //show edit students modal
+    $('#student-table').on('click', '.editStudentModal', function() {
+        var details = $(this).attr('aria-label');
+        if(details!=undefined){
+            var currenDetails = details.split("||");
+            $('#eid').val(currenDetails[0]);
+            $('#efname').val(currenDetails[1]);
+            $('#emname').val(currenDetails[2]);
+            $('#elname').val(currenDetails[3]);
+            $('#egender').val(currenDetails[4]).attr("selected", "selected");
+            $('#ebdate').val(currenDetails[5]);
+            $('#eaddress').html(currenDetails[6]);
+            $('#emobile').val(currenDetails[7]);
+            $('#eemail').val(currenDetails[8]);
+            
+            $('#editStudentModalForm').modal('show');
+        }
+        
+    })
 
     //Add New Student 
     $("#addNewStudent").click(function(){
@@ -197,7 +218,7 @@ $(function() {
                             responsive: true,
                             processing: true,
                             serverSide: true,
-                            ajax: BASE_URL+'students',
+                            ajax: baseUrlAction()+'/students',
                             columnDefs:student_colDefs,
                             order: [[1, 'asc']],
                             columns: student_cols
@@ -221,6 +242,65 @@ $(function() {
                     $("#addNewStudent").html("Submit").fadeIn("slow");
                 }, 500);
             }, error:function(err){
+                alert(err.responseJSON.message);
+                console.log(err);
+            }
+        }); 
+    });
+
+
+    //Edit Student (Save Changes)
+    $("#editStudent").click(function(){
+        $("#editStudent").html("Processing...");
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/edit-student-details',
+            data:{
+                sid: $('#eid').val(),
+                fname: $('#efname').val(),
+                mname: $('#emname').val(),
+                lname: $('#elname').val(),
+                mobile: $('#emobile').val(),
+                gender: $('#egender').val(),
+                bday: $('#ebdate').val(),
+                address: $('#eaddress').val()
+            },
+            success:function(resp){
+                var row="";
+                if( $.trim(resp) == "true" ){
+                    row += error_alert("Student details has been updated","success");
+                    setTimeout(function(){
+                        table.destroy();
+                        table = $('#student-table').DataTable({
+                            responsive: true,
+                            processing: true,
+                            serverSide: true,
+                            ajax: baseUrlAction()+'/students',
+                            columnDefs:student_colDefs,
+                            order: [[1, 'asc']],
+                            columns: student_cols
+                        });
+
+                        $(".alert-area-display").fadeOut('slow');
+                        $('.modal-header .close').trigger('click');
+                    }, 3000)
+                }else if( $.trim(resp) =="false" ){
+                    console.log("Not Added");
+                }else{
+                    count=0;
+                        ERR="";
+                        for(var a=0; a<resp.length; a++ ){
+                            ERR +='<li>' + resp[a] +'</li>';
+                        }
+                        row += error_alert(ERR,"warning");
+                } 
+                setTimeout(function(){
+                    $(".alert-area-display").html(row).fadeIn('slow');
+                    $("#editStudent").html("Save Changes").fadeIn("slow");
+                }, 500);
+            }, error:function(err){
+                alert(err.responseJSON.message);
                 console.log(err);
             }
         }); 
