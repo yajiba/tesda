@@ -32,7 +32,7 @@ class ProfileController extends Controller
             return response()->json([
                 'status' => 'failed',
                 'message' => 'User already existed'
-            ],402);
+            ],422);
         }else {
           
             $validatedData = $request->validate([
@@ -47,7 +47,7 @@ class ProfileController extends Controller
                 'photo' => 'nullable|string',
             ]);
 
-            $user = auth()->user();
+            $user = auth()->user();// for update profile only
 
             if($user->update($validatedData)){
                     return response()->json([
