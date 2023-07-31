@@ -200,7 +200,7 @@ $(function() {
                             responsive: true,
                             processing: true,
                             serverSide: true,
-                            ajax: BASE_URL+'students',
+                            ajax: baseUrlAction()+'/students',
                             columnDefs:student_colDefs,
                             order: [[1, 'asc']],
                             columns: student_cols
