@@ -22,7 +22,6 @@ $(function() {
                 fname: $('#fname').val(),
                 mname: $('#mname').val(),
                 lname: $('#lname').val(),
-                email: $('#email').val(),
                 contact_no: $('#mobile').val(),
                 gender: $('#gender').val(),
                 birthdate: $('#bdate').val(),

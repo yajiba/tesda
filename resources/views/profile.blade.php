@@ -195,7 +195,7 @@
                                                         <div class="input-group-prepend"><span class="input-group-text"><i
                                                                     class="la la-at"></i></span></div>
                                                         <input type="text" class="form-control form-control-lg form-control-solid"
-                                                            id="email" placeholder="jonh@gmail.com" value="{{$user->email}}" required/>
+                                                            id="email" placeholder="jonh@gmail.com" value="{{$user->email}}" readonly/>
                                                     </div> <span class="form-text text-muted">We'll never share your email with anyone else.</span>
                                                
                                                 </div>
