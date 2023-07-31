@@ -27,32 +27,48 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        // Perform data validation if required
-        $validatedData = $request->validate([
-            'fname' => 'required|string|max:255',
-            'mname' => 'nullable|string|max:255',
-            'lname' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,'.Auth::user()->id.',id',
-            'contact_no' => 'required|numeric|min:10',
-            'birthdate' => 'required|string',
-            'gender' => 'required|in:Male,Female',
-            'address' => 'required|string|max:255',
-            'photo' => 'nullable|string',
-        ]);
-
-       $user = auth()->user();
-
-       // Update the user's profile with the validated data
-       if($user->update($validatedData)){
+        $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'));
+        if($user_exist){
             return response()->json([
-                'status' => 'success',
-                'message' => 'Profile updated successfully'
-            ],200);
-       }
+                'status' => 'failed',
+                'message' => 'User already existed'
+            ],402);
+        }else {
+          
+            $validatedData = $request->validate([
+                'fname' => 'required|string|max:255',
+                'mname' => 'nullable|string|max:255',
+                'lname' => 'required|string|max:255',
+                'email' => 'required|email|max:255|unique:users,email,'.Auth::user()->id.',id',
+                'contact_no' => 'required|numeric|min:10',
+                'birthdate' => 'required|string',
+                'gender' => 'required|in:Male,Female',
+                'address' => 'required|string|max:255',
+                'photo' => 'nullable|string',
+            ]);
 
-      
+            $user = auth()->user();
+
+            if($user->update($validatedData)){
+                    return response()->json([
+                        'status' => 'success',
+                        'message' => 'Profile updated successfully'
+                    ],200);
+            }
+        }
     }
 
+    public function checkUserExistence($fname, $lname){
+        $user = User::where('fname', $fname)
+                    ->where('lname', $lname)
+                    ->first();
+
+        if ($user) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 
     /**
      * Delete the user's account.
