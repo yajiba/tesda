@@ -59,8 +59,10 @@ class ProfileController extends Controller
     }
 
     public function checkUserExistence($fname, $lname){
+        $authUserId = Auth::user()->id;
         $user = User::where('fname', $fname)
                     ->where('lname', $lname)
+                    ->whereNotIn('id', [$authUserId])
                     ->first();
 
         if ($user) {

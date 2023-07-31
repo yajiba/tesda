@@ -60,22 +60,31 @@ $(function() {
       
     }
 
-    $("#update-profile").submit(function(e){
-        e.preventDefault(); 
+    $("#update-profile").submit(function (e) {
+        e.preventDefault();
         $('#updateProfile').html("Updating...");
+      
         if ($(this)[0].checkValidity()) {
-            updateProfileForm();
+          updateProfileForm();
         } else {
-            $(this)[0].reportValidity();
-            $("#updateProfile").html("Update").fadeIn("slow");
+          $(this)[0].reportValidity();
+          $("#updateProfile").html("Update").fadeIn("slow");
         }
-        
     });
    
 });
+async function formatAndSetDate(now) {
+    return new Promise((resolve) => {
+      const formated_date = new Date(now).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      resolve(formated_date);
+    });
+}
 function getCurrentTime() {
     const now = Date.now();
-    var formated_date = new Date(now).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
     const performanceTime = performance.now();
     const accurateTimestamp = now + performanceTime % 1000;
   
@@ -85,15 +94,18 @@ function getCurrentTime() {
     const seconds = dateObj.getSeconds();
   
     const amPm = hours >= 12 ? 'PM' : 'AM';
-    const formattedHours = hours % 12 || 12; 
+    const formattedHours = hours % 12 || 12;
   
     const formattedTime = `${padZero(formattedHours)}:${padZero(minutes)} ${amPm}`;
-    
-    document.getElementById('current-time').textContent = formated_date+" "+formattedTime;
-   
-  }
   
-  function padZero(value) {
+    // Using async/await here to wait for the asynchronous formatting process
+    (async () => {
+      const formated_date = await formatAndSetDate(now);
+      document.getElementById('current-time').textContent = formated_date + " " + formattedTime;
+    })();
+}
+  
+ function padZero(value) {
     return value.toString().padStart(2, '0');
   }
 function baseUrlAction(){
