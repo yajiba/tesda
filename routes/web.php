@@ -24,9 +24,7 @@ Route::get('/', function () {
 
 Route::get('dashboard', function () {
     $user = Auth::user();
-     return redirect()->route(''.$user->roles->name.'.dashboard');
-    
-    
+    return redirect()->route(''.$user->roles->name.'.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {

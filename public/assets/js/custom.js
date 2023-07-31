@@ -40,14 +40,18 @@ $(function() {
                 }, 3000)
             }, error:function(err){
                 console.log(err);
-                var error = err.responseJSON.errors;
-                var result = Object.keys(error).map((key) => [key, error[key]]);
-            
                 ERR="";
-              
-                for(var a=0; a<result.length; a++ ){
-                    ERR +='<li>' + result[a][1] +'</li>';
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
                 }
+                
                 row += error_alert(ERR,"warning");
                 $(".alert-area-display").html(row).fadeIn('slow');
                 $("#updateProfile").html("Update").fadeIn("slow");
@@ -59,12 +63,12 @@ $(function() {
     $("#update-profile").submit(function(e){
         e.preventDefault(); 
         $('#updateProfile').html("Updating...");
-      if ($(this)[0].checkValidity()) {
-        updateProfileForm();
-      } else {
-        $(this)[0].reportValidity();
-        $("#updateProfile").html("Update").fadeIn("slow");
-      }
+        if ($(this)[0].checkValidity()) {
+            updateProfileForm();
+        } else {
+            $(this)[0].reportValidity();
+            $("#updateProfile").html("Update").fadeIn("slow");
+        }
         
     });
    

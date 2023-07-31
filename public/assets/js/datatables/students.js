@@ -220,7 +220,6 @@ $(function() {
                 } 
                 setTimeout(function(){
                     $(".alert-area-display").html(row).fadeIn('slow');
-                   
                     $("#addNewStudent").html("Submit").fadeIn("slow");
                 }, 500);
             }, error:function(err){
