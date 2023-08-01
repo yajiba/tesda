@@ -12,9 +12,7 @@
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
                     <form class="form pt-9">
-                        <div class="form-group mb-8 alert-area-display">
-                                                  
-                        </div>
+                        <div class="form-group mb-8 alert-area-display"> </div>
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">First Name</label>
                             <div class="col-lg-9 col-xl-6">
@@ -48,7 +46,7 @@
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Birtdate</label>
                             <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="date" value="2000-08-19" id="bdate" />
+                                <input class="form-control form-control-lg form-control-solid" type="text" value="2000-08-19" id="bdate" readonly />
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
@@ -74,7 +72,7 @@
                                 <div class="input-group input-group-lg input-group-solid">
                                     <div class="input-group-prepend"><span class="input-group-text"><i class="la la-mobile"></i></span></div>
                                     <input type="tel" id="mobile" class="form-control form-control-lg form-control-solid"
-                                         placeholder="9091434467" />
+                                         placeholder="9091434467" maxlength="10" minlength="10" />
                                 </div>
                                 <span class="form-text text-muted">We'll never share your email with anyone else.</span>
                             </div>

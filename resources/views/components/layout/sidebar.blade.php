@@ -28,7 +28,7 @@
                     </span><span class="menu-text">Dashboard</span></a>
             </li>
             @if (Auth::user()->roles->name != 'student')
-                <li class="menu-item {{ $page[4] == 'dashboard' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                         href="{{ route('student.list') }}" class="menu-link "><span class="svg-icon menu-icon"><i
                                 class="fas fa-users"></i></span>
                         <span class="menu-text">Students</span></a>

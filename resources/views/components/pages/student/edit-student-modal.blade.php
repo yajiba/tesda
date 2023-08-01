@@ -49,7 +49,7 @@
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Birtdate</label>
                             <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="date" id="ebdate" />
+                                <input class="form-control form-control-lg form-control-solid" type="text" id="ebdate" readonly />
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>

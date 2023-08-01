@@ -8,6 +8,7 @@
                             <option value="">Status</option>
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>
+                            <option value="4">Not Verified</option>
                             <option value="2">Dropped</option>
                             <option value="3">Pending</option>
                         </select>

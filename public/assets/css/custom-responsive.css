@@ -1,0 +1,10 @@
+@media (max-width: 1024px) {
+    #update-profile {
+        padding: 5px;
+    }
+}
+@media (max-width: 425px) {
+    #update-profile .form-group label {
+        text-align: left !important;
+    }
+}

@@ -2,7 +2,7 @@ $(function() {
     $('[data-toggle="tooltip"]').tooltip();
     getCurrentTime();
     setInterval(getCurrentTime, 1000);
-
+    
     function updateProfileForm() {
         var row="";
         var $element = $('#photo');
@@ -121,4 +121,25 @@ function error_alert(message, type){
     return row;
 }
 
+function setCookie(name, value, daysToExpire) {
+    let cookieString = name + "=" + encodeURIComponent(value);
 
+    if (daysToExpire) {
+        const expirationDate = new Date();
+        expirationDate.setTime(expirationDate.getTime() + (daysToExpire * 24 * 60 * 60 * 1000));
+        cookieString += "; expires=" + expirationDate.toUTCString();
+    }
+
+    document.cookie = cookieString;
+}
+function getCookie(name) {
+    const cookies = document.cookie.split(';');
+
+    for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.startsWith(name + '=')) {
+            return decodeURIComponent(cookie.substring(name.length + 1));
+        }
+    }
+    return null;
+}

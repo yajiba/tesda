@@ -25,7 +25,6 @@
                                     data-target="#addStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Student
                                 </a>
-                                
                                 <x-pages.student.add-student-modal /> 
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->

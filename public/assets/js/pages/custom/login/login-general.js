@@ -48,7 +48,7 @@ var KTLogin = function() {
 				}
 			}
 		);
-
+		
         $('#kt_login_signin_submit').on('click', function (e) {
             e.preventDefault();
 

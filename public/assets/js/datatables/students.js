@@ -14,6 +14,10 @@ function error_alert(message, type){
     return row;
 }
 $(function() {
+   
+    
+    $('[data-toggle="tooltip"]').tooltip();
+    
     var student_colDefs = [
         { width: '10px', targets: [0] },
         { width: '80px', targets: [1] },
@@ -24,7 +28,7 @@ $(function() {
         { width: '50px', targets: [6] },
         { width: '120px', targets: [7] },
         { width: '300px', targets: [8] },
-        { width: '50px', targets: [9] },
+        { width: '100px', targets: [9] },
         { width: '50px', targets: [10] },
        
     ];
@@ -86,7 +90,11 @@ $(function() {
         { data: 'lname', name: 'lname', title: 'LAST NAME' },
         { data: 'mname', name: 'mname', title: 'MIDDLE NAME' },
         { data: 'email', name: 'email', title: 'EMAIL' },
-        { data: 'contact_no', name: 'contact_no', title: 'MOBILE' },
+        { data: 'contact_no', name: 'contact_no', title: 'MOBILE',
+            render: function(data, type, row) {
+                return "+63"+data;
+            } 
+        },
         { data: 'gender', name: 'gender', title: 'GENDER' },
         {
             data: 'birthdate',
@@ -112,6 +120,8 @@ $(function() {
                         return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
                     } else if (data === 0) {
                         return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }else if (data === 4) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="not-verified-'+id+'">Not Verified</span><a/>';
                     }
                 }
                 return data;
@@ -119,7 +129,12 @@ $(function() {
         },{
             data: null,
             title: 'ACTIONS',
+            sortable:false,
             render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status ==1){
+                    status = "Deactivate"
+                }
                 return `
                 <div id="table-action">
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
@@ -133,13 +148,16 @@ $(function() {
                         </button>
                     </div>
                   
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Delete Student">
-                        <a href="/delete/${data.id}" data-toggle="tooltip" title="Delete Student" onclick="return confirm('Are you sure you want to delete this student?');">
+                    <div data-toggle="tooltip" title="" >
+                        <a href="javascript:void(0)" title="${status} Student" id="${data.id}" status="${data.status}" class="trash_action">
                             <i class="la la-trash"></i>
                         </a>
                     </div>
                 </div>
+                
                 `;
+                
+                
             }
         }
        
@@ -154,18 +172,10 @@ $(function() {
         order: [[1, 'asc']],
         columns: student_cols
     });
-    
+
+    //filter status
     $('#status_filter').on('change',function(){
-       table.destroy();
-       table = $('#student-table').DataTable({
-            responsive: true,
-            processing: true,
-            serverSide: true,
-            ajax: baseUrlAction()+'/students/'+$(this).val(),
-            columnDefs:student_colDefs,
-            order: [[1, 'asc']],
-            columns: student_cols
-        });
+        reload_table('#student-table',baseUrlAction()+'/students/'+$(this).val());
     });
     
     //show edit students modal
@@ -182,12 +192,12 @@ $(function() {
             $('#eaddress').html(currenDetails[6]);
             $('#emobile').val(currenDetails[7]);
             $('#eemail').val(currenDetails[8]);
-            
             $('#editStudentModalForm').modal('show');
         }
         
     })
 
+   
     //Add New Student 
     $("#addNewStudent").click(function(){
         $("#addNewStudent").html("Processing...");
@@ -216,16 +226,10 @@ $(function() {
                         $('#email').val("");
                         $('#mobile').val("");
                         $('#address').val("");
-                        table.destroy();
-                        table = $('#student-table').DataTable({
-                            responsive: true,
-                            processing: true,
-                            serverSide: true,
-                            ajax: baseUrlAction()+'/students',
-                            columnDefs:student_colDefs,
-                            order: [[1, 'asc']],
-                            columns: student_cols
-                        });
+                        $('#student-table').hide();
+
+                        reload_table('#student-table',baseUrlAction()+'/students');
+
                         $(".alert-area-display").fadeOut('slow');
                         $('.modal-header .close').trigger('click');
                     }, 3000)
@@ -250,7 +254,7 @@ $(function() {
         }); 
     });
 
-
+   
     //Edit Student (Save Changes)
     $("#editStudent").click(function(){
         $("#editStudent").html("Processing...");
@@ -269,20 +273,12 @@ $(function() {
                 address: $('#eaddress').val()
             },
             success:function(resp){
+                console.log(resp);
                 var row="";
                 if( $.trim(resp) == "true" ){
                     row += error_alert("Student details has been updated","success");
                     setTimeout(function(){
-                        table.destroy();
-                        table = $('#student-table').DataTable({
-                            responsive: true,
-                            processing: true,
-                            serverSide: true,
-                            ajax: baseUrlAction()+'/students',
-                            columnDefs:student_colDefs,
-                            order: [[1, 'asc']],
-                            columns: student_cols
-                        });
+                        reload_table('#student-table',baseUrlAction()+'/students');
 
                         $(".alert-area-display").fadeOut('slow');
                         $('.modal-header .close').trigger('click');
@@ -307,4 +303,61 @@ $(function() {
             }
         }); 
     });
+
+    //Activate/Deactivate
+    $('#student-table').on('click', '.trash_action', function(e) {
+        var status =  $(this).attr('status');
+        var id =  $(this).attr('id');
+        Swal.fire({
+            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'GET',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/update-status/'+id+'/'+status,
+                    success:function(resp){
+                        Swal.fire({
+                            title: "Student successfully updated!",
+                            text: "Updating list...",
+                            icon: "success",
+                            timer: 2000,
+                            onOpen: function() {
+                                Swal.showLoading()
+                            }
+                        }).then(function(result) {
+                            if (result.dismiss === "timer") {
+                                reload_table('#student-table',baseUrlAction()+'/students');
+                            }
+                        })
+                    }, error:function(err){
+                        console.log(err);
+                       
+                    },
+                });
+                
+            }
+        });
+    });
+
+    //reload table after add/updates
+    function reload_table(tableid, url) {
+        $(tableid).hide();
+        table.destroy();
+        table = $(tableid).DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: url,
+            columnDefs:student_colDefs,
+            order: [[1, 'asc']],
+            columns: student_cols
+        });
+        setTimeout(function(){
+            $(tableid).fadeIn('slow');
+        },300);
+    }
 });

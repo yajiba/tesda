@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Crypt;
 class ProfileController extends Controller
 {
     /**
@@ -19,6 +23,19 @@ class ProfileController extends Controller
             'page_title' => 'Profile',
             'user' => Auth::user(),
         ]);
+    }
+
+    public function resetPassword(Request $request,$token) {
+        $user = User::find(Crypt::decryptString($token));
+        if($user->status != 4) {
+            return redirect()->route('login');
+        }
+        return view('auth.reset-password', [
+            'page_title' => 'Reset Password',
+            'id' => $token,
+            'user' =>$user
+        ]);
+        
     }
    
 
@@ -34,7 +51,6 @@ class ProfileController extends Controller
                 'message' => 'User already existed'
             ],422);
         }else {
-          
             $validatedData = $request->validate([
                 'fname' => 'required|string|max:255',
                 'mname' => 'nullable|string|max:255',
@@ -42,7 +58,7 @@ class ProfileController extends Controller
                 'contact_no' => 'required|numeric|min:10',
                 'birthdate' => 'required|string',
                 'gender' => 'required|in:Male,Female',
-                'address' => 'required|string|max:255',
+                'address' => 'required|string',
                 'photo' => 'nullable|string',
             ]);
 
@@ -57,7 +73,23 @@ class ProfileController extends Controller
         }
     }
 
-    public function checkUserExistence($fname, $lname){
+    public function updatePassword(Request $request) {
+        $updated = Carbon::now();
+        $user = User::findOrFail(Crypt::decryptString($request->input('token')));
+       
+        if($user->update(['password' => Hash::make($request->input('password')),'email_verified_at'=>$updated,'status'=> 1])){
+            return response()->json(['status'=> 'success', 'message' => 'Password updated successfully'],200);
+ 
+        }else {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Error while updating password'
+            ],422);
+        }
+    }
+    
+    public function checkUserExistence($fname, $lname)
+    {
         $authUserId = Auth::user()->id;
         $user = User::where('fname', $fname)
                     ->where('lname', $lname)
@@ -70,7 +102,7 @@ class ProfileController extends Controller
             return false;
         }
     }
-
+   
     /**
      * Delete the user's account.
      */

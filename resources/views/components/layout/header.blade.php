@@ -670,17 +670,26 @@
             <!--end::Notifications-->
             <!--begin::User-->
             <div class="topbar-item">
-                <div class="btn btn-icon btn-icon-mobile w-auto btn-clean d-flex align-items-center btn-lg px-2"
-                    id="kt_quick_user_toggle">
-                    <span class="text-muted font-weight-bold font-size-base d-none d-md-inline mr-1">Hi,</span>
-                    <span class="text-dark-50 font-weight-bolder font-size-base d-none d-md-inline mr-3">
-                        {{ Auth::user()->fname }}</span>
-                    <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown"
-                        data-close-others="true">
-                        <i class="fa fa-angle-down"></i>
+                <div class="dropdown dropdown-inline" data-toggle="tooltip" title="Member Profile" data-placement="top">
+                    <a href="#" class="d-flex align-items-center" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <div class="d-flex flex-column text-right">
+                            <span class="text-muted font-weight-bold">Hi</span>
+                            <span class="text-dark-75 font-weight-bold">{{ Auth::user()->fname }}</span>
+                        </div>
+                      
+                        <div class="symbol symbol-success ml-2">
+                           
+                            @if(Auth::user()->photo)
+                                <img alt="Pic" src="{{Auth::user()->photo}}"/>
+                            @else
+                            <span class="symbol-label">{{mb_substr(Auth::user()->fname, 0, 1)}}</span>
+                            @endif
+                         
+                        </div>
+                        <i class="fa fa-angle-down ml-3" id="profile-arrow"></i>
                     </a>
-                    
-                    <ul class="dropdown-menu dropdown-menu-default" id="user-profile">
+                   
+                    <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right" id="user-profile">
                         <li class="navi-item">
                             <a href="/{{ Auth::user()->roles->name }}/profile" class="navi-link">
                                 <span class="navi-icon"><i class="la la-user"></i></span>
@@ -697,8 +706,9 @@
                                 </x-dropdown-link>
                             </form>
                         </li>
-                    </ul>
+                    </div>
                 </div>
+               
             </div>
             <!--end::User-->
         </div>

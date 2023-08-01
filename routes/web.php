@@ -44,6 +44,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //edit student details
     Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']); 
 
+    Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']); 
+
    
 });
 
@@ -56,10 +58,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
     Route::get('/student/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
    
-   
+    
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+  
 });
+Route::get('/reset-password/{id}', [App\Http\Controllers\ProfileController::class, 'resetPassword']);
+Route::post('/profile/update-password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);
 
 
 require __DIR__.'/auth.php';

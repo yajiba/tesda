@@ -1,6 +1,6 @@
 #user-profile{
     width: 200px;
-    padding: 10px
+    padding: 15px
 }
 #user-profile li{
     padding: 10px;
@@ -9,6 +9,7 @@
 div#table-action {
     display: flex;
     justify-content: space-between;
+    align-items: center;
 }
 div#table-action a {
   margin: 5px
@@ -20,6 +21,7 @@ a {
     text-decoration: unset;
     color: #3F4254
 }
+
 
 .profile-btn {
     justify-content: flex-end;
@@ -36,4 +38,7 @@ a {
 }
 .aside-minimize .brand-logo span {
     display: none;
+}
+button.editStudentModal.table-action {
+    background: unset;
 }

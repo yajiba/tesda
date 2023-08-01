@@ -7,7 +7,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
-
+use App\Mail\Mailer;
+use Illuminate\Support\Facades\Mail;
 class AdminController extends Controller
 {
     public function view()
@@ -38,6 +39,7 @@ class AdminController extends Controller
         if($quer->count()){ $found = true; }
         return $found;
     }
+
     public function addNewStudentDetails(Request $request){
         $updated = Carbon::now();
         if( $request->isMethod('post') ){
@@ -78,13 +80,24 @@ class AdminController extends Controller
                         'birthdate'=>$data['bday'],
                         'password'=>$password,
                         'roles_id'=>"4", 
-                        'status'=>'1',
+                        'status'=>'4',
                         'created_at'=>NOW(),
                         'updated_at'=>NOW()
                     ]);
 
                     if($query){
+                       
+                       $email = $data['email'];
+                        $maildata = [
+                            'id' => DB::getPdo()->lastInsertId(),
+                            'name' => $data['lname'].", ".$data['fname']." ".$data['mname'],
+                            'password' =>$data['lname'],
+                            'subject' => 'Welcome to DOPI Student Management System',
+                            
+                        ];
+                         $this->sendEmail($email,$maildata);
                         return "true";
+                       
                     }else{
                         return "false";
                     } 
@@ -94,6 +107,13 @@ class AdminController extends Controller
                
         }
         return view('student.list'); 
+    }
+
+    public function sendEmail($email,$data){
+       if(Mail::to($email)->send(new Mailer($data))){
+            return true;
+       }
+       
     }
 
     public function editStudentDetails(Request $request){
@@ -143,6 +163,27 @@ class AdminController extends Controller
                
         }
         return view('student.list'); 
+    }
+
+    public function updateStatus(Request $request,$id,$status){
+        $s = 1;
+        if ($status == 1) {
+            $s = 0;
+        }
+    
+        $user = $request->user()->find($id);
+        if (!$user) {
+            return response()->json(['status'=> 'failed', 'message' => 'User not found '.$id], 404);
+        }
+    
+        $user->status = $s;
+        if ($user->save()) {
+            return response()->json(['status'=> 'success', 'message' => 'Status updated successfully'], 200);
+        } else {
+            return response()->json(['status'=> 'failed','message' => 'Failed to update status'], 500);
+        }
+
+       
     }
 
    
