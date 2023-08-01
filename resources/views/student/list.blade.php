@@ -106,7 +106,7 @@
                     <div class="card-body">
                         <!--begin: Datatable-->
                         <x-pages.student.datatable-filter/>
-                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="student-table">
+                        <table class="table datatable  datatable-bordered table-hover datatable-head-custom" id="student-table">
                         </table>
                          
                     </div>

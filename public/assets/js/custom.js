@@ -70,6 +70,72 @@ $(function() {
           $("#updateProfile").html("Update").fadeIn("slow");
         }
     });
+
+    
+    function updateProfilePassword() {
+        var row="";
+        var newpass = $('#password').val();
+        var confirm = $('#confirm-password').val();
+        if(newpass !== confirm){
+            ERR="<li>Password did not match!</li>";
+            row += error_alert(ERR,"warning");
+            $(".alert-area-display").html(row).fadeIn('slow');
+            $("#updateProfilePassword").html("Submit").fadeIn("slow");
+        }else {
+            $.ajax({
+                type:'POST',
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                url:  baseUrlAction()+'/profile/update-profile-password',
+                data:{
+                    password: confirm,
+                    password_confirmation: confirm
+                },
+                success:function(resp){
+                    console.log(resp);
+                    if(resp.status == "success") {
+                        $('#confirm-password').val("");
+                        $('#password').val("");
+                        row += error_alert(resp.message,"success");
+                        $("#updateProfilePassword").html("Update").fadeIn("slow");
+                        $(".alert-area-display").html(row).fadeIn('slow');
+                    }
+                    setTimeout(function(){
+                        $(".alert-area-display").fadeOut('slow'); 
+                    }, 3000)
+                }, error:function(err){
+                    console.log(err);
+                    ERR="";
+                    if(err.responseJSON.errors) {
+                        var error = err.responseJSON.errors;
+                        var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                    
+                        for(var a=0; a<error_array.length; a++ ){
+                            ERR +='<li>' + error_array[a][1] +'</li>';
+                        }
+                    }else {
+                        ERR +='<li>' + err.responseJSON.message +'</li>';
+                    }
+                    
+                    row += error_alert(ERR,"warning");
+                    $(".alert-area-display").html(row).fadeIn('slow');
+                    $("#updateProfilePassword").html("Update").fadeIn("slow");
+                },
+            });
+            }
+    }
+
+    //Update Profile Password
+
+    $("#update-password-form").submit(function (e) {
+        e.preventDefault();
+        $('#updateProfilePassword').html("Updating...");
+        if ($(this)[0].checkValidity()) {
+          updateProfilePassword();
+        } else {
+          $(this)[0].reportValidity();
+          $('#updateProfilePassword').html("Updating...");
+        }
+    });
    
 });
 async function formatAndSetDate(now) {

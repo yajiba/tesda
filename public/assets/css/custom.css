@@ -42,3 +42,19 @@ a {
 button.editStudentModal.table-action {
     background: unset;
 }
+.table-hover tbody tr:hover {
+    background-color: #e4e6ef69;
+}
+div#filter-status {
+    position: absolute;
+    margin: auto;
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: flex-end;
+    flex-direction: row;
+    top: 94px;
+    z-index: 1;
+    right: 285px;
+}

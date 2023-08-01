@@ -14,8 +14,6 @@ function baseUrlAction(){
     return location.protocol + "//" + location.host + "";
 }
 $(function() {
-    console.log('test');
-   
     function resetPasswordForm() {
         var row="";
         var newpass = $('#password').val();
@@ -33,6 +31,7 @@ $(function() {
                 data:{
                     token: $('#token').val(),
                     password: $('#password').val(),
+                    password_confirmation: confirm
                 },
                 success:function(resp){
                     console.log(resp);

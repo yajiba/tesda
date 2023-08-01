@@ -48,6 +48,8 @@
                     <div class="form-group">
                         <label class="font-size-h6 font-weight-bolder text-dark">Password</label>
                         <x-text-input class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" id="password" type="password" name="password" placeholder="Password" required autofocus/>            
+                        <span class="form-text text-muted"> Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character.</span>
+                                                   
                     </div>
                     <!--end::Form group-->
 

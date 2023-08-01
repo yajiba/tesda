@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Validator;
 class ProfileController extends Controller
 {
     /**
@@ -75,9 +76,46 @@ class ProfileController extends Controller
 
     public function updatePassword(Request $request) {
         $updated = Carbon::now();
-        $user = User::findOrFail(Crypt::decryptString($request->input('token')));
-       
-        if($user->update(['password' => Hash::make($request->input('password')),'email_verified_at'=>$updated,'status'=> 1])){
+        $token = $request->input('token');
+    
+        // Validate the request data
+        $validator = Validator::make($request->all(), [
+            'token' => 'required',
+            'password' => 'required|string|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/',
+        ]);
+    
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => $validator->errors()->first()
+            ], 422);
+        }
+    
+        $user = User::findOrFail(Crypt::decryptString($token));
+    
+        if ($user->update([
+            'password' => Hash::make($request->input('password')),
+            'email_verified_at' => $updated,
+            'status' => 1,
+        ])) {
+            return response()->json(['status'=> 'success', 'message' => 'Password updated successfully'], 200);
+        } else {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Error while updating password'
+            ], 422);
+        }
+    }
+
+    public function updateProfilePassword(Request $request) {
+        $updated = Carbon::now();
+        $validatedData = $request->validate([
+            'password' => 'required|string|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/',
+        ]);
+        $user = auth()->user();
+
+        $validatedData['password'] = Hash::make($validatedData['password']);
+        if($user->update($validatedData)){
             return response()->json(['status'=> 'success', 'message' => 'Password updated successfully'],200);
  
         }else {

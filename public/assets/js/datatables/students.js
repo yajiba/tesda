@@ -138,7 +138,7 @@ $(function() {
                 return `
                 <div id="table-action">
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/student/grades/${data.id}" class="table-action"  title="View Grades" >
+                        <a href="/admin/student/grades/${data.id}" class="table-action"  title="View Grades">
                             <i class="la la-eye"></i>
                         </a>
                     </div>
@@ -147,14 +147,14 @@ $(function() {
                             <i class="la la-edit"></i>
                         </button>
                     </div>
-                  
-                    <div data-toggle="tooltip" title="" >
+                    ${data.status == 0 || data.status ==1 ? `
+                    <div data-toggle="tooltip" title="">
                         <a href="javascript:void(0)" title="${status} Student" id="${data.id}" status="${data.status}" class="trash_action">
                             <i class="la la-trash"></i>
                         </a>
                     </div>
+                    ` : ''}
                 </div>
-                
                 `;
                 
                 
@@ -175,7 +175,7 @@ $(function() {
 
     //filter status
     $('#status_filter').on('change',function(){
-        reload_table('#student-table',baseUrlAction()+'/students/'+$(this).val());
+        reload_table('#student-table','students/'+$(this).val());
     });
     
     //show edit students modal
@@ -228,7 +228,7 @@ $(function() {
                         $('#address').val("");
                         $('#student-table').hide();
 
-                        reload_table('#student-table',baseUrlAction()+'/students');
+                        reload_table('#student-table','students');
 
                         $(".alert-area-display").fadeOut('slow');
                         $('.modal-header .close').trigger('click');
@@ -278,7 +278,7 @@ $(function() {
                 if( $.trim(resp) == "true" ){
                     row += error_alert("Student details has been updated","success");
                     setTimeout(function(){
-                        reload_table('#student-table',baseUrlAction()+'/students');
+                        reload_table('#student-table','students');
 
                         $(".alert-area-display").fadeOut('slow');
                         $('.modal-header .close').trigger('click');
@@ -330,7 +330,7 @@ $(function() {
                             }
                         }).then(function(result) {
                             if (result.dismiss === "timer") {
-                                reload_table('#student-table',baseUrlAction()+'/students');
+                                reload_table('#student-table','students');
                             }
                         })
                     }, error:function(err){
@@ -351,7 +351,7 @@ $(function() {
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: url,
+            ajax: baseUrlAction()+'/'+url,
             columnDefs:student_colDefs,
             order: [[1, 'asc']],
             columns: student_cols

@@ -61,6 +61,8 @@ Route::middleware('auth')->group(function () {
     
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::post('/profile/update-profile-password', [App\Http\Controllers\ProfileController::class, 'updateProfilePassword']);
   
 });
 Route::get('/reset-password/{id}', [App\Http\Controllers\ProfileController::class, 'resetPassword']);
