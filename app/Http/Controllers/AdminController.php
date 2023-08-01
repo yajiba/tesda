@@ -68,7 +68,7 @@ class AdminController extends Controller
             if(sizeof($errors)==0){
                 
                 $password = Hash::make($data['lname']);
-                $query = DB::table('users')->insert(
+                $query = DB::table('users')->insertGetId(
                     [
                         'fname'=>$data['fname'],
                         'lname'=>$data['lname'],
@@ -85,11 +85,11 @@ class AdminController extends Controller
                         'updated_at'=>NOW()
                     ]);
 
-                    if($query){
+                    if($query != 0 || $query != null){
                        
                        $email = $data['email'];
                         $maildata = [
-                            'id' => DB::getPdo()->lastInsertId(),
+                            'id' => $query,
                             'name' => $data['lname'].", ".$data['fname']." ".$data['mname'],
                             'password' =>$data['lname'],
                             'subject' => 'Welcome to DOPI Student Management System',
@@ -110,7 +110,7 @@ class AdminController extends Controller
     }
 
     public function sendEmail($email,$data){
-       if(Mail::to($email)->send(new Mailer($data))){
+       if(Mail::to($email)->queue(new Mailer($data))){
             return true;
        }
        

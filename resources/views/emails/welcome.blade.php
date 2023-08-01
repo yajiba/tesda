@@ -91,7 +91,7 @@
     <div class="spacing"></div>
     <div id ="rightbar">
         <h1 class="heading"></h1>
-        <p >Hi {{$name}} ,</p>
+        <p >Hi {{$name}}</p>
         <p>Welcome to Davao Oriental Polytechnic Institute Student Management System</p>
         <p>To login, set your password first by clicking this url <a target="_blank" href="{{$url}}/reset-password/{{$userid}}">Set Password</a></p>
     
