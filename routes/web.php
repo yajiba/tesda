@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
 });
 Route::get('/reset-password/{id}', [App\Http\Controllers\ProfileController::class, 'resetPassword']);
 Route::post('/profile/update-password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);
+Route::post('/profile/request-password', [App\Http\Controllers\ProfileController::class, 'requestPassword']);
 
 
 require __DIR__.'/auth.php';

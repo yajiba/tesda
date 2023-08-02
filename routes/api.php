@@ -17,14 +17,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+
+Route::controller(\App\Http\Controllers\API\AuthController::class)->group(function () {
+    Route::post('/login', 'login')->name('login');
+    Route::post('/register', 'register')->name('register');
 });
-
-Route::get('students/', [StudentController::class, 'list']);
-Route::get('students/{status}', [StudentController::class, 'list']);
-
-Route::middleware(['auth', 'role:admin'])->group(function () {
-  
-   
+Route::middleware('auth:sanctum')->group(function() {
+    Route::get('/users', [\App\Http\Controllers\API\AuthController::class,'index'])->name('index');
 });

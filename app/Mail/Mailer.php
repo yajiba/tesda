@@ -33,8 +33,8 @@ class Mailer extends Mailable implements ShouldQueue
     public function build()
     {
         $baseUrl = url('/');
-        return $this->subject('Welcome to DOPI Student Management System')
-                    ->view('emails.welcome',['name'=>$this->data['name'], 'logo' => $this->logo,'password'=>$this->data['password'],'url' => $baseUrl,'userid'=>Crypt::encryptString($this->data['id'])]);
+        return $this->subject($this->data['subject'])
+                    ->view($this->data['template'],['name'=>$this->data['name'], 'logo' => $this->logo,'password'=>$this->data['password'],'url' => $baseUrl,'userid'=>Crypt::encryptString($this->data['id'])]);
         
     }
 }

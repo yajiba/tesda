@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
+use App\Mail\Mailer;
+use Illuminate\Support\Facades\Mail;
 class ProfileController extends Controller
 {
     /**
@@ -37,6 +39,47 @@ class ProfileController extends Controller
             'user' =>$user
         ]);
         
+    }
+    public function requestPassword(Request $request) {
+        $user = User::where('email',$request->input('email'))->first();
+        if($user){
+            $newPassword = $this->generateRandomPassword();
+            $maildata = [
+                'id' => $user->id,
+                'name' => $user->lname.", ".$user->fname." ".$user->mname,
+                'password' => $newPassword,
+                'subject' => 'Password Reset Request',
+                'template' =>'emails.reset-password'
+                
+            ];
+            $hashedPassword = Hash::make($newPassword);
+            $this->sendEmail($user->email,$maildata); 
+            $user->password = $hashedPassword;
+            if( $user->save()){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Please check your email for new password.'
+                ],200);
+            }
+        }else{
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Email not found.'
+            ],422);
+        }
+    }
+    function generateRandomPassword($length = 12) {
+        $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+[{]};:,<.>?';
+        $password = '';
+    
+        $maxIndex = strlen($characters) - 1;
+    
+        for ($i = 0; $i < $length; $i++) {
+            $randomIndex = rand(0, $maxIndex);
+            $password .= $characters[$randomIndex];
+        }
+    
+        return $password;
     }
    
 
@@ -161,4 +204,9 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+    public function sendEmail($email,$data){
+        if(Mail::to($email)->queue(new Mailer($data))){
+             return true;
+        }
+     }
 }

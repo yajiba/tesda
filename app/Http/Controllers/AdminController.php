@@ -93,6 +93,7 @@ class AdminController extends Controller
                             'name' => $data['lname'].", ".$data['fname']." ".$data['mname'],
                             'password' =>$data['lname'],
                             'subject' => 'Welcome to DOPI Student Management System',
+                            'template' =>'emails.welcome'
                             
                         ];
                          $this->sendEmail($email,$maildata);
@@ -113,7 +114,6 @@ class AdminController extends Controller
        if(Mail::to($email)->queue(new Mailer($data))){
             return true;
        }
-       
     }
 
     public function editStudentDetails(Request $request){

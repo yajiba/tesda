@@ -39,9 +39,8 @@
                     @csrf
                     <!--begin::Title-->
                     <div class="pb-13 pt-lg-0 pt-5">
-                        <h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">Welcome to DOPI Student Information System</h3>
-                        <span class="text-muted font-weight-bold font-size-h4">New Here? <a href="javascript:;" id="kt_login_signup" class="text-primary font-weight-bolder">Create an Account</a></span>
-                   
+                        <h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">Welcome to DOPI <br/> Student Information System</h3>
+                       
                     </div>
                     <!--begin::Title-->
 
@@ -64,10 +63,18 @@
                     <!--end::Form group-->
 
                     <!--begin::Action-->
+                    <div class="form-group d-flex flex-wrap justify-content-between align-items-center px-8 opacity-60">
+						<div class="checkbox-inline">
+							<label class="checkbox checkbox-outline  text-primary font-size-h6 font-weight-bolder text-hover-primary pt-5 ">
+								<input type="checkbox" name="remember" id="remember_me" name="remember">
+								<span></span>
+								Remember me
+							</label>
+						</div>
+						<a href="javascript:;" id="kt_login_forgot" class="text-primary font-size-h6 font-weight-bolder text-hover-primary pt-5">Forget Password ?</a>
+					</div>
                     <div class="pb-lg-0 pb-5 text-right">
-                        <a href="javascript:;" class="text-primary font-size-h6 font-weight-bolder text-hover-primary pt-5" id="kt_login_forgot">
-                            Forgot Password ?
-                        </a>
+                       
                        
                         <button type="submit"  class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3">Log in</button>
 
@@ -80,76 +87,14 @@
 
             <!--begin::Signup-->
             <div class="login-form login-signup">
-                <!--begin::Form-->
-                <!--begin::Form-->
-                <form method="POST" action="{{ route('register') }}">
-                    @csrf
-                 <!-- Name -->
-                <div>
-                    <x-input-label for="fname" :value="__('First Name')" class="font-size-h6 font-weight-bolder text-dark pt-5"/>
-                    <x-text-input id="fname" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6" type="text" name="fname" :value="old('fname')" required autofocus autocomplete="fname" />
-                    <x-input-error :messages="$errors->get('fname')" class="mt-2" />
-                </div>
-                <div>
-                    <x-input-label for="lname" :value="__('Last Name')" class="font-size-h6 font-weight-bolder text-dark pt-5" />
-                    <x-text-input id="lname" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6" type="text" name="lname" :value="old('lname')" required autofocus autocomplete="lname" />
-                    <x-input-error :messages="$errors->get('lname')" class="mt-2" />
-                </div>
-                <div>
-                    <x-input-label for="mname" :value="__('Middle Name')" class="font-size-h6 font-weight-bolder text-dark pt-5"/>
-                    <x-text-input id="mname" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6" type="text" name="mname" :value="old('mname')"  autofocus autocomplete="mname" />
-                    <x-input-error :messages="$errors->get('mname')" class="mt-2" />
-                </div>
-
-                <!-- Email Address -->
-                <div class="mt-4">
-                    <x-input-label for="email" :value="__('Email')" class="font-size-h6 font-weight-bolder text-dark pt-5"/>
-                    <x-text-input id="email" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6" type="email" name="email" :value="old('email')" required autocomplete="username" />
-                    <x-input-error :messages="$errors->get('email')" class="mt-2" />
-                </div>
-
-                <!-- Password -->
-                <div class="mt-4">
-                    <x-input-label for="password" :value="__('Password')" class="font-size-h6 font-weight-bolder text-dark pt-5"/>
-
-                    <x-text-input id="password" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6"
-                                    type="password"
-                                    name="password"
-                                    required autocomplete="new-password" />
-
-                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
-                </div>
-
-                <!-- Confirm Password -->
-                <div class="mt-4">
-                    <x-input-label for="password_confirmation" :value="__('Confirm Password')" class="font-size-h6 font-weight-bolder text-dark pt-5"/>
-
-                    <x-text-input id="password_confirmation" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6"
-                                    type="password"
-                                    name="password_confirmation" required autocomplete="new-password" />
-
-                    <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-                </div>
-
-                <div class="flex items-center justify-end mt-5 text-right">
-                    <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                        {{ __('Already registered?') }}
-                    </a>
-                    
-                    <x-primary-button  class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3">
-                        {{ __('Register') }}
-                    </x-primary-button>
-                </div>
-            </form>
-                <!--end::Form-->
-                <!--end::Form-->
+                
             </div>
             <!--end::Signup-->
 
             <!--begin::Forgot-->
             <div class="login-form login-forgot">
                 <!--begin::Form-->
-                <form class="form" novalidate="novalidate" id="kt_login_forgot_form">
+                <form class="form" novalidate="novalidate" id="forgot_password_form">
                     <!--begin::Title-->
                     <div class="pb-13 pt-lg-0 pt-5">
                         <h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">Forgotten Password ?</h3>
@@ -159,13 +104,15 @@
 
                     <!--begin::Form group-->
                     <div class="form-group">
-                        <input class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6" type="email" placeholder="Email" name="email" autocomplete="off"/>
+                        <input class="form-control form-control-solid h-auto py-7 px-6 rounded-lg font-size-h6" type="email" placeholder="Email" id="email" name="email" autocomplete="off"/>
                     </div>
+
+                    <div class="form-group  alert-area-display"></div>
                     <!--end::Form group-->
 
                     <!--begin::Form group-->
                     <div class="form-group d-flex flex-wrap pb-lg-0">
-                        <button type="button" id="kt_login_forgot_submit" class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-4">Submit</button>
+                        <button type="submit" id="kt_login_forgot_submit" class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-4">Submit</button>
                         <button type="button" id="kt_login_forgot_cancel" class="btn btn-light-primary font-weight-bolder font-size-h6 px-8 py-4 my-3">Cancel</button>
                     </div>
                     <!--end::Form group-->
