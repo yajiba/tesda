@@ -8,11 +8,14 @@
         <!--begin::Entry-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
-            <div class=" container-fluid ">
+            <div class=" container{{($user->roles->name !=='student')? '-fluid':''}} ">
                 <!--begin::Education-->
                 <div class="d-flex flex-row">
                     <!--begin::Aside-->
-                    <x-pages.side-profile :$user />
+                    @if($user->roles->name !=='student')
+                        <x-pages.side-profile :$user />
+                    @endif
+                    
                     <!--end::Aside-->
 
                     <!--begin::Content-->
@@ -46,7 +49,7 @@
                                                         </svg>
                                                         <!--end::Svg Icon-->
                                                     </span> </span>
-                                                <span class="nav-text font-weight-bold">Update Your Information</span>
+                                                <span class="nav-text font-weight-bold">Personal</span>
                                             </a>
                                         </li>
                                         <li class="nav-item mr-3">

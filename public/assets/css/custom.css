@@ -5,6 +5,10 @@
 #user-profile li{
     padding: 10px;
 }
+#whatsonyourmindpic{
+    background-size: cover !important;
+    background-position: center !important
+}
 
 div#table-action {
     display: flex;
@@ -57,4 +61,8 @@ div#filter-status {
     top: 94px;
     z-index: 1;
     right: 285px;
+}
+#photo {
+    background-size: cover;
+    background-position: center;
 }

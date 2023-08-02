@@ -202,7 +202,10 @@
         };
     </script>
     <!--end::Global Config-->
-
+    <?php
+   
+    $page = explode('/', request()->url());
+    ?>
     <!--begin::Global Theme Bundle(used by all pages)-->
     <script src="{{ asset('/assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('/assets/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
@@ -213,13 +216,18 @@
      <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
      <!--end::Page Scripts-->
     <script src="{{ asset('/assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
-      <!--begin::Page Scripts(used by this page)-->
+
+    @if($page[4] == 'profile')
       <script src="{{ asset('/assets/js/pages/custom/education/student/profile.js')}}"></script>
-     
-   
-     <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
-     <script src="{{ asset('/assets/js/custom.js') }}"></script>
-    <!--end::Page Scripts-->
+    @endif
+
+    @if($page[4] == 'dashboard' && Auth::user()->roles->name ==='student')
+        <script src="{{asset('/assets/js/pages/widgets.js')}}"></script>
+    @endif
+
+    <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
+    <script src="{{ asset('/assets/js/custom.js') }}"></script>
+  
 </body>
 <!--end::Body-->
 
