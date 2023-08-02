@@ -320,6 +320,7 @@ $(function() {
                     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
                     url:  baseUrlAction()+'/admin/update-status/'+id+'/'+status,
                     success:function(resp){
+                       
                         Swal.fire({
                             title: "Student successfully updated!",
                             text: "Updating list...",
@@ -330,6 +331,7 @@ $(function() {
                             }
                         }).then(function(result) {
                             if (result.dismiss === "timer") {
+                                jQuery('#status_filter').val("");
                                 reload_table('#student-table','students');
                             }
                         })

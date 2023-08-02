@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="pageTitle">{{$page_title}}</x-slot>
     <!--begin::Content-->
     <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->

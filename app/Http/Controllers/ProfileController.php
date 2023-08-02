@@ -152,21 +152,30 @@ class ProfileController extends Controller
 
     public function updateProfilePassword(Request $request) {
         $updated = Carbon::now();
-        $validatedData = $request->validate([
-            'password' => 'required|string|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/',
-        ]);
         $user = auth()->user();
-
-        $validatedData['password'] = Hash::make($validatedData['password']);
-        if($user->update($validatedData)){
-            return response()->json(['status'=> 'success', 'message' => 'Password updated successfully'],200);
- 
-        }else {
+        
+        $currentPassword = $request->input('current_password');
+        if (Hash::check($currentPassword, $user->password)) {
+            $validatedData = $request->validate([
+                'password' => 'required|string|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/',
+            ]);
+            $validatedData['password'] = Hash::make($validatedData['password']);
+            if($user->update($validatedData)){
+                return response()->json(['status'=> 'success', 'message' => 'Password updated successfully'],200);
+     
+            }else {
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Error while updating password'
+                ],422);
+            }
+        } else {
             return response()->json([
                 'status' => 'failed',
-                'message' => 'Error while updating password'
+                'message' => 'Current Password is incorrent!'
             ],422);
         }
+        
     }
     
     public function checkUserExistence($fname, $lname)
@@ -174,14 +183,10 @@ class ProfileController extends Controller
         $authUserId = Auth::user()->id;
         $user = User::where('fname', $fname)
                     ->where('lname', $lname)
-                    ->whereNotIn('id', [$authUserId])
+                    ->where('id', '!=', $authUserId)
                     ->first();
 
-        if ($user) {
-            return true;
-        } else {
-            return false;
-        }
+        return $user !== null;
     }
    
     /**

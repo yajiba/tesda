@@ -31,7 +31,7 @@ $(function() {
                 console.log(resp);
                 if(resp.status == "success") {
                     row += error_alert(resp.message,"success");
-                    $("#updateProfile").html("Update").fadeIn("slow");
+                    $("#updateProfile").html("Save Changes").fadeIn("slow");
                     $(".alert-area-display").html(row).fadeIn('slow');
                 }
                 setTimeout(function(){
@@ -53,7 +53,7 @@ $(function() {
                 
                 row += error_alert(ERR,"warning");
                 $(".alert-area-display").html(row).fadeIn('slow');
-                $("#updateProfile").html("Update").fadeIn("slow");
+                $("#updateProfile").html("Save Changes").fadeIn("slow");
             },
         });
       
@@ -61,13 +61,13 @@ $(function() {
 
     $("#update-profile").submit(function (e) {
         e.preventDefault();
-        $('#updateProfile').html("Updating...");
+        $('#updateProfile').html("Saving...");
       
         if ($(this)[0].checkValidity()) {
           updateProfileForm();
         } else {
           $(this)[0].reportValidity();
-          $("#updateProfile").html("Update").fadeIn("slow");
+          $("#updateProfile").html("Save Changes").fadeIn("slow");
         }
     });
 
@@ -76,6 +76,7 @@ $(function() {
         var row="";
         var newpass = $('#password').val();
         var confirm = $('#confirm-password').val();
+        var current_password = $('#current-password').val();
         if(newpass !== confirm){
             ERR="<li>Password did not match!</li>";
             row += error_alert(ERR,"warning");
@@ -87,6 +88,7 @@ $(function() {
                 headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
                 url:  baseUrlAction()+'/profile/update-profile-password',
                 data:{
+                    current_password: current_password,
                     password: confirm,
                     password_confirmation: confirm
                 },
@@ -94,9 +96,10 @@ $(function() {
                     console.log(resp);
                     if(resp.status == "success") {
                         $('#confirm-password').val("");
+                        $('#current-password').val("");
                         $('#password').val("");
                         row += error_alert(resp.message,"success");
-                        $("#updateProfilePassword").html("Update").fadeIn("slow");
+                        $("#updateProfilePassword").html("Save Changes").fadeIn("slow");
                         $(".alert-area-display").html(row).fadeIn('slow');
                     }
                     setTimeout(function(){
@@ -118,7 +121,7 @@ $(function() {
                     
                     row += error_alert(ERR,"warning");
                     $(".alert-area-display").html(row).fadeIn('slow');
-                    $("#updateProfilePassword").html("Update").fadeIn("slow");
+                    $("#updateProfilePassword").html("Save Changes").fadeIn("slow");
                 },
             });
             }
@@ -128,12 +131,12 @@ $(function() {
 
     $("#update-password-form").submit(function (e) {
         e.preventDefault();
-        $('#updateProfilePassword').html("Updating...");
+        $('#updateProfilePassword').html("Saving...");
         if ($(this)[0].checkValidity()) {
           updateProfilePassword();
         } else {
           $(this)[0].reportValidity();
-          $('#updateProfilePassword').html("Updating...");
+          $('#updateProfilePassword').html("Save Changes");
         }
     });
    

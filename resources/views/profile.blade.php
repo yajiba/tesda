@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="pageTitle">{{$page_title}}</x-slot>
     <!--begin::Content-->
     <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->
@@ -262,8 +263,8 @@
                                                 <div class="col-lg-9 col-xl-6">
                                                     <div class="input-group input-group-lg profile-btn">
                                                         <button type="submit"
-                                                            class="btn btn-primary font-weight-bold"
-                                                            id="updateProfile">Update</button>
+                                                            class="btn btn-success font-weight-bold"
+                                                            id="updateProfile">Save Changes</button>
 
                                                     </div>
                                                 </div>
@@ -277,12 +278,25 @@
                                         <form class="form" id="update-password-form">
                                             <!--begin::Heading-->
                                             <div class="row">
-                                                <div class="col-lg-9 col-xl-6 offset-xl-3">
-                                                    <h3 class="font-size-h6 mb-5">Account:</h3>
+                                                <div class="col-lg-9 col-xl-6 offset-xl-3  mb-5">
+                                                    <h3 class="font-size-h6">Change Password:</h3>
+                                                    <span class="text-muted font-weight-bold font-size-sm mt-1">Change your account password</span>
                                                 </div>
                                             </div>
                                             <!--end::Heading-->
-
+                                            <div class="form-group row">
+                                                <label
+                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Current Password</label>
+                                                <div class="col-lg-9 col-xl-6">
+                                                    <div class="input-group input-group-lg input-group-solid">
+                                                        <div class="input-group-prepend"><span
+                                                                class="input-group-text"><i
+                                                                    class="la la-lock"></i></span></div>
+                                                        <input type="password" class="form-control form-control-lg form-control-solid" placeholder="Current Password" id="current-password"  required/>
+                                                    </div>
+                                                       
+                                                </div>
+                                            </div>
                                             <div class="form-group row">
                                                 <label
                                                     class="col-xl-3 col-lg-3 text-right col-form-label">New Password</label>
@@ -298,13 +312,13 @@
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label class="col-xl-3 col-lg-3 text-right col-form-label">Confirm New Password</label>
+                                                <label class="col-xl-3 col-lg-3 text-right col-form-label">Verify Password</label>
                                                 <div class="col-lg-9 col-xl-6">
                                                     <div class="input-group input-group-lg input-group-solid">
                                                         <div class="input-group-prepend"><span
                                                                 class="input-group-text"><i
                                                                     class="la la-lock"></i></span></div>
-                                                            <input type="password" class="form-control form-control-lg form-control-solid" placeholder="Confirm New Password" id="confirm-password" required />
+                                                            <input type="password" class="form-control form-control-lg form-control-solid" placeholder="Verify Password" id="confirm-password" required />
                                                     </div>
                                                     
                                                 </div>
@@ -321,8 +335,8 @@
                                                 <div class="col-lg-9 col-xl-6">
                                                     <div class="input-group input-group-lg profile-btn">
                                                         <button type="submit"
-                                                            class="btn btn-primary font-weight-bold"
-                                                            id="updateProfilePassword">Update</button>
+                                                            class="btn btn-success font-weight-bold"
+                                                            id="updateProfilePassword">Save Changes</button>
                                                     </div>
                                                 </div>
                                             </div>
