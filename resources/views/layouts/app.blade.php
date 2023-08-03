@@ -217,15 +217,17 @@
      <!--end::Page Scripts-->
     <script src="{{ asset('/assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 
-    @if($page[4] == 'profile')
+    @if($page[4] === 'profile')
       <script src="{{ asset('/assets/js/pages/custom/education/student/profile.js')}}"></script>
     @endif
 
-    @if($page[4] == 'dashboard' && Auth::user()->roles->name ==='student')
+    @if($page[4] === 'dashboard' && Auth::user()->roles->name ==='student')
         <script src="{{asset('/assets/js/pages/widgets.js')}}"></script>
     @endif
-
-    <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
+    
+    @if(Auth::user()->roles->name !=='student')
+        <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
+    @endif
     <script src="{{ asset('/assets/js/custom.js') }}"></script>
   
 </body>
