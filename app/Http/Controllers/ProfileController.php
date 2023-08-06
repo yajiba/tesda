@@ -40,6 +40,7 @@ class ProfileController extends Controller
         ]);
         
     }
+    
     public function requestPassword(Request $request) {
         $user = User::where('email',$request->input('email'))->first();
         if($user){
@@ -80,7 +81,6 @@ class ProfileController extends Controller
             $randomIndex = rand(0, $maxIndex);
             $password .= $characters[$randomIndex];
         }
-    
         return $password;
     }
    
