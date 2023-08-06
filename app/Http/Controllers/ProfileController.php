@@ -53,14 +53,16 @@ class ProfileController extends Controller
                 
             ];
             $hashedPassword = Hash::make($newPassword);
-            $this->sendEmail($user->email,$maildata); 
-            $user->password = $hashedPassword;
-            if( $user->save()){
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Please check your email for new password.'
-                ],200);
+            if($this->sendEmail($user->email,$maildata)){
+                $user->password = $hashedPassword;
+                if( $user->save()){
+                    return response()->json([
+                        'status' => 'success',
+                        'message' => 'Please check your email for your new password.'
+                    ],200);
+                }
             }
+           
         }else{
             return response()->json([
                 'status' => 'failed',
