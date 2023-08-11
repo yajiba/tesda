@@ -44,6 +44,21 @@
                             </div>
                         </div>
                         <div class="form-group row">
+                            <label
+                                class="col-xl-3 col-lg-3 text-right col-form-label">Civil Status</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <div class="input-group input-group-lg input-group-solid">
+                                    <select class="form-control form-control-lg form-control-solid"
+                                        id="civil_status" required>
+                                        <option value="Single" selected="selected">Single</option>
+                                        <option value="Married">Married </option>
+                                        <option value="Separated" >Separated </option>
+                                        <option value="Widowed">Widowed </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Birtdate</label>
                             <div class="col-lg-9 col-xl-6">
                                 <input class="form-control form-control-lg form-control-solid" type="text" value="2000-08-19" id="bdate" readonly />

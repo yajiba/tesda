@@ -86,7 +86,7 @@
                                             </a>
                                         </li>
                                         <li class="navi-item">
-                                            <a href="#" class="navi-link">
+                                            <a href="#" class="navi-link" id="export-pdf">
                                                 <span class="navi-icon"><i class="la la-file-pdf-o"></i></span>
                                                 <span class="navi-text">PDF</span>
                                             </a>

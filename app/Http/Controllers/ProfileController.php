@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
+use App\Rules\CheckAge;
 class ProfileController extends Controller
 {
     /**
@@ -102,8 +103,9 @@ class ProfileController extends Controller
                 'mname' => 'nullable|string|max:255',
                 'lname' => 'required|string|max:255',
                 'contact_no' => 'required|numeric|min:10',
-                'birthdate' => 'required|string',
+                'birthdate' => ['required','string',new CheckAge],
                 'gender' => 'required|in:Male,Female',
+                'civil_status' => 'required|string',
                 'address' => 'required|string',
                 'photo' => 'nullable|string',
             ]);

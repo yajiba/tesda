@@ -29,6 +29,7 @@ class User extends Authenticatable
         'contact_no',
         'photo',
         'gender',
+        'civil_status',
         'birthdate',
     ];
 

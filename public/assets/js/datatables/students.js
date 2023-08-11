@@ -26,10 +26,11 @@ $(function() {
         { width: '90px', targets: [4] },
         { width: '50px', targets: [5] },
         { width: '50px', targets: [6] },
-        { width: '120px', targets: [7] },
-        { width: '300px', targets: [8] },
-        { width: '100px', targets: [9] },
-        { width: '50px', targets: [10] },
+        { width: '50px', targets: [7] },
+        { width: '120px', targets: [8] },
+        { width: '300px', targets: [9] },
+        { width: '100px', targets: [10] },
+        { width: '50px', targets: [11] },
        
     ];
 
@@ -96,6 +97,7 @@ $(function() {
             } 
         },
         { data: 'gender', name: 'gender', title: 'GENDER' },
+        { data: 'civil_status', name: 'civil_status', title: 'CIVIL STATUS' },
         {
             data: 'birthdate',
             name: 'birthdate',
@@ -142,7 +144,7 @@ $(function() {
                             <i class="la la-eye"></i>
                         </a>
                     </div>
-                    <div class="editStudentModal" aria-label="${data.id}||${data.fname}||${data.mname}||${data.lname}||${data.gender}||${data.birthdate}||${data.address}||${data.contact_no}||${data.email}" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
+                    <div class="editStudentModal" aria-label="${data.id}||${data.fname}||${data.mname}||${data.lname}||${data.gender}||${data.civil_status}||${data.birthdate}||${data.address}||${data.contact_no}||${data.email}" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
                         <button style="border:none" class="editStudentModal table-action" title="Edit Student" aria-haspopup="true" aria-expanded="false" >
                             <i class="la la-edit"></i>
                         </button>
@@ -181,19 +183,22 @@ $(function() {
     //show edit students modal
     $('#student-table').on('click', '.editStudentModal', function() {
         var details = $(this).attr('aria-label');
+        setTimeout(function(){
         if(details!=undefined){
             var currenDetails = details.split("||");
             $('#eid').val(currenDetails[0]);
             $('#efname').val(currenDetails[1]);
-            $('#emname').val(currenDetails[2]);
+            $('#emname').val((currenDetails[2] !='null')?currenDetails[2]:'');
             $('#elname').val(currenDetails[3]);
             $('#egender').val(currenDetails[4]).attr("selected", "selected");
-            $('#ebdate').val(currenDetails[5]);
-            $('#eaddress').html(currenDetails[6]);
-            $('#emobile').val(currenDetails[7]);
-            $('#eemail').val(currenDetails[8]);
+            $('#ecivil_status').val(currenDetails[5]).attr("selected", "selected");
+            $('#ebdate').val(currenDetails[6]);
+            $('#eaddress').html(currenDetails[7]);
+            $('#emobile').val(currenDetails[8]);
+            $('#eemail').val(currenDetails[9]);
             $('#editStudentModalForm').modal('show');
         }
+    }, 200)
         
     })
 
@@ -212,6 +217,7 @@ $(function() {
                 email: $('#email').val(),
                 mobile: $('#mobile').val(),
                 gender: $('#gender').val(),
+                civil_status: $('#civil_status').val(),
                 bday: $('#bdate').val(),
                 address: $('#address').val()
             },
@@ -269,6 +275,7 @@ $(function() {
                 lname: $('#elname').val(),
                 mobile: $('#emobile').val(),
                 gender: $('#egender').val(),
+                civil_status: $('#ecivil_status').val(),
                 bday: $('#ebdate').val(),
                 address: $('#eaddress').val()
             },

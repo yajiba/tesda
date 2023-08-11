@@ -2,7 +2,13 @@ $(function() {
     $('[data-toggle="tooltip"]').tooltip();
     getCurrentTime();
     setInterval(getCurrentTime, 1000);
-    
+    $('#export-pdf').click(function(){
+        console.log("Generating PDF.....")
+        const element = document.getElementById('student-table');
+        // Choose the element and save the PDF for your user.
+        html2pdf().from(element).save();
+    });
+
     function updateProfileForm() {
         var row="";
         var $element = $('#photo');
@@ -24,6 +30,7 @@ $(function() {
                 lname: $('#lname').val(),
                 contact_no: $('#mobile').val(),
                 gender: $('#gender').val(),
+                civil_status: $('#civil_status').val(),
                 birthdate: $('#bdate').val(),
                 address: $('#address').val()
             },

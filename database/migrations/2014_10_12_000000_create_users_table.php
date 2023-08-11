@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('address')->nullable();
             $table->string('contact_no')->nullable();
             $table->string('gender')->nullable();
+            $table->string('civil_status');
             $table->mediumBlob('photo')->nullable();
             $table->date('birthdate')->nullable();
             $table->string('password');

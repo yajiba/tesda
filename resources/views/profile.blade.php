@@ -178,6 +178,31 @@
                                                     </div>
                                                 </div>
                                             </div>
+
+                                            <div class="form-group row">
+                                                <label
+                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Civil Status</label>
+                                                <div class="col-lg-9 col-xl-6">
+                                                    <div class="input-group input-group-lg input-group-solid">
+                                                        <select class="form-control form-control-lg form-control-solid"
+                                                            id="civil_status" required>
+                                                            <option value="Single"
+                                                                {{ $user->civil_status == 'Single' ? 'selected' : '' }}>Single
+                                                            </option>
+                                                            <option value="Married"
+                                                                {{ $user->civil_status == 'Married' ? 'selected' : '' }}>Married
+                                                            </option>
+                                                            <option value="Separated"
+                                                                {{ $user->civil_status == 'Separated' ? 'selected' : '' }}>Separated
+                                                            </option>
+                                                            <option value="Widowed"
+                                                                {{ $user->civil_status == 'Widowed' ? 'selected' : '' }}>Widowed
+                                                            </option>
+                                                        </select>
+
+                                                    </div>
+                                                </div>
+                                            </div>
                                             <div class="form-group row">
                                                 <label
                                                     class="col-xl-3 col-lg-3 text-right col-form-label">Birthdate</label>

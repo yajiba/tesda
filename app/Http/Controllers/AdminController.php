@@ -77,6 +77,7 @@ class AdminController extends Controller
                         'address'=>$data['address'],
                         'contact_no'=>$data['mobile'],
                         'gender'=>$data['gender'],
+                        'civil_status'=>$data['civil_status'],
                         'birthdate'=>$data['bday'],
                         'password'=>$password,
                         'roles_id'=>"4", 
@@ -148,6 +149,7 @@ class AdminController extends Controller
                         'address'=>$data['address'],
                         'contact_no'=>$data['mobile'],
                         'gender'=>$data['gender'],
+                        'civil_status'=>$data['civil_status'],
                         'birthdate'=>$data['bday'],
                         'updated_at'=>NOW()
                     ]);
