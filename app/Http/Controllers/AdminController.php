@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Mail\Mailer;
+use App\Models\Classification;
+use App\Models\Document;
 use Illuminate\Support\Facades\Mail;
 class AdminController extends Controller
 {
@@ -16,8 +18,12 @@ class AdminController extends Controller
         $users = User::whereHas('roles', function ($query) {
             $query->where('id', 4); 
         })->get();
+        $classifications = Classification::all();
+        $documents = Document::all();
         return view('student.list', [
             'students' => $users,
+            'classifications' => $classifications,
+            'documents' => $documents,
             'page_title' => 'Students'
         ]);
         

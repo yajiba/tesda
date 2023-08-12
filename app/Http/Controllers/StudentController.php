@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Classification;
 
 use Yajra\DataTables\DataTables;
 use Auth;
@@ -18,15 +19,18 @@ class StudentController extends Controller
     public function datatable_list($status = null)
     {   
         if($status == null) {
-            $users = User::whereHas('roles', function ($query) {
-                $query->where('id', 4); 
-            })->get();
-        }else{
-            $users = User::whereHas('roles', function ($query) {
-                $query->where('id', 4); 
-            })
-            ->where('status', $status) 
-            ->get();
+            $users = User::with('profile')  // Eager load user_profile data
+                ->whereHas('roles', function ($query) {
+                    $query->where('id', 4); 
+                })
+                ->get();
+        } else {
+            $users = User::with('profile')  // Eager load user_profile data
+                ->whereHas('roles', function ($query) {
+                    $query->where('id', 4); 
+                })
+                ->where('status', $status) 
+                ->get();
         }
     
         return DataTables::of($users)->make(true);
@@ -46,7 +50,7 @@ class StudentController extends Controller
             ->where('status', $status) 
             ->get();
         }
-       
+      
         if($users->count() > 0) {
             return response()->json([
                 'status' => 'success',

@@ -1,4 +1,76 @@
 $(function() {
+    $('.region').ph_locations({'location_type': 'regions'});
+    $('.province').ph_locations({'location_type': 'provinces'});
+    $('.city').ph_locations({'location_type': 'cities'});
+    $('.barangay').ph_locations({'location_type': 'barangays'});
+
+    $('#birth_region').ph_locations('fetch_list');
+    $('#region').ph_locations('fetch_list');
+    
+    $('#birth_region').on('change', function(){ 
+        var region_code = $(this).val();
+        $('#birth_province').removeAttr('disabled');
+        $('#birth_province').ph_locations('fetch_list', [{"region_code": region_code}]);
+    });
+
+    $('#birth_province').on('change', function(){ 
+        var province_code = $(this).val();
+        $('#birth_city').removeAttr('disabled');
+        $('#birth_city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
+    });
+    
+
+    $('#region').on('change', function(){ 
+        var region_code = $(this).val();
+        $('#province').removeAttr('disabled');
+        $('#province').ph_locations('fetch_list', [{"region_code": region_code}]);
+    });
+
+    $('#province').on('change', function(){ 
+        var province_code = $(this).val();
+        $('#city').removeAttr('disabled');
+        $('#city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
+    });
+    $('#city').on('change', function(){ 
+        var city_code = $(this).val();
+        $('#barangay').removeAttr('disabled');
+        $('#barangay').ph_locations( 'fetch_list', [{"city_code": city_code}]);
+    });
+        
+    $('.classification #classification-24').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.class_specify').fadeIn();
+        } else {
+            $('.class_specify').fadeOut();
+        }
+       
+    });
+
+    $('.subdocuments #subdocuments-17').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.doc_other').fadeIn();
+        } else {
+            $('.doc_other').fadeOut();
+        }
+    });
+    $('.subdocuments #subdocuments-11').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.doc_tor').fadeIn();
+        } else {
+            $('.doc_tor').fadeOut();
+        }
+    });
+    $('.subdocuments #subdocuments-16').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.doc_note').fadeIn();
+        } else {
+            $('.doc_note').fadeOut();
+        }
+    });
     $('[data-toggle="tooltip"]').tooltip();
     getCurrentTime();
     setInterval(getCurrentTime, 1000);

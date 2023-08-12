@@ -23,12 +23,12 @@ $(function() {
         { width: '80px', targets: [1] },
         { width: '80px', targets: [2] },
         { width: '100px', targets: [3] },
-        { width: '90px', targets: [4] },
+        { width: '30px', targets: [4] },
         { width: '50px', targets: [5] },
         { width: '50px', targets: [6] },
         { width: '50px', targets: [7] },
         { width: '120px', targets: [8] },
-        { width: '300px', targets: [9] },
+        { width: '120px', targets: [9] },
         { width: '100px', targets: [10] },
         { width: '50px', targets: [11] },
        
@@ -73,7 +73,7 @@ $(function() {
                     }
                     var avatar_image ='<img class="h-75 align-self-end list-photo" src="/assets/media/svg/avatars/' + user_img + '" alt="photo"/>';
                           
-                    if(data.photo !== null){
+                    if(data.profile.photo !== null){
                         avatar_image = '<img class="h-75 align-self-end list-photo" src="'+data.photo+'" alt="photo"/>';
                     }
 
@@ -89,18 +89,19 @@ $(function() {
         
         { data: 'fname', name: 'fname', title: 'FIRST NAME'},
         { data: 'lname', name: 'lname', title: 'LAST NAME' },
-        { data: 'mname', name: 'mname', title: 'MIDDLE NAME' },
+        { data: 'mname', name: 'mname', title: 'MIDDLE NAME',},
+        { data: 'ext', name: 'ext', title: 'Ext',},
         { data: 'email', name: 'email', title: 'EMAIL' },
-        { data: 'contact_no', name: 'contact_no', title: 'MOBILE',
+        { data: 'profile.mobile', name: 'profile.mobile', title: 'MOBILE',
             render: function(data, type, row) {
                 return "+63"+data;
             } 
         },
-        { data: 'gender', name: 'gender', title: 'GENDER' },
-        { data: 'civil_status', name: 'civil_status', title: 'CIVIL STATUS' },
+        { data: 'profile.gender', name: 'profile.gender', title: 'GENDER' },
+        { data: 'profile.civil_status', name: 'profile.civil_status', title: 'CIVIL STATUS' },
         {
-            data: 'birthdate',
-            name: 'birthdate',
+            data: 'profile.birthdate',
+            name: 'profile.birthdate',
             title: 'BIRTHDATE',
             render: function(data, type, row) {
                 // Format the date using 'F j, Y' format
@@ -109,7 +110,7 @@ $(function() {
                 }
                 return data;
             }
-        }, { data: 'address', name: 'address', title: 'ADDRESS' },
+        },
         {
             data: 'status',
             name: 'status',

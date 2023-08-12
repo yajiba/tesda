@@ -624,9 +624,7 @@
                     <div class="flex-row-fluid ml-lg-8">
                         <div class="row">
                             <div class="col-xxl-6">
-                                <!--begin::Forms Widget 2-->
-                                <x-pages.student.whats-on-your-mind/>
-                                <!--end::Forms Widget 2-->
+                               
 
                                 <!--begin::Forms Widget 3-->
                                 <div class="card card-custom gutter-b">

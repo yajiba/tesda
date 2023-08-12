@@ -68,7 +68,7 @@ class ProfileController extends Controller
         }else{
             return response()->json([
                 'status' => 'failed',
-                'message' => 'Email not found.'
+                'message' => 'Email is not registered.'
             ],422);
         }
     }

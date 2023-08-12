@@ -21,16 +21,13 @@ class User extends Authenticatable
         'fname',
         'lname',
         'mname',
+        'ext',
+        'uli',
         'status',
         'roles_id',
         'email',
         'password',
-        'address',
-        'contact_no',
-        'photo',
-        'gender',
-        'civil_status',
-        'birthdate',
+        
     ];
 
     /**
@@ -65,5 +62,9 @@ class User extends Authenticatable
     public function hasRole($role)
     {
         return $this->roles()->where('name', $role)->exists();
+    }
+    public function profile()
+    {
+        return $this->hasOne(Profile::class);
     }
 }

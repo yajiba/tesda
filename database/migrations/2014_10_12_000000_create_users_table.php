@@ -14,20 +14,16 @@ return new class extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->bigIncrements('id');
+            $table->id();
+            $table->string('uli');
             $table->string('fname');
             $table->string('lname');
             $table->string('mname')->nullable();
+            $table->string('ext')->nullable();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('address')->nullable();
-            $table->string('contact_no')->nullable();
-            $table->string('gender')->nullable();
-            $table->string('civil_status');
-            $table->mediumBlob('photo')->nullable();
-            $table->date('birthdate')->nullable();
             $table->string('password');
-            $table->unsignedBigInteger('roles_id')->nullable();
+            $table->unsignedBigInteger('roles_id')->default(4);
             $table->tinyInteger('status')->default(1);
             $table->rememberToken();
             $table->timestamps();

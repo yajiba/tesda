@@ -36,9 +36,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('a/dmin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');
     
     //Datatables
-    Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
-    Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
-
+     Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
+     Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
+  
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
     //edit student details
