@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->string('mobile');
-            $table->string('tel');
+            $table->string('tel')->nullable();
             $table->string('gender');
             $table->string('civil_status');
             $table->string('nationality');
@@ -25,17 +25,23 @@ return new class extends Migration
             $table->string('birth_region');
             $table->string('birth_province');
             $table->string('birth_city');
+            $table->string('birth_postal');
             $table->string('street');
-            $table->string('barangay');
-            $table->string('district');
             $table->string('region');
             $table->string('province');
             $table->string('city');
+            $table->string('barangay');
+            $table->string('postal');
             $table->string('guardian_name');
             $table->string('guardian_address');
             $table->string('educational_att');
             $table->text('classifications')->nullable();
+            $table->text('other_class_desc')->nullable();
             $table->text('submitted_documents')->nullable();
+            $table->text('other_doc_desc')->nullable();
+            $table->text('doc_tor_desc')->nullable();
+            $table->text('doc_note_desc')->nullable();
+            $table->text('remarks')->nullable();
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
          

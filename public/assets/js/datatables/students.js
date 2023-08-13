@@ -13,8 +13,103 @@ function error_alert(message, type){
     row += '</div>';
     return row;
 }
+
+function reset_address(){
+    $('#birth_region').ph_locations('fetch_list');
+    $('#region').ph_locations('fetch_list');
+    
+    $('#birth_province').ph_locations('fetch_list', [{"region_code": 15}]);
+    $('#province').ph_locations('fetch_list', [{"region_code": 15}]);
+
+    $('#birth_city').ph_locations('fetch_list', [{"province_code": 1507}]);
+    $('#city').ph_locations('fetch_list', [{"province_code": 1507}]);
+
+    $('#barangay').ph_locations('fetch_list', [{"city_code": 150708}]);
+}
 $(function() {
-   
+    
+
+    $('.region').ph_locations({'location_type': 'regions'});
+    $('.province').ph_locations({'location_type': 'provinces'});
+    $('.city').ph_locations({'location_type': 'cities'});
+    $('.barangay').ph_locations({'location_type': 'barangays'});
+
+    $('#ebirth_region').ph_locations('fetch_list');
+    $('#eregion').ph_locations('fetch_list');
+    
+    $('#ebirth_region').on('change', function(){ 
+        var region_code = $(this).val();
+        $('#ebirth_province').removeAttr('disabled');
+        $('#ebirth_province').ph_locations('fetch_list', [{"region_code": region_code}]);
+    });
+
+    $('#ebirth_province').on('change', function(){ 
+        var province_code = $(this).val();
+        $('#ebirth_city').removeAttr('disabled');
+        $('#ebirth_city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
+    });
+    
+
+    $('#eregion').on('change', function(){ 
+        var region_code = $(this).val();
+        $('#eprovince').removeAttr('disabled');
+        $('#eprovince').ph_locations('fetch_list', [{"region_code": region_code}]);
+    });
+
+    $('#eprovince').on('change', function(){ 
+        var province_code = $(this).val();
+        $('#ecity').removeAttr('disabled');
+        $('#ecity').ph_locations( 'fetch_list', [{"province_code": province_code}]);
+    });
+    $('#ecity').on('change', function(){ 
+        var city_code = $(this).val();
+        $('#ebarangay').removeAttr('disabled');
+        $('#ebarangay').ph_locations( 'fetch_list', [{"city_code": city_code}]);
+    });
+        
+    $('.eclassification #eclassification-24').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.class_specify').fadeIn();
+        } else {
+            $('.class_specify').fadeOut();
+        }
+       
+    });
+
+    $('.esubdocuments #esubdocuments-17').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.doc_other').fadeIn();
+        } else {
+            $('.doc_other').fadeOut();
+        }
+    });
+    $('.esubdocuments #esubdocuments-11').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.doc_tor').fadeIn();
+        } else {
+            $('.doc_tor').fadeOut();
+        }
+    });
+    $('.esubdocuments #esubdocuments-16').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.doc_note').fadeIn();
+        } else {
+            $('.doc_note').fadeOut();
+        }
+    });
+    $('[data-toggle="tooltip"]').tooltip();
+    getCurrentTime();
+    setInterval(getCurrentTime, 1000);
+    $('#export-pdf').click(function(){
+        console.log("Generating PDF.....")
+        const element = document.getElementById('student-table');
+        // Choose the element and save the PDF for your user.
+        html2pdf().from(element).save();
+    });
     
     $('[data-toggle="tooltip"]').tooltip();
     
@@ -145,8 +240,42 @@ $(function() {
                             <i class="la la-eye"></i>
                         </a>
                     </div>
-                    <div class="editStudentModal" aria-label="${data.id}||${data.fname}||${data.mname}||${data.lname}||${data.gender}||${data.civil_status}||${data.birthdate}||${data.address}||${data.contact_no}||${data.email}" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
-                        <button style="border:none" class="editStudentModal table-action" title="Edit Student" aria-haspopup="true" aria-expanded="false" >
+                    <div class="" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
+                        <button style="border:none"
+                        data-id="${data.id}"
+                        data-uli="${data.uli}"
+                        data-fname="${data.fname}"
+                        data-mname="${data.mname}"
+                        data-lname="${data.lname}"
+                        data-ext="${data.ext}"
+                        data-gender="${data.profile.gender}"
+                        data-civil_status="${data.profile.civil_status}"
+                        data-birthdate="${data.profile.birthdate}"
+                        data-nationality="${data.profile.nationality}"
+                        data-birth_region="${data.profile.birth_region}"
+                        data-birth_province="${data.profile.birth_province}"
+                        data-birth_city="${data.profile.birth_city}"
+                        data-birth_postal="${data.profile.birth_postal}"
+                        data-mobile="${data.profile.mobile}"
+                        data-tel="${data.profile.tel}"
+                        data-email="${data.email}"
+                        data-street="${data.profile.street}"
+                        data-region="${data.profile.region}"
+                        data-province="${data.profile.province}"
+                        data-city="${data.profile.city}"
+                        data-barangay="${data.profile.barangay}"
+                        data-postal="${data.profile.postal}"
+                        data-guardian_name="${data.profile.guardian_name}"
+                        data-guardian_address="${data.profile.guardian_address}"
+                        data-educational_att="${data.profile.educational_att}"
+                        data-classifications="${data.profile.classifications}"
+                        data-submitted_documents="${data.profile.submitted_documents}"
+                        data-other_class_desc="${data.profile.other_class_desc}"
+                        data-other_doc_desc="${data.profile.other_doc_desc}"
+                        data-doc_tor_desc="${data.profile.doc_tor_desc}"
+                        data-doc_note_desc="${data.profile.doc_note_desc}"
+                        data-remarks="${data.profile.remarks}"
+                        class="editStudentModal table-action" title="Edit Student" aria-haspopup="true" aria-expanded="false" >
                             <i class="la la-edit"></i>
                         </button>
                     </div>
@@ -183,135 +312,350 @@ $(function() {
     
     //show edit students modal
     $('#student-table').on('click', '.editStudentModal', function() {
-        var details = $(this).attr('aria-label');
+        let mname = ($(this)[0].getAttribute('data-mname') !='null')?$(this)[0].getAttribute('data-mname'):'';
+        $('#editStudentModalFormLabel').html('Update Information | '+$(this)[0].getAttribute('data-lname')+", "+$(this)[0].getAttribute('data-fname')+" "+mname);
+        $('#ebirth_province').removeAttr('disabled');
+        $('#ebirth_province').ph_locations( 'fetch_list', [{"region_code": $(this)[0].getAttribute('data-birth_region')}]);
+        
+        $('#ebirth_city').removeAttr('disabled');
+        $('#ebirth_city').ph_locations( 'fetch_list', [{"province_code": $(this)[0].getAttribute('data-birth_province')}]);
+        
+        $('#eprovince').removeAttr('disabled');
+        $('#eprovince').ph_locations( 'fetch_list', [{"region_code": $(this)[0].getAttribute('data-region')}]);
+
+        $('#ecity').removeAttr('disabled');
+        $('#ecity').ph_locations( 'fetch_list', [{"province_code": $(this)[0].getAttribute('data-province')}]);
+        
+        $('#ebarangay').removeAttr('disabled');
+        $('#ebarangay').ph_locations( 'fetch_list', [{"city_code": $(this)[0].getAttribute('data-city')}]);
+
+        $('#eid').val($(this)[0].getAttribute('data-id'));
+        $('#euli').val($(this)[0].getAttribute('data-uli'));
+        $('#efname').val($(this)[0].getAttribute('data-fname'));
+        $('#emname').val(($(this)[0].getAttribute('data-mname') !='null')?$(this)[0].getAttribute('data-mname'):'');
+        $('#elname').val($(this)[0].getAttribute('data-lname'));
+        $('#eext').val(($(this)[0].getAttribute('data-ext') !='null')?$(this)[0].getAttribute('data-ext'):'');
+        $('#egender').val($(this)[0].getAttribute('data-gender')).attr("selected", "selected");
+        $('#ecivil_status').val($(this)[0].getAttribute('data-civil_status')).attr("selected", "selected");
+        $('#ebdate').val($(this)[0].getAttribute('data-birthdate'));
+        $('#enationality').val($(this)[0].getAttribute('data-nationality'));
+        
+        $('#ebirth_region').val($(this)[0].getAttribute('data-birth_region')).attr("selected", "selected");
+        $('#ebirth_province').val($(this)[0].getAttribute('data-birth_province')).attr("selected", "selected");
+        $('#ebirth_city').val($(this)[0].getAttribute('data-birth_city')).attr("selected", "selected");
+        $('#ebirth_postal').val($(this)[0].getAttribute('data-birth_postal'));
+       
+        $('#emobile').val($(this)[0].getAttribute('data-mobile'));
+        $('#etel').val(($(this)[0].getAttribute('data-tel') !='null')?$(this)[0].getAttribute('data-tel'):'');
+        $('#eemail').val($(this)[0].getAttribute('data-email'));
+
+        $('#estreet').val($(this)[0].getAttribute('data-street'));
+        $('#eregion').val($(this)[0].getAttribute('data-region')).attr("selected", "selected");
+        $('#eprovince').val($(this)[0].getAttribute('data-province')).attr("selected", "selected");
+        $('#ecity').val($(this)[0].getAttribute('data-city')).attr("selected", "selected");
+        $('#epostal').val($(this)[0].getAttribute('data-postal')).attr("selected", "selected");
+       
+        $('#eguardian_name').val($(this)[0].getAttribute('data-guardian_name'));
+        $('#eguardian_address').val($(this)[0].getAttribute('data-guardian_address'));
+        $('#eeducational_att').val($(this)[0].getAttribute('data-educational_att'));
+        let classification = JSON.parse($(this)[0].getAttribute('data-classifications'));
+        let eother_class = ($(this)[0].getAttribute('data-other_class_desc') !='null')?$(this)[0].getAttribute('data-other_class_desc'):'';
+        let edoc_class =($(this)[0].getAttribute('data-other_doc_desc') !='null')?$(this)[0].getAttribute('data-other_doc_desc'):'';
+        let etor_school = ($(this)[0].getAttribute('data-doc_tor_desc') !='null')?$(this)[0].getAttribute('data-doc_tor_desc'):'';
+        let eprom_note =($(this)[0].getAttribute('data-doc_note_desc') !='null')?$(this)[0].getAttribute('data-doc_note_desc'):'';
+        let eremarks = ($(this)[0].getAttribute('data-remarks') !='null')?$(this)[0].getAttribute('data-remarks'):'';
+        classification.forEach(function(cls) {
+            $('#eclassification-'+cls).prop("checked", true);
+            if(cls == 24) {
+                $('.eclass_specify').show(); 
+                $('#eother_class').val(eother_class);
+            }
+          });
+        let documents = JSON.parse($(this)[0].getAttribute('data-submitted_documents'));
+        documents.forEach(function(dcs) {
+            $('#esubdocuments-'+dcs).prop("checked", true);
+            if(dcs == 17) {
+                $('.edoc_other ').show(); 
+                $('#edoc_class').val(edoc_class);
+            }
+            if(dcs == 11) {
+                $('.edoc_tor  ').show(); 
+                $('#etor_school').val(etor_school);
+            }
+            if(dcs == 16) {
+                $('.edoc_note    ').show(); 
+                $('#eprom_note').val(eprom_note);
+            }
+         });
+         $('#eremarks').val(eremarks);
         setTimeout(function(){
-        if(details!=undefined){
-            var currenDetails = details.split("||");
-            $('#eid').val(currenDetails[0]);
-            $('#efname').val(currenDetails[1]);
-            $('#emname').val((currenDetails[2] !='null')?currenDetails[2]:'');
-            $('#elname').val(currenDetails[3]);
-            $('#egender').val(currenDetails[4]).attr("selected", "selected");
-            $('#ecivil_status').val(currenDetails[5]).attr("selected", "selected");
-            $('#ebdate').val(currenDetails[6]);
-            $('#eaddress').html(currenDetails[7]);
-            $('#emobile').val(currenDetails[8]);
-            $('#eemail').val(currenDetails[9]);
             $('#editStudentModalForm').modal('show');
-        }
-    }, 200)
+        }, 200)
         
     })
 
    
     //Add New Student 
-    $("#addNewStudent").click(function(){
-        $("#addNewStudent").html("Processing...");
+    $("#addStudentForm").submit(function (e) {
+        e.preventDefault();
+        toastr.clear();
+        $('#addNewStudent').html("Processing...");
+        var form = $(this)[0];
+        var classification = form.querySelectorAll('input[name="classification[]"]');
+        var documents = form.querySelectorAll('input[name="subdocuments[]"]');
+        var checkedCountClass = Array.from(classification).filter(checkbox => checkbox.checked).length;
+        var checkedCountDoc = Array.from(documents).filter(checkbox => checkbox.checked).length;
+
+        if (form.checkValidity() && checkedCountClass > 0 && checkedCountDoc > 0) {
+            addNewStudent();
+        } else {
+            form.reportValidity();
+            if (checkedCountClass === 0) {
+                toastr.error("Please select at least one classification.", "Error");
+            }else if (checkedCountDoc === 0) {
+                toastr.error("Please select at least one sumitted document.", "Error");
+            }
+            $(this).find('input:invalid').addClass('invalid-input');
+            $("#addNewStudent").html("Submit").fadeIn("slow");
+            setTimeout(function () {
+              $("#addStudentForm input").removeClass('invalid-input');
+           
+            }, 2000);
+        
+        }
+    });
+
+    function addNewStudent(){
+        var classCheck = $('input[type="checkbox"][name="classification[]"]:checked');
+        var documentCheck = $('input[type="checkbox"][name="subdocuments[]"]:checked');
+        var selectedClassification = []; 
+        classCheck.each(function () {
+            selectedClassification.push($(this).val());
+        });
+
+        var selectedDocs = []; 
+        documentCheck.each(function () {
+            selectedDocs.push($(this).val());
+        });
+       
+        var row="";
         $.ajax({
             type:'post',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             url:  baseUrlAction()+'/admin/add-new-student-details',
             data:{
+                uli: $('#uli').val(),
                 fname: $('#fname').val(),
                 mname: $('#mname').val(),
                 lname: $('#lname').val(),
-                email: $('#email').val(),
-                mobile: $('#mobile').val(),
+                ext: $('#ext').val(),
                 gender: $('#gender').val(),
                 civil_status: $('#civil_status').val(),
-                bday: $('#bdate').val(),
-                address: $('#address').val()
+                birthdate: $('#bdate').val(),
+                nationality: $('#nationality').val(),
+                birth_region: $('#birth_region').val(),
+                birth_province: $('#birth_province').val(),
+                birth_city: $('#birth_city').val(),
+                birth_postal: $('#birth_postal').val(),
+                mobile: $('#mobile').val(),
+                tel: $('#tel').val(),
+                email: $('#email').val(),
+                street: $('#street').val(),
+                region: $('#region').val(),
+                province: $('#province').val(),
+                city: $('#city').val(),
+                barangay: $('#barangay').val(),
+                postal: $('#postal').val(),
+                guardian_name: $('#guardian_name').val(),
+                guardian_address: $('#guardian_address').val(),
+                educational_att: $('#educational_att').val(),
+                classifications: JSON.stringify(selectedClassification),
+                submitted_documents: JSON.stringify(selectedDocs),
+                remarks:  $('#remarks').val(),
+                other_class_desc:  $('#other_class').val(),
+                other_doc_desc:  $('#doc_class').val(),
+                doc_tor_desc:  $('#tor_school').val(),
+                doc_note_desc:  $('#prom_note').val(),
+                roles_id: 4,
+                status: 4,
             },
-            success:function(resp){
-                var row="";
-                if( $.trim(resp) == "true" ){
-                    row += error_alert("New user details has been added","success");
+            success:function(res){
+                $("#addNewStudent").html("Submit").fadeIn("slow");
+                if( res.status == "success" ){
+                    $("#addStudentForm input[type='text']").val("");
+                    $("#addStudentForm input[type='email']").val(""); 
+                    $("#addStudentForm input[type='tel']").val("");
+                    $("#addStudentForm input[type='text']").val("");
+                    $("#addStudentForm input[type='number']").val("");
+                    $('.class_specify').fadeOut();
+                    $('.doc_other').fadeOut();
+                    $('.doc_tor').fadeOut();
+                    $('.doc_note').fadeOut();
+                    $("#addStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
+                    reset_address();
+                    $('#student-table').hide();
+                     toastr.success(res.message);
                     setTimeout(function(){
-                        $('#fname').val("");
-                        $('#mname').val("");
-                        $('#lname').val("");
-                        $('#email').val("");
-                        $('#mobile').val("");
-                        $('#address').val("");
-                        $('#student-table').hide();
-
                         reload_table('#student-table','students');
-
-                        $(".alert-area-display").fadeOut('slow');
                         $('.modal-header .close').trigger('click');
                     }, 3000)
-                }else if( $.trim(resp) =="false" ){
-                    console.log("Not Added");
-                }else{
-                    count=0;
-                        ERR="";
-                        for(var a=0; a<resp.length; a++ ){
-                            ERR +='<li>' + resp[a] +'</li>';
-                        }
-                        row += error_alert(ERR,"warning");
-                } 
-                setTimeout(function(){
-                    $(".alert-area-display").html(row).fadeIn('slow');
-                    $("#addNewStudent").html("Submit").fadeIn("slow");
-                }, 500);
+                }
+                
             }, error:function(err){
-                alert(err.responseJSON.message);
                 console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+                $("#addNewStudent").html("Submit").fadeIn("slow");
             }
         }); 
+    }
+   
+
+    $("#addNewStudent").click(function(){
+        $("#addStudentForm").submit();
     });
 
-   
-    //Edit Student (Save Changes)
-    $("#editStudent").click(function(){
-        $("#editStudent").html("Processing...");
+    $("#editStudentForm").submit(function (e) {
+        e.preventDefault();
+        toastr.clear();
+        $('#editStudent').html("Processing...");
+        var form = $(this)[0];
+        var classification = form.querySelectorAll('input[name="eclassification[]"]');
+        var documents = form.querySelectorAll('input[name="esubdocuments[]"]');
+        var checkedCountClass = Array.from(classification).filter(checkbox => checkbox.checked).length;
+        var checkedCountDoc = Array.from(documents).filter(checkbox => checkbox.checked).length;
+
+        if (form.checkValidity() && checkedCountClass > 0 && checkedCountDoc > 0) {
+            UpdateStudent();
+        } else {
+            form.reportValidity();
+            if (checkedCountClass === 0) {
+                toastr.error("Please select at least one classification.", "Error");
+            }else if (checkedCountDoc === 0) {
+                toastr.error("Please select at least one sumitted document.", "Error");
+            }
+            $(this).find('input:invalid').addClass('invalid-input');
+            $("#editStudent").html("Submit").fadeIn("slow");
+            setTimeout(function () {
+              $("#editStudentForm input").removeClass('invalid-input');
+           
+            }, 2000);
+        
+        }
+    });
+
+    function UpdateStudent(){
+        var classCheck = $('input[type="checkbox"][name="eclassification[]"]:checked');
+        var documentCheck = $('input[type="checkbox"][name="esubdocuments[]"]:checked');
+        var selectedClassification = []; 
+        classCheck.each(function () {
+            selectedClassification.push($(this).val());
+        });
+
+        var selectedDocs = []; 
+        documentCheck.each(function () {
+            selectedDocs.push($(this).val());
+        });
+       
+        var row="";
         $.ajax({
             type:'post',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             url:  baseUrlAction()+'/admin/edit-student-details',
             data:{
-                sid: $('#eid').val(),
+                id: $('#eid').val(),
+                uli: $('#euli').val(),
                 fname: $('#efname').val(),
                 mname: $('#emname').val(),
                 lname: $('#elname').val(),
-                mobile: $('#emobile').val(),
+                ext: $('#eext').val(),
                 gender: $('#egender').val(),
                 civil_status: $('#ecivil_status').val(),
-                bday: $('#ebdate').val(),
-                address: $('#eaddress').val()
+                birthdate: $('#ebdate').val(),
+                nationality: $('#enationality').val(),
+                birth_region: $('#ebirth_region').val(),
+                birth_province: $('#ebirth_province').val(),
+                birth_city: $('#ebirth_city').val(),
+                birth_postal: $('#ebirth_postal').val(),
+                mobile: $('#emobile').val(),
+                tel: $('#etel').val(),
+                email: $('#eemail').val(),
+                street: $('#estreet').val(),
+                region: $('#eregion').val(),
+                province: $('#eprovince').val(),
+                city: $('#ecity').val(),
+                barangay: $('#ebarangay').val(),
+                postal: $('#epostal').val(),
+                guardian_name: $('#eguardian_name').val(),
+                guardian_address: $('#eguardian_address').val(),
+                educational_att: $('#eeducational_att').val(),
+                classifications: JSON.stringify(selectedClassification),
+                submitted_documents: JSON.stringify(selectedDocs),
+                remarks:  $('#eremarks').val(),
+                other_class_desc:  $('#eother_class').val(),
+                other_doc_desc:  $('#edoc_class').val(),
+                doc_tor_desc:  $('#teor_school').val(),
+                doc_note_desc:  $('#eprom_note').val(),
+                
             },
-            success:function(resp){
-                console.log(resp);
-                var row="";
-                if( $.trim(resp) == "true" ){
-                    row += error_alert("Student details has been updated","success");
+            success:function(res){
+                $("#editStudent").html("Submit").fadeIn("slow");
+                if( res.status == "success" ){
+                    $("#editStudentForm input[type='text']").val("");
+                    $("#editStudentForm input[type='email']").val(""); 
+                    $("#editStudentForm input[type='tel']").val("");
+                    $("#editStudentForm input[type='text']").val("");
+                    $("#editStudentForm input[type='number']").val("");
+                    $('.eclass_specify').fadeOut();
+                    $('.edoc_other').fadeOut();
+                    $('.edoc_tor').fadeOut();
+                    $('.edoc_note').fadeOut();
+                    $("#editStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
+                    reset_address();
+                    $('#student-table').hide();
+                     toastr.success(res.message);
                     setTimeout(function(){
                         reload_table('#student-table','students');
-
-                        $(".alert-area-display").fadeOut('slow');
                         $('.modal-header .close').trigger('click');
                     }, 3000)
-                }else if( $.trim(resp) =="false" ){
-                    console.log("Not Added");
-                }else{
-                    count=0;
-                        ERR="";
-                        for(var a=0; a<resp.length; a++ ){
-                            ERR +='<li>' + resp[a] +'</li>';
-                        }
-                        row += error_alert(ERR,"warning");
-                } 
-                setTimeout(function(){
-                    $(".alert-area-display").html(row).fadeIn('slow');
-                    $("#editStudent").html("Save Changes").fadeIn("slow");
-                }, 500);
+                }
+                
             }, error:function(err){
-                alert(err.responseJSON.message);
                 console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+                $("#editStudent").html("Submit").fadeIn("slow");
             }
         }); 
+    }
+
+    $("#editStudent").click(function(){
+        $("#editStudentForm").submit();
     });
 
+    
     //Activate/Deactivate
     $('#student-table').on('click', '.trash_action', function(e) {
         var status =  $(this).attr('status');

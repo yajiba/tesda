@@ -1,4 +1,21 @@
 $(function() {
+    toastr.options = {
+        "closeButton": false,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-full-width",
+        "preventDuplicates": true,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    };
     $('.region').ph_locations({'location_type': 'regions'});
     $('.province').ph_locations({'location_type': 'provinces'});
     $('.city').ph_locations({'location_type': 'cities'});
@@ -7,6 +24,14 @@ $(function() {
     $('#birth_region').ph_locations('fetch_list');
     $('#region').ph_locations('fetch_list');
     
+    $('#birth_province').ph_locations('fetch_list', [{"region_code": 15}]);
+    $('#province').ph_locations('fetch_list', [{"region_code": 15}]);
+
+    $('#birth_city').ph_locations('fetch_list', [{"province_code": 1507}]);
+    $('#city').ph_locations('fetch_list', [{"province_code": 1507}]);
+
+    $('#barangay').ph_locations('fetch_list', [{"city_code": 150708}]);
+
     $('#birth_region').on('change', function(){ 
         var region_code = $(this).val();
         $('#birth_province').removeAttr('disabled');
@@ -41,34 +66,89 @@ $(function() {
         var isChecked = $(this).prop('checked');
         if (isChecked) {
             $('.class_specify').fadeIn();
+            $('#other_class').attr('required','required')
         } else {
             $('.class_specify').fadeOut();
+            $('#other_class').removeAttr('required')
         }
-       
+    });
+
+    $('.eclassification #eclassification-24').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.eclass_specify').fadeIn();
+            $('#eother_class').attr('required','required')
+        } else {
+            $('.eclass_specify').fadeOut();
+            $('#eother_class').removeAttr('required')
+            $('#eother_class').val('')
+        }
     });
 
     $('.subdocuments #subdocuments-17').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
             $('.doc_other').fadeIn();
+            $('#doc_class').attr('required','required')
         } else {
             $('.doc_other').fadeOut();
+            $('#doc_class').removeAttr('required');
+            $('#doc_class').val('')
+        }
+    });
+    $('.esubdocuments #esubdocuments-17').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.edoc_other').fadeIn();
+            $('#edoc_class').attr('required','required')
+        } else {
+            $('.edoc_other').fadeOut();
+            $('#edoc_class').removeAttr('required');
+            $('#edoc_class').val('')
         }
     });
     $('.subdocuments #subdocuments-11').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
             $('.doc_tor').fadeIn();
+            $('#tor_school').attr('required','required')
         } else {
             $('.doc_tor').fadeOut();
+            $('#tor_school').removeAttr('required');
+            $('#tor_school').val('')
+        }
+    });
+    $('.esubdocuments #esubdocuments-11').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.edoc_tor').fadeIn();
+            $('#etor_school').attr('required','required')
+        } else {
+            $('.edoc_tor').fadeOut();
+            $('#etor_school').removeAttr('required');
+            $('#etor_school').val('')
         }
     });
     $('.subdocuments #subdocuments-16').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
             $('.doc_note').fadeIn();
+            $('#prom_note').attr('required','required')
         } else {
             $('.doc_note').fadeOut();
+            $('#prom_note').removeAttr('required')
+            $('#prom_note').val('')
+        }
+    });
+    $('.esubdocuments #esubdocuments-16').click(function(){
+        var isChecked = $(this).prop('checked');
+        if (isChecked) {
+            $('.edoc_note').fadeIn();
+            $('#eprom_note').attr('required','required')
+        } else {
+            $('.edoc_note').fadeOut();
+            $('#eprom_note').removeAttr('required')
+            $('#eprom_note').val('')
         }
     });
     $('[data-toggle="tooltip"]').tooltip();

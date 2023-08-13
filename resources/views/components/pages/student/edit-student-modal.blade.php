@@ -4,118 +4,363 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Edit Student Details</h5>
+                <h5 class="modal-title" id="editStudentModalFormLabel"></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
             </div>
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
-                    <form class="form pt-9">
+                    <form class="form pt-9"  id="editStudentForm">
                         <input type="hidden" id="eid" />
-                        <div class="form-group mb-8 alert-area-display">
-                                             
+                        <div class="row">
+                            <div class="col-lg-12 col-xl-12 ">
+                                <h3 class="font-size-h5 mb-5">Personal Information:</h3>
+                            </div>
                         </div>
+                        <!--end::Heading-->
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">First Name</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="efname" placeholder="Jonh" />
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">ULI</label>
+                            <div class="col-xl-3 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="euli" placeholder="Enter ULI" required/>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Middle Name</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="emname" placeholder="Mayer"/>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">First Name</label>
+                            <div class="col-xl-2 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="efname" placeholder="Jonh" required/>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Middle Name</label>
+                            <div class="col-xl-2 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="emname" placeholder="Mayer" />
+                            </div>
+                            <label class="col-xl-1 col-lg-2 col-md-2 text-right col-form-label">Last Name</label>
+                            <div class="col-xl-2 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="elname" placeholder="Doe" required/>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Extension</label>
+                            <div class="col-xl-2  col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="eext" placeholder="Jr., Sr." />
                             </div>
                         </div>
+
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Last Name</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="elname" placeholder="Doe"/>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Gender</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <div class="input-group input-group-lg input-group-solid">
-                                    <select class="form-control form-control-lg form-control-solid" id="egender">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Gender</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg " id="egender" >
                                         <option value="Male">Male</option>
                                         <option value="Female">Female</option>
                                     </select>
-                                    
+
                                 </div>
                             </div>
-                        </div>
-                        <div class="form-group row">
-                            <label
-                                class="col-xl-3 col-lg-3 text-right col-form-label">Civil Status</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <div class="input-group input-group-lg input-group-solid">
-                                    <select class="form-control form-control-lg form-control-solid"
-                                        id="ecivil_status" required>
-                                        <option value="Single">Single </option>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Civil Status</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg " id="ecivil_status"
+                                        required>
+                                        <option value="Single" selected="selected">Single</option>
                                         <option value="Married">Married </option>
-                                        <option value="Separated" >Separated </option>
+                                        <option value="Separated">Separated </option>
                                         <option value="Widowed">Widowed </option>
                                     </select>
                                 </div>
                             </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Birtdate</label>
+                            <div class="col-xl-2 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    value="2000-08-19" id="ebdate" readonly required/>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Nationality</label>
+                            <div class="col-xl-2 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="Filipino" id="enationality" required/>
+                            </div>
+                        </div>
+                       
+                        <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Birth Place:</h3>
+                            </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Birtdate</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="ebdate" readonly />
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Region</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  region"
+                                        id="ebirth_region" required>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Province</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  province"
+                                        id="ebirth_province" required="required"  >
+                                        <option value="">--Select Province--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">City/State</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  city"
+                                        id="ebirth_city" required="required"  >
+                                        <option value="">--Select City--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Postal Code</label>
+                            <div class="col-xl-1 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="8000" id="ebirth_postal" required />
+                            </div>
+                        </div>
+                       
+                        <!--end::Heading-->
+                        <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Contact Information:</h3>
+                            </div>
+                        </div>
+                        <!--end::Heading-->
+
+                        <div class="form-group row">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Mobile <b>(+63)</b></label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <div class="input-group-prepend"><span class="input-group-text"><i
+                                                class="la la-mobile"></i></span></div>
+                                    <input type="tel" id="emobile"
+                                        class="form-control form-control-lg "
+                                        placeholder="9091434467" maxlength="10" minlength="10" required />
+                                </div>
+
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Tel.</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <div class="input-group-prepend"><span class="input-group-text"><i
+                                                class="la la-phone"></i></span></div>
+                                    <input type="tel" id="etel"
+                                        class="form-control form-control-lg "
+                                        placeholder="212-456-7890" />
+                                </div>
+
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Email Address</label>
+                            <div class="col-xl-3 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <div class="input-group-prepend"><span class="input-group-text"><i
+                                                class="la la-at"></i></span></div>
+                                    <input type="email" class="form-control form-control-lg "
+                                        id="eemail" placeholder="jonh@gmail.com" required/>
+                                </div>
+                                <span class="form-text text-muted">We'll never share your email with anyone
+                                    else.</span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                           
+                        </div>
+                        <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Complete Permanent Mailing Address:</h3>
+                            </div>
+                        </div>
+                        <!--end::Heading-->
+                        <div class="form-group row">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Number, Street</label>
+                            <div class="col-xl-3 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <input class="form-control form-control-lg " type="text"
+                                        placeholder="Panuncialman St." id="estreet" required />
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Region</label>
+                            <div class="col-xl-3 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  region"
+                                        id="eregion" required>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Province</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  province"
+                                        id="eprovince" required="required"  >
+                                        <option value="">--Select Province--</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">City/State</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  city"
+                                        id="ecity" required="required"  >
+                                        <option value="">--Select City--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Barangay</label>
+                            <div class="col-xl-2 col-md-4">
+                                <div class="input-group input-group-lg ">
+                                    <select class="form-control form-control-lg  barangay"
+                                        id="ebarangay" required="required"  >
+                                        <option value="">--Select Barangay--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Postal Code</label>
+                            <div class="col-xl-1 col-md-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="8000" id="epostal" required />
+                            </div>
+                        </div>
+                       
+                        <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Parents/Guardian:</h3>
+                            </div>
+                        </div>
+                        <!--end::Heading-->
+                        <div class="form-group row">
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Full Name</label>
+                            <div class="col-md-4 col-xl-3">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="eguardian_name" placeholder="Jonh Doe" required/>
+
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
+                            <div class="col-md-4 col-xl-3">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="eguardian_address" placeholder="Poblacion Lupon Davao Oriental" required/>
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
                         <div class="row">
-                            <div class="col-lg-9 col-xl-6 offset-xl-3">
-                                <h3 class="font-size-h6 mb-5">Contact Info:</h3>
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Educational Attainment Before the Training:</h3>
                             </div>
                         </div>
                         <!--end::Heading-->
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Address</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <div class="input-group input-group-lg input-group-solid">
-                                    <div class="input-group-prepend"><span class="input-group-text"><i class="la la-location-arrow"></i></span></div>
-                                    <textarea id="eaddress" class="form-control form-control-solid" rows="3" placeholder="Prk. Kapwa Poblacion Lupon Davao Oriental"></textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Mobile <b>(+63)</b></label>
-                            <div class="col-lg-9 col-xl-6">
-                                <div class="input-group input-group-lg input-group-solid">
-                                    <div class="input-group-prepend"><span class="input-group-text"><i class="la la-mobile"></i></span></div>
-                                    <input type="tel" id="emobile" class="form-control form-control-lg form-control-solid"
-                                         placeholder="9091434467" minlength="10" maxlength="10" />
-                                </div>
-                                <span class="form-text text-muted">We'll never share your email with anyone else.</span>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Email Address</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <div class="input-group input-group-lg input-group-solid">
-                                    <div class="input-group-prepend"><span class="input-group-text"><i
-                                                class="la la-at"></i></span></div>
-                                    <input type="text" class="form-control form-control-lg form-control-solid"
-                                        id="eemail" placeholder="jonh@gmail.com" disabled="true" />
-                                </div>
+                            <label class="col-xl-2 col-lg-2 text-right col-form-label"></label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="College Undergraduate" id="eeducational_att" required />
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-9 col-xl-9 ">
+                                <h3 class="font-size-h5 mb-5">Learner/Trainee/Student (Clients) Classification:</h3>
+                            </div>
+                        </div>
+                        <!--end::Heading-->
+                        <div class=" row">
+                            @foreach ($classifications->chunk(4) as $chunk)
+                                <div class="col-md-6 col-xl-3">
+                                    @foreach ($chunk as $item)
+                                        <div class="form-check classification">
+                                            <input class="form-check-input" type="checkbox" name="eclassification[]"
+                                                id="eclassification-{{ $item->id }}" value="{{ $item->id }}" >
+                                            <label class="form-check-label" for="classification-{{ $item->id }}">
+                                                {{ $item->name }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="form-group row class_specify mt-5 " style="display: none">
+                            
+                            <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="eother_class" />
+                            </div>
+                        </div>
+                        <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-9 col-xl-9 ">
+                                <h3 class="font-size-h5 mb-5">Submitted Documents:</h3>
+                            </div>
+                        </div>
+                        <!--end::Heading-->
+                        <div class=" row">
+                            @foreach ($documents->chunk(4) as $doc_chunk)
+                                <div class="col-md-6 col-xl-3">
+                                    @foreach ($doc_chunk as $doc_item)
+                                        <div class="form-check subdocuments">
+                                            <input class="form-check-input" type="checkbox" name="esubdocuments[]"
+                                                id="esubdocuments-{{ $doc_item->id }}" value="{{ $doc_item->id }}" >
+                                            <label class="form-check-label" for="subdocuments-{{ $doc_item->id }}">
+                                                {{ $doc_item->name }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="form-group row doc_other " style="display: none">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify</label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="edoc_class" />
+                            </div>
+                            
+                        </div>
+                        <div class="form-group row doc_tor " style="display: none">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="etor_school" />
+                            </div>
+                        </div>
+                        <div class="form-group row doc_note " style="display: none">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Note</label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="eprom_note" />
+                            </div>
+                        </div>
+                        <div class="form-group row doc_note ">
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Remarks:<span style="font-style:italic">(Lacking)</span></label>
+                            <div class="col-md-4 col-xl-4">
+                               <textarea class="form-control form-control-lg" cols="5" id="eremarks"></textarea>
+                            </div>
+                        </div>
+                        <div class="separator separator-dashed my-10"></div>
+                       
                     </form>
-                  
                 </div>
-                <div class="form-group  alert-area-display"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"
                     data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary font-weight-bold" id="editStudent">Save Changes</button>
+                <button type="submit" class="btn btn-primary font-weight-bold" id="editStudent">Submit</button>
             </div>
         </div>
     </div>

@@ -91,7 +91,7 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'));
+        $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'));
         if($user_exist){
             return response()->json([
                 'status' => 'failed',
@@ -187,6 +187,7 @@ class ProfileController extends Controller
         $authUserId = Auth::user()->id;
         $user = User::where('fname', $fname)
                     ->where('lname', $lname)
+                    ->where('mname', $mname)
                     ->where('id', '!=', $authUserId)
                     ->first();
 

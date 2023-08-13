@@ -19,8 +19,7 @@
                     
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" data-original-title="Add New Student">
+                            <div class="dropdown dropdown-inline mr-2" ">
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
@@ -112,7 +111,7 @@
                         </table>
                          
                     </div>
-                    <x-pages.student.edit-student-modal /> 
+                    <x-pages.student.edit-student-modal :classifications="$classifications" :documents="$documents" /> 
                     <!--end::Body-->
                 </div>
             </div>

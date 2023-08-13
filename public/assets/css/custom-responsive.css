@@ -3,11 +3,18 @@
     #update-profile {
         padding: 5px;
     }
+    #addStudentModal .form-group,  #editStudentModalForm .form-group {
+        row-gap: 10px;
+    }
 }
 @media (max-width: 425px) {
-    #update-profile .form-group label {
+    #update-profile .form-group label, #addStudentModal .form-group label, #editStudentModalForm .form-group label {
         text-align: left !important;
     }
+    #addStudentModal .form-group,  #editStudentModalForm .form-group {
+        row-gap: unset;
+    }
+    
     div#filter-status {
         top: 0px;
         right: 0px;

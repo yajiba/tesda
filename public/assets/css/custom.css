@@ -65,3 +65,16 @@ div#filter-status {
     background-size: cover;
     background-position: center;
 }
+.modal-lg, .modal-xl {
+    width: 95%;
+    max-width: 95%;
+}
+.modal-dialog-scrollable .modal-body {
+    height: 100vh;
+}
+.modal-body .scroll {
+    height: 74vh !important;
+}
+.invalid-input {
+    border: 1px solid red;
+}
