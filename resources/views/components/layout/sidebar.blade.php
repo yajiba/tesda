@@ -29,9 +29,28 @@
             </li>
             @if (Auth::user()->roles->name != 'student')
                 <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
-                        href="{{ route('student.list') }}" class="menu-link "><span class="svg-icon menu-icon"><i
-                                class="fas fa-users"></i></span>
+                        href="{{ route('student.list') }}" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
                         <span class="menu-text">Students</span></a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'trainer' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/trainer" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-users"></i></span> <span class="menu-text">Trainer</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'diploma' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/diploma" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="far fa-file-alt"></i></span> <span class="menu-text">Diploma</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'subject' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/subject" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-archive"></i></span> <span class="menu-text">Subject</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'subject' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/qualification" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Qualifications</span>
+                    </a>
                 </li>
             @endif
             <li class="menu-item {{ $page[4] == 'profile' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a

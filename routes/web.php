@@ -39,10 +39,40 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
      Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
      Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
   
+    Route::get('admin/diploma', [App\Http\Controllers\AdminController::class, 'view_diploma']);
+    Route::get('admin/diploma/prospectus/{id}', [App\Http\Controllers\AdminController::class, 'view_diploma_prospectus']);
+    Route::get('/diploma', [App\Http\Controllers\AdminController::class, 'datatable_diploma_list']);
+
+    Route::get('admin/subject', [App\Http\Controllers\AdminController::class, 'view_subjects']);
+    Route::get('/subject', [App\Http\Controllers\AdminController::class, 'datatable_subject_list']);
+
+    Route::get('admin/trainer', [App\Http\Controllers\AdminController::class, 'view_trainer']);
+    Route::get('/trainer', [App\Http\Controllers\AdminController::class, 'datatable_trainer_list']);
+
+    Route::get('admin/qualification', [App\Http\Controllers\AdminController::class, 'view_qualification']);
+    Route::get('/qualification', [App\Http\Controllers\AdminController::class, 'datatable_qualification_list']);
+    
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
+    //add new diploma
+    Route::post('/admin/add-new-diploma-details',[App\Http\Controllers\AdminController::class, 'addNewDiplomaDetails']); 
+    //add new subject
+    Route::post('/admin/add-new-subject-details',[App\Http\Controllers\AdminController::class, 'addNewSubjectDetails']); 
+    //add new qualification
+    Route::post('/admin/add-new-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewQualificationDetails']);
+    //add new trainer
+    Route::post('/admin/add-new-trainer-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerDetails']);  
+
     //edit student details
     Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']); 
+    //save changes diploma
+    Route::post('/admin/save-changes-diploma',[App\Http\Controllers\AdminController::class, 'saveChangesDiplomaDetails']);
+    //save changes subject
+    Route::post('/admin/save-changes-subject',[App\Http\Controllers\AdminController::class, 'saveChangesSubjectDetails']);
+    //save changes qualification
+    Route::post('/admin/save-changes-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesQualificationDetails']); 
+    //save changes trainer
+    Route::post('/admin/save-changes-trainer',[App\Http\Controllers\AdminController::class, 'saveChangesTrainerDetails']);    
 
     Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']); 
 
