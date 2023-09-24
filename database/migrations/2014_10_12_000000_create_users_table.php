@@ -15,7 +15,6 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('uli');
             $table->string('fname');
             $table->string('lname');
             $table->string('mname')->nullable();

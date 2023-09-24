@@ -33,7 +33,6 @@ class UserSeeder extends Seeder
                 'fname' => $firstName,
                 'lname' => $faker->lastName,
                 'mname' => $faker->firstNameMale,
-                'uli' => bcrypt($mobileNumber),
                 'email' => $faker->unique()->safeEmail,
                 'email_verified_at' => now(),
                 'password' => bcrypt('password'), 
@@ -44,6 +43,7 @@ class UserSeeder extends Seeder
             Profile::create([
                 'user_id' => $user->id,
                 'mobile' => $mobileNumber,
+                'uli' => bcrypt($mobileNumber),
                 'tel' => $faker->phoneNumber,
                 'gender' => $gender,
                 'civil_status' => $faker->randomElement(['Single', 'Married', 'Divorced', 'Widowed']),

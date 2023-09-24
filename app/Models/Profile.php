@@ -11,6 +11,7 @@ class Profile extends Model
     protected $table = 'user_profile';
     protected $fillable = [
         'user_id',
+        'uli',
         'mobile',
         'tel',
         'gender',
