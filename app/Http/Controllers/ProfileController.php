@@ -102,12 +102,7 @@ class ProfileController extends Controller
                 'fname' => 'required|string|max:255',
                 'mname' => 'nullable|string|max:255',
                 'lname' => 'required|string|max:255',
-                'contact_no' => 'required|numeric|min:10',
-                'birthdate' => ['required','string',new CheckAge],
-                'gender' => 'required|in:Male,Female',
-                'civil_status' => 'required|string',
-                'address' => 'required|string',
-                'photo' => 'nullable|string',
+                
             ]);
 
             $user = auth()->user();// for update profile only
@@ -182,7 +177,7 @@ class ProfileController extends Controller
         
     }
     
-    public function checkUserExistence($fname, $lname)
+    public function checkUserExistence($fname, $lname,$mname)
     {
         $authUserId = Auth::user()->id;
         $user = User::where('fname', $fname)
