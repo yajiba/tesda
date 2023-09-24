@@ -162,6 +162,7 @@ $(function() {
     });
 
     function updateProfileForm() {
+       
         var row="";
         var $element = $('#photo');
         var backgroundImage = $element.css('background-image');
