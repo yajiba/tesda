@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
+use App\Models\Diploma;
+use App\Models\Subjects;
 use App\Models\Profile;
+use App\Models\Qualification;
+use App\Models\Trainer;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -14,6 +18,7 @@ use App\Models\Classification;
 use App\Models\Document;
 use App\Rules\CheckAge;
 use Illuminate\Support\Facades\Mail;
+use Yajra\DataTables\DataTables;
 class AdminController extends Controller
 {
     public function view()
@@ -31,6 +36,43 @@ class AdminController extends Controller
         ]);
         
     }
+    public function view_diploma()
+    {
+        $diploma = DB::table('diploma')->get();
+
+        return view('admin.diploma_list', [
+            'diploma' =>  $diploma,
+            'page_title' => 'Diploma'
+        ]);
+        
+    }
+    public function view_subjects()
+    {
+        $subject = DB::table('subjects')->get();
+
+        return view('admin.subject_list', [
+            'subject' =>  $subject,
+            'page_title' => 'Subject'
+        ]);
+    }
+    public function view_qualification()
+    {
+        $qualification = DB::table('qualification')->get();
+
+        return view('admin.qualification_list', [
+            'qualification' =>  $qualification,
+            'page_title' => 'Qualification'
+        ]);  
+    }
+    public function view_trainer()
+    {
+        $trainer = DB::table('trainer')->get();
+
+        return view('admin.trainer_list', [
+            'trainer' =>  $trainer,
+            'page_title' => 'Trainer'
+        ]);
+    }
     public function show_student_update($id)
     {
         $student = User::find($id);
@@ -38,6 +80,30 @@ class AdminController extends Controller
             'student' =>  $student,
             'page_title' => $student->fname." ".$student->lname
         ]);
+        
+    }
+    public function datatable_diploma_list($status = null)
+    {   
+        $diploma = DB::table('diploma')->orderBy('id', 'desc')->get();
+        return DataTables::of($diploma)->make(true);
+        
+    }
+    public function datatable_subject_list($status = null)
+    {   
+        $subject = DB::table('subjects')->orderBy('id', 'desc')->get();
+        return DataTables::of($subject)->make(true);
+        
+    }
+    public function datatable_qualification_list($status = null)
+    {   
+        $qualification = DB::table('qualification')->orderBy('id', 'desc')->get();
+        return DataTables::of($qualification)->make(true);
+        
+    }
+    public function datatable_trainer_list($status = null)
+    {   
+        $trainer = DB::table('trainer')->orderBy('id', 'desc')->get();
+        return DataTables::of($trainer)->make(true);
         
     }
     public function checkUserExistence($fname, $lname,$mname,$id =null)
@@ -54,8 +120,6 @@ class AdminController extends Controller
         ->where('id', '!=',$id)
         ->first();
        }
-       
-
         return $user !== null;
     }
 
@@ -151,9 +215,129 @@ class AdminController extends Controller
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
                 DB::rollback();
-               
+            }
+        }
+    }
+
+    public function addNewDiplomaDetails(Request $request){
+        
+        $diploma_exist = $this->if_exist('diploma','name',$request->input('dipname'));
+
+        if($diploma_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma already existed'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedDiploma = $request->validate([
+                    'description' => 'required|string',
+                    'name' => 'required|string',
+                    'status' => 'required|numeric',
+                ]);
+                $diploma = Diploma::create($validatedDiploma);
+ 
+                if($diploma){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Diploma Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewSubjectDetails(Request $request){
+        
+        $subject_exist = $this->if_exist('subjects','subj_code',$request->input('subj_code'));
+
+        if($subject_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject Code already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedSubject = $request->validate([
+                    'subj_code' => 'required|string',
+                    'subj_description' => 'required|string',
+                    'units' => 'required|numeric',
+                ]);
+                $subject = Subjects::create($validatedSubject);
+ 
+                if($subject){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewQualificationDetails(Request $request){
+        
+        $qualification_exist = $this->if_exist('qualification','qual_description',$request->input('qual_description'));
+
+        if($qualification_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Qualification already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedQualification = $request->validate([
+                    'qual_description' => 'required|string',
+                    'qual_code' => 'required|string',
+                    'nc_type' => 'required|string',
+                ]);
+                $qualification = Qualification::create($validatedQualification);
+ 
+                if($qualification){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewTrainerDetails(Request $request){
+        
+        $trainer_exist = $this->if_exist('trainer','t_fname',$request->input('fname'));
+
+        if($trainer_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedTrainer = $request->validate([
+                    't_fname' => 'required|string',
+                    't_mname' => 'required|string',
+                    't_lname' => 'required|string',
+                    't_password' => 'required|string',
+                    't_email' => 'required|email|unique:users,email',
+                ]);
+                $trainer = Trainer::create($validatedTrainer);
+ 
+                if($trainer){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Trainer Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
             }
         }
     }
@@ -272,6 +456,154 @@ class AdminController extends Controller
         }
 
        
+    }
+
+    public function saveChangesDiplomaDetails(Request $request){
+        $diploma = Diploma::find($request->input('id'));
+        //$user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
+
+        /*if($user_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma already exist!'
+            ],422);
+        }else */ if(!$diploma){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedDiploma = $request->validate([
+                    'name' => 'required|string',
+                    'description' => 'required|string',
+                ]);
+                $diploma_update = $diploma->update($validatedDiploma);
+               
+                if($diploma_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Diploma Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+               
+            }
+        }
+    }
+
+    public function saveChangesSubjectDetails(Request $request){
+        $subject = Subjects::find($request->input('subj_id'));
+        //$user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
+
+        /*if($user_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma already exist!'
+            ],422);
+        }else */ if(!$subject){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedSubject = $request->validate([
+                    'subj_code' => 'required|string',
+                    'subj_description' => 'required|string',
+                    'units' => 'required|numeric|max:10',
+                ]);
+                $subject_update = $subject->update($validatedSubject);
+               
+                if($subject_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
+        }
+    }
+
+    public function saveChangesQualificationDetails(Request $request){
+        $qualification = Qualification::find($request->input('qual_id'));
+        //$user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
+
+        /*if($user_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma already exist!'
+            ],422);
+        }else */ if(!$qualification){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Qualification not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedQualification = $request->validate([
+                    'qual_description' => 'required|string',
+                    'qual_code' => 'required|string',
+                    'nc_type' => 'required|string',
+                ]);
+                $qualification_update = $qualification->update($validatedQualification);
+               
+                if($qualification_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
+        }
+    }
+    public function saveChangesTrainerDetails(Request $request){
+        $trainer = Trainer::find($request->input('trainerid'));
+        //$user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
+
+        /*if($user_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma already exist!'
+            ],422);
+        }else */ if(!$trainer){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedTrainer = $request->validate([
+                    't_fname' => 'required|string',
+                    't_mname' => 'required|string',
+                    't_lname' => 'required|string',
+                    't_email' => 'required|email|unique:users,email',
+                ]);
+                $trainer_update = $trainer->update($validatedTrainer);
+               
+                if($trainer_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Trainer Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
+        }
     }
 
    

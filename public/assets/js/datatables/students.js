@@ -310,6 +310,7 @@ $(function() {
         reload_table('#student-table','students/'+$(this).val());
     });
     
+
     //show edit students modal
     $('#student-table').on('click', '.editStudentModal', function() {
         let mname = ($(this)[0].getAttribute('data-mname') !='null')?$(this)[0].getAttribute('data-mname'):'';
@@ -392,7 +393,7 @@ $(function() {
             $('#editStudentModalForm').modal('show');
         }, 200)
         
-    })
+    });
 
    
     //Add New Student 
@@ -424,7 +425,38 @@ $(function() {
         
         }
     });
-
+    function getCurrentTime() {
+        const now = Date.now();
+        const performanceTime = performance.now();
+        const accurateTimestamp = now + performanceTime % 1000;
+      
+        const dateObj = new Date(accurateTimestamp);
+        const hours = dateObj.getHours();
+        const minutes = dateObj.getMinutes();
+        const seconds = dateObj.getSeconds();
+      
+        const amPm = hours >= 12 ? 'PM' : 'AM';
+        const formattedHours = hours % 12 || 12;
+      
+        const formattedTime = `${padZero(formattedHours)}:${padZero(minutes)} ${amPm}`;
+        (async () => {
+          const formated_date = await formatAndSetDate(now);
+          document.getElementById('current-time').textContent = formated_date + " " + formattedTime;
+        })();
+    }
+    function padZero(value) {
+        return value.toString().padStart(2, '0');
+      }
+      async function formatAndSetDate(now) {
+        return new Promise((resolve) => {
+        const formated_date = new Date(now).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        resolve(formated_date);
+        });
+    }
     function addNewStudent(){
         var classCheck = $('input[type="checkbox"][name="classification[]"]:checked');
         var documentCheck = $('input[type="checkbox"][name="subdocuments[]"]:checked');
