@@ -10,6 +10,7 @@ use App\Models\Subjects;
 use App\Models\Profile;
 use App\Models\Qualification;
 use App\Models\Trainer;
+use App\Models\TrainerQualification;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -57,14 +58,86 @@ class AdminController extends Controller
     }
     public function view_qualification()
     {
-        $qualification = DB::table('qualification')->get();
+        
+        $qualifications = DB::table('qualification')->get();
+
+        $page_title = 'Qualifications';
 
         return view('admin.qualification_list', [
-            'qualification' =>  $qualification,
-            'page_title' => 'Qualification'
+            'qualification' =>  $qualifications,
+            'page_title' =>  $page_title
         ]);  
     }
-    public function view_trainer()
+    public function view_qualification_competencies()
+    {
+        $qualifications = DB::table('qualification_competencies')->get();
+
+        $page_title = 'Qualifications Competencies';
+
+        return view('admin.qualification_competencies_list', [
+            'qualification' =>  $qualifications,
+            'page_title' =>  $page_title
+        ]);  
+    }
+    public function show_trainer_name($id)
+    {
+        $trainer = Trainer::find($id);
+        return $trainer->t_fname." ".$trainer->t_lname;         
+    }
+    public function view_trainerProfile(Request $request, $id)
+    {
+        $trainerId = $id;
+        $trainerqualification = DB::table('trainer_qualifications')
+        ->where('id', $trainerId)
+        ->where('tq_type',2)
+        ->get();
+
+        return view('admin.trainerqualification_list', [
+            'trainerqualification' =>  $trainerqualification,
+            'page_title' => $this->show_trainer_name($trainerId)
+        ]);  
+    }
+    public function dropdownsubject(Request $request){ 
+        $htmldata = $request->all();
+
+        $data = DB::table('qualification')->get(); 
+        return $data; 
+    }
+    public function view_trainerSchedules(Request $request, $id)
+    {
+        $trainerId = $id;
+        $trainerqualificationschedule = DB::table('trainer_qualifications')
+        ->where('id', $trainerId)
+        ->where('tq_type',1)
+        ->get();
+
+        return view('admin.trainerqualificationschedule_list', [
+            'trainerqualificationschedule' =>  $trainerqualificationschedule,
+            'page_title' => $this->show_trainer_name($trainerId)
+        ]);  
+    }
+    public function view_trainerSchedules_enrollee(Request $request, $id)
+    {
+        $trainerSchedId = $id;
+        $trainerqualificationscheduleEnrollee = DB::table('qualification_enrollee')
+        ->where('trainer_qualID', $trainerSchedId)
+        ->get();
+
+        return view('admin.trainerqualificationscheduleenrollee_list', [
+            'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
+            'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+        ]);  
+    }
+    public function show_qualificationfromschedule_name($id)
+    {
+        $trainerqualification = DB::table('trainer_qualifications')
+        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+        ->where('trainer_qualifications.id', $id)
+        ->first();
+
+        return $trainerqualification->qual_code;         
+    }
+    public function view_trainer() 
     {
         $trainer = DB::table('trainer')->get();
 
@@ -100,11 +173,69 @@ class AdminController extends Controller
         return DataTables::of($qualification)->make(true);
         
     }
+    public function datatable_qualification_competencies_list($id)
+    {   
+        $qualificationcompetencies = DB::table('qualification_competencies')
+                ->where('qual_id', $id)
+                ->get();
+        return DataTables::of($qualificationcompetencies)->make(true);
+    }
+    public function datatable_schedule_list($status = null)
+    {   
+        $qualification = DB::table('qualification')->orderBy('id', 'desc')->get();
+        return DataTables::of($qualification)->make(true);
+    }
     public function datatable_trainer_list($status = null)
     {   
         $trainer = DB::table('trainer')->orderBy('id', 'desc')->get();
         return DataTables::of($trainer)->make(true);
         
+    }
+    public function datatable_trainerqualification_list($id)
+    {   
+ 
+        $trainerqualification = DB::table('trainer_qualifications')
+                ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+                ->where('trainer_qualifications.trainerID', $id)
+                ->where('trainer_qualifications.tq_type',2)
+                ->orderBy('trainer_qualifications.id', 'desc')
+                ->select(
+                    'qualification.*',
+                    'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerqualification)->make(true);
+        
+    }
+    public function datatable_trainerqualificationschedule_list($id)
+    {   
+        $trainerqualificationschedule = DB::table('trainer_qualifications')
+                ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+                ->where('trainer_qualifications.trainerID', $id)
+                ->where('trainer_qualifications.tq_type',1)
+                ->orderBy('trainer_qualifications.id', 'desc')
+                ->select(
+                    'qualification.*',
+                    'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerqualificationschedule)->make(true);
+    }
+    public function datatable_trainerqualificationscheduleenrollee_list($id)
+    {   
+        $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
+                ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+                ->where('qualification_enrollee.trainer_qualID', $id)
+                ->orderBy('qualification_enrollee.id', 'desc')
+                ->select(
+                    'users.*',
+                    'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
+                    'qualification_enrollee.id as enrollID' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
     }
     public function checkUserExistence($fname, $lname,$mname,$id =null)
     {
@@ -133,7 +264,6 @@ class AdminController extends Controller
             ->where($field, $data)
             ->where('id', '!=',$id);
         }
-       
 
         if($quer->count()){ $found = true; }
         return $found;
@@ -341,6 +471,75 @@ class AdminController extends Controller
             }
         }
     }
+
+    public function addNewTrainerQualificationDetails(Request $request){
+        
+        //$trainer_exist = $this->if_exist('trainer','t_fname',$request->input('fname'));
+        $quer = DB::table('trainer_qualifications')
+            ->where('trainerID', $request->input('trainerID'))
+            ->where('qualificationID', $request->input('qualificationID'))
+            ->where('tq_type', $request->input('tq_type'))
+            ->where('tq_status', 1)
+            ->get();
+
+        if( $quer->count() > 0 ){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer Qualification already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedTrainerQualification = $request->validate([
+                    'trainerID' => 'required',
+                    'qualificationID' => 'required',
+                    'tq_status' => 'required',
+                    'tq_type' => 'required',
+                    'date_started' => 'required',
+                    'date_finished' => 'required',
+                    'area_conducted' => 'required|string',
+                    'learning_delivery' => 'required|string',
+                ]);
+                $trainerQualification = TrainerQualification::create($validatedTrainerQualification);
+ 
+                if($trainerQualification){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Trainer Qualification Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewTrainerQualScheduleDetails(Request $request){
+        
+       
+            try {
+                DB::beginTransaction();
+                $validatedTrainerQualSchedule = $request->validate([
+                    'trainerID' => 'required',
+                    'qualificationID' => 'required',
+                    'tq_status' => 'required',
+                    'tq_type' => 'required',
+                    'date_started' => 'required',
+                    'date_finished' => 'required',
+                    'area_conducted' => 'required|string',
+                    'learning_delivery' => 'required|string',
+                ]);
+                $trainerQualSchedule = TrainerQualification::create($validatedTrainerQualSchedule);
+ 
+                if($trainerQualSchedule){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Trainer Qualification Schedule Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+      
+    }
    
     public function sendEmail($email,$data){
        if(Mail::to($email)->queue(new Mailer($data))){
@@ -436,7 +635,7 @@ class AdminController extends Controller
             }
         }
     }
-
+    
     public function updateStatus(Request $request,$id,$status){
         $s = 1;
         if ($status == 1) {
@@ -454,8 +653,6 @@ class AdminController extends Controller
         } else {
             return response()->json(['status'=> 'failed','message' => 'Failed to update status'], 500);
         }
-
-       
     }
 
     public function saveChangesDiplomaDetails(Request $request){
@@ -493,6 +690,28 @@ class AdminController extends Controller
                
             }
         }
+    }
+    public function activateDeactivateTrainerQual(Request $request){
+       
+        $trainerqual = TrainerQualification::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedTrainerQual = $request->validate([
+                'id' => 'required',
+                'tq_status' => 'required',
+            ]);
+            $trainerqual_update = $trainerqual->update($validatedTrainerQual);
+            
+            if($trainerqual_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
     }
 
     public function saveChangesSubjectDetails(Request $request){
@@ -555,6 +774,7 @@ class AdminController extends Controller
                     'qual_code' => 'required|string',
                     'nc_type' => 'required|string',
                 ]);
+                $validatedQualification['updated_at'] = now();
                 $qualification_update = $qualification->update($validatedQualification);
                
                 if($qualification_update){
@@ -570,14 +790,7 @@ class AdminController extends Controller
     }
     public function saveChangesTrainerDetails(Request $request){
         $trainer = Trainer::find($request->input('trainerid'));
-        //$user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
-
-        /*if($user_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Diploma already exist!'
-            ],422);
-        }else */ if(!$trainer){
+        if(!$trainer){
             return response()->json([
                 'status' => 'failed',
                 'message' => 'Trainer not found!'
@@ -606,5 +819,37 @@ class AdminController extends Controller
         }
     }
 
-   
+    public function saveChangesTrainerQualificationDetails(Request $request){
+        $trainerqualification = TrainerQualification::find($request->input('trainerqualid'));
+      
+        if(!$trainerqualification){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer Qualification not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedTrainerQualification = $request->validate([
+                    'qualificationID' => 'required',
+                    'date_started' => 'required',
+                    'date_finished' => 'required',
+                    'area_conducted' => 'required',
+                    'learning_delivery' => 'required',
+                ]);
+                $trainerqualification_update = $trainerqualification->update($validatedTrainerQualification);
+               
+                if($trainerqualification_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
+        }
+    }
+
 }

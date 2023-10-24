@@ -1,4 +1,5 @@
 $(function() {
+
     //datatable for diploma=====================================================================
     var diploma_colDefs = [
         { width: '40px', targets: [0] },
@@ -191,8 +192,9 @@ $(function() {
                 }
                 return `
                 <div id="table-action">
+                    
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/diploma/prospectus/${data.id}" class="table-action"  title="View Prospectus" >
+                        <a href="/admin/qualification/competencies/${data.id}" class="table-action"  title="View Competencies" >
                             <i class="la la-eye"></i>
                         </a>
                     </div>
@@ -228,6 +230,87 @@ $(function() {
         columns: qualification_cols
     });
     //datatable for qualification================================================================
+
+    //datatable for qualification competencies===================================================
+    var qualification_competencies_colDefs = [
+        { width: '30px', targets: [0] },
+        { width: '100px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+    ];
+    var qualification_competencies_cols = [
+        { data: 'comp_category', name: 'comp_category', title: 'Category' },
+        { data: 'comp_desc', name: 'comp_desc', title: 'Description' },
+        {
+            data: 'comp_status',
+            name: 'comp_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status ==1){
+                    status = "Deactivate"
+                }
+                return `
+                <div id="table-action">
+                    
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                        <a href="/admin/qualification/competencies/${data.id}" class="table-action"  title="View Competencies" >
+                            <i class="la la-eye"></i>
+                        </a>
+                    </div>
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Competency">
+                        <button 
+                        data-id = "${data.id}"
+                        data-category = "${data.comp_category}"
+                        data-description = "${data.comp_desc}"
+                        data-status = "${data.comp_status}"
+                       
+                        style="border:none" class="editQualificationModal table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
+                            <i class="la la-edit"></i>
+                        </button>
+                    </div>
+                    <div data-toggle="tooltip" title="" >
+                        <a href="javascript:void(0)" title="${status} Dimploma" id="${data.id}" status="${data.comp_status}" class="trash_action">
+                            <i class="la la-trash"></i>
+                        </a>
+                    </div>
+                </div>   
+                `;  
+            }
+        }
+        // Add more columns as needed
+    ];
+
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); 
+
+    var table_qualification = $('#qualification-competencies-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/qualification/competencies/'+id,
+        columnDefs:qualification_competencies_colDefs,
+        order: [[1, 'asc']],
+        columns: qualification_competencies_cols
+    });
+    //datatable for qualification competencies===================================================
 
     //datatable for trainer================================================================
     var trainer_colDefs = [
@@ -271,11 +354,16 @@ $(function() {
                 return `
                 <div id="table-action">
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/diploma/prospectus/${data.id}" class="table-action"  title="View Prospectus" >
+                        <a href="/admin/trainer/${data.id}" class="table-action"  title="View Profile" >
                             <i class="la la-eye"></i>
                         </a>
                     </div>
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Subject">
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
+                        <a href="/admin/trainer/schedules/${data.id}" class="table-action"  title="View Schedules" >
+                            <i class="la la-list"></i>
+                        </a>
+                    </div>
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Trainer">
                         <button 
                         data-id = "${data.id}"
                         data-fname = "${data.t_fname}"
@@ -308,6 +396,372 @@ $(function() {
         columns: trainer_cols
     });
     //datatable for trainer================================================================
+
+    //datatable for trainer qualification=========================================================
+    var trainerQual_colDefs = [
+        { width: '30px', targets: [0] },
+        { width: '30px', targets: [1] },
+        { width: '10px', targets: [2] },
+        { width: '20px', targets: [3] },
+        { width: '70px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+    ];
+    var trainerQual_cols = [
+        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_description', name: 'qual_description', title: 'Description' },
+        { data: 'area_conducted', name: 'area_conducted', title: 'Area' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC' },
+        { 
+            data: null, 
+            name: 'nc_type', 
+            title: 'Period', 
+            render: function (data, type, row) {
+                // Concatenate qual_code and nc_type
+                return data.date_started + ' to ' + data.date_finished;
+            }
+        },{
+            data: 'qual_status',
+            name: 'qual_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.tq_status;
+                    if (id == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (id == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(row.tq_status ==1){
+                    status = "Deactivate"
+                }
+
+                if(row.tq_status == '1'){
+                return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
+                            <a href="javascript:void(0)" class="editTrainerQualificationModal table-action"
+                            data-id = "${row.trainqualID}"
+                            data-id2 = "${data.qualificationID}"
+                            data-code = "${data.qual_code}"
+                            data-started = "${data.date_started}"
+                            data-finished = "${data.date_finished}"
+                            data-area = "${data.area_conducted}"
+                            data-delivery = "${data.learning_delivery}"
+                            data-description = "${data.qual_description}"
+                            data-nctype = "${data.nc_type}"
+                            data-qualType = "took"
+                            style="border:none" title="Edit Qualification" >
+                                <i class="la la-edit"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual"  title="${status} Qualification" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="la la-trash"></i>
+                            </a>
+                        </div>
+                    </div>   
+                `;  
+                }else if(row.tq_status == '0'){
+                    return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                                <a href="/admin/trainer/${data.id}" class="table-action"  title="View Profile" >
+                                    <i class="la la-eye"></i>
+                                </a>
+                            </div>
+                            <div data-toggle="tooltip" title="" >
+                                <a href="" class="deact_trai_qual" title="${status} Qualification" id="${data.id}" status="${row.tq_status}" >
+                                    <i class="fas fa-redo"></i>
+                                </a>
+                            </div>
+                        </div>   
+                    `;    
+                } 
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var table_trainer = $('#trainerqualifications-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/trainerqualification/'+id,
+        columnDefs: trainerQual_colDefs,
+        order: [[1, 'asc']],
+        columns: trainerQual_cols
+    });
+    //datatable for trainer qualification=========================================================
+
+    //datatable for trainer qualification schedule================================================
+    var trainerQualSched_colDefs = [
+        { width: '50px', targets: [0] },
+        { width: '50px', targets: [1] },
+        { width: '50px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '20px', targets: [7] },
+        { width: '20px', targets: [8] },
+
+    ];
+    var trainerQualSched_cols = [
+        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_description', name: 'qual_description', title: 'Description' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC' },
+        { data: 'date_started', name: 'date_started', title: 'Started' },
+        { data: 'date_finished', name: 'date_finished', title: 'Finished' },
+        { data: 'area_conducted', name: 'area_conducted', title: 'Area' },
+        { data: 'learning_delivery', name: 'learning_delivery', title: 'Delivery' },
+        {
+            data: 'qual_status',
+            name: 'qual_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.tq_status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.tq_status ==1){
+                    status = "Deactivate"
+                }
+                if(data.tq_status ==1){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
+                                <i class="far fa-eye"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
+                            <a href="javascript:void(0)" class="editTrainerQualificationModal table-action"
+                            data-id = "${row.trainqualID}"
+                            data-id2 = "${data.qualificationID}"
+                            data-code = "${data.qual_code}"
+                            data-started = "${data.date_started}"
+                            data-finished = "${data.date_finished}"
+                            data-area = "${data.area_conducted}"
+                            data-delivery = "${data.learning_delivery}"
+                            data-description = "${data.qual_description}"
+                            data-nctype = "${data.nc_type}"
+                            data-qualType = "taught"
+                            style="border:none" title="Edit Qualification" >
+                                <i class="la la-edit"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule ${row.trainqualID}" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="la la-trash"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if(data.tq_status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Enrolled Students">
+                            <a href="/admin/trainer/${data.id}" class="table-action"  title="Enrolled Students" >
+                                <i class="la la-eye"></i>
+                            </a>
+                        </div>
+                        
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule ${row.trainqualID}" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="fa fa-redo"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }    
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var tableQual_trainer = $('#trainerqualificationsschedule-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/trainerqualification/schedules/'+id,
+        columnDefs: trainerQualSched_colDefs,
+        order: [[1, 'asc']],
+        columns: trainerQualSched_cols
+    });
+    //datatable for trainer qualification schedule===================================================
+
+    //datatable for trainer qualification schedule enrollee================================================
+    var trainerQualSchedEnrollee_colDefs = [
+        { width: '5px', targets: [0] },  //row number
+        { width: '30px', targets: [1] }, //ULI
+        { width: '30px', targets: [2] }, //lastname
+        { width: '30px', targets: [3] }, //firstname
+        { width: '30px', targets: [4] }, //middlename
+        { width: '30px', targets: [5] }, //scholarship
+        { width: '30px', targets: [6] }, //Grade
+        { width: '30px', targets: [7] },
+        { width: '30px', targets: [8] },
+
+    ];
+    var trainerQualSchedEnrollee_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        {  
+            data: 'uli', 
+            name: 'uli', 
+            title: 'ULI',
+            render: function (data, type, row){
+                return data.length > 15 ? data.slice(0, 15) + '...' : data;
+            }
+        },
+        { data: 'lname', name: 'lname', title: 'Last Name' },
+        { data: 'fname', name: 'fname', title: 'Fisrt Name' },
+        { data: 'mname', name: 'mname', title: 'Middle Name' },
+        { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
+        { 
+            data: 'qe_status', 
+            name: 'qe_status', 
+            title: 'Grade',
+            render: function(data, type, row) {   
+                return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >1.00</span></a>';
+            }
+        },
+        {
+            data: 'qe_status',
+            name: 'qe_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.qe_status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.tq_status ==1){
+                    status = "Deactivate"
+                }
+                return `
+                    <div id="table-action">Test</div>
+                    `; 
+                /* if(data.tq_status ==1){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/trainer/schedules/qualification/${row.trainqualID}" class=""  title="View Enrolled Students" status="" >
+                                <i class="far fa-eye"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
+                            <a href="javascript:void(0)" class="editTrainerQualificationModal table-action"
+                            data-id = "${row.trainqualID}"
+                            data-id2 = "${data.qualificationID}"
+                            data-code = "${data.qual_code}"
+                            data-started = "${data.date_started}"
+                            data-finished = "${data.date_finished}"
+                            data-area = "${data.area_conducted}"
+                            data-delivery = "${data.learning_delivery}"
+                            data-description = "${data.qual_description}"
+                            data-nctype = "${data.nc_type}"
+                            data-qualType = "taught"
+                            style="border:none" title="Edit Qualification" >
+                                <i class="la la-edit"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule ${row.trainqualID}" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="la la-trash"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if(data.tq_status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Enrolled Students">
+                            <a href="/admin/trainer/${data.id}" class="table-action"  title="Enrolled Students" >
+                                <i class="la la-eye"></i>
+                            </a>
+                        </div>
+                        
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule ${row.trainqualID}" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="fa fa-redo"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }     */
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/trainerqualification/schedules/qualification/'+id,
+        columnDefs: trainerQualSchedEnrollee_colDefs,
+        order: [[1, 'asc']],
+        columns: trainerQualSchedEnrollee_cols
+    });
+    //datatable for trainer qualification schedule enrollee===================================================
+
 
     toastr.options = {
         "closeButton": false,
@@ -527,6 +981,114 @@ $(function() {
         });
       
     }
+    //view_add_grade
+    $(document).on('click', '.view_add_grade', function(event) {
+        event.preventDefault(); 
+        alert("Add  or View Grades for enroll ID "+ $(this)[0].getAttribute('data-id'));
+    });
+    $(document).on('click', '.deact_trai_qual', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+       // alert(id);
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+       // alert(urlid);
+         $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/activate_deactivate_trainerqual',
+            data:{
+                id: id,
+                tq_status: updatedStatus
+            },
+            success:function(res){
+                console.log(res);
+                if(res.status == "success") {
+                    $('#trainerqualification-table').hide();
+                    toastr.success(res.message);
+                    setTimeout(function(){
+                        reload_table('#trainerqualifications-table','trainerqualification/'+urlid, trainerQual_colDefs, trainerQual_cols, tableQual_trainer);
+                        $('.modal-header .close').trigger('click');
+                    }, 200)
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow'); 
+                }, 1500)
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+            },
+        });
+
+    });
+
+    $(document).on('click', '.deact_trai_qual_sched', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+  
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+
+         $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/activate_deactivate_trainerqual',
+            data:{
+                id: id,
+                tq_status: updatedStatus
+            },
+            success:function(res){
+                console.log(res);
+                if(res.status == "success") {
+                    $('#trainerqualification-table').hide();
+                    toastr.success(res.message);
+                    setTimeout(function(){
+                        reload_table('#trainerqualificationsschedule-table','trainerqualification/schedules/'+urlid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer);
+                        $('.modal-header .close').trigger('click');
+                    }, 200)
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow'); 
+                }, 1500)
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+            },
+        });
+
+    });
 
     $("#update-profile").submit(function (e) {
         e.preventDefault();
@@ -983,6 +1545,7 @@ function saveChangesTrainer(){
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
         url:  baseUrlAction()+'/admin/save-changes-trainer',
         data:{
+            trainerid: $('#trainerid').val(),
             t_fname: $('#efname').val(),
             t_mname: $('#emname').val(),
             t_lname: $('#elname').val(),
@@ -1020,6 +1583,82 @@ function saveChangesTrainer(){
     }); 
 }
 //edit trainer
+
+//edit trainer Qualification
+$("#saveChangesTrainerQualification").click(function(){
+    $("#editTrainersQualificationForm").submit();
+});
+$("#editTrainersQualificationForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#saveChangesTrainerQualification').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        saveChangesTrainerQualification();
+    } else {
+        form.reportValidity();
+    
+        $("#saveChangesTrainerQualification").html("Save").fadeIn("slow");
+        setTimeout(function () {
+          $("#editTrainersQualificationForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+function saveChangesTrainerQualification(){
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var tqid = parts.pop();
+   
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/save-changes-trainer-qualification',
+        data:{
+            trainerqualid: $('#equalid_').val(),
+            qualificationID: $('#equalid2_').val(),
+            date_started: $('#edate_started_').val(),
+            date_finished: $('#edate_finished_').val(),
+            area_conducted: $('#earea_conducted_').val(),
+            learning_delivery: $('#elearning_delivery_').val()
+        },
+        success:function(res){
+
+            $("#saveChangesTrainerQualification").html("Save").fadeIn("slow");
+            if( res.status == "success" ){
+                toastr.success(res.message);
+                setTimeout(function(){
+                    if($('#qual_type').val()=="took" ){
+                        reload_table('#trainerqualifications-table','trainerqualification/'+tqid, trainerQual_colDefs, trainerQual_cols, tableQual_trainer);
+                    }else{
+                        reload_table('#trainerqualificationsschedule-table','trainerqualification/schedules/'+tqid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer);
+                    }
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#saveChangesTrainerQualification").html("Save").fadeIn("slow");
+        }
+    }); 
+}
+//edit trainer Qualification
 
 //Add New Trainer 
 $("#addNewTrainer").click(function(){
@@ -1145,6 +1784,170 @@ $('#trainer-table').on('click', '.editTrainerModal', function() {
 });                     
 //show edit trainer modal
 
+//show edit trainer qualification modal
+var earrayListQualificationDesc = [];
+var earrayListQualificationType = [];
+var earrayListQualificationID = [];
+
+$(document).on('click', '.editTrainerQualificationModal', function(event) {
+    
+    $('#equal_code_').html("");
+    var qualcode = $(this)[0].getAttribute('data-code');
+    var qualdesc = $(this)[0].getAttribute('data-description');
+    var nctype = $(this)[0].getAttribute('data-nctype');
+    var trianerqualID = $(this)[0].getAttribute('data-id');
+    var qualID = $(this)[0].getAttribute('data-id2');
+    var qualType = $(this)[0].getAttribute('data-qualType');
+
+    $.ajax({
+        type:'post',
+        url: baseUrlAction()+'/admin/dropdownsubject',
+        data:{},
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include the CSRF token in the headers
+        },
+        success:function(data){
+            var row=""; 
+            if(jQuery.isEmptyObject(data)){     
+                    row += '<option value="">No Data Available!</option> ';
+            }else{ 
+                var count=0;
+                row += '<option value="'+qualcode+'">'+qualcode+'</option> '; 
+                 $.each(data, function(key,value){  
+                    row += '<option value="'+count+'">'+value.qual_code+'</option> '; 
+                    earrayListQualificationDesc.push(value.qual_description);
+                    earrayListQualificationType.push(value.nc_type);
+                    earrayListQualificationID.push(value.id);
+                    count++;
+                }); 
+            } 
+            $('#equal_code_').append(row);
+            $('#equal_description_').val(qualdesc);
+            $('#enc_type_').val(nctype);
+            $('#equalid_').val(trianerqualID);
+            $('#equalid2_').val(qualID);
+        }, error:function(err){
+            console.log(err);
+        }
+    });  
+
+    $('#qual_type').val(qualType);
+    $('#equalid_').val($(this)[0].getAttribute('data-id'));
+    $('#edate_started_').val($(this)[0].getAttribute('data-started'));
+    $('#edate_finished_').val($(this)[0].getAttribute('data-finished')); 
+    $('#earea_conducted_').val($(this)[0].getAttribute('data-area'));
+    $('#elearning_delivery_').val($(this)[0].getAttribute('data-delivery'));
+    
+    setTimeout(function(){
+        $('#editTrainerQualificationModal').modal('show');
+    }, 200)
+});  
+//show edit trainer qualification modal
+
+
+$('#equal_code_').on('change',  function() {  
+    $('#equal_description_').val(earrayListQualificationDesc[$(this).val()]);
+    $('#enc_type_').val(earrayListQualificationType[$(this).val()]);
+    $('#equalid2_').val(earrayListQualificationID[$(this).val()]);
+}); 
+
+//add new trainer qualification
+var arrayListQualificationDesc = [];
+var arrayListQualificationType = [];
+var arrayListQualificationID = [];
+$('#addNewtrainerQualification_').on('click',  function() {
+    $('#qual_code_').html("");
+    $.ajax({
+        type:'post',
+        url: baseUrlAction()+'/admin/dropdownsubject',
+        data:{},
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include the CSRF token in the headers
+        },
+        success:function(data){
+            var row="";           			
+            if(jQuery.isEmptyObject(data)){     
+                    row += '<option value="">No Data Available!</option> ';
+            }else{ 
+                var count=0;
+                 $.each(data, function(key,value){  
+                    row += '<option value="'+count+'">'+value.qual_code+'</option> '; 
+                    arrayListQualificationDesc.push(value.qual_description);
+                    arrayListQualificationType.push(value.nc_type);
+                    arrayListQualificationID.push(value.id);
+                    count++;
+                }); 
+            } 
+            $('#qual_code_').append(row);
+            $('#qual_description_').val(arrayListQualificationDesc[0]);
+            $('#nc_type_').val(arrayListQualificationType[0]);
+            $('#qualid_').val(arrayListQualificationID[0]);
+        }, error:function(err){
+            console.log(err);
+        }
+    });  
+
+    setTimeout(function(){
+        $('#addTrainerQualificationModal').modal('show');
+    }, 200)
+}); 
+////add new trainer qualification
+
+
+$('#qual_code_').on('change',  function() {  
+    $('#qual_description_').val(arrayListQualificationDesc[$(this).val()]);
+    $('#nc_type_').val(arrayListQualificationType[$(this).val()]);
+    $('#qualid_').val(arrayListQualificationID[$(this).val()]);
+}); 
+
+//add new trainer qualification
+var arrayListQualificationDesc = [];
+var arrayListQualificationType = [];
+var arrayListQualificationID = [];
+$('#addNewtrainerQualSchedule_').on('click',  function() {
+    $('#qual_code_').html("");
+    $.ajax({
+        type:'post',
+        url: baseUrlAction()+'/admin/dropdownsubject',
+        data:{},
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include the CSRF token in the headers
+        },
+        success:function(data){
+            var row="";           			
+            if(jQuery.isEmptyObject(data)){     
+                    row += '<option value="">No Data Available!</option> ';
+            }else{ 
+                var count=0;
+                 $.each(data, function(key,value){  
+                    row += '<option value="'+count+'">'+value.qual_code+'</option> '; 
+                    arrayListQualificationDesc.push(value.qual_description);
+                    arrayListQualificationType.push(value.nc_type);
+                    arrayListQualificationID.push(value.id);
+                    count++;
+                }); 
+            } 
+            $('#qual_code_').append(row);
+            $('#qual_description_').val(arrayListQualificationDesc[0]);
+            $('#nc_type_').val(arrayListQualificationType[0]);
+            $('#qualid_').val(arrayListQualificationID[0]);
+            $('#area_conducted_').val("DOPI");
+            
+        }, error:function(err){
+            console.log(err);
+        }
+    });  
+
+    setTimeout(function(){
+        $('#addTrainerQualSchedModal').modal('show');
+    }, 200)
+}); 
+////add new trainer qualification
+
+
+
+
+
 
 //Add New Subject 
 $("#addSubjectForm").submit(function (e) {
@@ -1237,7 +2040,7 @@ $("#addQualificationForm").submit(function (e) {
 
 function addNewQualification(){
     var row="";
-    alert($('#qual_code').val());
+    //alert($('#qual_code').val());
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -1283,6 +2086,156 @@ $("#addNewQualification").click(function(){
     $("#addQualificationForm").submit();
 });
 //Add New Qualification 
+
+//Add New Trainers Qualification 
+$("#addTrainersQualificationForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewTrainersQualification').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        addNewTrainersQualification();
+    } else {
+        form.reportValidity();
+    
+        $("#addNewTrainersQualification").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#addTrainersQualificationForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function addNewTrainersQualification(){
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var tqid = parts.pop();
+   
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-trainers-qualification-details',
+        data:{
+            trainerID: tqid,
+            qualificationID: $('#qualid_').val(),
+            tq_status : 1, 
+            tq_type: 2, //1=taugh ("Handled Subjects") | 2=took ("Educ Background")
+            date_started: $('#date_started_').val(),
+            date_finished: $('#date_finished_').val(),
+            area_conducted: $('#area_conducted_').val(),
+            learning_delivery: $('#learning_delivery_').val()
+        },
+        success:function(res){
+            $("#addNewTrainersQualification").html("Submit").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addTrainersQualificationForm input[type='text']").val("");
+                $('#trainerqualification-table').hide();
+                toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table('#trainerqualifications-table','trainerqualification/'+tqid, trainerQual_colDefs, trainerQual_cols, tableQual_trainer);
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewQualification").html("Submit").fadeIn("slow");
+        }
+    });
+}
+$("#addNewTrainersQualification").click(function(){
+    $("#addTrainersQualificationForm").submit();
+});
+//Add New Trainers Qualification 
+
+//Add New Trainers Qualification Schedule 
+$("#addTrainersQualScheduleForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewTrainersQualSchedule').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        addNewTrainersQualSchedule();
+    } else {
+        form.reportValidity();
+    
+        $("#addNewTrainersQualSchedule").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#addTrainersQualScheduleForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function addNewTrainersQualSchedule(){
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var tqid = parts.pop();
+   
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-trainers-qualification-schedule-details',
+        data:{
+            trainerID: tqid,
+            qualificationID: $('#qualid_').val(),
+            tq_status : 1, 
+            tq_type: 1, //1=taugh ("Handled Subjects") | 2=took ("Educ Background")
+            date_started: $('#date_started_').val(),
+            date_finished: $('#date_finished_').val(),
+            area_conducted: $('#area_conducted_').val(),
+            learning_delivery: $('#learning_delivery_').val()
+        },
+        success:function(res){
+            $("#addNewTrainersQualSchedule").html("Submit").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addTrainersQualScheduleForm input[type='text']").val("");
+                $('#trainerqualification-table').hide();
+                toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table('#trainerqualificationsschedule-table','trainerqualification/schedules/'+tqid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer);
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewTrainersQualSchedule").html("Submit").fadeIn("slow");
+        }
+    });
+}
+$("#addNewTrainersQualSchedule").click(function(){
+    $("#addTrainersQualScheduleForm").submit();
+});
+//Add New Trainers Qualification  Schedule
 
     //reload table after add/updates
     function reload_table(tableid, url, colDefs, cols, table) {

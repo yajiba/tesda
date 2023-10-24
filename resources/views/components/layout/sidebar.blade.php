@@ -57,7 +57,7 @@
                 href="/{{ Auth::user()->roles->name }}/profile" class="menu-link "><span class="svg-icon menu-icon"><i
                         class="fas fa-user"></i></span>
                 <span class="menu-text">Profile</span></a>
-        </li>
+            </li>
 
         </ul>
         <!--end::Menu Nav-->

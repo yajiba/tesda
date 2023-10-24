@@ -12,7 +12,7 @@
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
                     <form class="form pt-9" id="editTrainerForm">
-                        <input type="text" id="trainerid" />
+                        <input type="hidden" id="trainerid" />
                         <div class="form-group mb-8 alert-area-display"> </div>
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">First Name</label>
