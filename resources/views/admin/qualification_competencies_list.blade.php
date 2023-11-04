@@ -18,14 +18,13 @@
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" data-original-title="Add New Subject">
+                                data-placement="left">
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
-                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"
-                                    data-target="#addQualificationModal"><!--#updateStudentModal #exampleModalSizeLg-->
+                                    aria-haspopup="true" aria-expanded="false" id="addQualificationCompetencyModal" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Qualifications Competency
                                 </a>
-                                <x-pages.qualification.add-qualification-modal /> 
+                                <x-pages.qualification.add-qualification-competency-modal /> 
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -110,7 +109,7 @@
                         </table>
                          
                     </div>
-                    <x-pages.qualification.edit-qualification-modal />
+                    <x-pages.qualification.edit-qualification-competency-modal /> 
                     <!--end::Body-->
                 </div>
             </div>
