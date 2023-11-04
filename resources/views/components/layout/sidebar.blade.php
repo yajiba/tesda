@@ -47,7 +47,7 @@
                         <span class="svg-icon menu-icon"><i class="fas fa-archive"></i></span> <span class="menu-text">Subject</span>
                     </a>
                 </li>
-                <li class="menu-item {{ $page[4] == 'subject' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                <li class="menu-item {{ $page[4] == 'qualification' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/qualification" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Qualifications</span>
                     </a>
@@ -57,7 +57,7 @@
                 href="/{{ Auth::user()->roles->name }}/profile" class="menu-link "><span class="svg-icon menu-icon"><i
                         class="fas fa-user"></i></span>
                 <span class="menu-text">Profile</span></a>
-        </li>
+            </li>
 
         </ul>
         <!--end::Menu Nav-->

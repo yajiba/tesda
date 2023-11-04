@@ -206,16 +206,20 @@
    
     $page = explode('/', request()->url());
     ?>
+    
     <!--begin::Global Theme Bundle(used by all pages)-->
     <script src="{{ asset('/assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('/assets/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
     <script src="{{ asset('/assets/js/scripts.bundle.js') }}"></script>
     <!--end::Global Theme Bundle-->
+    <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
     
      <!--begin::Page Scripts(used by this page)-->
      <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
      <!--end::Page Scripts-->
-    <script src="{{ asset('/assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
+    <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
+
+    
 
     @if($page[4] === 'profile')
       <script src="{{ asset('/assets/js/pages/custom/education/student/profile.js')}}"></script>
@@ -228,9 +232,11 @@
     @if(Auth::user()->roles->name !=='student')
         <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
     @endif
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ asset('/assets/js/address.js') }}"></script>
     <script src="{{ asset('/assets/js/custom.js') }}"></script>
+   
   
 </body>
 <!--end::Body-->
