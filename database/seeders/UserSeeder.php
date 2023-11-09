@@ -36,7 +36,7 @@ class UserSeeder extends Seeder
                 'email' => $faker->unique()->safeEmail,
                 'email_verified_at' => now(),
                 'password' => bcrypt('password'), 
-                'roles_id' => $faker->randomElement(['1', '4']),
+                'roles_id' => $faker->randomElement(['2', '5']),
                 'status' => $faker->randomElement(['1', '0']),
             ]);
 

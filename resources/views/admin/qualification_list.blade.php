@@ -18,7 +18,7 @@
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" data-original-title="Add New Subject">
+                                data-placement="left" data-original-title="Add New Qualification">
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"

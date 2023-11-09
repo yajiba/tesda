@@ -78,3 +78,6 @@ div#filter-status {
 .invalid-input {
     border: 1px solid red;
 }
+.form-control, .form-control.form-control-solid {
+    border: 1px solid #ccc;
+}
