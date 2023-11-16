@@ -976,7 +976,7 @@ $(function() {
                 fname: $('#fname').val(),
                 mname: $('#mname').val(),
                 lname: $('#lname').val(),
-                contact_no: $('#mobile').val(),
+                mobile: $('#mobile').val(),
                 gender: $('#gender').val(),
                 civil_status: $('#civil_status').val(),
                 birthdate: $('#bdate').val(),

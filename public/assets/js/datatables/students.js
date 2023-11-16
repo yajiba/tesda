@@ -243,7 +243,7 @@ $(function() {
                     <div class="" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
                         <button style="border:none"
                         data-id="${data.id}"
-                        data-uli="${data.uli}"
+                        data-uli="${data.profile.uli}"
                         data-fname="${data.fname}"
                         data-mname="${data.mname}"
                         data-lname="${data.lname}"
@@ -267,6 +267,10 @@ $(function() {
                         data-postal="${data.profile.postal}"
                         data-guardian_name="${data.profile.guardian_name}"
                         data-guardian_address="${data.profile.guardian_address}"
+                        data-elementary="${data.profile.elementary}"
+                        data-elem_year_graduated="${data.profile.elem_year_graduated}"
+                        data-highschool="${data.profile.highschool}"
+                        data-high_year_graduated="${data.profile.high_year_graduated}"
                         data-educational_att="${data.profile.educational_att}"
                         data-classifications="${data.profile.classifications}"
                         data-submitted_documents="${data.profile.submitted_documents}"
@@ -358,6 +362,10 @@ $(function() {
        
         $('#eguardian_name').val($(this)[0].getAttribute('data-guardian_name'));
         $('#eguardian_address').val($(this)[0].getAttribute('data-guardian_address'));
+        $('#eelementary').val($(this)[0].getAttribute('data-elementary'));
+        $('#eelem_year').val($(this)[0].getAttribute('data-elem_year_graduated'));
+        $('#ehighschool').val($(this)[0].getAttribute('data-highschool'));
+        $('#ehigh_year').val($(this)[0].getAttribute('data-high_year_graduated'));
         $('#eeducational_att').val($(this)[0].getAttribute('data-educational_att'));
         let classification = JSON.parse($(this)[0].getAttribute('data-classifications'));
         let eother_class = ($(this)[0].getAttribute('data-other_class_desc') !='null')?$(this)[0].getAttribute('data-other_class_desc'):'';
@@ -501,6 +509,10 @@ $(function() {
                 guardian_name: $('#guardian_name').val(),
                 guardian_address: $('#guardian_address').val(),
                 educational_att: $('#educational_att').val(),
+                highschool: $('#highschool').val(),
+                high_year_graduated: $('#high_year').val(),
+                elementary: $('#elementary').val(),
+                elem_year_graduated: $('#elem_year').val(),
                 classifications: JSON.stringify(selectedClassification),
                 submitted_documents: JSON.stringify(selectedDocs),
                 remarks:  $('#remarks').val(),
@@ -561,6 +573,7 @@ $(function() {
     $("#editStudentForm").submit(function (e) {
         e.preventDefault();
         toastr.clear();
+
         $('#editStudent').html("Processing...");
         var form = $(this)[0];
         var classification = form.querySelectorAll('input[name="eclassification[]"]');
@@ -588,6 +601,7 @@ $(function() {
     });
 
     function UpdateStudent(){
+       
         var classCheck = $('input[type="checkbox"][name="eclassification[]"]:checked');
         var documentCheck = $('input[type="checkbox"][name="esubdocuments[]"]:checked');
         var selectedClassification = []; 
@@ -632,6 +646,10 @@ $(function() {
                 guardian_name: $('#eguardian_name').val(),
                 guardian_address: $('#eguardian_address').val(),
                 educational_att: $('#eeducational_att').val(),
+                highschool: $('#ehighschool').val(),
+                high_year_graduated: $('#ehigh_year').val(),
+                elementary: $('#eelementary').val(),
+                elem_year_graduated: $('#eelem_year').val(),
                 classifications: JSON.stringify(selectedClassification),
                 submitted_documents: JSON.stringify(selectedDocs),
                 remarks:  $('#eremarks').val(),

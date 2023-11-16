@@ -12,9 +12,7 @@
                 <!--begin::Education-->
                 <div class="d-flex flex-row">
                     <!--begin::Aside-->
-                    @if($user->roles->name !=='student')
-                        <x-pages.side-profile :$user />
-                    @endif
+                    
                     
                     <!--end::Aside-->
 
@@ -103,7 +101,7 @@
                                                         id="kt_user_avatar"
                                                         style="background-image: url(/assets/media/users/blank.png)">
                                                         <div class="image-input-wrapper" id="photo"
-                                                            style="background-image: url({{ $user->photo }})">
+                                                            style="background-image: url({{ $profile->photo }})">
                                                         </div>
 
                                                         <label
@@ -168,10 +166,10 @@
                                                         <select class="form-control form-control-lg form-control-solid"
                                                             id="gender" required>
                                                             <option value="Male"
-                                                                {{ $user->gender == 'Male' ? 'selected' : '' }}>Male
+                                                                {{ $profile->gender == 'Male' ? 'selected' : '' }}>Male
                                                             </option>
                                                             <option value="Female"
-                                                                {{ $user->gender == 'Female' ? 'selected' : '' }}>Female
+                                                                {{ $profile->gender == 'Female' ? 'selected' : '' }}>Female
                                                             </option>
                                                         </select>
 
@@ -187,16 +185,16 @@
                                                         <select class="form-control form-control-lg form-control-solid"
                                                             id="civil_status" required>
                                                             <option value="Single"
-                                                                {{ $user->civil_status == 'Single' ? 'selected' : '' }}>Single
+                                                                {{ $profile->civil_status == 'Single' ? 'selected' : '' }}>Single
                                                             </option>
                                                             <option value="Married"
-                                                                {{ $user->civil_status == 'Married' ? 'selected' : '' }}>Married
+                                                                {{ $profile->civil_status == 'Married' ? 'selected' : '' }}>Married
                                                             </option>
                                                             <option value="Separated"
-                                                                {{ $user->civil_status == 'Separated' ? 'selected' : '' }}>Separated
+                                                                {{ $profile->civil_status == 'Separated' ? 'selected' : '' }}>Separated
                                                             </option>
                                                             <option value="Widowed"
-                                                                {{ $user->civil_status == 'Widowed' ? 'selected' : '' }}>Widowed
+                                                                {{ $profile->civil_status == 'Widowed' ? 'selected' : '' }}>Widowed
                                                             </option>
                                                         </select>
 
@@ -211,7 +209,7 @@
                                                         <input type="text"
                                                             class="form-control form-control-lg form-control-solid"
                                                             readonly="" id="bdate"
-                                                            value="{{ $user->birthdate }}" required>
+                                                            value="{{ $profile->birthdate }}" required>
                                                         <div class="input-group-append">
                                                             <span class="input-group-text">
                                                                 <i class="la la-calendar"></i>
@@ -240,7 +238,7 @@
                                                                 class="input-group-text"><i
                                                                     class="la la-location-arrow"></i></span></div>
                                                         <textarea id="address" class="form-control form-control-solid" rows="3"
-                                                            placeholder="Prk. Kapwa Poblacion Lupon Davao Oriental" required>{{ $user->address }}</textarea>
+                                                            placeholder="Prk. Kapwa Poblacion Lupon Davao Oriental" required>{{ $profile->address }}</textarea>
                                                     </div>
 
                                                 </div>
@@ -256,7 +254,7 @@
                                                         <input type="tel" id="mobile"
                                                             class="form-control form-control-lg form-control-solid"
                                                             minlength="10" maxlength="10" placeholder="9091434467"
-                                                            value="{{ $user->contact_no }}" required />
+                                                            value="{{ $profile->mobile }}" required />
                                                     </div>
                                                 </div>
                                             </div>

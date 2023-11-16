@@ -271,6 +271,37 @@
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
+                          <!--begin::Heading-->
+                          <div class="row">
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Educational Background:</h3>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                             <label class="col-xl-1 col-md-1 text-right col-form-label">High School</label>
+                            <div class="col-md-5 col-xl-5">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="High School" id="ehighschool"  required />
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
+                            <div class="col-md-2 col-xl-2">
+                                <input class="form-control form-control-lg " type="number"
+                                    placeholder="Year Graduated" id="ehigh_year" maxlength="4" minlength="4" required/>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                             <label class="col-xl-1 col-md-1 text-right col-form-label">Elementary</label>
+                            <div class="col-md-5 col-xl-5">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="Elementary" id="eelementary"  required/>
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
+                            <div class="col-md-2 col-xl-2">
+                                <input class="form-control form-control-lg " type="number"
+                                    placeholder="Year Graduated" id="eelem_year" maxlength="4" minlength="4"  required/>
+                            </div>
+                        </div>
+                        <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
                         <div class="row">
                             <div class="col-lg-9 col-xl-9 ">

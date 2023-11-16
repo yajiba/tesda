@@ -36,7 +36,7 @@ class UserSeeder extends Seeder
                 'email' => $faker->unique()->safeEmail,
                 'email_verified_at' => now(),
                 'password' => bcrypt('password'), 
-                'roles_id' => $faker->randomElement(['2', '5']),
+                'roles_id' => $faker->randomElement(['2','3','4','5']),
                 'status' => $faker->randomElement(['1', '0']),
             ]);
 
@@ -62,6 +62,10 @@ class UserSeeder extends Seeder
                 'city' =>  $faker->randomElement(['112501','112502','112503','112504','112505','112509','112506','112507','112508','112510','112511']),
                 'guardian_name' => $faker->name,
                 'guardian_address' => $faker->address,
+                'highschool' => $faker->randomElement(['LVHS','LCNHS']),
+                'high_year_graduated' => $faker->randomElement(['2009']),
+                'elementary' => $faker->randomElement(['Central 1','Central 2']),
+                'elem_year_graduated' => $faker->randomElement(['1996']),
                 'educational_att' => $faker->randomElement(['College','Undergraduate']),
                 'classifications' => "[1,3,5,6]",
                 'submitted_documents' => "[1,4,5,7]",

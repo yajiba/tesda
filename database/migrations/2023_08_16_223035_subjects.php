@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('subjects', function (Blueprint $table) {
-            $table->bigIncrements('subj_id');
+            $table->bigIncrements('id');
             $table->string('subj_code')->nullable();
             $table->string('subj_description')->nullable();
             $table->tinyInteger('units')->nullable();

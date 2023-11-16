@@ -81,3 +81,11 @@ div#filter-status {
 .form-control, .form-control.form-control-solid {
     border: 1px solid #ccc;
 }
+#profile-holder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.profile-page{
+    padding: 10px
+}

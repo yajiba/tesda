@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
 use App\Rules\CheckAge;
+use App\Models\Profile;
 class ProfileController extends Controller
 {
     /**
@@ -26,6 +27,7 @@ class ProfileController extends Controller
         return view('profile', [
             'page_title' => 'Profile',
             'user' => Auth::user(),
+            'profile' => Auth::user()->profile, 
         ]);
     }
 
@@ -98,21 +100,65 @@ class ProfileController extends Controller
                 'message' => 'User already existed'
             ],422);
         }else {
-            $validatedData = $request->validate([
-                'fname' => 'required|string|max:255',
-                'mname' => 'nullable|string|max:255',
-                'lname' => 'required|string|max:255',
+            try {
+                DB::beginTransaction();
+
+                $validatedData = $request->validate([
+                    'fname' => 'required|string|max:255',
+                    'mname' => 'nullable|string|max:255',
+                    'lname' => 'required|string|max:255',
+                ]);
                 
-            ]);
-
-            $user = auth()->user();// for update profile only
-
-            if($user->update($validatedData)){
+                $user = User::find(auth()->user()->id);
+                
+                if (!$user) {
+                    DB::rollBack();
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'User not found',
+                    ], 404);
+                }
+                
+                $user_update = $user->update($validatedData);
+                
+                $validatedProfile = $request->validate([
+                    'mobile' => 'required|numeric|min:10',
+                    'gender' => 'required|string',
+                    'civil_status' => 'required|string',
+                    'photo' => 'nullable|string',
+                    'birthdate' => 'required|string',
+                    'photo'=> 'nullable|string',
+                ]);
+                
+                $profile = $user->profile;
+                
+                if ($profile) {
+                    $profile->update($validatedProfile);
+                }
+                
+                if ($user_update) {
+                    DB::commit();
                     return response()->json([
                         'status' => 'success',
-                        'message' => 'Profile updated successfully'
-                    ],200);
+                        'message' => 'Profile updated successfully',
+                    ], 200);
+                } else {
+                    DB::rollBack();
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Failed to update user data',
+                    ], 500);
+                }
+                
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            
             }
+              
+               
+                  
+           
         }
     }
 

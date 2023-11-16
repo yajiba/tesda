@@ -319,7 +319,7 @@ class AdminController extends Controller
     }
     public function addNewStudentDetails(Request $request){
         $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'));
-        $uli_exist = $this->if_exist('users','uli',$request->input('uli'));
+        $uli_exist = $this->if_exist('user_profile','uli',$request->input('uli'));
         $email_exist = $this->if_exist('users','email',$request->input('email'));
         if($user_exist){
             return response()->json([
@@ -340,7 +340,6 @@ class AdminController extends Controller
             try {
                 DB::beginTransaction();
                 $validatedUser = $request->validate([
-                    'uli' => 'required|string',
                     'fname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
                     'mname' => 'nullable|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
                     'lname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
@@ -354,6 +353,7 @@ class AdminController extends Controller
                
               
                 $validatedProfile = $request->validate([
+                    'uli' => 'required|string',
                     'mobile' => 'required|numeric|min:10',
                     'tel'=> 'nullable|string',
                     'gender'=> 'required|string',
@@ -374,8 +374,11 @@ class AdminController extends Controller
                     'guardian_name'=> 'required|string',
                     'guardian_address'=> 'required|string',
                     'educational_att'=> 'required|string',
+                    'highschool'=> 'required|string',
+                    'high_year_graduated'=> 'required|numeric',
+                    'elementary'=> 'required|string',
+                    'elem_year_graduated'=> 'required|numeric',
                     'classifications'=> 'required|string',
-                    'submitted_documents'=> 'required|string',
                     'submitted_documents'=> 'required|string',
                     'other_class_desc'=> 'nullable|string',
                     'other_doc_desc'=> 'nullable|string',
@@ -713,7 +716,7 @@ class AdminController extends Controller
     public function editStudentDetails(Request $request){
         $user = User::find($request->input('id'));
         $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
-        $uli_exist = $this->if_exist('users','uli',$request->input('uli'),$request->input('id'));
+        $uli_exist = $this->if_exist('user_profile','uli',$request->input('uli'),$request->input('id'));
         $email_exist = $this->if_exist('users','email',$request->input('email'),$request->input('id'));
         if($user_exist){
             return response()->json([
@@ -740,7 +743,6 @@ class AdminController extends Controller
                 DB::beginTransaction();
               
                 $validatedUser = $request->validate([
-                    'uli' => 'required|string',
                     'fname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
                     'mname' => 'nullable|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
                     'lname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
@@ -751,6 +753,7 @@ class AdminController extends Controller
                
               
                 $validatedProfile = $request->validate([
+                    'uli' => 'required|string',
                     'mobile' => 'required|numeric|min:10',
                     'tel'=> 'nullable|string',
                     'gender'=> 'required|string',
@@ -771,8 +774,11 @@ class AdminController extends Controller
                     'guardian_name'=> 'required|string',
                     'guardian_address'=> 'required|string',
                     'educational_att'=> 'required|string',
+                    'highschool'=> 'required|string',
+                    'high_year_graduated'=> 'required|numeric',
+                    'elementary'=> 'required|string',
+                    'elem_year_graduated'=> 'required|numeric',
                     'classifications'=> 'required|string',
-                    'submitted_documents'=> 'required|string',
                     'submitted_documents'=> 'required|string',
                     'other_class_desc'=> 'nullable|string',
                     'other_doc_desc'=> 'nullable|string',

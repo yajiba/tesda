@@ -36,6 +36,10 @@ return new class extends Migration
             $table->string('guardian_name');
             $table->string('guardian_address');
             $table->string('educational_att');
+            $table->string('elementary');
+            $table->integer('elem_year_graduated');
+            $table->string('highschool');
+            $table->integer('high_year_graduated');
             $table->text('classifications')->nullable();
             $table->text('other_class_desc')->nullable();
             $table->text('submitted_documents')->nullable();
