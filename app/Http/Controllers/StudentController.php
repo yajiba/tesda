@@ -16,6 +16,7 @@ class StudentController extends Controller
         ]);
     }
    
+   
     public function datatable_list($status = null)
     {   
         if($status == null) {
@@ -36,7 +37,20 @@ class StudentController extends Controller
         return DataTables::of($users)->make(true);
         
     }
-
+    public function enrolled()
+    {   
+        $users = User::with('profile') 
+                ->whereHas('roles', function ($query) {
+                    $query->where('id', 4); 
+                })
+                ->where('status', $status) 
+                ->get();
+       
+    
+        return DataTables::of($users)->make(true);
+        
+    }
+    
     public function list($status = null)
     {   
         if($status == null) {

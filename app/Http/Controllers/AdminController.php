@@ -265,8 +265,9 @@ class AdminController extends Controller
                     'qualification.*',
                      DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
                     'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
-                    'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
-                )
+                    'trainer_qualifications.id as trainqualID', // Select the 'name' column from 'qualification' table with an alias
+                    
+                    )
                 ->get();
         return DataTables::of($trainerqualificationschedule)->make(true);
     }
@@ -614,6 +615,7 @@ class AdminController extends Controller
                 foreach ($quer2 as $row) {
                    /*  $qualID = $row->qual_ID;
                     $otherField = $row->otherField; */
+                    
                     $query = DB::table('enrollee_grade')->insert(
                         [
                             'qual_comp_id'=>$row->id,

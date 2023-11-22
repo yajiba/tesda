@@ -665,14 +665,14 @@ $(function() {
     //datatable for trainer qualification schedule enrollee================================================
     var trainerQualSchedEnrollee_colDefs = [
         { width: '5px', targets: [0] },  //row number
-        { width: '30px', targets: [1] }, //ULI
-        { width: '30px', targets: [2] }, //lastname
-        { width: '30px', targets: [3] }, //firstname
-        { width: '30px', targets: [4] }, //middlename
-        { width: '30px', targets: [5] }, //scholarship
-        { width: '30px', targets: [6] }, //Grade
+       /*  { width: '30px', targets: [1] }, //ULI */
+        { width: '30px', targets: [1] }, //lastname
+        { width: '30px', targets: [2] }, //firstname
+        { width: '30px', targets: [3] }, //middlename
+        { width: '30px', targets: [4] }, //scholarship
+        { width: '30px', targets: [5] }, //Grade
+        { width: '30px', targets: [6] },
         { width: '30px', targets: [7] },
-        { width: '30px', targets: [8] },
 
     ];
     var trainerQualSchedEnrollee_cols = [
@@ -684,14 +684,14 @@ $(function() {
                 return meta.row + 1;
             }
         },
-        {  
+       /*  {  
             data: 'uli', 
             name: 'uli', 
             title: 'ULI',
             render: function (data, type, row){
                 return data.length > 15 ? data.slice(0, 15) + '...' : data;
             }
-        },
+        }, */
         { data: 'lname', name: 'lname', title: 'Last Name' },
         { data: 'fname', name: 'fname', title: 'Fisrt Name' },
         { data: 'mname', name: 'mname', title: 'Middle Name' },
@@ -2694,7 +2694,10 @@ $('#addNewrQualScheduleEnrollee_').on('click',  function() {
                 selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
             }else{ 
                 $.each(data, function(key,value){  
-                    var name = value.lname+", "+value.fname+" "+value.mname;
+                    var name = value.lname+", "+value.fname;
+                    if(value.mname != null) {
+                        name+=" "+value.mname
+                    }
                     selectElement.append($('<option>', { value: value.id, text: name }));
                 });      
             } 

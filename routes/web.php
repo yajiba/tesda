@@ -67,6 +67,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
 
     Route::get('/list-students', [App\Http\Controllers\AdminController::class, 'dropdown_student_list']);
+    Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled']);
 
     //add new competency
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']); 
@@ -136,7 +137,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
-   
+    Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled'])->name('student.enrolled');
+    
+  
 });
 
 Route::middleware('auth')->group(function () {

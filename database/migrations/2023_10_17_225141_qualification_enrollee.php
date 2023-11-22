@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('qualification_enrollee', function (Blueprint $table) {
                 $table->id(); 
-                $table->tinyInteger('trainer_qualID');
-                $table->tinyInteger('user_id');
+                $table->BigInteger('trainer_qualID');
+                $table->BigInteger('user_id');
                 $table->string('scholarship')->nullable();
                 $table->tinyInteger('qe_status')->default(1);
                 $table->timestamps();

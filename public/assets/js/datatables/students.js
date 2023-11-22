@@ -299,6 +299,16 @@ $(function() {
        
         // Add more columns as needed
     ];
+    var table = $('#enrolled-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/student/enrolled',
+        columnDefs:student_colDefs,
+        order: [[1, 'asc']],
+        columns: student_cols
+    });
+
     var table = $('#student-table').DataTable({
         responsive: true,
         processing: true,

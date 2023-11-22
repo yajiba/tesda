@@ -15,9 +15,9 @@ return new class extends Migration
     {
         Schema::create('enrollee_grade', function (Blueprint $table) {
             $table->id(); 
-            $table->integer('qual_comp_id');
-            $table->integer('qual_enrollee_id');
-            $table->integer('grades')->nullable();
+            $table->BigInteger('qual_comp_id');
+            $table->BigInteger('qual_enrollee_id');
+            $table->double('grades')->nullable();
             $table->timestamps();
         });
     }
