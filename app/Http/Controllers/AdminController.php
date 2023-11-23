@@ -92,6 +92,11 @@ class AdminController extends Controller
         $trainer = Trainer::find($id);
         return $trainer->t_fname." ".$trainer->t_lname;         
     }
+    public function show_student_name($id)
+    {
+        $trainer = User::find($id);
+        return $trainer->fname." ".$trainer->lname;         
+    }
     public function view_trainerProfile(Request $request, $id)
     {
 
@@ -117,6 +122,66 @@ class AdminController extends Controller
 
         $data = DB::table('qualification')->get(); 
         return $data; 
+    }
+    public function datatable_studentqualificationschedule_list($id)
+    {  
+        $studentqualificationschedule = DB::table('qualification_enrollee')
+        ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+        ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+        ->where('qualification_enrollee.user_id', $id)
+        ->where('trainer_qualifications.tq_type',1)
+        ->select(
+            'qualification_enrollee.*',
+            'qualification_enrollee.id as enrollID',
+             DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+            'qualification.*',
+            'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+            'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
+        )
+        ->get();
+
+        return DataTables::of($studentqualificationschedule)->make(true);
+    }
+    public function view_student_gradesfor_qualification(Request $request, $id)
+    {
+       
+        return view('admin.studentgradesforqualification_list', [
+            'trainerqualificationschedule' =>  "Sample Page Display",
+            'page_title' => "Sample name",
+            'stud_id' => $id
+        ]);  
+    }
+    public function student_hd(Request $request, $id)
+    {
+        return view('admin.student_hd', [
+            'trainerqualificationschedule' =>  "Sample Page Display",
+            'page_title' => "Sample name",
+            'stud_id' => $id
+        ]);  
+    }
+    public function view_studentSchedules(Request $request, $id)
+    {
+        $trainerId = $id;
+
+        $trainerqualificationschedule = DB::table('qualification_enrollee')
+        ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+        ->where('qualification_enrollee.user_id', $id)
+        ->where('trainer_qualifications.tq_type',1)
+        ->select(
+            'qualification_enrollee.*',
+            'qualification.*',
+            'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+            'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
+        )
+        ->get();
+
+        return view('admin.studentqualificationschedule_list', [
+            'trainerqualificationschedule' =>  $trainerqualificationschedule,
+            'page_title' => $this->show_student_name($trainerId),
+            'stud_id' => $id
+        ]);  
     }
     public function view_trainerSchedules(Request $request, $id)
     {
@@ -218,10 +283,25 @@ class AdminController extends Controller
     {   
         $htmldata = $request->all();
 
-        $data = DB::table('users')->get(); 
+        $data = DB::table('users')->where('roles_id',4)->get(); 
         return $data; 
     }
-    
+    public function datatable_viewgrades_list2(Request $request)
+    {   
+        $htmldata = $request->all();
+
+        $enrolleegrade = DB::table('enrollee_grade')
+                ->join('qualification_competencies', 'qualification_competencies.id', '=', 'enrollee_grade.qual_comp_id')
+                ->where('enrollee_grade.qual_enrollee_id', $htmldata['id'])
+                ->select(
+                    'enrollee_grade.*',
+                    'qualification_competencies.*', 
+                    'enrollee_grade.id as enrollID'
+                )
+                ->get();
+        return $enrolleegrade;
+        
+    }
     public function datatable_viewgrades_list($id)
     {   
  
@@ -253,6 +333,30 @@ class AdminController extends Controller
                 ->get();
         return DataTables::of($trainerqualification)->make(true);
         
+    }
+    //datatable_studentqualificationschedule_list mao ne ginagamit sa ajax table | without s
+    public function datatables_studentqualificationschedule_list($id)
+    {   
+        try {
+        $trainerqualificationschedule = DB::table('qualification_enrollee')
+                ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+                ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+                ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+                ->where('qualification_enrollee.user_id', $id)
+                ->where('trainer_qualifications.tq_type',1)
+                ->select(
+                    'qualification_enrollee.*',
+                    'qualification.*',
+                     DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
+                     DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+                    'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+        }
+        return DataTables::of($trainerqualificationschedule)->make(true);
     }
     public function datatable_trainerqualificationschedule_list($id)
     {   
@@ -521,6 +625,7 @@ class AdminController extends Controller
                     'qual_description' => 'required|string',
                     'qual_code' => 'required|string',
                     'nc_type' => 'required|string',
+                    'hours' => 'required|integer',
                 ]);
                 $qualification = Qualification::create($validatedQualification);
  
@@ -683,7 +788,6 @@ class AdminController extends Controller
 
     public function addNewTrainerQualScheduleDetails(Request $request){
         
-       
             try {
                 DB::beginTransaction();
                 $validatedTrainerQualSchedule = $request->validate([
@@ -695,7 +799,16 @@ class AdminController extends Controller
                     'date_finished' => 'required',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
-                ]);
+                    'sy' => 'required',
+                ],
+                [
+                    'date_started.required' => 'The date started is required.',
+                    'date_finished.required' => 'The date finished is required.',
+                    'area_conducted.required' => 'The area conducted is required.',
+                    'area_conducted.string' => 'The area conducted must be a string.',
+                    'sy.required' => 'The school year is required.',
+                ]
+                );
                 $trainerQualSchedule = TrainerQualification::create($validatedTrainerQualSchedule);
  
                 if($trainerQualSchedule){
@@ -1141,6 +1254,7 @@ class AdminController extends Controller
                     'qual_description' => 'required|string',
                     'qual_code' => 'required|string',
                     'nc_type' => 'required|string',
+                    'hours' => 'required|integer',
                 ]);
                 $validatedQualification['updated_at'] = now();
                 $qualification_update = $qualification->update($validatedQualification);
@@ -1244,6 +1358,7 @@ class AdminController extends Controller
                     'date_finished' => 'required|date',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
+                    'sy' => 'required'
                 ], [
                     'date_started.required' => 'The start date is required.',
                     'date_started.date' => 'The start date must be a valid date.',
@@ -1265,6 +1380,28 @@ class AdminController extends Controller
                 DB::rollback();
             }
         }
+    }
+
+    public function studentInfoTor(Request $request){ 
+        $data = $request->all();
+
+        $quer2 = DB::table('qualification_enrollee')
+                    ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+                    ->join('user_profile', 'user_profile.user_id', '=', 'qualification_enrollee.user_id')
+                    ->where('qualification_enrollee.id', $data['id'])
+                    ->get();
+        return $quer2;
+    }
+
+    public function qualificationInfoTor(Request $request){ 
+        $data = $request->all();
+        
+        $quer2 = DB::table('qualification_enrollee')
+                    ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+                    ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+                    ->where('qualification_enrollee.id', $data['id'])
+                    ->get();
+        return $quer2;
     }
 
 }

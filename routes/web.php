@@ -60,14 +60,32 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/trainer/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerProfile']); 
     Route::get('/trainerqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualification_list']);
     Route::get('/admin/trainer/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules']); 
+    Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']); 
     Route::get('/trainerqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationschedule_list']);
+    Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
     
+    Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
+    
+    Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_hd']); 
+
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
+
+    Route::get('/trainer/schedules/qualification/viewgrades2/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list2']);
+
     Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']); 
+    
     Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
+
+    Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
 
     Route::get('/list-students', [App\Http\Controllers\AdminController::class, 'dropdown_student_list']);
     Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled']);
+
+    //get qualification info to TOR
+    Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']); 
+
+    //TOR Student Info
+    Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']); 
 
     //add new competency
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']); 

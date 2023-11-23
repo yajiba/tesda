@@ -41,26 +41,6 @@
                                         </select>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-lg-6 col-xl-6  col-md-6">
-                                <div class="form-group row">
-                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Started</label>
-                                    <div class="col-lg-9 col-xl-6">
-                                        <input class="form-control form-control-lg " type="text" value="2015-08-19" id="date_started_" readonly required/>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Finished</label>
-                                    <div class="col-lg-9 col-xl-6">
-                                        <input class="form-control form-control-lg " type="text" value="2015-08-19" id="date_finished_" readonly required/>
-                                    </div>   
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Area Conducted</label>
-                                    <div class="col-lg-9 col-xl-6">
-                                        <input class="form-control form-control-lg form-control-solid" type="text" id="area_conducted_" />
-                                    </div>
-                                </div>
                                 <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Learning Delivery</label>
                                     <div class="col-lg-9 col-xl-6">
@@ -68,6 +48,34 @@
                                             <option value="Face to Face">Face to Face</option>
                                             <option value="Online">Online</option>
                                             <option value="Blended">Blended</option>
+                                        </select>
+                                    </div> 
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-xl-6  col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Started</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <input class="form-control form-control-lg " type="text" value="<?php echo date('Y-m-d'); ?>" id="date_started_" readonly required/>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Finished</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <input class="form-control form-control-lg " type="text" value="<?php echo date('Y-m-d'); ?>" id="date_finished_" readonly required/>
+                                    </div>   
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Area to be Conducted</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <input class="form-control form-control-lg form-control-solid" type="text" id="area_conducted_" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">School Year</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <select class="form-control" id="sy_">
+                                            
                                         </select>
                                     </div> 
                                 </div>

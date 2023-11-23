@@ -27,6 +27,7 @@ class TrainerQualification extends Authenticatable
         'date_finished',
         'area_conducted',
         'learning_delivery',
+        'sy'
     ];
 
     /**

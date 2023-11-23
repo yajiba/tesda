@@ -21,6 +21,7 @@ return new class extends Migration
             $table->tinyInteger('tq_type')->default(1); //1=taugh ("Handled Subjects") | 2=took ("Educ Background")
             $table->date('date_started')->nullable(); // Date started
             $table->date('date_finished')->nullable(); // Date finished
+            $table->string('sy')->nullable(); //school year
             $table->string('area_conducted')->nullable(); // Area conducted
             $table->string('learning_delivery')->nullable(); // Learning delivery
             $table->timestamps();

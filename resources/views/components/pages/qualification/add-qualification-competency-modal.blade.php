@@ -21,6 +21,7 @@
                                     <option value="Basic Competencies">Basic Competencies</option>
                                     <option value="Common Competencies">Common Competencies</option>
                                     <option value="Core Competencies">Core Competencies</option>
+                                    <option value="On-The-Job Training">On-The-Job Training</option>
                                 </select>
                             </div>
                         </div>

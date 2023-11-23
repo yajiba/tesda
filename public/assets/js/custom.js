@@ -1,4 +1,258 @@
 $(function() {
+    //display TOR details =========================
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction()+'/student-info-tor',
+        data:{
+            id:urlid
+        },
+        success:function(data){
+            $.each(data, function(key,value){  
+                $("#tor_name").html(value.fname+" "+value.mname+" "+value.lname);
+                $("#tor_address").html(value.street);
+                $("#tor_guardian").html(value.guardian_name);
+                $("#tor_elementary").html(value.guardian_name);
+                $("#tor_birthdate").html(value.birthdate);   
+            }); 
+   
+        }, error:function(err){
+            console.log(err);
+            alert("Naay Error!");
+        }
+    });    
+
+    
+    $.ajax({
+        type:'get',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction()+'/trainer/schedules/qualification/viewgrades2/'+urlid,
+        data:{
+            id:urlid
+        },
+        success:function(data){
+           
+            var count=0;
+            var allCategory = [];
+            var rowCount=0;
+            $.each(data, function(key,value){ 
+                rowCount++;
+            });
+           
+            $.each(data, function(key,value){  
+                var row="";
+                row +='<tr class="torGrades" style="margin-top: 20px; margin-bottom: 20px; padding-left: 10px">';
+                    if(count==0){
+                        row += '<td rowspan="'+rowCount+'" class="one" style="border-right: 1px solid black;border-left: 1px solid black; vertical-align: top; padding-left: 10px; border-top: 1px solid black; background; yellow" scope="row"><span id="qualificationame1"></span></td>';
+                    }
+                   
+                        if(!allCategory.includes(value.comp_category)){
+                            row += '<td class="two2" style="border-right: 1px solid black;height: auto;border-top: 1px solid black; padding-top: 10px; margin-top: 10px">';
+                            row += '<b>'+value.comp_category+'</b><p></p>';
+                        }else{
+                            row += '<td class="two2" style="height:auto; border-right: 1px solid black; margin-top: -1px; " >';
+                        }
+                        row += '<div style="margin-left: 20px"><span>'+value.comp_desc+'</span></div>';
+                        row += '</td>';
+         
+                        if(!allCategory.includes(value.comp_category)){
+                            row += '<td class="three2" style="border-right: 1px solid black;border-top: 1px solid black; padding-top: 30px; margin-top: 10px" ><p style="color: white; "><b>&nbsp;&nbsp;</b></p>'+value.grades;
+                        }else{
+                            row += '<td class="three2" style="border-right: 1px solid black " ><p>'+value.grades+'</p>';
+                        }
+                        row += '</td>';
+
+                        if(!allCategory.includes(value.comp_category)){
+                            row += ( value.grades >= 5 )? '<td class="four2 remarks" style="border-right: 1px solid black;border-top: 1px solid black;padding-top: 30px; margin-top: 10px"><p ></p>Not Yet Competent</td>': '<td class="four2 remarks" style="border-right: 1px solid black;border-top: 1px solid black;padding-top: 30px; margin-top: 10px"><p></p>Competent</td>';
+                        }else{
+                            row += ( value.grades >= 5 )? '<td class="four2 remarks" style="border-right: 1px solid black;padding-top: 30px; margin-top: 10px">Not Yet Competent</td>': '<td class="four2 remarks" style="border-right: 1px solid black;">Competent</td>';
+                        }
+
+                        allCategory.push(value.comp_category);
+                   
+                row +='</tr>';
+                count++;
+                $("#table_TOR").append(row);
+            }); 
+            var row2="";
+            row2 +='<tr>';
+                row2 +='<td style="font-weight: bold;text-align:center; border-top: 1px solid black;border-left: 1px solid black;border-right: 1px solid black;" colspan="4" >GRADUATED: Conferred the Certificate of Training in <span id="qualificationName2"></span> on <input type="text" style="text-align: center;font-weight: bold;border: none; width: 150px"/> during the <input type="text" style="text-align: center;font-weight: bold;border: none; width: 40px"/> Commencement Exercises at Lupon School of Fisheries, Lupon, Davao Oriental  </td>';
+            row2 +='</tr>';
+            row2 +='<tr>';
+                row2 +='<td style="text-align:center; border: 1px solid black;" colspan="4" >XXXXXXXXXXXXXXXXXXXXXXXXXXXXX <span style="color:red; font-weight:bold">Transcript Closed</span> XXXXXXXXXXXXXXXXXXXXXXXXXXXXX<br/> Anything below this line is not VALID</td>';
+            row2 +='</tr>';
+            row2 +='<tr>';
+                row2 +='<td style="text-align:center; " colspan="4" >&nbsp;&nbsp;</td>';
+            row2 +='</tr>';
+            row2 +='<tr>';
+                row2 +='<td style="text-align:center; " colspan="4" >&nbsp;&nbsp;</td>';
+            row2 +='</tr>';
+            row2 +='<tr>';
+                row2 +='<td style="text-align:left;border:none; color: black" colspan="4" ><b>Remarks:</b>  <input type="text" style="width: 300px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;"/></td>';
+            row2 +='</tr>';
+            row2 +='<tr>';
+                row2 +='<td colspan="4" id="seal" >';
+                    row2 +='<img src="/assets/js/seal.png" style="max-width: 100%; height: auto;" />';
+                row2 +='</td>';
+            row2 +='</tr>';
+            $("#table_TOR").append(row2);
+              
+        }, error:function(err){
+            console.log(err);
+            alert("Naay Error!");
+        }
+    });  
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction()+'/qualification-info-tor',
+        data:{
+            id:urlid
+        },
+        success:function(data){
+            val="";
+            val2="";
+            $.each(data, function(key,value){  
+                val = value.qual_description+" "+value.nc_type+" ("+value.hours+") SY-"+value.sy;
+                val2 = value.qual_description+" "+value.nc_type;
+                
+                setTimeout(function(){
+                    $("#qualificationame1").html(val); 
+                    $("#qualificationName2").html(val2); 
+                    
+                }, 1000)
+                
+            }); 
+            $("#table_TOR").attr('style','color:black;font-weight: 400;');
+           
+        }, error:function(err){
+            console.log(err);
+            alert("Naay Error!");
+        }
+    });   
+    $("#seal").attr('src', 'assets/js/Header2.png');
+    //display TOR details =========================
+
+    //datatable for student qualification schedule================================================
+    var studentQualSched_colDefs = [
+        { width: '50px', targets: [0] },
+        { width: '80px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '10px', targets: [7] },
+        { width: '30px', targets: [8] },
+
+    ];
+    var studentQualSched_cols = [
+        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_description', name: 'qual_description', title: 'Description' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC' },
+        { data: 'date_started', name: 'date_started', title: 'Started' },
+        { data: 'date_finished', name: 'date_finished', title: 'Finished' },
+        { data: 'sy', name: 'sy', title: 'SY' },
+        { data: 'fullname', name: 'fullname', title: 'Trainer' },
+        {
+            data: 'qual_status',
+            name: 'qual_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.tq_status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.tq_status ==1){
+                    status = "Deactivate"
+                }
+                if(data.tq_status ==1){ //class="view_student_grades"
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/student/schedules/enrolled/${row.enrollID}"  data-id="${row.enrollID}"  title="View Enrolled Grades" status="" >
+                                <i class="fa fa-eye text-success mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
+                            <a href="javascript:void(0)" class="editTrainerQualificationModal table-action"
+                            data-id = "${row.trainqualID}"
+                            data-id2 = "${data.qualificationID}"
+                            data-code = "${data.qual_code}"
+                            data-started = "${data.date_started}"
+                            data-finished = "${data.date_finished}"
+                            data-area = "${data.area_conducted}"
+                            data-delivery = "${data.learning_delivery}"
+                            data-description = "${data.qual_description}"
+                            data-nctype = "${data.nc_type}"
+                            data-sy = "${data.sy}"
+                            data-qualType = "taught"
+                            style="border:none" title="Edit Qualification" >
+                                <i class="la la-edit text-warning mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="la la-trash text-danger mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if(data.tq_status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
+                                <i class="fa fa-user text-success mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="fa fa-redo text-info mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;   
+                }    
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var tableQual_trainer = $('#studentqualificationsschedule-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/studentqualification/schedules/'+id,
+        columnDefs: studentQualSched_colDefs,
+        order: [[3, 'desc']],
+        columns: studentQualSched_cols
+    });
+    //datatable for student qualification schedule===================================================
 
     //datatable for diploma=====================================================================
     var diploma_colDefs = [
@@ -62,7 +316,7 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_diploma"  title="${status} Diploma" id="${data.id}" status="${data.status}" >
-                                <i class="fa fa-redo text-info mr-5"></i>
+                                <i class="fa fa-redo text-info mr-1"></i>
                             </a>
                         </div>
                     </div>   
@@ -176,11 +430,13 @@ $(function() {
         { width: '20px', targets: [2] },
         { width: '30px', targets: [3] },
         { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] },
     ];
     var qualification_cols = [
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'qual_code', name: 'qual_code', title: 'Code' },
         { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'hours', name: 'hours', title: 'Hours'},
         {
             data: 'qual_status',
             name: 'qual_status',
@@ -221,6 +477,7 @@ $(function() {
                         data-description = "${data.qual_description}"
                         data-status = "${data.qual_status}"
                         data-nc = "${data.nc_type}" 
+                        data-hours = "${data.hours}"
                         style="border:none" class="editQualificationModal table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
                             <i class="la la-edit"></i>
                         </button>
@@ -558,7 +815,7 @@ $(function() {
         { data: 'nc_type', name: 'nc_type', title: 'NC' },
         { data: 'date_started', name: 'date_started', title: 'Started' },
         { data: 'date_finished', name: 'date_finished', title: 'Finished' },
-        { data: 'area_conducted', name: 'area_conducted', title: 'Area' },
+        { data: 'sy', name: 'sy', title: 'SY' },
         { data: 'learning_delivery', name: 'learning_delivery', title: 'Delivery' },
         {
             data: 'qual_status',
@@ -600,7 +857,7 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
-                                <i class="fa fa-user text-success mr-5"></i>
+                                <i class="fa fa-user text-success mr-1"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
@@ -614,14 +871,15 @@ $(function() {
                             data-delivery = "${data.learning_delivery}"
                             data-description = "${data.qual_description}"
                             data-nctype = "${data.nc_type}"
+                            data-sy = "${data.sy}"
                             data-qualType = "taught"
                             style="border:none" title="Edit Qualification" >
-                                <i class="la la-edit text-warning mr-5"></i>
+                                <i class="la la-edit text-warning mr-1"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="la la-trash text-danger mr-5"></i>
+                                <i class="la la-trash text-danger mr-1"></i>
                             </a>
                         </div>
                     </div>   
@@ -631,12 +889,12 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
-                                <i class="fa fa-user text-success mr-5"></i>
+                                <i class="fa fa-user text-success mr-1"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="fa fa-redo text-info mr-5"></i>
+                                <i class="fa fa-redo text-info mr-1"></i>
                             </a>
                         </div>
                     </div>   
@@ -1169,7 +1427,6 @@ $(function() {
             pageLength:20
         });
 
-       
     }
     $('#enrolleegrades-table').on('click', '.saveIndividualGrade', function() {
         var id = $(this)[0].getAttribute('data-id');
@@ -1259,6 +1516,20 @@ $(function() {
 
         $('#save-'+id).fadeOut();
         $('#inactive-' + id).addClass("label label-lg font-weight-bold label-inline label-light-danger");
+    });
+
+    $('#studentqualificationsschedule-table').on('click', '.view_student_grades', function() {
+       
+        var enrollID = $(this)[0].getAttribute('data-id');
+        $('#enrollIDtext').val(enrollID);
+
+        //datatable for viewgrades================================================================
+        view_grades(enrollID);
+        //datatable for viewgrades================================================================ 
+
+        setTimeout(function(){
+            $('#inputViewCompGrades').modal('show');
+        }, 100) 
     });
 
     $('#trainerqualificationsscheduleEnrollee-table').on('click', '.view_add_grade', function() {
@@ -2152,6 +2423,7 @@ function saveChangesQualification(){
             qual_id: $('#qualid').val(),
             qual_code: $('#equal_code').val(),
             qual_description: $('#equal_description').val(),
+            hours: $('#equal_hours').val(),
             nc_type: $('#enc_type').val(),
             qual_status: 1
         },
@@ -2163,7 +2435,7 @@ function saveChangesQualification(){
                 setTimeout(function(){
                     reload_table('#qualification-table','qualification', qualification_colDefs, qualification_cols, table_qualification);  
                     $('.modal-header .close').trigger('click');
-                }, 2000)
+                }, 500)
             }
             
         }, error:function(err){
@@ -2294,7 +2566,8 @@ function saveChangesTrainerQualification(){
             date_started: $('#edate_started_').val(),
             date_finished: $('#edate_finished_').val(),
             area_conducted: $('#earea_conducted_').val(),
-            learning_delivery: $('#elearning_delivery_').val()
+            learning_delivery: $('#elearning_delivery_').val(),
+            sy: $('#esy_').val()
         },
         success:function(res){
 
@@ -2384,9 +2657,8 @@ function addNewQualScheduleEnrollee(){
                 setTimeout(function(){
                     reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"ASC");
                     $('.modal-header .close').trigger('click');
-                }, 2000)
+                }, 500)
             }
-            
         }, error:function(err){
             console.log(err);
             ERR="";
@@ -2521,7 +2793,7 @@ $('#qualification-table').on('click', '.editQualificationModal', function() {
     $('#equal_code').val($(this)[0].getAttribute('data-code'));
     $('#enc_type').val($(this)[0].getAttribute('data-nc'));
     $('#qualid').val($(this)[0].getAttribute('data-id'));
-
+    $('#equal_hours').val($(this)[0].getAttribute('data-hours'));
     setTimeout(function(){
         $('#editQualificationModal').modal('show');
     }, 200)
@@ -2563,12 +2835,38 @@ var earrayListQualificationID = [];
 $(document).on('click', '.editTrainerQualificationModal', function(event) {
     
     $('#equal_code_').html("");
+    $('#esy_').html("");
+    //dynamic SY dropdown
+    // Get the select element
+    var selectElement = document.getElementById("esy_");
+
+    // Get the current year
+    var currentYear = new Date().getFullYear();
+
+    // Generate options for school years two years backward
+    for (var i = currentYear - 2; i <= currentYear+1; i++) {
+        // Determine the school year format (e.g., 2021-2022)
+        var syStart = i;
+        var syEnd = i + 1;
+        var sy = syStart + "-" + syEnd;
+
+        // Create an option element and set its value and text
+        var option = document.createElement("option");
+        option.value = sy;
+        option.textContent = sy;
+
+        // Append the option to the select element
+        selectElement.appendChild(option);
+    }
+    //dynamic SY dropdown
+
     var qualcode = $(this)[0].getAttribute('data-code');
     var qualdesc = $(this)[0].getAttribute('data-description');
     var nctype = $(this)[0].getAttribute('data-nctype');
     var trianerqualID = $(this)[0].getAttribute('data-id');
     var qualID = $(this)[0].getAttribute('data-id2');
     var qualType = $(this)[0].getAttribute('data-qualType');
+    var sy = $(this)[0].getAttribute('data-sy');
 
     $.ajax({
         type:'post',
@@ -2597,6 +2895,7 @@ $(document).on('click', '.editTrainerQualificationModal', function(event) {
             $('#enc_type_').val(nctype);
             $('#equalid_').val(trianerqualID);
             $('#equalid2_').val(qualID);
+            $('#esy_').val(sy);
         }, error:function(err){
             console.log(err);
         }
@@ -2749,6 +3048,30 @@ $('#addNewtrainerQualSchedule_').on('click',  function() {
             console.log(err);
         }
     });  
+
+    //dynamic SY dropdown
+    // Get the select element
+    var selectElement = document.getElementById("sy_");
+
+    // Get the current year
+    var currentYear = new Date().getFullYear();
+
+    // Generate options for school years two years backward
+    for (var i = currentYear - 2; i <= currentYear+1; i++) {
+        // Determine the school year format (e.g., 2021-2022)
+        var syStart = i;
+        var syEnd = i + 1;
+        var sy = syStart + "-" + syEnd;
+
+        // Create an option element and set its value and text
+        var option = document.createElement("option");
+        option.value = sy;
+        option.textContent = sy;
+
+        // Append the option to the select element
+        selectElement.appendChild(option);
+    }
+    //dynamic SY dropdown
 
     setTimeout(function(){
         $('#addTrainerQualSchedModal').modal('show');
@@ -2993,6 +3316,7 @@ function addNewQualification(){
             qual_description: $('#qual_description').val(),
             qual_code: $('#qual_code').val(),
             nc_type : $('#nc_type').val(),
+            hours : $('#qual_hours').val(),
             status: 1
         },
         success:function(res){
@@ -3144,7 +3468,8 @@ function addNewTrainersQualSchedule(){
             date_started: $('#date_started_').val(),
             date_finished: $('#date_finished_').val(),
             area_conducted: $('#area_conducted_').val(),
-            learning_delivery: $('#learning_delivery_').val()
+            learning_delivery: $('#learning_delivery_').val(),
+            sy: $('#sy_').val()
         },
         success:function(res){
             $("#addNewTrainersQualSchedule").html("Submit").fadeIn("slow");
@@ -3153,7 +3478,7 @@ function addNewTrainersQualSchedule(){
                 $('#trainerqualification-table').hide();
                 toastr.success(res.message);
                 setTimeout(function(){
-                    reload_table('#trainerqualificationsschedule-table','trainerqualification/schedules/'+tqid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer);
+                    reload_table2('#trainerqualificationsschedule-table','trainerqualification/schedules/'+tqid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer,3,"DESC");
                     $('.modal-header .close').trigger('click');
                 }, 2000)
             }
@@ -3244,6 +3569,37 @@ $("#addNewTrainersQualSchedule").click(function(){
 
         return newTable;
     }
-      
 
+    $("#downloadButton").click(function () {
+        Swal.fire({
+            title: "Are you sure want to print this Transcript ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, proceed to printing !"
+        }).then(function(result) {
+            if (result.value) {
+                
+                var $printableDiv = $('#divtopdf').clone();
+
+                var $printableDiv2 = $('#divtopdf').clone();
+                $('#divtopdf').html("");
+                // Add header to the cloned div
+                /* var $header = $('<header>Your Header Content Goes Here</header>');
+                $printableDiv.prepend($header); */
+                //$('body').html("");
+                // Append the cloned div to the body
+                $printableDiv2.appendTo('body');
+                
+                // Trigger the print window
+                window.print();
+                // Remove the cloned div after printing
+                $printableDiv2.remove();
+                
+                $('#masker').html($printableDiv);
+              
+            }
+        });
+        
+        
+    });
 });

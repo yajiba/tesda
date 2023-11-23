@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('qual_code')->nullable();
             $table->string('qual_description')->nullable();
             $table->string('nc_type')->nullable();
+            $table->string('hours')->nullable();
             $table->tinyInteger('qual_status')->default(1);
             $table->timestamps();
         });
