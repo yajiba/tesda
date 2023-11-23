@@ -156,6 +156,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
     Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled'])->name('student.enrolled');
+    Route::get('/student/viewgrades/{id}', [App\Http\Controllers\StudentController::class, 'viewgrades_list']);
+    Route::post('/student/request_document',[App\Http\Controllers\StudentController::class, 'request_document']); 
+    
     
   
 });

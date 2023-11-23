@@ -15,6 +15,16 @@
 
         <!--begin::Toolbar-->
         <div class="d-flex align-items-center">
+       
+        @if (Auth::user()->roles->name == 'student')
+        <a href="#" class="btn btn-success font-weight-bolder font-size-sm mr-3"
+                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"
+                                    data-target="#requestDoc"><!--#updateStudentModal #exampleModalSizeLg-->
+                                    Request Document
+                                </a>
+            
+                               
+                @endif
                 <span class="text-muted font-size-base font-weight-bold mr-2"
                     id="kt_dashboard_daterangepicker_title">Today: <span id="current-time"></span></span>
                 <span class="text-primary font-size-base font-weight-bolder"
@@ -23,3 +33,4 @@
         <!--end::Toolbar-->
     </div>
 </div>{{--  --}}
+<x-pages.student.request-document-modal /> 

@@ -4,15 +4,19 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\RequestedDocument;
 use App\Models\Classification;
-
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\DB;
 use Auth;
+use App\SchoolYearHelper;
 class StudentController extends Controller
 {
     public function index() {
+        $schoolYear = SchoolYearHelper::getSchoolYear();
         return view('student.dashboard', [
             'page_title' => 'Dashboard',
+            'sy' => $schoolYear
         ]);
     }
    
@@ -39,15 +43,16 @@ class StudentController extends Controller
     }
     public function enrolled()
     {   
-        $users = User::with('profile') 
-                ->whereHas('roles', function ($query) {
-                    $query->where('id', 4); 
-                })
-                ->where('status', $status) 
-                ->get();
-       
-    
-        return DataTables::of($users)->make(true);
+        $schoolYear = SchoolYearHelper::getSchoolYear();
+        $currentUserId = Auth::id();
+        $result = DB::table('qualification_enrollee as qe')
+        ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+        ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+        ->where('qe.user_id', '=',$currentUserId)
+        ->where('tq.sy', '=',$schoolYear)
+        ->select('q.qual_description', 'tq.date_started', 'tq.date_finished', 'qe.id')
+        ->get();
+        return DataTables::of($result)->make(true);
         
     }
     
@@ -81,4 +86,36 @@ class StudentController extends Controller
        
         
     } 
+    public function viewgrades_list($id)
+    {   
+        $enrolleegrade = DB::table('enrollee_grade')
+                ->join('qualification_competencies', 'qualification_competencies.id', '=', 'enrollee_grade.qual_comp_id')
+                ->where('enrollee_grade.qual_enrollee_id', $id)
+                ->select(
+                    'enrollee_grade.*',
+                    'qualification_competencies.*', 
+                    'enrollee_grade.id as enrollID'
+                )
+                ->get();
+        return DataTables::of($enrolleegrade)->make(true);
+        
+    }
+
+    public function request_document(Request $request) {
+        try {
+            $validateRequest = $request->validate([
+                'doc_type' => 'required|string',
+                'purpose' => 'required|string',
+            
+            ]);
+            $currentUserId = Auth::id();
+            $validateRequest['user_id'] = $currentUserId;
+            $request = RequestedDocument::create($validateRequest);
+            if($request){
+                return response()->json(['status'=> 'success', 'message' => 'Successfully Requested Document!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+        }
+    }
 }

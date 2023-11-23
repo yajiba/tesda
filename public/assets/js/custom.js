@@ -22,7 +22,7 @@ $(function() {
    
         }, error:function(err){
             console.log(err);
-            alert("Naay Error!");
+           /// alert("Naay Error!");
         }
     });    
 
@@ -103,7 +103,7 @@ $(function() {
               
         }, error:function(err){
             console.log(err);
-            alert("Naay Error!");
+          //  alert("Naay Error!");
         }
     });  
 
@@ -132,7 +132,7 @@ $(function() {
            
         }, error:function(err){
             console.log(err);
-            alert("Naay Error!");
+           // alert("Naay Error!");
         }
     });   
     $("#seal").attr('src', 'assets/js/Header2.png');

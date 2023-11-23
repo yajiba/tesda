@@ -110,9 +110,133 @@ $(function() {
         // Choose the element and save the PDF for your user.
         html2pdf().from(element).save();
     });
+
+    $('#enrolled-table').on('click', '.view_enrolled_grades', function() {
+       
+        var enrollID = $(this)[0].getAttribute('data-id');
+        let modalTitle = $(this)[0].getAttribute('data-modal-title');
+        $('#enrollIDtext').val(enrollID);
+        $('#inputViewCompGrades .modal-title').html(modalTitle);
+        if ($.fn.DataTable.isDataTable('#student-grades-table')) {
+            $('#student-grades-table').DataTable().destroy();
+        }
+    
+        //datatable for viewgrades================================================================
+        view_student_grades(enrollID);
+        //datatable for viewgrades================================================================ 
+
+        setTimeout(function(){
+            $('#inputViewCompGrades').modal('show');
+        }, 100) 
+    });
+    function view_student_grades(enrollID){
+        var average;
+        var idenroll=[];
+        $('#allID').val("");
+
+        var enrolleegrade_colDefs = [
+            { targets: [0] },
+            {targets: [1] },
+            {targets: [2] },
+        ];
+
+        var enrolleegrade_cols = [
+            { data: 'comp_category', name: 'comp_category', title: 'Category' },
+            { data: 'comp_desc', name: 'comp_desc', title: 'Description' },
+            {
+                data: 'grades',
+                name: 'grades', 
+                title: 'Grade',
+                width: '50px',
+                render: function(data, type, row) {
+                    // Check the status value and render the appropriate button
+                    average = row.grades;
+                    
+                    if (!idenroll.includes(row.enrollID)) {
+                        idenroll.push(row.enrollID);
+                        $('#allID').val($('#allID').val()+row.enrollID+",");
+                    }
+
+                    if (average == 0) {
+                        return '<span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+row.enrollID+'">No Grade</span>';
+                    }else {
+                        if(average <= 3 && average >= 1){
+                         return '<span class="label label-lg font-weight-bold label-inline label-light-success" id="inactive-'+row.enrollID+'">'+average+'</span>';
+                        }else {
+                            return '<span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+row.enrollID+'">'+average+'</span>';
+                       
+                        }
+                    }
+                }
+            }
+            
+        ];
+   
+       $('#student-grades-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/student/viewgrades/'+enrollID,
+            columnDefs: enrolleegrade_colDefs,
+            order: [[0, 'asc']],
+            columns: enrolleegrade_cols,
+        });
+
+    }
     
     $('[data-toggle="tooltip"]').tooltip();
-    
+    var enrolled_colDefs = [
+        { width: '100px', targets: [0] },
+        { width: '100px', targets: [1] },
+        { width: '100px', targets: [2] },
+        { width: '100px', targets: [3] },
+       
+    ];
+    var enrolled_cols = [
+        { data: 'qual_description', name: 'qual_description', title: 'Qualifications', width: '200px', },
+        {
+            data: 'date_started',
+            name: 'date_started',
+            title: 'Date Started',
+            render: function(data, type, row) {
+                // Format the date using 'F j, Y' format
+                if (type === 'display' || type === 'filter') {
+                    return data ? new Date(data).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+                }
+                return data;
+            }
+        },
+        {
+            data: 'date_finished',
+            name: 'date_finished',
+            title: 'Date Finished',
+            render: function(data, type, row) {
+                // Format the date using 'F j, Y' format
+                if (type === 'display' || type === 'filter') {
+                    return data ? new Date(data).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'Actions',
+            sortable:false, 
+            render: function(data, type, row) {
+                    return `
+                    <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                            <a href="javascript:void(0)" class="table-action view_enrolled_grades" data-id="${data.id}" data-modal-title="${data.qual_description}" data-modal-date="${data.date_started} to ${data.date_finished}"  title="View Grades">
+                                <i class="la la-eye"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+               
+            }
+        }
+      
+    ];
     var student_colDefs = [
         { width: '10px', targets: [0] },
         { width: '80px', targets: [1] },
@@ -169,7 +293,7 @@ $(function() {
                     var avatar_image ='<img class="h-75 align-self-end list-photo" src="/assets/media/svg/avatars/' + user_img + '" alt="photo"/>';
                           
                     if(data.profile.photo !== null){
-                        avatar_image = '<img class="h-75 align-self-end list-photo" src="'+data.photo+'" alt="photo"/>';
+                        avatar_image = '<img class="h-75 align-self-end list-photo" src="'+data.profile.photo+'" alt="photo"/>';
                     }
 
                     var output = '<div class="d-flex align-items-center">\
@@ -304,9 +428,9 @@ $(function() {
         processing: true,
         serverSide: true,
         ajax: baseUrlAction()+'/student/enrolled',
-        columnDefs:student_colDefs,
-        order: [[1, 'asc']],
-        columns: student_cols
+        columnDefs:enrolled_colDefs,
+        order: [[0, 'asc']],
+        columns: enrolled_cols
     });
 
     var table = $('#student-table').DataTable({
@@ -574,11 +698,70 @@ $(function() {
             }
         }); 
     }
+    function requestForm(){
+      
+        var row="";
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/student/request_document',
+            data:{
+                doc_type: $('#doc_type').val(),
+                purpose: $('#purpose').val()
+            },
+            success:function(res){
+                $("#requestDocumentSubmit").html("Submit").fadeIn("slow");
+                if( res.status == "success" ){
+                    $("#purpose").val("");
+                     toastr.success(res.message);
+                    setTimeout(function(){
+                        $('.modal-header .close').trigger('click');
+                    }, 3000)
+                }
+                
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+                $("#requestDocumentSubmit").html("Submit").fadeIn("slow");
+            }
+        }); 
+    }
+   
+    $("#requestDocumentSubmit").click(function(){
+        $("#request-document-form").submit();
+    });
+    
+        $("#request-document-form").submit(function (e) {
+            console.log("test");
+            e.preventDefault();
+            toastr.clear();
+    
+            $('#requestDocumentSubmit').html("Processing...");
+            var form = $(this)[0];
+            if (form.checkValidity()) {
+                requestForm();
+            } else {
+                form.reportValidity();
+               
+                $(this).find('input:invalid').addClass('invalid-input');
+                $("#requestDocumentSubmit").html("Submit").fadeIn("slow");
+            }
+        });
    
 
-    $("#addNewStudent").click(function(){
-        $("#addStudentForm").submit();
-    });
+    
 
     $("#editStudentForm").submit(function (e) {
         e.preventDefault();

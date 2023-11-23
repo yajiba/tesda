@@ -71,6 +71,7 @@ div#filter-status {
 }
 .modal-dialog-scrollable .modal-body {
     height: 100vh;
+    padding-top: 0px;
 }
 .modal-body .scroll {
     height: 74vh !important;
@@ -88,4 +89,12 @@ div#filter-status {
 }
 .profile-page{
     padding: 10px
+}
+#requestDoc .modal-lg, #requestDoc .modal-xl {
+    width: 35%;
+    max-width: 35%;
+}
+#requestDoc .modal-body {
+    height: 25vh;
+    padding-top: 0px;
 }

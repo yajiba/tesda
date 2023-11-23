@@ -7,13 +7,23 @@
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
             <div class="container-fluid ">
-                <div class="row">
-                    <div class="col-md-12">
-                        <h1>Dashboard</h1>
+                <div class="card card-custom gutter-b">
+                    <!--begin::Body-->
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h1>Enrolled  Qualification for S.Y. {{$sy}}</h1>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="table datatable  datatable-bordered table-hover datatable-head-custom" id="enrolled-table">
+                                </table>
+                                <x-pages.student.view-grades-modal />
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <table class="table datatable  datatable-bordered table-hover datatable-head-custom" id="enrolled-table">
-                </table>
             </div>
            
             <!--end::Container-->{{--  --}}
