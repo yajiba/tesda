@@ -22,6 +22,7 @@ class Qualification extends Authenticatable
         'qual_description',
         'qual_code',
         'nc_type',
+        'hours',
         'qual_status',
         'updated_at',
     ];

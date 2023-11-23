@@ -236,7 +236,7 @@ $(function() {
                 return `
                 <div id="table-action">
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/student/grades/${data.id}" class="table-action"  title="View Grades">
+                        <a href="/admin/student/schedules/${data.id}" class="table-action"  title="View Grades">
                             <i class="la la-eye"></i>
                         </a>
                     </div>

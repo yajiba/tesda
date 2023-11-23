@@ -27,6 +27,12 @@
                             </div>
                         </div>
                         <div class="form-group row">
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Hours</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <input class="form-control form-control-lg form-control-solid" type="text" id="qual_hours" placeholder="" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Type</label>
                             <div class="col-lg-9 col-xl-6">
                                 <select class="form-control" id="nc_type">

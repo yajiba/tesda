@@ -43,6 +43,16 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Learning Delivery</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <select class="form-control" id="elearning_delivery_">
+                                            <option value="Face to Face">Face to Face</option>
+                                            <option value="Online">Online</option>
+                                            <option value="Blended">Blended</option>
+                                        </select>
+                                    </div> 
+                                </div>
                             </div>
                             <div class="col-lg-6 col-xl-6  col-md-6">
                                 <div class="form-group row">
@@ -63,13 +73,12 @@
                                         <input class="form-control form-control-lg form-control-solid" type="text" id="earea_conducted_" />
                                     </div>
                                 </div>
+                                
                                 <div class="form-group row">
-                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Learning Delivery</label>
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">School Year</label>
                                     <div class="col-lg-9 col-xl-6">
-                                        <select class="form-control" id="elearning_delivery_">
-                                            <option value="Face to Face">Face to Face</option>
-                                            <option value="Online">Online</option>
-                                            <option value="Blended">Blended</option>
+                                        <select class="form-control" id="esy_">
+                                            
                                         </select>
                                     </div> 
                                 </div>
