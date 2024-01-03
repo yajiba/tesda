@@ -27,9 +27,15 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Hours</label>
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Nominal Hours</label>
                             <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="qual_hours" placeholder="" />
+                                <input class="form-control form-control-lg form-control-solid" type="text" id="nominal_hours" placeholder="" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Actual Hours</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <input class="form-control form-control-lg form-control-solid" type="text" id="actual_hours" placeholder="" />
                             </div>
                         </div>
                         <div class="form-group row">

@@ -20,15 +20,15 @@
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
                                 data-placement="left" >
                                 <!--begin::Trigger Modal-->
-                                <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
+                                {{-- <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal">
                                     New Qualification Schedule
                                 </a>
-                                <x-pages.schedule.add-trainer-qual-schedule-modal /> 
+                                <x-pages.schedule.add-trainer-qual-schedule-modal />  --}}
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                            <div class="dropdown dropdown-inline">
+                            {{-- <div class="dropdown dropdown-inline">
                                 <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="svg-icon svg-icon-md">
@@ -76,7 +76,7 @@
                                     <!--end::Navigation-->
                                 </div>
                                 <!--end::Dropdown Menu-->
-                            </div>
+                            </div> --}}
                             <!--end::Dropdown-->
 
 
