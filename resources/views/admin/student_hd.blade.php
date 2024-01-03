@@ -49,7 +49,7 @@
                             <div class="dropdown dropdown-inline">
                                 <button id="downloadButton" type="button" class="btn btn-light-primary font-weight-bolder"
                                      aria-expanded="false">
-                                    <i class="la la-print"></i> Print
+                                    <i class="la la-print"></i> Print 
                                 </button>
 
                             </div>
@@ -73,27 +73,27 @@
                                     
                                     <div class="card-body" id="divtopdf">
                                         <!--begin::Example-->
-                                        <div class="example mb-2" >
+                                        <div class="example mb-2" style="color:black">
                                             {{-- <div class="example-preview"> --}}
                                                 <table id="table_TOR2">
                                                    <thead>
                                                         <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2 pictureHeader" >
-                                                                <img src="{{ asset('assets/js/Header2.png') }}" style="max-width: 100%; height: auto;" />
+                                                                <img src="{{ asset('assets/js/Header2.png') }}" style="max-width: 100%; height: auto;margin-top: -10px" />
                                                             </div>
                                                         </tr>
                                                         
                                                         <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: right; margin-bottom: 5px">
-                                                                <p style="font-weight: bold"><?php $currentDate = date("F d, Y"); echo $currentDate; ?></p>
-                                                                <p style="margin-top: -15px">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+                                                                <p style="font-weight: bold; font-size: 11pt"><?php $currentDate = date("F d, Y"); echo $currentDate; ?></p>
+                                                                <p style="margin-top: -15px">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
                                                             </div>
                                                         </tr>
 
                                                         <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: center; margin-bottom: 5px">
                                                                 <p style="font-weight: bold; font-size: 14pt">CERTIFICATE OF HONORABLE DISMISSAL</p>
-                                                                <p style="font-weight: bold;margin-top: -15px; font-size: 14pt">(TRANSFER CREDENTIAL)</p>
+                                                                <p style="font-style: italic;margin-top: -15px; font-size: 13pt">TRANSFER CREDENTIAL</p>
                                                             </div>
                                                         </tr>
 
@@ -106,7 +106,8 @@
 
                                                         <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: left; margin-bottom: 5px">
-                                                                <p style="text-indent: 20px;font-size: 12pt">THIS IS TO CERTIFY that Mr. JULES FELIPE B. LIMEN who was officially enrolled in HOTEL AND RESTAURANT TECHNOLOGY during CY 2017 of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.</p>
+                                                                <?php $call = ($gender == "Female" )? "Ms." : "Mr."; ?>
+                                                                <p style="text-indent: 20px;font-size: 12pt">THIS IS TO CERTIFY that {{ $call }} {{ strtoupper($page_title) }} who was officially enrolled in {{ strtoupper($qualification) }} during SY {{ strtoupper($syenrolled) }} of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.</p>
                                                                 <p style="font-weight: bold;margin-top: -15px; font-size: 12pt"></p>
                                                             </div>
                                                         </tr>
@@ -148,8 +149,8 @@
 
                                                          <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: right; margin-bottom: 5px">
-                                                                <p style="font-weight: bold"><?php $currentDate = date("F d, Y"); echo $currentDate; ?></p>
-                                                                <p style="margin-top: -15px">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+                                                                <p style="font-weight: bold; font-size: 11pt"><?php $currentDate = date("F d, Y"); echo $currentDate; ?></p>
+                                                                <p style="margin-top: -15px">Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
                                                             </div>
                                                         </tr>
  
@@ -169,14 +170,16 @@
  
                                                          <tr>
                                                              <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: left; margin-bottom: 5px">
-                                                                 <p style="text-indent: 20px;font-size: 12pt">Please furnish us a copy of the Official Transcript of Records of Mr. JULES FELIPPE B. LIMEN who was a 4th year student in the Department of SAMPLE DEPARTMENT in your school during the school year SAMPLE SCHOOL YEAR.</p>
+                                                                 <p style="text-indent: 20px;font-size: 12pt">Please furnish us a copy of the Official Transcript of Records of {{ $call }} {{ strtoupper($page_title) }}  who was a <input type="text" style="width: 80px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;text-align:center"/> student in the Department of <input type="text" style="width: 150px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;text-align:center"/> in your school during the school year <input type="text" style="width: 100px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;text-align:center"/> .</p>
                                                                  <p style="font-weight: bold;margin-top: -15px; font-size: 12pt"></p>
                                                              </div>
                                                          </tr>
 
                                                          <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: left; margin-bottom: 5px">
-                                                                <p style="text-indent: 20px;font-size: 12pt">She is temporarily enrolled in QUALIFICATION upon presenting his/her Honorable Dismissal granted by your school.</p>
+                                                                <?php $call2 = ($gender == "Female" )? "She" : "He"; ?>
+                                                                <?php $call3 = ($gender == "Female" )? "her" : "his"; ?>
+                                                                <p style="text-indent: 20px;font-size: 12pt">{{ $call2 }} is temporarily enrolled in {{ strtoupper($qualification) }} upon presenting {{ $call3 }} Honorable Dismissal granted by your school.</p>
                                                                 <p style="font-weight: bold;margin-top: -15px; font-size: 12pt"></p>
                                                             </div>
                                                         </tr>
@@ -190,15 +193,15 @@
  
                                                         <tr>
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: right; margin-bottom: 5px">
-                                                                <p style="font-weight: bold">NIMFA A. LIM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+                                                                <p style="font-weight: bold">NIMFA A. LIM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
                                                                 <p style="margin-top: -15px">Registering Officer&nbsp;&nbsp;&nbsp;&nbsp;</p>
                                                             </div>
                                                         </tr>
 
-                                                        <tr>
+                                                        <tr style="border-bottom: none;">
                                                             <div class="d-flex flex-column flex-grow-1 pr-2" style="text-align: right; margin-bottom: 5px">
-                                                                <p style="font-weight: bold">_______________</p>
-                                                                <p style="margin-top: -15px">Designation&nbsp;&nbsp;&nbsp;&nbsp;</p>
+                                                                <p style="font-weight: bold"><input type="text" style="width: 160px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;text-align:center; font-weight:bold"/></p>
+                                                                <p style="margin-top: -12px"><input type="text" style="width: 160px; border-top: none;border-left: none;border-right: none;text-align:center; font-weight:bold"/></p>
                                                             </div>
                                                         </tr>
                                                         <tr>

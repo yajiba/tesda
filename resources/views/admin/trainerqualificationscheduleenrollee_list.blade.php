@@ -107,8 +107,11 @@
                         </table>                 
                     </div>
                     <x-pages.schedule.edit-schedule-enrollee-modal />
+                    <x-pages.schedule.add-schedule-enrollee-assessor-modal />
+                    <x-pages.schedule.edit-schedule-enrollee-assessor-modal />
                     {{-- <x-pages.schedule.edit-trainer-qual-schedule-modal />  --}}
                     <x-pages.schedule.input-view-comp-grade-modal /> 
+                    <x-pages.schedule.input-view-comp-grade-modal-assessor /> 
                     <!--end::Body-->
                 </div>
             </div>

@@ -66,6 +66,12 @@
                                     </div>   
                                 </div>
                                 <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Assessment</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <input class="form-control form-control-lg " type="text" value="<?php echo date('Y-m-d'); ?>" id="date_assessment_" readonly required/>
+                                    </div>   
+                                </div>
+                                <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Area to be Conducted</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <input class="form-control form-control-lg form-control-solid" type="text" id="area_conducted_" />

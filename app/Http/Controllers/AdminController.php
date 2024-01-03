@@ -10,10 +10,15 @@ use App\Models\Subjects;
 use App\Models\Profile;
 use App\Models\Qualification;
 use App\Models\Trainer;
+use App\Models\Assessor;
+use App\Models\AssessorQualification;
 use App\Models\QualificationCompetency;
 use App\Models\TrainerQualification;
 use App\Models\Enrollee;
+use App\Models\Enrollee_Assessor;
 use App\Models\Enrollee_Grade;
+use App\Models\TrainerTMC;
+use App\Models\TrainerNTTC;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -92,10 +97,38 @@ class AdminController extends Controller
         $trainer = Trainer::find($id);
         return $trainer->t_fname." ".$trainer->t_lname;         
     }
+    public function show_assess_name($id)
+    {
+        $assessor = Assessor::find($id);
+        return $assessor->a_fname." ".$assessor->a_lname;         
+    }
     public function show_student_name($id)
     {
         $trainer = User::find($id);
         return $trainer->fname." ".$trainer->lname;         
+    }
+    public function show_student_gender($id)
+    {
+        $trainer = Profile::find($id);
+        return $trainer->gender;         
+    }
+    public function view_assessorProfile(Request $request, $id)
+    {
+        $assessqualification = DB::table('assess_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'assess_qualifications.qualificationID')
+            ->where('assess_qualifications.assessorID', $id)
+            ->orderBy('assess_qualifications.id', 'desc')
+            ->select(
+                'qualification.*',
+                'assess_qualifications.*', 
+                'assess_qualifications.id as assessqualID' 
+            )
+            ->get();
+
+        return view('admin.assessqualification_list', [
+            'assessqualification' =>  $assessqualification,
+            'page_title' => $this->show_assess_name($id)
+        ]);  
     }
     public function view_trainerProfile(Request $request, $id)
     {
@@ -121,6 +154,14 @@ class AdminController extends Controller
         $htmldata = $request->all();
 
         $data = DB::table('qualification')->get(); 
+        return $data; 
+    }
+    public function getAssessorsName(Request $request){ 
+        $htmldata = $request->all();
+
+        $data = DB::table('trainer_qualifications_assessor')
+                ->where('trainer_qualifications_assessor.trainer_qualID',$htmldata['trainqualID'])
+                ->get(); 
         return $data; 
     }
     public function datatable_studentqualificationschedule_list($id)
@@ -152,12 +193,44 @@ class AdminController extends Controller
             'stud_id' => $id
         ]);  
     }
-    public function student_hd(Request $request, $id)
+    public function student_hd(Request $request, $id, $enroll)
     {
+        $trainerqualification = DB::table('qualification')
+        ->join('trainer_qualifications', 'trainer_qualifications.qualificationID', '=', 'qualification.id')
+        ->join('qualification_enrollee', 'qualification_enrollee.trainer_qualID', '=', 'trainer_qualifications.id')
+        ->where('qualification_enrollee.id', $enroll)
+        ->first();
+
+        $qualification = $trainerqualification->qual_description;
+        $sy = $trainerqualification->sy;
+
         return view('admin.student_hd', [
             'trainerqualificationschedule' =>  "Sample Page Display",
-            'page_title' => "Sample name",
-            'stud_id' => $id
+            'page_title' => $this->show_student_name($id),
+            'gender' => $this->show_student_gender($id),
+            'stud_id' => $id,
+            'qualification' => $qualification,
+            'syenrolled' => $sy
+        ]);  
+    }
+    public function student_goodmoral(Request $request, $id, $enroll)
+    {
+        $trainerqualification = DB::table('qualification')
+        ->join('trainer_qualifications', 'trainer_qualifications.qualificationID', '=', 'qualification.id')
+        ->join('qualification_enrollee', 'qualification_enrollee.trainer_qualID', '=', 'trainer_qualifications.id')
+        ->where('qualification_enrollee.id', $enroll)
+        ->first();
+
+        $qualification = $trainerqualification->qual_description;
+        $sy = $trainerqualification->sy;
+
+        return view('admin.student_goodmoral', [
+            'trainerqualificationschedule' =>  "Sample Page Display",
+            'page_title' => $this->show_student_name($id),
+            'gender' => $this->show_student_gender($id),
+            'stud_id' => $id,
+            'qualification' => $qualification,
+            'syenrolled' => $sy
         ]);  
     }
     public function view_studentSchedules(Request $request, $id)
@@ -234,6 +307,15 @@ class AdminController extends Controller
             'page_title' => 'Trainer'
         ]);
     }
+    public function view_assessor() 
+    {
+        $trainer = DB::table('assessor')->get();
+
+        return view('admin.assessor_list', [
+            'assessor' =>  $trainer,
+            'page_title' => 'Assessor'
+        ]);
+    }
     public function show_student_update($id)
     {
         $student = User::find($id);
@@ -279,11 +361,24 @@ class AdminController extends Controller
         return DataTables::of($trainer)->make(true);
         
     }
+    public function datatable_assessor_list($status = null)
+    {   
+        $trainer = DB::table('assessor')->orderBy('id', 'desc')->get();
+        return DataTables::of($trainer)->make(true);
+        
+    }
     public function dropdown_student_list(Request $request)
     {   
         $htmldata = $request->all();
 
         $data = DB::table('users')->where('roles_id',4)->get(); 
+        return $data; 
+    }
+    public function dropdown_assessor_list(Request $request)
+    {   
+        $htmldata = $request->all();
+
+        $data = DB::table('assessor')->where('a_status',1)->get(); 
         return $data; 
     }
     public function datatable_viewgrades_list2(Request $request)
@@ -319,7 +414,6 @@ class AdminController extends Controller
     }
     public function datatable_trainerqualification_list($id)
     {   
- 
         $trainerqualification = DB::table('trainer_qualifications')
                 ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
                 ->where('trainer_qualifications.trainerID', $id)
@@ -332,6 +426,79 @@ class AdminController extends Controller
                 )
                 ->get();
         return DataTables::of($trainerqualification)->make(true);
+        
+    }
+    public function datatable_trainernttc_list($id)
+    {   
+        $trainerassessornttc = DB::table('trainer_assessor_nttc')
+                ->join('qualification', 'qualification.id', '=', 'trainer_assessor_nttc.qualificationID')
+                ->where('trainer_assessor_nttc.trainer_assessor_ID', $id)
+                ->where('trainer_assessor_nttc.owner_type',"Trainer")
+                ->orderBy('trainer_assessor_nttc.id', 'desc')
+                ->select(
+                    'qualification.*',
+                    'trainer_assessor_nttc.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_assessor_nttc.id as train_assessor_nttc_ID' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerassessornttc)->make(true);
+        
+    }
+    public function datatable_assessornttc_list($id)
+    {   
+        $trainerassessornttc = DB::table('trainer_assessor_nttc')
+                ->join('qualification', 'qualification.id', '=', 'trainer_assessor_nttc.qualificationID')
+                ->where('trainer_assessor_nttc.trainer_assessor_ID', $id)
+                ->where('trainer_assessor_nttc.owner_type',"Assessor")
+                ->orderBy('trainer_assessor_nttc.id', 'desc')
+                ->select(
+                    'qualification.*',
+                    'trainer_assessor_nttc.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_assessor_nttc.id as train_assessor_ID' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerassessornttc)->make(true);
+        
+    }
+    public function datatable_trainertmc_list($id)
+    {   
+        $trainerassessortmc = DB::table('trainer_assessor_tmc')
+                ->where('trainer_assessor_tmc.trainer_assessor_tmcID', $id)
+                ->where('trainer_assessor_tmc.owner_type',"Trainer")
+                ->orderBy('trainer_assessor_tmc.id', 'desc')
+                ->select(
+                    'trainer_assessor_tmc.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_assessor_tmc.id as train_assessor_tmcID_table' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerassessortmc)->make(true);
+    }
+    public function datatable_assessortmc_list($id)
+    {   
+        $trainerassessortmc = DB::table('trainer_assessor_tmc')
+                ->where('trainer_assessor_tmc.trainer_assessor_tmcID', $id)
+                ->where('trainer_assessor_tmc.owner_type',"Assessor")
+                ->orderBy('trainer_assessor_tmc.id', 'desc')
+                ->select(
+                    'trainer_assessor_tmc.*', // Select all columns from 'trainer_qualifications' table
+                    'trainer_assessor_tmc.id as train_assessor_tmcID_table' // Select the 'name' column from 'qualification' table with an alias
+                )
+                ->get();
+        return DataTables::of($trainerassessortmc)->make(true);
+    }
+    public function datatable_assessorqualification_list($id)
+    {   
+        $assessqualification = DB::table('assess_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'assess_qualifications.qualificationID')
+            ->where('assess_qualifications.assessorID', $id)
+            ->orderBy('assess_qualifications.id', 'desc')
+            ->select(
+                'qualification.*',
+                'assess_qualifications.*', 
+                'assess_qualifications.id as assessqualID' 
+            )
+            ->get();
+        return DataTables::of($assessqualification)->make(true);
         
     }
     //datatable_studentqualificationschedule_list mao ne ginagamit sa ajax table | without s
@@ -379,14 +546,18 @@ class AdminController extends Controller
     {   
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
                 ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
-                //->join('enrollee_grade', 'enrollee_grade.qual_enrollee_id', '=', 'qualification_enrollee.id')
                 ->where('qualification_enrollee.trainer_qualID', $id)
                 ->orderBy('qualification_enrollee.id', 'desc')
                 ->select(
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                    DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
+                    DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
                     )
                 ->get();
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
@@ -625,7 +796,8 @@ class AdminController extends Controller
                     'qual_description' => 'required|string',
                     'qual_code' => 'required|string',
                     'nc_type' => 'required|string',
-                    'hours' => 'required|integer',
+                    'nominal_hours' => 'required|integer',
+                    'actual_hours' => 'required|integer'
                 ]);
                 $qualification = Qualification::create($validatedQualification);
  
@@ -685,6 +857,54 @@ class AdminController extends Controller
             }
         }
     }
+
+    public function addNewAssessorDetails(Request $request){
+        
+        $trainer_exist = $this->if_exist('assessor','a_fname',$request->input('fname'));
+
+        if($trainer_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Assessor already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedAssessor = $request->validate([
+                    'a_fname' => 'required|string',
+                    'a_mname' => 'required|string',
+                    'a_lname' => 'required|string',
+                    'a_password' => 'required|string',
+                    'a_email' => 'required|email|unique:users,email',
+                ],
+                [
+                    'a_fname.required' => 'The first name is required.',
+                    'a_fname.string' => 'The first name must be a string.',
+                    'a_mname.required' => 'The middle name is required.',
+                    'a_mname.string' => 'The middle name must be a string.',
+                    'a_lname.required' => 'The last name is required.',
+                    'a_lname.string' => 'The last name must be a string.',
+                    'a_password.required' => 'The password is required.',
+                    'a_password.string' => 'The password must be a string.',
+                    'a_email.required' => 'The email is required.',
+                    'a_email.email' => 'Invalid email format.',
+                    'a_email.unique' => 'This email is already taken.',
+                ]
+                );
+                $assessor = Assessor::create($validatedAssessor);
+ 
+                if($assessor){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+
     public function addNewEnrollee(Request $request){
 
         $quer = DB::table('qualification_enrollee')
@@ -694,10 +914,7 @@ class AdminController extends Controller
             ->get();
 
         if( $quer->count() > 0 ){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Enrollee already exist!'
-            ],422);
+            return response()->json(['status' => 'failed', 'message' => 'Enrollee already exist!'],422);
         }else {
             try {
                 DB::beginTransaction();
@@ -715,35 +932,126 @@ class AdminController extends Controller
                     ->where('trainer_qualifications.id', $request->input('trainer_qualID'))
                     ->where('trainer_qualifications.tq_status', 1)
                     ->get();
+                
+                if($quer2->isEmpty()){
+                    // If there are no competencies, rollback and return an error response
+                    DB::rollback();
+                    return response()->json(['status' => 'failed', 'message' => 'Qualification has no competencies yet!'], 422);
+                }
 
                 $proceed = true;
-                foreach ($quer2 as $row) {
-                   /*  $qualID = $row->qual_ID;
-                    $otherField = $row->otherField; */
-                    
-                    $query = DB::table('enrollee_grade')->insert(
-                        [
-                            'qual_comp_id'=>$row->id,
-                            'qual_enrollee_id'=>$insertedId,
-                            'grades'=> 0.00,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-                    if(!$query){
-                        $proceed = false;
-                        break;
+               
+                    foreach ($quer2 as $row) {
+                        
+                        $query = DB::table('enrollee_grade')->insert(
+                            [
+                                'qual_comp_id'=>$row->id,
+                                'qual_enrollee_id'=>$insertedId,
+                                'grades'=> 0.00,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        if(!$query){
+                            $proceed = false;
+                            break;
+                        }
                     }
-                }
+               
 
                 if($newEnrollee && $proceed==true){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Student Successfully Enrolled!'], 200);
+                }else{
+                    return response()->json(['status'=> 'failed', 'message' => 'Qualification has no competencies yet!'], 200);  
                 }
+                   
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
             }
         }
+    }
+
+    public function assignAssessor(Request $request){
+
+        try {
+            DB::beginTransaction();
+            $validatedEnrollee = $request->validate([
+                'assessor_id' => 'required',
+                'qual_enrollee_id' => 'required',
+                'qual_enrollee_status' => 'required'
+            ]);
+            $newEnrollee = Enrollee_Assessor::create($validatedEnrollee);
+            $insertedId = $newEnrollee->id;
+
+            $result = DB::table('qualification_competencies as a')
+                ->join('trainer_qualifications as b', 'a.qual_id', '=', 'b.qualificationID')
+                ->join('qualification_enrollee as c', 'b.id', '=', 'c.trainer_qualID')
+                ->where('c.id', $request->input('qual_enrollee_id'))
+                ->select('a.id as qual_comp_id', 'a.comp_category', 'a.comp_desc')
+                ->get();
+                
+                if($result->isEmpty()){
+                    // If there are no competencies, rollback and return an error response
+                    DB::rollback();
+                    return response()->json(['status' => 'failed', 'message' => 'Qualification has no competencies yet!'], 422);
+                }
+
+                $proceed = true;
+               
+                    foreach ($result as $row) {
+                        
+                        $query = DB::table('qualification_enrollee_assessor_grades')->insert(
+                            [
+                                'qual_comp_id'=>$row->qual_comp_id,
+                                'qual_enrollee_assessor_id'=>$insertedId,
+                                'grades'=> 0.00,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        if(!$query){
+                            $proceed = false;
+                            break;
+                        }
+                    }
+       
+            if($result && $proceed==true){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Assigned!'], 200);
+            }
+            
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        }
+        
+    }
+
+    public function saveAssignAssessor(Request $request){
+        $user = Enrollee_Assessor::find($request->input('id'));
+        try {
+            DB::beginTransaction();
+            $validatedEnrollee = $request->validate([
+                'assessor_id' => 'required'
+            ]);
+
+            // Check if there are no changes made to assessor_id
+            if ($user->assessor_id == $validatedEnrollee['assessor_id']) {
+                // No changes made
+                return response()->json(['status' => 'success', 'message' => 'No changes made to Assessor.'], 200);
+            }
+            $user_update = $user->update($validatedEnrollee);
+       
+            if($user_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Updated!'], 200);
+            }
+            
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        }
+        
     }
 
     public function addNewTrainerQualificationDetails(Request $request){
@@ -769,15 +1077,174 @@ class AdminController extends Controller
                     'tq_status' => 'required',
                     'tq_type' => 'required',
                     'date_started' => 'required',
-                    'date_finished' => 'required',
+                    'date_finished' => 'required|date|after_or_equal:date_started|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                    'date_assessment' => 'required|date|after_or_equal:date_finished|date|before_or_equal:+' . now()->subDays(5)->format('Y-m-d'),
                     'area_conducted' => 'required|string',
+                    'sy' => 'required',
                     'learning_delivery' => 'required|string',
+                ],[
+                    'qualificationID.required' => 'The qualification ID is required.',
+                    'date_started.required' => 'The date started is required.',
+                    'date_finished.required' => 'The date finished is required.',
+                    'date_finished.date' => 'The date finished field must be a valid date.',
+                    'date_finished.after_or_equal' => 'The date finished must be after or equal to the date started.',
+                    'date_finished.before_or_equal' => 'The date finished must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
+                    'date_assessment.required' => 'The date assessment is required.',
+                    'area_conducted.required' => 'The area conducted is required.',
+                    'area_conducted.string' => 'The area conducted must be a string.',
+                    'sy.required' => 'The school year is required.',
+                    'learning_delivery.required' => 'The learning delivery is required.',
                 ]);
                 $trainerQualification = TrainerQualification::create($validatedTrainerQualification);
- 
+
                 if($trainerQualification){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Qualification Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewTrainerNTTCDetails(Request $request){
+        
+        $quer = DB::table('trainer_assessor_nttc')
+            ->where('trainer_assessor_ID', $request->input('trainer_assessor_ID'))
+            ->where('qualificationID', $request->input('qualificationID'))
+            ->where('owner_type', $request->input('owner_type'))
+            ->where('level', $request->input('level'))
+            ->where('ta_status', 1)
+            ->get();
+
+        if( $quer->count() > 0 ){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer Qualification NTTC already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedTrainerQualification = $request->validate([
+                    'trainer_assessor_ID' => 'required',
+                    'qualificationID' => 'required',
+                    'ta_status' => 'required',
+                    'owner_type' => 'required',
+                    'issued_on' => 'required|date',
+                    'valid_until' => 'required|date|after_or_equal:issued_on',
+                    'certificate_no' => 'required|string',
+                    'level' => 'required'
+                ],[
+                    'qualificationID.required' => 'The qualification ID is required.',
+                    'issued_on.required' => 'The date started is required.',
+                    'valid_until.required' => 'The valid until date is required.',
+                    'valid_until.date' => 'The valid until date field must be a valid date.',
+                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the date started.',
+                    'valid_until.before_or_equal' => 'The valid until date finished must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
+                    'owner_type.required' => 'The owner type field is required.',
+                    'certificate_no.required' => 'The certificate no. is required.'
+                ]);
+                $trainerQualification = TrainerNTTC::create($validatedTrainerQualification);
+
+                if($trainerQualification){
+                    DB::commit();
+                    $U_type = ($request->input('owner_type') == "Trainer")? "Trainer" : "Assessor" ;
+                    return response()->json(['status'=> 'success', 'message' => $U_type.' NTTC Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewTrainerTMCQualificationDetails(Request $request){
+        
+        $quer1 = DB::table('trainer_assessor_tmc')
+            ->where('certificate_no', $request->input('certificate_no'))
+            ->get();
+
+        $quer2 = DB::table('trainer_assessor_tmc')
+            ->where('trainer_assessor_tmcID', $request->input('trainer_assessor_tmcID'))
+            ->where('level', $request->input('level'))
+            ->where('owner_type', "Trainer")
+            ->get();
+
+        if( $quer1->count() > 0 ){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Certification # was already assigned to a trainer!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedTrainerTMCQualification = $request->validate([
+                    'trainer_assessor_tmcID' => 'required',
+                    'owner_type' => 'required',
+                    'issued_on' => 'required|date',
+                    'valid_until' => 'required|date|after_or_equal:issued_on|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                    'certificate_no' => 'required',
+                    'level' => 'required', 
+                    'ta_status' => 'required'
+                ], [
+                    'owner_type.required' => 'The owner type is required.',
+                    'issued_on.required' => 'The issued on date is required.',
+                    'issued_on.date' => 'The issued on field must be a valid date.',
+                    'valid_until.required' => 'The valid until date is required.',
+                    'valid_until.date' => 'The valid until field must be a valid date.',
+                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the issued on date.',
+                    'valid_until.before_or_equal' => 'The valid until date must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
+                    'certificate_no.required' => 'The certificate number is required.',
+                    'level.required' => 'The level is required.'
+                ]);
+
+                if( $quer2->count() > 0 ){
+                    return response()->json(['status' => 'failed','message' => 'TM Level '.$request->input('level').' already exist on this trainer'],430);
+                }
+                
+                $trainerTMCQualification = TrainerTMC::create($validatedTrainerTMCQualification);
+
+                if($trainerTMCQualification){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'TMC Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewAssessorQualificationDetails(Request $request){
+        
+        $quer = DB::table('assess_qualifications')
+            ->where('assessorID', $request->input('assessorID'))
+            ->where('qualificationID', $request->input('qualificationID'))
+            ->where('aq_status', 1)
+            ->get();
+
+        if( $quer->count() > 0 ){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Assessor Qualification already exist!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedAssessorQualification = $request->validate([
+                    'assessorID' => 'required',
+                    'qualificationID' => 'required',
+                    'aq_status' => 'required',
+                    'date_accreditation' => 'required',
+                    'date_expiry' => 'required',
+                    'accreditation_number' => 'required'
+                ]);
+                $assessorQualification = AssessorQualification::create($validatedAssessorQualification);
+
+                if($assessorQualification){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Assessor Qualification Successfully Added!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
@@ -795,15 +1262,20 @@ class AdminController extends Controller
                     'qualificationID' => 'required',
                     'tq_status' => 'required',
                     'tq_type' => 'required',
-                    'date_started' => 'required',
-                    'date_finished' => 'required',
+                    'date_started' => 'required|date',
+                    'date_finished' => 'required|date|after_or_equal:date_started|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                    'date_assessment' => 'required|date',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
-                    'sy' => 'required',
+                    'sy' => 'required'
                 ],
                 [
                     'date_started.required' => 'The date started is required.',
                     'date_finished.required' => 'The date finished is required.',
+                    'date_assessment.required' => 'The date assessment is required.',
+                    'date_finished.after_or_equal' => 'The date finished must be equal to or later than the date started.',
+                    'date_finished.after_or_equal' => 'The date finished must be at least 10 days later than the date started.',
+                    'date_assessment.after_or_equal' => 'The date assessment must be at least 5 days later than the date finished.',
                     'area_conducted.required' => 'The area conducted is required.',
                     'area_conducted.string' => 'The area conducted must be a string.',
                     'sy.required' => 'The school year is required.',
@@ -1021,10 +1493,10 @@ class AdminController extends Controller
             
             $validatedIndividualGrade = $request->validate([
                 'id' => 'required',
-                'grades' => 'required|integer|gt:0',
+                'grades' => 'required|numeric|gt:0',
             ],[
                 'grades.required' => "Grade is required.",
-                'grades.integer' => "Provided grade is invalid.",
+                'grades.numeric' => "Provided grade is invalid.",
                 'grades.gt' => 'The grade field must be greater than 0.',
             ]);
             $individualGrade_update = $individualGrade->update($validatedIndividualGrade);
@@ -1105,6 +1577,50 @@ class AdminController extends Controller
             DB::rollback();
         } 
     }
+    public function activateDeactivateTMC(Request $request){
+       
+        $trainerTMC = TrainerTMC::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedTrainerTMC = $request->validate([
+                'id' => 'required',
+                'ta_status' => 'required',
+            ]);
+            $trainerTMC_update = $trainerTMC->update($validatedTrainerTMC);
+            
+            if($trainerTMC_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Trainer TMC Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+    public function activateDeactivateNTTC(Request $request){
+       
+        $trainerNTTC = TrainerNTTC::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedTrainerNTTC = $request->validate([
+                'id' => 'required',
+                'ta_status' => 'required',
+            ]);
+            $trainerNTTC_update = $trainerNTTC->update($validatedTrainerNTTC);
+            
+            if($trainerNTTC_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Trainer NTTC Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
     public function activateDeactivateTrainer(Request $request){
        
         $trainer = Trainer::find($request->input('id'));
@@ -1127,6 +1643,28 @@ class AdminController extends Controller
             DB::rollback();
         } 
     }
+    public function activateDeactivateAssessor(Request $request){
+       
+        $assessor = Assessor::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedAssessor = $request->validate([
+                'id' => 'required',
+                'a_status' => 'required',
+            ]);
+            $assessor_update = $assessor->update($validatedAssessor);
+            
+            if($assessor_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Assessor Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
     public function activateDeactivateTrainerQual(Request $request){
        
         $trainerqual = TrainerQualification::find($request->input('id'));
@@ -1141,6 +1679,28 @@ class AdminController extends Controller
             $trainerqual_update = $trainerqual->update($validatedTrainerQual);
             
             if($trainerqual_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+    public function activateDeactivateAssessorQual(Request $request){
+       
+        $assessorqual = AssessorQualification::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedAssessorQual = $request->validate([
+                'id' => 'required',
+                'aq_status' => 'required',
+            ]);
+            $assessorqual_update = $assessorqual->update($validatedAssessorQual);
+            
+            if($assessorqual_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
             }
@@ -1254,7 +1814,8 @@ class AdminController extends Controller
                     'qual_description' => 'required|string',
                     'qual_code' => 'required|string',
                     'nc_type' => 'required|string',
-                    'hours' => 'required|integer',
+                    'nominal_hours' => 'required|integer',
+                    'actual_hours' => 'required|integer',
                 ]);
                 $validatedQualification['updated_at'] = now();
                 $qualification_update = $qualification->update($validatedQualification);
@@ -1304,6 +1865,184 @@ class AdminController extends Controller
         }
     }
 
+    public function saveChangesTMCTrainerDetails(Request $request){
+        $trainerTMC = TrainerTMC::find($request->input('trainer_assessor_tmcID'));
+        if(!$trainerTMC){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer TMC not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedTrainerTMC = $request->validate([
+                    'certificate_no' => 'required|string',
+                    'level' => 'required|string',
+                    'issued_on' => 'required|date',
+                    'valid_until' => 'required|date|after_or_equal:issued_on|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                ], [
+                    'certificate_no.required' => "Certificate # is required.",
+                    'level.required' => "Level is required.",
+                    'issued_on.required' => "Date issued is required.",
+                    'valid_until.required' => 'The valid until date is required.',
+                    'valid_until.date' => 'The valid until field must be a valid date.',
+                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the issued on date.',
+                    'valid_until.before_or_equal' => 'The valid until date must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
+                ]);
+
+                // Check if there are any changes before updating
+                $changesDetected = false;
+                foreach ($validatedTrainerTMC as $key => $value) {
+                    if ($trainerTMC->$key != $value) {
+                        $changesDetected = true;
+                        break;
+                    }
+                }
+
+                if (!$changesDetected) {
+                     return response()->json(['status' => 'success', 'message' => 'No changes made.'], 200);
+                }
+
+                /*   $quer = DB::table('trainer_assessor_tmc')
+                    ->where('trainer_assessor_tmcID', $request->input('trainer_assessor_tmcID2'))
+                    ->where('level', $request->input('level'))
+                    ->where('owner_type', "Trainer")
+                    ->get();
+
+                if( $quer->count() > 0 ){
+                    return response()->json([ 'status' => 'failed', 'message' => 'TM Level '.$request->input('level').' for this user already exist!'],300);
+                } */
+                // Update Trainer TMC details
+                $trainerTMC_update = $trainerTMC->update($validatedTrainerTMC);
+               
+                if($trainerTMC_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Trainer TMC Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function saveChangesTMCAssessorDetails(Request $request){
+        $trainerTMC = TrainerTMC::find($request->input('trainer_assessor_tmcID'));
+        if(!$trainerTMC){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer TMC not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedTrainerTMC = $request->validate([
+                    'certificate_no' => 'required|string',
+                    'level' => 'required|string',
+                    'issued_on' => 'required|date',
+                    'valid_until' => 'required|date|after_or_equal:issued_on|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                ], [
+                    'certificate_no.required' => "Certificate # is required.",
+                    'level.required' => "Level is required.",
+                    'issued_on.required' => "Date issued is required.",
+                    'valid_until.required' => 'The valid until date is required.',
+                    'valid_until.date' => 'The valid until field must be a valid date.',
+                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the issued on date.',
+                    'valid_until.before_or_equal' => 'The valid until date must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
+                ]);
+
+                // Check if there are any changes before updating
+                $changesDetected = false;
+                foreach ($validatedTrainerTMC as $key => $value) {
+                    if ($trainerTMC->$key != $value) {
+                        $changesDetected = true;
+                        break;
+                    }
+                }
+
+                if (!$changesDetected) {
+                     return response()->json(['status' => 'success', 'message' => 'No changes made.'], 200);
+                }
+
+                /*  $quer = DB::table('trainer_assessor_tmc')
+                    ->where('trainer_assessor_tmcID', $request->input('trainer_assessor_tmcID2'))
+                    ->where('level', $request->input('level'))
+                    ->where('owner_type', "Assessor")
+                    ->get();
+
+                if( $quer->count() > 0 ){
+                    return response()->json([ 'status' => 'failed', 'message' => 'TM Level '.$request->input('level').' for this assessor already exist!'],300);
+                } */
+                // Update Trainer TMC details
+                $trainerTMC_update = $trainerTMC->update($validatedTrainerTMC);
+               
+                if($trainerTMC_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Assessor TMC Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function saveChangesNTTCTrainerDetails(Request $request){
+        $trainerNTTC = TrainerNTTC::find($request->input('id'));
+        if(!$trainerNTTC){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Trainer NTTC not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedTrainerNTTC = $request->validate([
+                    'qualificationID' => 'required',
+                    'certificate_no' => 'required|string',
+                    'level' => 'required|string',
+                    'issued_on' => 'required|date',
+                    'valid_until' => 'required|date|after_or_equal:issued_on',
+                ], [
+                    'qualificationID.required' => "Qualification is required.",
+                    'certificate_no.required' => "Certificate # is required.",
+                    'level.required' => "Level is required.",
+                    'issued_on.required' => "Date issued is required.",
+                    'valid_until.required' => 'The valid until date is required.',
+                    'valid_until.date' => 'The valid until field must be a valid date.',
+                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the issued on date.'
+                ]);
+
+                 // Check if there are any changes before updating
+                 $changesDetected = false;
+                 foreach ($validatedTrainerNTTC as $key => $value) {
+                     if ($trainerNTTC->$key != $value) {
+                         $changesDetected = true;
+                         break;
+                     }
+                 }
+ 
+                 if (!$changesDetected) {
+                      return response()->json(['status' => 'success', 'message' => 'No changes made.'], 200);
+                 }
+
+                $trainerNTTC_update = $trainerNTTC->update($validatedTrainerNTTC);
+               
+                if($trainerNTTC_update){
+                    DB::commit();
+                   
+                    return response()->json(['status'=> 'success', 'message' =>  $request->input('owner_type').' NTTC Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
     public function saveChangesTrainerDetails(Request $request){
         $trainer = Trainer::find($request->input('trainerid'));
         if(!$trainer){
@@ -1340,6 +2079,42 @@ class AdminController extends Controller
         }
     }
 
+    public function saveChangesAssessorDetails(Request $request){
+        $assessor = Assessor::find($request->input('assessorid'));
+        if(!$assessor){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Assessor not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedAssessor = $request->validate([
+                    'a_fname' => 'required|string',
+                    'a_mname' => 'required|string',
+                    'a_lname' => 'required|string',
+                    'a_email' => 'required|email|unique:users,email',
+                ], [
+                    'a_fname.required' => "First name is required.",
+                    'a_mname.required' => "Middle name is required.",
+                    'a_lname.required' => "Last name is required.",
+                    'a_email.required' => "Email address is required.",
+                ]);
+                $assessor_update = $assessor->update($validatedAssessor);
+               
+                if($assessor_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
+        }
+    }
+
     public function saveChangesTrainerQualificationDetails(Request $request){
         $trainerqualification = TrainerQualification::find($request->input('trainerqualid'));
       
@@ -1356,6 +2131,7 @@ class AdminController extends Controller
                     'qualificationID' => 'required|integer',
                     'date_started' => 'required|date',
                     'date_finished' => 'required|date',
+                    'date_assessment' => 'required|string',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
                     'sy' => 'required'
@@ -1364,6 +2140,8 @@ class AdminController extends Controller
                     'date_started.date' => 'The start date must be a valid date.',
                     'date_finished.required' => 'The finish date is required.',
                     'date_finished.date' => 'The finish date must be a valid date.',
+                    'date_assessment.required' => 'The assessment date is required.',
+                    'date_assessment.date' => 'The assesssment date must be a valid date.',
                     'area_conducted.required' => 'The area conducted is required.',
                     'area_conducted.string' => 'The area conducted must be a string.',
                 ]
@@ -1371,6 +2149,44 @@ class AdminController extends Controller
                 $trainerqualification_update = $trainerqualification->update($validatedTrainerQualification);
                
                 if($trainerqualification_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
+        }
+    }
+
+    public function saveChangesAssessorQualificationDetails(Request $request){
+        $assessorqualification = AssessorQualification::find($request->input('assessorqualid'));
+      
+        if(!$assessorqualification){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Assessor Qualification not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedAssessorQualification = $request->validate([
+                    'accreditation_number' => 'required|string',
+                    'date_accredited' => 'required|date',
+                    'date_expiry' => 'required|date'
+                ], [
+                    'accreditation_number.required' => 'The accreditation number is required.',
+                    'date_accredited.required' => 'The date accredited is required.',
+                    'date_accredited.date' => 'Please enter a valid date for accreditation.',
+                    'date_expiry.required' => 'The expiry date is required.',
+                    'date_expiry.date' => 'Please enter a valid date for expiry.'
+                ]
+                );
+                $assessorqualification_update = $assessorqualification->update($validatedAssessorQualification);
+               
+                if($assessorqualification_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
                 }

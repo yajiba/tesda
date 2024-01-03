@@ -1,7 +1,7 @@
 <x-app-layout>
     <style>
         @page {
-            size: legal portrait; /* Set paper size, e.g., A4, letter, legal, etc. */
+            size: A4 portrait; /* Set paper size, e.g., A4, letter, legal, etc. */
             margin: 20mm; /* Set margins, you can use px, cm, mm, in, etc. */
         }
 
@@ -54,6 +54,7 @@
                                 </button>
 
                             </div>
+                            
                             <!--end::Dropdown-->
                         </div>
                     </div>
@@ -119,22 +120,27 @@
                                                             <td class="one" >Elementary:</td>
                                                             <td class="two" id="tor_elementary"><input type="text" id="elem_school" width="100%"/></td>
                                                             <td class="three" >Year Graduated:</td>
-                                                            <td class="four" >2005-2006</td>
+                                                            <td class="four" id="tor_elementary_year">2005-2006</td>
                                                         </tr>
                                                         <tr>
                                                             <td class="one" >High School:</td>
-                                                            <td class="two" >Alabel National High School</td>
+                                                            <td class="two" id="tor_highschool">Alabel National High School</td>
                                                             <td class="three" >Year Graduated:</td>
-                                                            <td class="four" >2010-2011</td>
+                                                            <td class="four" id="tor_highschool_year">2010-2011</td>
                                                         </tr>
                                                         <tr>
                                                             <td class="one" >Qualification:</td>
-                                                            <td class="two">CAREGIVING NC II</td>
+                                                            <td class="two"><span id="qualification3"></span></td>
                                                             <td class="three"></td>
                                                             <td class="four"></td>
                                                         </tr>
-                                                       <tr>
-                                                            <td class="one" scope="row" colspan="2">Date Graduated/Last Attended: April 30, 2012</td>
+                                                       <tr >
+                                                            <td class="one" scope="row" colspan="2">Date Graduated/Last Attended: <input type="text" style="width: 150px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;"/></td>
+                                                            <td class="three" ></td>
+                                                            <td class="four" ></td>
+                                                        </tr>
+                                                        <tr style="height: 5px">
+                                                            <td class="one" scope="row" colspan="2"></td>
                                                             <td class="three" ></td>
                                                             <td class="four" ></td>
                                                         </tr>

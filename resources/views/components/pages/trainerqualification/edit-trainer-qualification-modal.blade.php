@@ -11,7 +11,7 @@
             </div>
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
-                    <form class="form pt-9" id="editTrainersQualificationForm">
+                    <form class="form pt-9" id="editTrainerQualificationForm">
                         <div class="form-group mb-8 alert-area-display"> </div>
                         <div class="form-group row">
                             <div class="col-lg-6 col-xl-6  col-md-6">
@@ -58,10 +58,24 @@
                                     </div>   
                                 </div>
                                 <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Assessment</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <input class="form-control form-control-lg " type="text" value="2015-08-19" id="edate_assessment_" readonly required/>
+                                    </div>   
+                                </div>
+                                <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Area Conducted</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <input class="form-control form-control-lg form-control-solid" type="text" id="earea_conducted_" />
                                     </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">School Year</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <select class="form-control" id="esy_">
+                                            
+                                        </select>
+                                    </div> 
                                 </div>
                                 <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Learning Delivery</label>
