@@ -1896,6 +1896,7 @@ $(function() {
 
     $('#birth_province').on('change', function(){ 
         var province_code = $(this).val();
+       
         $('#birth_city').removeAttr('disabled');
         $('#birth_city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
     });
@@ -1903,19 +1904,32 @@ $(function() {
 
     $('#region').on('change', function(){ 
         var region_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_region').val(selectedOptionHtml);
         $('#province').removeAttr('disabled');
         $('#province').ph_locations('fetch_list', [{"region_code": region_code}]);
     });
 
     $('#province').on('change', function(){ 
         var province_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_province').val(selectedOptionHtml);
         $('#city').removeAttr('disabled');
         $('#city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
     });
     $('#city').on('change', function(){ 
         var city_code = $(this).val();
         $('#barangay').removeAttr('disabled');
+        var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_city').val(selectedOptionHtml);
         $('#barangay').ph_locations( 'fetch_list', [{"city_code": city_code}]);
+    });
+    $('#barangay').on('change', function(){ 
+        var barangay_code = $(this).val();
+        $('#barangay').removeAttr('disabled');
+        var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_barangay').val(selectedOptionHtml);
+     
     });
         
     $('.classification #classification-24').click(function(){

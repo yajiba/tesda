@@ -33,9 +33,16 @@ return new class extends Migration
             $table->string('city');
             $table->string('barangay');
             $table->string('postal');
+            $table->string('add_region');
+            $table->string('add_province');
+            $table->string('add_city');
+            $table->string('add_barangay');
+            $table->string('address');
             $table->string('guardian_name');
             $table->string('guardian_address');
             $table->string('educational_att');
+            $table->string('last_school_att')->nullable();
+            $table->string('last_school_att_year')->nullable();
             $table->string('elementary');
             $table->integer('elem_year_graduated');
             $table->string('highschool');

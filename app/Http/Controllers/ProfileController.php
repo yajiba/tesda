@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use App\Mail\Mailer;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Classification;
+use App\Models\Document;
 use App\Rules\CheckAge;
 use App\Models\Profile;
 class ProfileController extends Controller
@@ -24,11 +26,30 @@ class ProfileController extends Controller
      * Display the user's profile form.
      */
     public function profile() {
-        return view('profile', [
-            'page_title' => 'Profile',
-            'user' => Auth::user(),
-            'profile' => Auth::user()->profile, 
-        ]);
+     
+      
+            $class = Auth::user()->profile->classifications;
+            $docs = Auth::user()->profile->submitted_documents;
+
+            // Decode the JSON string into a PHP array
+            $classificationIds = json_decode($class);
+            $docsID = json_decode($docs);   
+            // Check if decoding was successful
+            if ($classificationIds !== null) {
+                // Retrieve records from the Classification table based on the IDs
+                $classifications = Classification::whereIn('id', $classificationIds)->get();
+                $sub_doc = Document::whereIn('id', $docsID)->get();
+
+                return view('profile', [
+                    'page_title' => 'Profile', 
+                    'user' => Auth::user(),
+                    'classifications' => $classifications,
+                    'documents' => $sub_doc,
+                    'profile' => Auth::user()->profile,  // Use $classifications instead of $profile
+                ]);
+            } else {
+                echo "Error decoding JSON string.";
+            }
     }
 
     public function resetPassword(Request $request,$token) {
