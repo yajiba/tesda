@@ -79,8 +79,11 @@ div#filter-status {
 .invalid-input {
     border: 1px solid red;
 }
-.form-control, .form-control.form-control-solid {
-    border: 1px solid #ccc;
+.form-control, .form-control.form-control-solid, select {
+    border: 1px solid #ccc !important;
+}
+.input-group {
+    margin-top: 5px;
 }
 #profile-holder {
     display: flex;

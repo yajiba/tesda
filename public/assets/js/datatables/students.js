@@ -28,7 +28,7 @@ function reset_address(){
 }
 $(function() {
     
-
+    
     $('.region').ph_locations({'location_type': 'regions'});
     $('.province').ph_locations({'location_type': 'provinces'});
     $('.city').ph_locations({'location_type': 'cities'});
@@ -52,19 +52,29 @@ $(function() {
 
     $('#eregion').on('change', function(){ 
         var region_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_region').val(selectedOptionHtml);
         $('#eprovince').removeAttr('disabled');
         $('#eprovince').ph_locations('fetch_list', [{"region_code": region_code}]);
     });
 
     $('#eprovince').on('change', function(){ 
-        var province_code = $(this).val();
+        var province_code = $(this).val();var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_province').val(selectedOptionHtml);
         $('#ecity').removeAttr('disabled');
         $('#ecity').ph_locations( 'fetch_list', [{"province_code": province_code}]);
     });
     $('#ecity').on('change', function(){ 
-        var city_code = $(this).val();
+        var city_code = $(this).val(); var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_city').val(selectedOptionHtml);
         $('#ebarangay').removeAttr('disabled');
         $('#ebarangay').ph_locations( 'fetch_list', [{"city_code": city_code}]);
+    });
+    $('#ebarangay').on('change', function(){ 
+        var barangay_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').html();
+        $('#add_barangay').val(selectedOptionHtml);
+     
     });
         
     $('.eclassification #eclassification-24').click(function(){
@@ -137,7 +147,7 @@ $(function() {
         var enrolleegrade_colDefs = [
             { targets: [0] },
             {targets: [1] },
-            {targets: [2] },
+            {width: "150px",targets: [2] },
         ];
 
         var enrolleegrade_cols = [
@@ -147,7 +157,7 @@ $(function() {
                 data: 'grades',
                 name: 'grades', 
                 title: 'Grade',
-                width: '50px',
+                width: '150px',
                 render: function(data, type, row) {
                     // Check the status value and render the appropriate button
                     average = row.grades;
@@ -389,6 +399,10 @@ $(function() {
                         data-city="${data.profile.city}"
                         data-barangay="${data.profile.barangay}"
                         data-postal="${data.profile.postal}"
+                        data-add_region="${data.profile.add_region}"
+                        data-add_province="${data.profile.add_province}"
+                        data-add_city="${data.profile.add_city}"
+                        data-add_barangay="${data.profile.add_barangay}"
                         data-guardian_name="${data.profile.guardian_name}"
                         data-guardian_address="${data.profile.guardian_address}"
                         data-elementary="${data.profile.elementary}"
@@ -396,6 +410,8 @@ $(function() {
                         data-highschool="${data.profile.highschool}"
                         data-high_year_graduated="${data.profile.high_year_graduated}"
                         data-educational_att="${data.profile.educational_att}"
+                        data-last_school_att="${data.profile.last_school_att}"
+                        data-last_school_att_year="${data.profile.last_school_att_year}"
                         data-classifications="${data.profile.classifications}"
                         data-submitted_documents="${data.profile.submitted_documents}"
                         data-other_class_desc="${data.profile.other_class_desc}"
@@ -492,7 +508,12 @@ $(function() {
         $('#eregion').val($(this)[0].getAttribute('data-region')).attr("selected", "selected");
         $('#eprovince').val($(this)[0].getAttribute('data-province')).attr("selected", "selected");
         $('#ecity').val($(this)[0].getAttribute('data-city')).attr("selected", "selected");
+        $('#ebarangay').val($(this)[0].getAttribute('data-barangay')).attr("selected", "selected");
         $('#epostal').val($(this)[0].getAttribute('data-postal')).attr("selected", "selected");
+        $('#eadd_region').val($(this)[0].getAttribute('data-add_region'));
+        $('#eadd_province').val($(this)[0].getAttribute('data-add_province'));
+        $('#eadd_city').val($(this)[0].getAttribute('data-add_city'));
+        $('#eadd_barangay').val($(this)[0].getAttribute('data-add_barangay'));
        
         $('#eguardian_name').val($(this)[0].getAttribute('data-guardian_name'));
         $('#eguardian_address').val($(this)[0].getAttribute('data-guardian_address'));
@@ -501,6 +522,8 @@ $(function() {
         $('#ehighschool').val($(this)[0].getAttribute('data-highschool'));
         $('#ehigh_year').val($(this)[0].getAttribute('data-high_year_graduated'));
         $('#eeducational_att').val($(this)[0].getAttribute('data-educational_att'));
+        $('#elast_school_att').val($(this)[0].getAttribute('data-last_school_att'));
+        $('#elast_school_att_year').val($(this)[0].getAttribute('data-last_school_att_year'));
         let classification = JSON.parse($(this)[0].getAttribute('data-classifications'));
         let eother_class = ($(this)[0].getAttribute('data-other_class_desc') !='null')?$(this)[0].getAttribute('data-other_class_desc'):'';
         let edoc_class =($(this)[0].getAttribute('data-other_doc_desc') !='null')?$(this)[0].getAttribute('data-other_doc_desc'):'';
@@ -536,7 +559,9 @@ $(function() {
         }, 200)
         
     });
-
+    $("#addNewStudent").click(function(){
+        $("#addStudentForm").submit();
+    });
    
     //Add New Student 
     $("#addStudentForm").submit(function (e) {
@@ -640,9 +665,15 @@ $(function() {
                 city: $('#city').val(),
                 barangay: $('#barangay').val(),
                 postal: $('#postal').val(),
+                add_region: $('#add_region').val(),
+                add_province: $('#add_province').val(),
+                add_city: $('#add_city').val(),
+                add_barangay: $('#add_barangay').val(),
                 guardian_name: $('#guardian_name').val(),
                 guardian_address: $('#guardian_address').val(),
                 educational_att: $('#educational_att').val(),
+                last_school_att: $('#last_school_att').val(),
+                last_school_att_year: $('#last_school_att_year').val(),
                 highschool: $('#highschool').val(),
                 high_year_graduated: $('#high_year').val(),
                 elementary: $('#elementary').val(),
@@ -836,9 +867,15 @@ $(function() {
                 city: $('#ecity').val(),
                 barangay: $('#ebarangay').val(),
                 postal: $('#epostal').val(),
+                add_region: $('#add_region').val(),
+                add_province: $('#add_province').val(),
+                add_city: $('#add_city').val(),
+                add_barangay: $('#add_barangay').val(),
                 guardian_name: $('#eguardian_name').val(),
                 guardian_address: $('#eguardian_address').val(),
                 educational_att: $('#eeducational_att').val(),
+                last_school_att: $('#elast_school_att').val(),
+                last_school_att_year: $('#elast_school_att_year').val(),
                 highschool: $('#ehighschool').val(),
                 high_year_graduated: $('#ehigh_year').val(),
                 elementary: $('#eelementary').val(),

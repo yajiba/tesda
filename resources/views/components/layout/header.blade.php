@@ -673,7 +673,7 @@
                 <div class="dropdown dropdown-inline" data-toggle="tooltip" title="Member Profile" data-placement="top">
                     <a href="#" class="d-flex align-items-center" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <div class="d-flex text-right">
-                            <span class="text-muted font-weight-bold">Hi</span>
+                            <span class="text-muted font-weight-bold">Hi&nbsp;</span>
                             <span class="text-dark-75 font-weight-bold">{{ Auth::user()->fname }}</span>
                         </div>
                       

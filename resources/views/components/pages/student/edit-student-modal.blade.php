@@ -13,6 +13,10 @@
                 <div data-scroll="true" data-height="600">
                     <form class="form pt-9"  id="editStudentForm">
                         <input type="hidden" id="eid" />
+                        <input type="hidden" id="eadd_region"/>
+                        <input type="hidden" id="eadd_province"/>
+                        <input type="hidden" id="eadd_city"/>
+                        <input type="hidden" id="eadd_barangay"/>
                         <div class="row">
                             <div class="col-lg-12 col-xl-12 ">
                                 <h3 class="font-size-h5 mb-5">Personal Information:</h3>
@@ -250,7 +254,7 @@
 
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
-                            <div class="col-md-4 col-xl-3">
+                            <div class="col-md-8 col-xl-8">
                                 <input class="form-control form-control-lg " type="text"
                                     id="eguardian_address" placeholder="Poblacion Lupon Davao Oriental" required/>
                             </div>
@@ -285,8 +289,8 @@
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
                             <div class="col-md-2 col-xl-2">
-                                <input class="form-control form-control-lg " type="number"
-                                    placeholder="Year Graduated" id="ehigh_year" maxlength="4" minlength="4" required/>
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="Year Graduated" id="ehigh_year"  required/>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -297,8 +301,20 @@
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
                             <div class="col-md-2 col-xl-2">
-                                <input class="form-control form-control-lg " type="number"
-                                    placeholder="Year Graduated" id="eelem_year" maxlength="4" minlength="4"  required/>
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="Year Graduated" id="eelem_year"   required/>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                             <label class="col-xl-1 col-md-1 text-right col-form-label">Last School Attended</label>
+                            <div class="col-md-5 col-xl-5">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="Davao Oriental State University" id="elast_school_att" />
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Year</label>
+                            <div class="col-md-2 col-xl-2">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="2023-2024" id="elast_school_att_year"   required/>
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>

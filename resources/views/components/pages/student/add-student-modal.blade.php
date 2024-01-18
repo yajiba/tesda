@@ -12,7 +12,10 @@
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
                     <form class="form pt-9" id="addStudentForm">
-                      
+                        <input type="hidden" id="add_region"/>
+                        <input type="hidden" id="add_province"/>
+                        <input type="hidden" id="add_city"/>
+                        <input type="hidden" id="add_barangay"/>
                         <!--begin::Heading-->
                         <div class="row">
                             <div class="col-lg-12 col-xl-12 ">
@@ -251,7 +254,7 @@
 
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
-                            <div class="col-md-4 col-xl-3">
+                            <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
                                     id="guardian_address" placeholder="Poblacion Lupon Davao Oriental" required/>
                             </div>
@@ -267,24 +270,36 @@
                              <label class="col-xl-1 col-md-1 text-right col-form-label">High School</label>
                             <div class="col-md-5 col-xl-5">
                                 <input class="form-control form-control-lg " type="text"
-                                    placeholder="High School" id="highschool"  required/>
+                                    placeholder="Lupon Vocational High School" id="highschool"  required/>
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
                             <div class="col-md-2 col-xl-2">
                                 <input class="form-control form-control-lg " type="text"
-                                    placeholder="Year Graduated" id="high_year"  maxlength="4" minlength="4" required/>
+                                    placeholder="2023-2024" id="high_year"  required/>
                             </div>
                         </div>
                         <div class="form-group row">
                              <label class="col-xl-1 col-md-1 text-right col-form-label">Elementary</label>
                             <div class="col-md-5 col-xl-5">
                                 <input class="form-control form-control-lg " type="text"
-                                    placeholder="Elementary" id="elementary"  required/>
+                                    placeholder="Comara Elementary School 1" id="elementary"  required/>
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
                             <div class="col-md-2 col-xl-2">
-                                <input class="form-control form-control-lg " type="number"
-                                    placeholder="Year Graduated" id="elem_year"  maxlength="4" minlength="4" required/>
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="2023-2024" id="elem_year"   required/>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                             <label class="col-xl-1 col-md-1 text-right col-form-label">Last School Attended</label>
+                            <div class="col-md-5 col-xl-5">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="Davao Oriental State University" id="last_school_att" />
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Year</label>
+                            <div class="col-md-2 col-xl-2">
+                                <input class="form-control form-control-lg " type="text"
+                                    placeholder="2023-2024" id="last_school_att_year"   required/>
                             </div>
                         </div>
                         <!--end::Heading-->

@@ -84,18 +84,11 @@
                                 <div class="tab-content pt-5">
                                     <!--begin::Tab Content-->
                                     <div class="tab-pane active" id="personal-tab" role="tabpanel">
-                                        <form class="form" id="update-profile">
+                                        <form class="form p-4" id="update-profile">
                                             <input type="hidden" value="{{ $user->id }}" id="userid" />
                                             <!--begin::Heading-->
-                                            <div class="row">
-                                                <div class="col-lg-9 col-xl-6 offset-xl-2">
-                                                    <h3 class="font-size-h6 mb-5">Personal Information:</h3>
-                                                </div>
-                                            </div>
-                                            <!--end::Heading-->
-
                                             <div class="form-group row">
-                                                <label class="col-xl-3 col-lg-3 text-right col-form-label">Photo</label>
+                                                <label class="col-xl-1 col-lg-1 text-right col-form-label">Photo</label>
                                                 <div class="col-lg-9 col-xl-9">
                                                     <div class="image-input image-input-outline image-input-circle"
                                                         id="kt_user_avatar"
@@ -131,41 +124,49 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <div class="row">
+                                                <div class="col-lg-12 col-xl-12 ">
+                                                    <h3 class="font-size-h5 mb-5">Personal Information:</h3>
+                                                </div>
+                                            </div>
+                                            <!--end::Heading-->
                                             <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Firstname</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <input class="form-control form-control-lg form-control-solid"
-                                                        type="text" value="{{ $user->fname }}" id="fname"
-                                                        required />
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">ULI</label>
+                                                <div class="col-xl-3 col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="uli" placeholder="Enter ULI" value="{{ $profile->uli }}" disabled/>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Middlename</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <input class="form-control form-control-lg form-control-solid"
-                                                        type="text" value="{{ $user->mname }}" id="mname" />
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">First Name</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="fname" placeholder="Jonh" value="{{ $user->fname }}" disabled />
                                                 </div>
-                                            </div>
-                                            <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Lastname</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <input class="form-control form-control-lg form-control-solid"
-                                                        type="text" value="{{ $user->lname }}" id="lname"
-                                                        required />
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Middle Name</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="mname" placeholder="Mayer"  value="{{ $user->mname }}"/>
+                                                </div>
+                                                <label class="col-xl-1 col-lg-2 col-md-2 text-right col-form-label">Last Name</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="lname" placeholder="Doe" value="{{ $user->lname }}"disabled/>
+                                                </div>
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Extension</label>
+                                                <div class="col-xl-2  col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="ext" placeholder="Jr., Sr." value="{{ $user->ext }}"/>
                                                 </div>
                                             </div>
 
                                             <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Gender</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group input-group-lg input-group-solid">
-                                                        <select class="form-control form-control-lg form-control-solid"
-                                                            id="gender" required>
-                                                            <option value="Male"
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Gender</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <div class="input-group input-group-lg ">
+                                                        <select class="form-control form-control-lg " id="gender" disabled>
+                                                        <option value="Male"
                                                                 {{ $profile->gender == 'Male' ? 'selected' : '' }}>Male
                                                             </option>
                                                             <option value="Female"
@@ -175,16 +176,12 @@
 
                                                     </div>
                                                 </div>
-                                            </div>
-
-                                            <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Civil Status</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group input-group-lg input-group-solid">
-                                                        <select class="form-control form-control-lg form-control-solid"
-                                                            id="civil_status" required>
-                                                            <option value="Single"
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Civil Status</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <div class="input-group input-group-lg ">
+                                                        <select class="form-control form-control-lg " id="civil_status"
+                                                        disabled>
+                                                           <option value="Single"
                                                                 {{ $profile->civil_status == 'Single' ? 'selected' : '' }}>Single
                                                             </option>
                                                             <option value="Married"
@@ -197,105 +194,252 @@
                                                                 {{ $profile->civil_status == 'Widowed' ? 'selected' : '' }}>Widowed
                                                             </option>
                                                         </select>
-
                                                     </div>
+                                                </div>
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Birtdate</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                    value="{{ $profile->birthdate }}" id="bdate" readonly disabled/>
+                                                </div>
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Nationality</label>
+                                                <div class="col-xl-2 col-md-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                    value="{{ $profile->nationality }}"placeholder="Filipino" id="nationality" disabled/>
+                                                </div>
+                                            </div>
+                                        
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <h3 class="font-size-h5 mb-5">Birth Place:</h3>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Birthdate</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group date">
-                                                        <input type="text"
-                                                            class="form-control form-control-lg form-control-solid"
-                                                            readonly="" id="bdate"
-                                                            value="{{ $profile->birthdate }}" required>
-                                                        <div class="input-group-append">
-                                                            <span class="input-group-text">
-                                                                <i class="la la-calendar"></i>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                               
                                             </div>
-
+                                        
+                                            <!--end::Heading-->
                                             <div class="separator separator-dashed my-10"></div>
-
                                             <!--begin::Heading-->
                                             <div class="row">
-                                                <div class="col-lg-9 col-xl-6 offset-xl-3">
-                                                    <h3 class="font-size-h6 mb-5">Contact Information</h3>
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <h3 class="font-size-h5 mb-5">Contact Information:</h3>
                                                 </div>
                                             </div>
                                             <!--end::Heading-->
 
                                             <div class="form-group row">
-                                                <label
-                                                    class="col-xl-3 col-lg-3 text-right col-form-label">Address</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group input-group-lg input-group-solid">
-                                                        <div class="input-group-prepend"><span
-                                                                class="input-group-text"><i
-                                                                    class="la la-location-arrow"></i></span></div>
-                                                        <textarea id="address" class="form-control form-control-solid" rows="3"
-                                                            placeholder="Prk. Kapwa Poblacion Lupon Davao Oriental" required>{{ $profile->address }}</textarea>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                            <div class="form-group row">
-                                                <label class="col-xl-3 col-lg-3 text-right col-form-label">Mobile
-                                                    <b>(+63)</b></label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group input-group-lg input-group-solid">
-                                                        <div class="input-group-prepend"><span
-                                                                class="input-group-text"><i
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Mobile <b>(+63)</b></label>
+                                                <div class="col-xl-3 col-md-3">
+                                                    <div class="input-group input-group-lg ">
+                                                        <div class="input-group-prepend"><span class="input-group-text"><i
                                                                     class="la la-mobile"></i></span></div>
                                                         <input type="tel" id="mobile"
-                                                            class="form-control form-control-lg form-control-solid"
-                                                            minlength="10" maxlength="10" placeholder="9091434467"
-                                                            value="{{ $profile->mobile }}" required />
+                                                            class="form-control form-control-lg "
+                                                            placeholder="9091434467" value="{{ $profile->mobile }}" maxlength="10" minlength="10" disabled />
                                                     </div>
+
                                                 </div>
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Tel.</label>
+                                                <div class="col-xl-3 col-md-3">
+                                                    <div class="input-group input-group-lg ">
+                                                        <div class="input-group-prepend"><span class="input-group-text"><i
+                                                                    class="la la-phone"></i></span></div>
+                                                        <input type="tel" id="tel"
+                                                            class="form-control form-control-lg "
+                                                            placeholder="212-456-7890" value="{{ $profile->tel }}" disabled/>
+                                                    </div>
+
+                                                </div>
+                                               
                                             </div>
+                                            
                                             <div class="form-group row">
-                                                <label class="col-xl-3 col-lg-3 text-right col-form-label">Email
-                                                    Address</label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group input-group-lg input-group-solid">
-                                                        <div class="input-group-prepend"><span
-                                                                class="input-group-text"><i
+                                            <label class="col-xl-2 col-md-2 text-right col-form-label">Email Address</label>
+                                                <div class="col-xl-3 col-md-4">
+                                                    <div class="input-group input-group-lg ">
+                                                        <div class="input-group-prepend"><span class="input-group-text"><i
                                                                     class="la la-at"></i></span></div>
-                                                        <input type="text"
-                                                            class="form-control form-control-lg form-control-solid"
-                                                            id="email" placeholder="jonh@gmail.com"
-                                                            value="{{ $user->email }}" readonly />
-                                                    </div> <span class="form-text text-muted">We'll never share your
-                                                        email with anyone else.</span>
-
-                                                </div>
-
-                                            </div>
-                                            <div class="form-group row">
-                                                <label class="col-xl-3 col-lg-3 text-right col-form-label"></label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="form-group  alert-area-display"></div>
+                                                        <input type="email" class="form-control form-control-lg "
+                                                            id="email" placeholder="jonh@gmail.com" value="{{ $user->email }}" disabled/>
+                                                    </div>
+                                                    <span class="form-text text-muted">We'll never share your email with anyone
+                                                        else.</span>
                                                 </div>
                                             </div>
                                             <div class="separator separator-dashed my-10"></div>
-
-                                            <div class="form-group row">
-                                                <label class="col-xl-3 col-lg-3 text-right col-form-label"></label>
-                                                <div class="col-lg-9 col-xl-6">
-                                                    <div class="input-group input-group-lg profile-btn">
-                                                        <button type="submit"
-                                                            class="btn btn-success font-weight-bold"
-                                                            id="updateProfile">Save Changes</button>
-
-                                                    </div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <h3 class="font-size-h5 mb-5">Complete Permanent Mailing Address:</h3>
                                                 </div>
                                             </div>
+                                            <!--end::Heading-->
+                                            <div class="form-group row">
+                                                <label class="col-xl-12 col-md-12  col-form-label ">{{$profile->address}}</label>
+                                                
+                                            </div>
+                                            
+                                          
+                                        
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <h3 class="font-size-h5 mb-5">Parents/Guardian:</h3>
+                                                </div>
+                                            </div>
+                                            <!--end::Heading-->
+                                            <div class="form-group row">
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Full Name</label>
+                                                <div class="col-md-4 col-xl-3">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="guardian_name" placeholder="Jonh Doe" value="{{$profile->guardian_name}}" disabled/>
 
+                                                </div>
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
+                                                <div class="col-md-4 col-xl-3">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="guardian_address" value="{{$profile->guardian_address}}" placeholder="Poblacion Lupon Davao Oriental" disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <h3 class="font-size-h5 mb-5">Educational Background:</h3>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">High School</label>
+                                                <div class="col-md-5 col-xl-5">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        placeholder="High School" id="highschool"   value="{{$profile->highschool}}" disabled/>
+                                                </div>
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
+                                                <div class="col-md-2 col-xl-2">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        placeholder="Year Graduated" id="high_year" value="{{$profile->high_year_graduated}}"   disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Elementary</label>
+                                                <div class="col-md-5 col-xl-5">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        placeholder="Elementary" id="elementary" value="{{$profile->elementary}}" disabled/>
+                                                </div>
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
+                                                <div class="col-md-2 col-xl-2">
+                                                    <input class="form-control form-control-lg " type="number"
+                                                        placeholder="Year Graduated" id="elem_year"  value="{{$profile->elem_year_graduated}}"   disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Last School Attended</label>
+                                                <div class="col-md-5 col-xl-5">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        placeholder="Davao Oriental State University" id="last_school_att" value="{{$profile->last_school_att}}" />
+                                                </div>
+                                                <label class="col-xl-2 col-md-2 text-right col-form-label">Year</label>
+                                                <div class="col-md-2 col-xl-2">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        placeholder="2023-2024" id="last_school_att_year"   value="{{$profile->last_school_att_year}}" disabled/>
+                                                </div>
+                                            </div>
+                                            <!--end::Heading-->
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <h3 class="font-size-h5 mb-5">Educational Attainment Before the Training:</h3>
+                                                </div>
+                                            </div>
+                                            <!--end::Heading-->
+                                            <div class="form-group row">
+                                            
+                                                <div class="col-md-4 col-xl-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        placeholder="College Undergraduate" id="educational_att" disabled />
+                                                </div>
+                                            </div>
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-9 col-xl-9 ">
+                                                    <h3 class="font-size-h5 mb-5">Learner/Trainee/Student (Clients) Classification:</h3>
+                                                </div>
+                                            </div>
+                                            <!--end::Heading-->
+                                            <div class=" row">
+                                            @if($classifications->count() > 0)
+                                                    <ul>
+                                                        @foreach($classifications as $classification)
+                                                            <li>{{ $classification->name }}</li>
+                                                        @endforeach
+                                                    </ul>
+                                                @else
+                                                    <p>No classifications found.</p>
+                                                @endif
+                                            </div>
+                                            <div class="form-group row class_specify mt-5 " style="display: none">
+                                                
+                                                <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
+                                                <div class="col-md-4 col-xl-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="other_class" />
+                                                </div>
+                                            </div>
+                                            <div class="separator separator-dashed my-10"></div>
+                                            <!--begin::Heading-->
+                                            <div class="row">
+                                                <div class="col-lg-9 col-xl-9 ">
+                                                    <h3 class="font-size-h5 mb-5">Submitted Documents:</h3>
+                                                </div>
+                                            </div>
+                                            <!--end::Heading-->
+                                            <div class=" row">
+                                            @if($documents->count() > 0)
+                                                    <ul>
+                                                        @foreach($documents as $document)
+                                                            <li>{{ $document->name }}</li>
+                                                        @endforeach
+                                                    </ul>
+                                                @else
+                                                    <p>No classifications found.</p>
+                                                @endif
+                                            </div>
+                                            <div class="form-group row doc_other " style="display: none">
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify</label>
+                                                <div class="col-md-4 col-xl-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="doc_class"  />
+                                                </div>
+                                                
+                                            </div>
+                                            <div class="form-group row doc_tor " style="display: none">
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>
+                                                <div class="col-md-4 col-xl-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="tor_school" />
+                                                </div>
+                                            </div>
+                                            <div class="form-group row doc_note " style="display: none">
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Note</label>
+                                                <div class="col-md-4 col-xl-4">
+                                                    <input class="form-control form-control-lg " type="text"
+                                                        id="prom_note" />
+                                                </div>
+                                            </div>
+                                            @if($profile->remarks != null)
+                                            <div class="form-group row doc_note ">
+                                                <label class="col-xl-1 col-md-2 text-right col-form-label">Remarks:<span style="font-style:italic">(Lacking)</span></label>
+                                                <div class="col-md-4 col-xl-4">
+                                                {{$profile->remarks}}
+                                                </div>
+                                            </div>
+                                            @endif
+                                            <div class="separator separator-dashed my-10"></div>
                                         </form>
                                     </div>
                                     <!--end::Tab Content-->

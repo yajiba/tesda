@@ -454,6 +454,7 @@ class AdminController extends Controller
                     'email' => 'required|email|unique:users,email',
                 ]);
                 $validatedUser['password'] = Hash::make(Hash::make($request->input('lname')));
+                $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
                 $user = User::create($validatedUser);
                
               
@@ -476,13 +477,19 @@ class AdminController extends Controller
                     'province'=> 'required|string',
                     'city'=> 'required|string',
                     'postal'=> 'required|string',
+                    'add_region'=> 'required|string',
+                    'add_province'=> 'required|string',
+                    'add_city'=> 'required|string',
+                    'add_barangay'=> 'required|string',
                     'guardian_name'=> 'required|string',
                     'guardian_address'=> 'required|string',
                     'educational_att'=> 'required|string',
+                    'last_school_att'=> 'nullable|string',
+                    'last_school_att_year'=> 'nullable|string',
                     'highschool'=> 'required|string',
-                    'high_year_graduated'=> 'required|numeric',
+                    'high_year_graduated'=> 'required|string',
                     'elementary'=> 'required|string',
-                    'elem_year_graduated'=> 'required|numeric',
+                    'elem_year_graduated'=> 'required|string',
                     'classifications'=> 'required|string',
                     'submitted_documents'=> 'required|string',
                     'other_class_desc'=> 'nullable|string',
@@ -493,6 +500,7 @@ class AdminController extends Controller
                  
                 ]);
                 $validatedProfile['user_id'] = $user->id;
+                $validatedProfile['address'] = $address;
                 
                 
                 $profile = Profile::create($validatedProfile);
@@ -865,7 +873,8 @@ class AdminController extends Controller
                     'email' => 'required|email|unique:users,email,' . $user->id,
                 ]);
                 $user_update = $user->update($validatedUser);
-               
+                $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
+                
               
                 $validatedProfile = $request->validate([
                     'uli' => 'required|string',
@@ -886,13 +895,19 @@ class AdminController extends Controller
                     'province'=> 'required|string',
                     'city'=> 'required|string',
                     'postal'=> 'required|string',
+                    'add_region'=> 'required|string',
+                    'add_province'=> 'required|string',
+                    'add_city'=> 'required|string',
+                    'add_barangay'=> 'required|string',
                     'guardian_name'=> 'required|string',
                     'guardian_address'=> 'required|string',
                     'educational_att'=> 'required|string',
+                    'last_school_att'=> 'nullable|string',
+                    'last_school_att_year'=> 'nullable|string',
                     'highschool'=> 'required|string',
-                    'high_year_graduated'=> 'required|numeric',
+                    'high_year_graduated'=> 'required|string',
                     'elementary'=> 'required|string',
-                    'elem_year_graduated'=> 'required|numeric',
+                    'elem_year_graduated'=> 'required|string',
                     'classifications'=> 'required|string',
                     'submitted_documents'=> 'required|string',
                     'other_class_desc'=> 'nullable|string',
@@ -902,7 +917,7 @@ class AdminController extends Controller
                     'remarks'=> 'nullable|string',
                  
                 ]);
-                
+                $validatedProfile['address'] = $address;
                 $profile =  $user->profile;
                 
                 $profile->update($validatedProfile);
