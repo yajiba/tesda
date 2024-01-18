@@ -1359,6 +1359,150 @@ $(function() {
         columns: trainerQualSched_cols
     });
     //datatable for trainer qualification schedule===================================================
+    function displayStat(storedDate){
+        
+        var currentDate = new Date();
+
+        // Set the timezone to 'Asia/Manila'
+        var options = { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' };
+
+        // Format the date with the specified timezone
+        var today = currentDate.toLocaleDateString('en-US', options);
+
+        // Manually format to 'YYYY-MM-DD'
+        today = today.replace(/(\d{1,4})[\/-](\d{1,2})[\/-](\d{1,4})/, function(match, p1, p2, p3) {
+            return ('0' + p3).slice(-4)+ '-'+p1+'-'+('0' + p2).slice(-2);
+        });
+
+        // Compare dates
+        if (today > storedDate) {
+            return "Training Completed </br>"+today+" </br>  "+storedDate;
+        } else if (today < storedDate) {
+            return "Training Ongoing 1  </br>"+today+" </br>  "+storedDate;
+        } else {
+            return "Training Ongoing 2  </br>"+today+" </br>  "+storedDate;
+        }
+    }
+    //datatable for Assessor assessment schedule================================================
+    var assessorAssessmentSched_colDefs = [
+        { width: '10px', targets: [0] },
+        { width: '80px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '20px', targets: [7] },
+        
+    ];
+    var assessorAssessmentSched_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'qual_description', name: 'qual_description', title: 'Description' },
+        { data: 'trainer_name', name: 'trainer_name', title: 'Trainer' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC' },
+        { data: 'date_assessment', name: 'date_assessment', title: 'Assessment' },
+        { data: 'sy', name: 'sy', title: 'SY' },
+        {
+            data: 'tq_status',
+            name: 'tq_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.tq_status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                  /*   var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Ongoing</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Completed</span><a/>';
+                    } */
+
+                    return displayStat(row.date_finished);
+                   
+                    
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.tq_status ==1){
+                    status = "Deactivate"
+                }
+                if(data.tq_status ==1){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/assessor/schedules/assessment/${row.trainer_qualID}/${row.assessor_id}" class=""  title="View Students" status="" >
+                                <i class="fa fa-user text-success mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
+                            <a href="javascript:void(0)" class="editTrainerQualificationModal table-action"
+                            data-id = "${row.trainer_qualID}"
+                            data-id2 = "${data.qualificationID}"
+                            data-code = "${data.qual_code}" 
+                            data-assessment = "${data.date_assessment}"
+                            data-description = "${data.qual_description}"
+                            data-nctype = "${data.nc_type}"
+                            data-sy = "${data.sy}"
+                            style="border:none" title="Edit Qualification" >
+                                <i class="la la-edit text-warning mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="la la-trash text-danger mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if(data.tq_status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Students" status="" >
+                                <i class="fa fa-user text-success mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
+                                <i class="fa fa-redo text-info mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }    
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var tableQual_trainer = $('#assessorassessmentschedule-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/assessorassessment/schedules/'+id,
+        columnDefs: assessorAssessmentSched_colDefs,
+        order: [[4, 'desc']],
+        columns: assessorAssessmentSched_cols
+    });
+    //datatable for Assessor assessment schedule===================================================
 
     //datatable for trainer qualification schedule enrollee================================================
     var trainerQualSchedEnrollee_colDefs = [
@@ -1371,8 +1515,7 @@ $(function() {
         { width: '30px', targets: [6] },
         { width: '30px', targets: [7] },
         { width: '30px', targets: [8] },
-        { width: '30px', targets: [9] },
-        { width: '30px', targets: [10] }
+        { width: '30px', targets: [9] }
         
 
     ];
@@ -1406,23 +1549,7 @@ $(function() {
                 }
             }
         },
-        { 
-            data: 'average', 
-            name: 'average', 
-            title: 'Remarks',
-            render: function(data, type, row) {   
-                var avg = parseFloat(row.average).toFixed(2);
-                if(avg>0 && avg!=5){
-                    if(row.resultss==1){
-                        return 'Not Yet Competent'; 
-                    }else{
-                        return 'Competent'; 
-                    }
-                }else{
-                    return 'Not Yet Competent';                
-                }
-            }
-        },
+        { data: 'remarks', name: 'remarks', title: 'Remarks' },        
         { 
             data: 'assessor_name', 
             name: 'assessor_name', 
@@ -1432,26 +1559,6 @@ $(function() {
                     return row.assessor_name;
                 }else{
                     return 'No Assessor';
-                }
-            } 
-        },
-        { 
-            data: 'average', 
-            name: 'average', 
-            title: 'Grade (Assessor)',
-            render: function(data, type, row) {   
-                var avg = parseFloat(row.average_ass).toFixed(2);
-                if (isNaN(avg)) {
-                    avg="0.00";
-                } 
-                if(avg>0){
-                    if(row.resultss==1){
-                        return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade_assessor" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }else{
-                        return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade_assessor" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }
-                }else{
-                    return '<a title="No grades from Assessor Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade_assessor" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
                 }
             } 
         },
@@ -1564,10 +1671,186 @@ $(function() {
         serverSide: true,
         ajax: baseUrlAction()+'/trainerqualification/schedules/qualification/'+id,
         columnDefs: trainerQualSchedEnrollee_colDefs,
-        order: [[2, 'asc']],
+        order: [[1, 'asc']],
         columns: trainerQualSchedEnrollee_cols
-    });
+    }); 
+
     //datatable for trainer qualification schedule enrollee===================================================
+
+    //datatable for assessor qualification schedule enrollee================================================
+    var trainerQualSchedEnrollee_colDefs = [
+        { width: '5px', targets: [0] },  //row number
+        { width: '30px', targets: [1] }, //lastname
+        { width: '30px', targets: [2] }, //firstname
+        { width: '30px', targets: [3] }, //middlename
+        { width: '30px', targets: [4] }, //scholarship
+        { width: '30px', targets: [5] }, //Grade
+        { width: '30px', targets: [6] },
+        { width: '30px', targets: [7] },
+        { width: '30px', targets: [8] },
+        { width: '30px', targets: [9] }
+    ];
+    var trainerQualSchedEnrollee_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                return meta.row + 1;
+            }
+        },
+        { data: 'lname', name: 'lname', title: 'Last Name' },
+        { data: 'fname', name: 'fname', title: 'Fisrt Name' },
+        { data: 'mname', name: 'mname', title: 'Middle Name' },
+        { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
+        { 
+            data: 'assessor_name', 
+            name: 'assessor_name', 
+            title: 'Assessor',
+            render: function(data, type, row) {   
+                if(row.assessor_name!=null){
+                    return row.assessor_name;
+                }else{
+                    return 'No Assessor';
+                }
+            } 
+        },
+        { 
+            data: 'average', 
+            name: 'average', 
+            title: 'Grade (Assessor)',
+            render: function(data, type, row) {   
+                var avg = parseFloat(row.average_ass).toFixed(2);
+                if (isNaN(avg)) {
+                    avg="0.00";
+                } 
+                if(avg>0){
+                    if(row.resultss==1){
+                        return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }else{
+                        return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }
+                }else{
+                    return '<a title="No grades from Assessor Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >'+avg+'</span></a>';
+                }
+            } 
+        },
+        { data: 'remarks', name: 'remarks', title: 'Remarks' },  
+        {
+            data: 'qe_status',
+            name: 'qe_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.qe_status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.qe_status ==1){
+                    status = "Deactivate"
+                }
+                
+                var avg = parseFloat(row.average).toFixed(2);
+                if(avg<=0){
+                    if(data.qe_status ==1){
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Enrollee ">
+                                <a href="javascript:void(0)" class="editQualificationEnrolleeModal table-action"
+                                data-id = "${row.enrollID}"
+                                data-scholarship = "${row.scholarship}"
+                                data-fname = "${row.fname}"
+                                data-mname = "${row.mname}"
+                                data-lname = "${row.lname}"
+                                style="border:none" title="Edit Enrollee" >
+                                    <i class="la la-edit text-warning mr-1"></i>
+                                </a>
+                            </div>
+                            <div data-toggle="tooltip" title="" >
+                                <a href="" class="deact_trai_qual_sched_enrollee"  title="${status} Enrollee" id="${row.enrollID}" status="${row.qe_status}" >
+                                    <i class="la la-trash text-danger mr-1"></i>
+                                </a>
+                            </div>
+                        </div>   
+                        `;  
+                    }else if(data.qe_status ==0){
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" >
+                                <a href="" class="deact_trai_qual_sched_enrollee"  title="${status} Enrollee" id="${row.enrollID}" status="${row.qe_status}" >
+                                    <i class="fa fa-redo text-info mr-1"></i>
+                                </a>
+                            </div>
+                        </div>   
+                        `;  
+                    }  
+                }else{
+                    if(row.assessor_name==null){
+                    return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Enrollee ">
+                                <a href="javascript:void(0)" class="addQualificationEnrolleeAssessorModal table-action"
+                                data-id = "${row.enrollID}"
+                               
+                                style="border:none" title="Assign Assessor" >
+                                    <i class="far fa-plus-square text-success mr-1"></i>
+                                </a>
+                            </div> 
+                        </div>  
+                    `;  
+
+                }else{
+                    return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Assessor ">
+                                <a href="javascript:void(0)" class="editQualificationEnrolleeAssessorModal table-action"
+                                data-id = "${row.enrollID}"
+                                data-assessor-name = "${row.assessor_name}"
+                                data-assessor-id = "${row.assessor_id}"
+                                data-enroll-assessor-id = "${row.enroll_assessor_id}"
+                                style="border:none" title="Edit Assessor" >
+                                    <i class="fas fa-pen-alt text-success mr-1"></i>
+                                </a>
+                            </div> 
+                        </div>  
+                    `;
+                }
+
+                }
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+    var id2 = parts.pop();
+
+    var tableQual_trainer = $('#assessorqualificationsscheduleEnrollee-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/assessorqualification/schedules/enrollees/'+id2+'/'+id,
+        columnDefs: trainerQualSchedEnrollee_colDefs,
+        order: [[1, 'asc']],
+        columns: trainerQualSchedEnrollee_cols
+    }); 
+
+    //datatable for assessor qualification schedule enrollee===================================================
+
 
     toastr.options = {
         "closeButton": false,
@@ -1850,6 +2133,69 @@ $(function() {
     });
     //save Enrollee Grades
 
+    //save Enrollee Grades Assessor
+    $('.modal-footer').on('click', '#saveEnrolleeGrades_assessor', function() {
+        var arrayIDs = $('#allID_assessor').val().split(",");
+        //alert("ID: "+arrayIDs.length);
+        var allgrades = [];
+        for(var a=0; a< (arrayIDs.length-1); a++){
+            var grade = $('#input-ass'+arrayIDs[a]).val();
+            allgrades.push(grade);
+        }
+       
+        var row="";
+        
+        $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/trainer/schedules/qualification/input-grade-assessor',
+            data: JSON.stringify({
+                allEnrollmentID: arrayIDs,
+                allGrades: allgrades
+            }),
+            contentType: 'application/json', 
+            success:function(resp){
+                console.log(resp);
+                if(resp.status == "success") {
+                    $("#saveEnrolleeGrades_assessor").html("Save").fadeIn("slow");
+                    toastr.success(resp.message);
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow'); 
+                }, 3000)
+
+                view_grades_assessor($('#enrollIDtext_assessor').val()); //reload table in modal
+
+                var url = window.location.href;
+                var parts = url.split('/');
+                var urlid = parts.pop();
+                var urlid2 = parts.pop();
+                reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,1,"ASC");
+
+
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                
+                row += error_alert(ERR,"warning");
+                $(".alert-area-display").html(row).fadeIn('slow');
+                $("#saveEnrolleeGrades_assessor").html("Save").fadeIn("slow");
+            },
+        }); 
+
+    });
+    //save Enrollee Grades Assessor
+
     //view_add_grade
     function view_grades(enrollID){
         var average;
@@ -1952,7 +2298,7 @@ $(function() {
     function view_grades_assessor(enrollID){
         var average;
         var idenroll=[];
-        $('#allID').val("");
+        $('#allID_assessor').val("");
 
         var enrolleegrade_colDefs = [
             { width: '10px', targets: [0] },
@@ -1982,17 +2328,16 @@ $(function() {
                     // Check the status value and render the appropriate button
                     average = row.grades;
                     
-                    if (!idenroll.includes(row.enrollID)) {
-                        idenroll.push(row.enrollID);
-                        $('#allID').val($('#allID').val()+row.enrollID+",");
+                    if (!idenroll.includes(row.ID)) {
+                        idenroll.push(row.ID);
+                        $('#allID_assessor').val($('#allID_assessor').val()+row.ID+",");
                     }
-
                     if (average <= 0) {
                         $('#saveEnrolleeGrades').show();
-                        return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-'+row.enrollID+'" value="'+average+'" />';
+                        return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" />';
                     } else {
                         $('#saveEnrolleeGrades').hide();
-                        return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="input-'+row.enrollID+'" value="'+average+'" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+row.enrollID+'">'+average+'</span>';
+                        return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-ass'+row.ID+'">'+average+'</span>';
                     }  
                 }
             },{
@@ -2010,12 +2355,12 @@ $(function() {
                         return `
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                                <a href="javascript:void(0)" class="table-action enable-edit" data-id="${row.enrollID}"  title="Edit Grade" >
+                                <a href="javascript:void(0)" class="table-action enable-edit_assessor" data-id="${row.ID}"  title="Edit Grade" >
                                     <i class="la la-edit"></i>
                                 </a>
                             </div>
-                            <div style="display:none" id="save-${row.enrollID}"  data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
-                                <a href="javascript:void(0)" class="table-action saveIndividualGrade" data-id="${row.enrollID}"  title="View Schedules" >
+                            <div style="display:none" id="save-ass${row.ID}"  data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
+                                <a href="javascript:void(0)" class="table-action saveIndividualGrade_assessor" data-id="${row.ID}"  title="View Schedules" >
                                     <i class="la la-save"></i>
                                 </a>
                             </div>
@@ -2029,15 +2374,15 @@ $(function() {
             // Add more columns as needed
         ];
    
-        if ($.fn.dataTable.isDataTable('#enrolleegrades-table')) {
-            $('#enrolleegrades-table').DataTable().destroy(); // destroy if table was already initialized
+        if ($.fn.dataTable.isDataTable('#enrolleegrades-assessor-table')) {
+            $('#enrolleegrades-assessor-table').DataTable().destroy(); // destroy if table was already initialized
         } 
        
-        var enrolleegrades = $('#enrolleegrades-table').DataTable({
+        var enrolleegrades = $('#enrolleegrades-assessor-table').DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: baseUrlAction()+'/trainer/schedules/qualification/viewgrades/'+enrollID,
+            ajax: baseUrlAction()+'/trainer/schedules/qualification/viewgrades_assessor/'+enrollID,
             columnDefs: enrolleegrade_colDefs,
             order: [[1, 'asc']],
             columns: enrolleegrade_cols,
@@ -2098,6 +2443,63 @@ $(function() {
         
     });
 
+    $('#enrolleegrades-assessor-table').on('click', '.saveIndividualGrade_assessor', function() {
+        var id = $(this)[0].getAttribute('data-id');
+        var newgrade = $('#input-ass'+id).val();
+       
+        var row;
+        $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/save_changes_grade_assessor',
+            data:{
+                id: id,
+                grades: newgrade
+            },
+            success:function(res){
+                console.log(res);
+                $('#enrolleegrades-assessor-table').hide();
+                if(res.status == "success") {
+                    toastr.success(res.message);
+                    view_grades_assessor($('#enrollIDtext_assessor').val()); //reload table in modal
+                }
+
+                //reload table in background
+               /*  var url = window.location.href;
+                var parts = url.split('/');
+                var urlid = parts.pop();
+                reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"asc");
+                */
+                var url = window.location.href;
+                var parts = url.split('/');
+                var urlid = parts.pop();
+                var urlid2 = parts.pop();
+                reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,1,"ASC");
+                $('#enrolleegrades-assessor-table').show(200);
+
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow');  
+                }, 1500)
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+            },
+        });
+        
+    });
+
     $('#enrolleegrades-table').on('click', '.enable-edit', function() {
         
         var id = $(this)[0].getAttribute('data-id'); 
@@ -2125,6 +2527,29 @@ $(function() {
                 $('.enable-edit[data-id="' + id + '"]').html('<i class="la la-close">');
                 $('.enable-edit[data-id="' + id + '"]').addClass("enable-close");
                 $('.enable-edit[data-id="' + id + '"]').removeClass("enable-edit"); */
+            }
+        });
+
+    });
+    $('#enrolleegrades-assessor-table').on('click', '.enable-edit_assessor', function() {
+        
+        var id = $(this)[0].getAttribute('data-id'); 
+
+        Swal.fire({
+            title: "Are you sure want to edit this grade ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, proceed to edit grade !"
+        }).then(function(result) {
+            if (result.value) {
+                
+                $('#input-ass' + id).show();
+                $('#inactive-ass' + id).hide();
+                $('#save-ass' + id).fadeIn();
+                $('.enable-edit[data-id="' + id + '"]').html('<i class="la la-close">');
+                $('.enable-edit[data-id="' + id + '"]').addClass("enable-close");
+                $('.enable-edit[data-id="' + id + '"]').removeClass("enable-edit");
+           
             }
         });
 
@@ -2172,10 +2597,23 @@ $(function() {
         }, 100) 
     });
 
-    $('#trainerqualificationsscheduleEnrollee-table').on('click', '.view_add_grade_assessor', function() {
+   /*  $('#trainerqualificationsscheduleEnrollee-table').on('click', '.view_add_grade_assessor', function() {
        
         var enrollID = $(this)[0].getAttribute('data-id');
-        $('#enrollIDtext').val(enrollID);
+        $('#enrollIDtext_assessor').val(enrollID);
+
+        //datatable for viewgrades================================================================
+        view_grades_assessor(enrollID);
+        //datatable for viewgrades================================================================ 
+
+        setTimeout(function(){
+            $('#inputViewCompGradesAssessor').modal('show');
+        }, 100) 
+    }); */
+    $('#assessorqualificationsscheduleEnrollee-table').on('click', '.view_add_grade_assessor', function() {
+       
+        var enrollID = $(this)[0].getAttribute('data-id');
+        $('#enrollIDtext_assessor').val(enrollID);
 
         //datatable for viewgrades================================================================
         view_grades_assessor(enrollID);
@@ -4600,7 +5038,7 @@ var arrayListQualificationType = [];
 var arrayListQualificationID = [];
 
 $('#addNewtrainerQualification_').on('click',  function() {
-
+   
     $('#qual_code_').html("");
     $.ajax({
         type:'post',
@@ -4804,6 +5242,7 @@ var arrayListQualificationDesc = [];
 var arrayListQualificationType = [];
 var arrayListQualificationID = [];
 $('#addNewtrainerQualSchedule_').on('click',  function() {
+    
     $('#qual_code_').html("");
     $.ajax({
         type:'post',
@@ -5468,6 +5907,7 @@ $("#addNewAssessorsQualification").click(function(){
 
 //Add New Trainers Qualification Schedule 
 $("#addTrainersQualScheduleForm").submit(function (e) {
+   
     e.preventDefault();
     toastr.clear();
     $('#addNewTrainersQualSchedule').html("Processing...");
