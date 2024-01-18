@@ -7,6 +7,7 @@ use App\Http\Controllers\RegistrarController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -28,6 +29,9 @@ Route::get('dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/admin/export-word/{id}/{assessor}', [App\Http\Controllers\AdminController::class, 'exportWord']);
+
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
@@ -75,8 +79,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
 
     Route::get('/admin/trainer/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules']); 
+    Route::get('/admin/assessor/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules']); 
     Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']); 
     Route::get('/trainerqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationschedule_list']);
+    Route::get('/assessorassessment/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorassessmentschedule_list']);
     Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
     
     Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
@@ -87,11 +93,17 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
 
+    Route::get('/trainer/schedules/qualification/viewgrades_assessor/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list_assessor']);
+
     Route::get('/trainer/schedules/qualification/viewgrades2/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list2']);
 
     Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']); 
     
+    Route::get('/admin/assessor/schedules/assessment/{id}/{assessor}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules_enrollee']);
+
     Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
+
+    Route::get('/assessorqualification/schedules/enrollees/{id}/{enroll}', [App\Http\Controllers\AdminController::class, 'datatable_assessorqualificationscheduleenrollee_list']);
 
     Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
 
@@ -109,6 +121,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']); 
     //input grade
     Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']); 
+    ////input grade assessor
+    Route::post('/admin/trainer/schedules/qualification/input-grade-assessor',[App\Http\Controllers\AdminController::class, 'inputGradeAssessor']); 
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
     //add new diploma
@@ -209,7 +223,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //save changes individual grade
     Route::post('/admin/save_changes_grade',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGrade']); 
  
-   
+    //save changes individual grade assessor
+    Route::post('/admin/save_changes_grade_assessor',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGradeAssessor']); 
 });
 
 Route::middleware(['auth', 'role:student'])->group(function () {

@@ -3,6 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\Style\Table;
+
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use App\Models\Diploma;
@@ -16,6 +21,7 @@ use App\Models\QualificationCompetency;
 use App\Models\TrainerQualification;
 use App\Models\Enrollee;
 use App\Models\Enrollee_Assessor;
+use App\Models\Enrollee_Assessor_Grade;
 use App\Models\Enrollee_Grade;
 use App\Models\TrainerTMC;
 use App\Models\TrainerNTTC;
@@ -28,8 +34,213 @@ use App\Models\Document;
 use App\Rules\CheckAge;
 use Illuminate\Support\Facades\Mail;
 use Yajra\DataTables\DataTables;
+
 class AdminController extends Controller
 {
+    public function exportWord(Request $request, $id, $assessor)
+    {
+        $phpWord = new PhpWord();
+
+        // Add a section with landscape orientation
+        $section = $phpWord->addSection(['orientation' => 'landscape']);
+        // Set margin to zero for the entire page
+        $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]);
+
+        // Add a header to the section
+        $header = $section->addHeader();
+
+        // Set margin to zero for the header
+        $header->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]);
+        /* // Add text to the header
+        $header->addText(
+            "DAVAO ORIENTAL POLYTECHNIC INSTITUTE",
+            ['size' => 12, 'bold' => true, 'lineHeight' => 0.8], // Set the font size and make it bold
+            ['alignment' => 'center']
+        );
+
+        $header->addText(
+            "(Formerly Lupon School of Fisheries)",
+            ['size' => 10, 'bold' => false, 'lineHeight' => 0.8], // Set the font size and make it bold
+            ['alignment' => 'center']
+        );
+
+        $header->addText(
+            "Panuncialman St., Poblacion, Lupon, Davao Oriental",
+            ['size' => 10, 'bold' => false, 'lineHeight' => 0.8], // Set the font size and make it bold
+            ['alignment' => 'center']
+        ); */
+
+       /*  // Add image to the header */ 
+        $imagePath = 'assets/js/HeaderROG.png'; // Replace with the actual path to your image
+        $fullPageWidth = 792; // inches
+        $fullPageHeight = 612; // inches
+        $header->addImage(
+            $imagePath,
+            ['width' => 900, 'height' => 100, 'alignment' => 'right']
+        ); 
+
+        $section->addText("Assessor: ".$this->show_assess_name($assessor) , ['size' => 10, 'lineHeight' => 0.8 ], ['alignment' => 'left']);
+        $section->addText("Date Printed: " . Carbon::now()->format('Y-m-d H:i:s') , ['size' => 10, 'lineHeight' => 0.8 ], ['alignment' => 'left']);
+        
+        // Create a table with 10 rows and 5 columns
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000']);
+
+        //Header
+        $table->addRow();
+        $table->addCell(7000, ['gridSpan' => 1])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+        $table->addCell(4500, ['gridSpan' => 14])->addText("Subject: ".$this->show_qualification_description($id)." - ".$this->show_qualification_ncType($id), null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+        //Header
+
+        $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
+            ->join('qualification_enrollee_assessor', 'qualification_enrollee_assessor.qual_enrollee_id', '=', 'qualification_enrollee.id')
+            ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+            ->where('qualification_enrollee.trainer_qualID', $id)
+            ->where('qualification_enrollee_assessor.assessor_id', $assessor)
+            ->orderBy('users.lname', 'asc')
+            ->select(
+                'users.*',
+                'qualification_enrollee_assessor.id as qualEnrollAsID',
+                'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
+                'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
+                DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                DB::raw("(SELECT uli FROM user_profile WHERE user_id = users.id) as ULI"),
+                DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
+                DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
+                // if the composition of the average contains grades above or equal to 4 or less than 0
+                DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN TRUE ELSE FALSE END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
+            )
+            ->get();
+
+            // Loop through the result set and echo the values
+            $count=0;
+            $competency = [];
+            foreach ($trainerqualificationscheduleenrollee as $enrollee) {
+                $count++;
+
+                $enrolleegrade = DB::table('qualification_enrollee_assessor_grades as a')
+                    ->join('qualification_enrollee_assessor as b', 'b.id', '=', 'a.qual_enrollee_assessor_id')
+                    ->join('qualification_competencies as c', 'c.id', '=', 'a.qual_comp_id')
+                    ->where('a.qual_enrollee_assessor_id', $enrollee->qualEnrollAsID) //
+                    ->select(
+                        'a.id as ID',
+                        'a.grades',
+                        'c.comp_category',
+                        'c.comp_desc'
+                    )
+                    ->get(); 
+                    
+                    $resultCount = $enrolleegrade->count();
+                    $partition = 14000 / $resultCount;
+
+                    if($count==1){
+                        $num=1;
+                        
+                        
+                        $uniqueCompetencyType = []; // Array to store unique competency types
+                        $allCompetencyType = [];    // Array to store all competency types
+
+                        foreach ($enrolleegrade as $enrolleess) {
+                            $enrolleess2 = $enrolleess->comp_category;
+
+                            // Check if the competency type is unique
+                            if (!in_array($enrolleess2, $uniqueCompetencyType)) {
+                                array_push($uniqueCompetencyType, $enrolleess2); // Push unique competency type
+                            }
+
+                            array_push($allCompetencyType, $enrolleess2); // Push all competency type
+                        }
+
+                        // Count instances per unique competency type
+                        $counts = array_count_values($allCompetencyType);
+
+                        //labels Competency Types
+                        $table->addRow();
+                        $table->addCell(1000, ['gridSpan' => 1,'borderColor' => 'fffff',])->addText("Student Name", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+                        // Iterate through unique competency types
+                        foreach ($uniqueCompetencyType as $competencyType) {
+                            // Determine the count for the current competency type
+                            $count1 = $counts[$competencyType];
+
+                            $table->addCell(1000, ['gridSpan' => $count1])->addText($competencyType, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                        }
+
+                        //labels UC
+                        $table->addRow();
+                        $table->addCell(1000, ['gridSpan' => 1,'borderColor' => 'fffff',])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+                        // Iterate through unique competency types
+                        foreach ($uniqueCompetencyType as $competencyType) {
+                            // Determine the count for the current competency type
+                            $count2 = $counts[$competencyType];
+
+                            // Add cells to the table with the competency type and its occurrence count
+                            for ($i = 1; $i <= $count2; $i++) {
+                                $table->addCell($partition)->addText('UC ' . $i, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                            }
+                        }
+
+                    }
+         
+                //Name
+                /* $table->addRow();
+                $table->addCell(1000, ['gridSpan' => 1])->addText("Sample11", null, ['alignment' => 'center']);
+                $table->addCell(800)->addText($count, null, ['alignment' => 'center']);
+                $table->addCell(4500, ['gridSpan' => $resultCount-1 ])->addText("Name: ".$enrollee->lname.', '.$enrollee->fname.' '.$enrollee->mname, null, ['alignment' => 'left']); */
+
+                //create name
+                $table->addRow();
+                $table->addCell(1000, ['gridSpan' => 1])->addText('  '.$count.'.  '.$enrollee->lname.', '.$enrollee->fname.' '.$enrollee->mname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                foreach ($enrolleegrade as $enrolleess) {
+                    if($count==1){
+                        array_push($competency,  $enrolleess->comp_category.' | '.$enrolleess->comp_desc);
+                    }
+                 
+                    $table->addCell($partition)->addText($enrolleess->grades, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                }
+            }
+
+        // Save the document
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save(storage_path('app/public/data.docx'));
+
+        // Download the document
+        return response()->download(storage_path('app/public/data.docx'))->deleteFileAfterSend(true);
+    }  
+    
+    
+    
+    public function show_qualification_description($id)
+    {
+        $quer = DB::table('trainer_qualifications as a')
+            ->join('qualification as b', 'b.id', '=', 'a.qualificationID')
+            ->where('a.id', $id)
+            ->select('b.qual_description')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->qual_description; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
+    public function show_qualification_ncType($id)
+    {
+        $quer = DB::table('trainer_qualifications as a')
+            ->join('qualification as b', 'b.id', '=', 'a.qualificationID')
+            ->where('a.id', $id)
+            ->select('b.nc_type')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->nc_type; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
     public function view()
     {
         $users = User::whereHas('roles', function ($query) {
@@ -102,6 +313,7 @@ class AdminController extends Controller
         $assessor = Assessor::find($id);
         return $assessor->a_fname." ".$assessor->a_lname;         
     }
+    
     public function show_student_name($id)
     {
         $trainer = User::find($id);
@@ -277,6 +489,24 @@ class AdminController extends Controller
             'page_title' => $this->show_trainer_name($trainerId)
         ]);  
     }
+    public function view_assessorSchedules(Request $request, $id)
+    {
+      
+        $assessorId = $id; // Replace with the desired assessor_id
+
+        $qualifications = DB::table('qualification_enrollee_assessor as a')
+            ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
+            ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
+            ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
+            ->select('c.id as TrainerQualID', 'c.qualificationID', 'a.qual_enrollee_id')
+            ->where('a.assessor_id', $assessorId)
+            ->get();
+
+        return view('admin.assessorqualificationschedule_list', [
+            'trainerqualificationschedule' =>  $qualifications,
+            'page_title' => $this->show_assess_name($assessorId)
+        ]);  
+    }
     public function view_trainerSchedules_enrollee(Request $request, $id)
     {
         $trainerSchedId = $id;
@@ -285,6 +515,20 @@ class AdminController extends Controller
         ->get();
 
         return view('admin.trainerqualificationscheduleenrollee_list', [
+            'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
+            'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+        ]);  
+    }
+    public function view_assessorSchedules_enrollee(Request $request, $id, $assessor)
+    {
+        $trainerSchedId = $id;
+        $trainerqualificationscheduleEnrollee = DB::table('qualification_enrollee as a')
+        ->join('qualification_enrollee_assessor as b', 'b.qual_enrollee_id', '=', 'a.id')
+        ->where('b.assessor_id', $assessor)
+        ->where('a.trainer_qualID', $trainerSchedId)
+        ->get();
+
+        return view('admin.assessorqualificationscheduleenrollee_list', [
             'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
             'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
         ]);  
@@ -397,9 +641,9 @@ class AdminController extends Controller
         return $enrolleegrade;
         
     }
+    
     public function datatable_viewgrades_list($id)
     {   
- 
         $enrolleegrade = DB::table('enrollee_grade')
                 ->join('qualification_competencies', 'qualification_competencies.id', '=', 'enrollee_grade.qual_comp_id')
                 ->where('enrollee_grade.qual_enrollee_id', $id)
@@ -410,8 +654,24 @@ class AdminController extends Controller
                 )
                 ->get();
         return DataTables::of($enrolleegrade)->make(true);
-        
     }
+
+    public function datatable_viewgrades_list_assessor($id)
+    {   
+        $enrolleegrade = DB::table('qualification_enrollee_assessor_grades as a')
+            ->join('qualification_enrollee_assessor as b', 'b.id', '=', 'a.qual_enrollee_assessor_id')
+            ->join('qualification_competencies as c', 'c.id', '=', 'a.qual_comp_id')
+            ->where('a.qual_enrollee_assessor_id', $id)
+            ->select(
+                'a.id as ID',
+                'a.grades',
+                'c.comp_category',
+                'c.comp_desc'
+            )
+            ->get();
+        return DataTables::of($enrolleegrade)->make(true);
+    }
+
     public function datatable_trainerqualification_list($id)
     {   
         $trainerqualification = DB::table('trainer_qualifications')
@@ -542,6 +802,35 @@ class AdminController extends Controller
                 ->get();
         return DataTables::of($trainerqualificationschedule)->make(true);
     }
+    public function datatable_assessorassessmentschedule_list($id)
+    {   
+        
+        $qualifications = DB::table('qualification_enrollee_assessor as a')
+            ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
+            ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
+            ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
+            ->select( 
+                'c.id as TrainerQualID',
+                'c.date_finished',
+                'c.date_assessment',
+                'e.qual_description',
+                'e.nc_type',
+                'c.sy',
+                'c.tq_status',
+                'c.qualificationID',
+                'a.qual_enrollee_id',
+                'b.trainer_qualID',
+                'a.assessor_id',
+                DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
+            )
+            ->where('a.assessor_id', $id)
+            ->get();
+        
+        // Use Laravel collection to filter unique TrainerQualID
+        $uniqueQualifications = $qualifications->unique('TrainerQualID');
+    
+        return DataTables::of($uniqueQualifications)->make(true);
+    }
     public function datatable_trainerqualificationscheduleenrollee_list($id)
     {   
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
@@ -557,7 +846,35 @@ class AdminController extends Controller
                     DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
+                    DB::raw('(SELECT CASE 
+                                    WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent" 
+                                    ELSE "Not Yet Competent" 
+                                END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
+                    )
+                ->get();
+        return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
+    }
+    public function datatable_assessorqualificationscheduleenrollee_list($id,$assessor)
+    {   
+        $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
+                ->join('qualification_enrollee_assessor', 'qualification_enrollee_assessor.qual_enrollee_id', '=', 'qualification_enrollee.id')
+                ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+                ->where('qualification_enrollee.trainer_qualID', $id)
+                ->where('qualification_enrollee_assessor.assessor_id', $assessor)
+                ->orderBy('qualification_enrollee.id', 'desc')
+                ->select(
+                    'users.*',
+                    'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
+                    'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                    DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
+                    DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
+                    //if the composition of the average contains grades above or equal to 4 or less than 0
+                    DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN TRUE ELSE FALSE END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
                     )
                 ->get();
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
@@ -1263,7 +1580,7 @@ class AdminController extends Controller
                     'tq_status' => 'required',
                     'tq_type' => 'required',
                     'date_started' => 'required|date',
-                    'date_finished' => 'required|date|after_or_equal:date_started|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                    'date_finished' => 'required|date|after_or_equal:date_started',
                     'date_assessment' => 'required|date',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
@@ -1454,6 +1771,52 @@ class AdminController extends Controller
         }
         
     }
+
+    public function inputGradeAssessor(Request $request){
+        $jsonData = $request->getContent();
+        $data = json_decode($jsonData, true);
+        $allEnrollmentID;
+        $allGrades;
+    
+        if (isset($data['allEnrollmentID'])) {
+            $allEnrollmentID = $data['allEnrollmentID'];
+        }
+    
+        if (isset($data['allGrades'])) {
+            $allGrades = $data['allGrades'];
+        }
+        
+        $naayError = false;
+        
+        for($a=0; $a < sizeof($allEnrollmentID)-1; $a++ ){
+            DB::beginTransaction();
+            $enrolleegrade = Enrollee_Assessor_Grade::find($allEnrollmentID[$a]);
+            if(!$enrolleegrade){
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Enrollee ID not found! '.$a
+                ],404);
+            }else {
+                try {
+                    $inputGrade = Enrollee_Assessor_Grade::where('id', $allEnrollmentID[$a])->update( ['grades'=>$allGrades[$a]] );
+                    DB::commit();
+                } catch (\Exception $e) {
+                    $naayError = true;
+                    break;  
+                }
+            }
+        }
+
+        if($naayError==false){
+            return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Saved!'], 200);
+            
+        }else{
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        }
+        
+    }
+
     public function saveChangesDiplomaDetails(Request $request){
         $diploma = Diploma::find($request->input('id'));
         if(!$diploma){
@@ -1487,6 +1850,33 @@ class AdminController extends Controller
     public function saveChangesIndividualGrade(Request $request){
        
         $individualGrade = Enrollee_Grade::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedIndividualGrade = $request->validate([
+                'id' => 'required',
+                'grades' => 'required|numeric|gt:0',
+            ],[
+                'grades.required' => "Grade is required.",
+                'grades.numeric' => "Provided grade is invalid.",
+                'grades.gt' => 'The grade field must be greater than 0.',
+            ]);
+            $individualGrade_update = $individualGrade->update($validatedIndividualGrade);
+            
+            if($individualGrade_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Grade was Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
+    public function saveChangesIndividualGradeAssessor(Request $request){
+       
+        $individualGrade = Enrollee_Assessor_Grade::find($request->input('id'));
         
         try {
             DB::beginTransaction();

@@ -14,11 +14,11 @@
             </div>
             <div class="modal-body">
                 <div data-scroll="true" data-height="600">
-                    <input type="hidden" id="enrollIDtext" />
-                    <input type="hidden" id="allID"/>
+                    <input type="hidden" id="enrollIDtext_assessor" />
+                    <input type="hidden" id="allID_assessor"/>
                     <form class="form pt-9" id="inputEnrolleeGradeForm">
                         <div class="form-group mb-8 alert-area-display"> </div>
-                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="enrolleegrades-table">
+                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="enrolleegrades-assessor-table">
                         </table>
                     </form> 
                 </div>     
@@ -28,7 +28,7 @@
                     data-dismiss="modal">Export</button>
                 <button type="button" class="btn btn-light-primary font-weight-bold"
                     data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary font-weight-bold" id="saveEnrolleeGrades">Save</button>
+                <button type="button" class="btn btn-primary font-weight-bold" id="saveEnrolleeGrades_assessor">Save</button>
             </div>
         </div>
     </div>
