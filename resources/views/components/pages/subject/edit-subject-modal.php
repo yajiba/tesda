@@ -27,10 +27,15 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Subject Units</label>
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Lecture Units</label>
                             <div class="col-lg-9 col-xl-6">
-                                <input class="form-control" type="number" value="3" id="eunits"/>
-                                
+                                <input class="form-control" type="number" value="3" id="elec_units"/>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Laboratory Units</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <input class="form-control" type="number" value="3" id="elab_units"/>
                             </div>
                         </div>
                         

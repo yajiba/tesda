@@ -21,6 +21,8 @@ class Subjects extends Authenticatable
     protected $fillable = [
         'subj_code',
         'subj_description',
+        'lec_units',
+        'lab_units',
         'units',
         'subj_status',
     ];

@@ -17,7 +17,9 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('subj_code')->nullable();
             $table->string('subj_description')->nullable();
-            $table->tinyInteger('units')->nullable();
+            $table->double('lec_units');
+            $table->double('lab_units');
+            $table->double('units')->nullable();
             $table->tinyInteger('subj_status')->default(1);
             $table->timestamps();
         });

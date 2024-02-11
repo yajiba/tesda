@@ -1,9 +1,45 @@
 $(function() {
-    //display TOR details =========================
+
+    //used in registratin and advising
     var url = window.location.href;
     var parts = url.split('/');
     var urlid = parts.pop();
 
+    if(urlid=="registration"){
+        dropdown_students();
+        dropdown_diploma();
+    }
+    //used in registratin and advising
+    
+    
+    //get sem and sy of user logged
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        data:{ },
+        success:function(data){
+            if (data.length > 0) {
+                // If there are results
+                $.each(data, function (key, value) {
+                    $("#w_sem_sy").html(value.w_semester + " of " + value.w_sy).css('color', 'green');
+                });
+            } else {
+                // If there are no results
+                $("#w_sem_sy").html("No semester and SY selected").css('color', 'red');
+            } 
+   
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+    //get sem and sy of user logged
+
+    //display TOR details =========================
+/*     var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+ */
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -250,14 +286,16 @@ $(function() {
 
     //datatable for diploma=====================================================================
     var diploma_colDefs = [
-        { width: '40px', targets: [0] },
+        { width: '100px', targets: [0] },
         { width: '190px', targets: [1] },
         { width: '20px', targets: [2] },
         { width: '20px', targets: [3] },
+        { width: '20px', targets: [4] }
     ];
     var diploma_cols = [
         { data: 'name', name: 'name', title: 'Diploma'},
         { data: 'description', name: 'description', title: 'Description' },
+        { data: 'pqf_level', name: 'pqf_level', title: 'PQF Level' },
         {
             data: 'status',
             name: 'status',
@@ -288,11 +326,17 @@ $(function() {
 
                 if(row.status == 1){
                     return `
-                    <div id="table-action">
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="">
+                            <a href="/admin/diploma/curriculum/${data.id}" class="table-action"  title="View Curriculums" >
+                                <i class="la la-eye text-info mr-1"></i>
+                            </a>
+                        </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Diploma">
                             <button style="border:none" 
                                 data-id = "${data.id}"
                                 data-name = "${data.name}"
+                                data-pqf-level = "${data.pqf_level}"
                                 data-description = "${data.description}" 
                                 class="editDiplomaModal table-action" title="Edit Diploma" aria-haspopup="true" aria-expanded="false" >
                                 <i class="la la-edit text-warning mr-1"></i>
@@ -331,6 +375,316 @@ $(function() {
     });
     //datatable for diploma=====================================================================
 
+    //datatable for diploma curriculum========================================================
+    var diploma_cur_colDefs = [
+        { width: '200px', targets: [0] },
+        { width: '20px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '20px', targets: [3] },
+        { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] }
+    ];
+    var diploma_cur_cols = [
+        { data: 'name', name: 'name', title: 'Diploma'},
+        { data: 'date_approved', name: 'date_approved', title: 'Approved' },
+        { data: 'sy_first_implemented', name: 'sy_first_implemented', title: 'Implemented' },
+        { data: 'pqf_level', name: 'pqf_level', title: 'PQF Level' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }else if (data === 4) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="not-verified-'+id+'">Not Verified</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status ==1){
+                    status = "Deactivate"
+                }
+
+                if(row.status == 1){
+                    return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="">
+                            <a href="/admin/diploma/curriculum/subjects/${data.pqf_level}/${data.id}" class="table-action"  title="View Prospectus" >
+                                <i class="la la-eye text-info mr-1"></i>
+                            </a>
+                        </div>
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="">
+                            <a href="/admin/diploma/curriculum/subjects_offering/${data.pqf_level}/${data.id}" class="table-action"  title="Course Offering" >
+                                <i class="far fa-plus-square text-info mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Curriculum">
+                            <button style="border:none" 
+                                data-id = "${data.id}"
+                                data-diploma-id = "${data.diplomaID}"
+                                data-diploma-name = "${data.name}"
+                                data-approved = "${data.date_approved}"
+                                data-implemented = "${data.sy_first_implemented}" 
+                                data-pqf-level = "${data.pqf_level}"
+                                class="editDiplomaCurriculumModal table-action" title="Edit Curriculum" aria-haspopup="true" aria-expanded="false" >
+                                <i class="la la-edit text-warning mr-1"></i>
+                            </button>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="javascript:void(0)" class="deact_diploma_curriculum" title="${status} Diploma" id="${data.id}" status="${data.status}" class="trash_action">
+                                <i class="la la-trash text-danger mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if(row.status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_diploma_curriculum"  title="${status} Diploma" id="${data.id}" status="${data.status}" >
+                                <i class="fa fa-redo text-info mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }    
+            }
+        }
+        // Add more columns as needed
+    ];
+
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); 
+
+    if ($.fn.DataTable.isDataTable('#diploma-curriculum-table')) {
+        $('#diploma-curriculum-table').DataTable().destroy();
+    }
+        var table_diploma_curriculum = $('#diploma-curriculum-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/diploma/curriculum/'+id,
+            columnDefs:diploma_cur_colDefs,
+            order: [[1, 'asc']],
+            columns: diploma_cur_cols
+        });
+    //datatable for diploma curriculum========================================================
+
+    //datatable for diploma curriculum subjects=================================================
+    var diploma_cur_sub_colDefs = [
+        { width: '40px', targets: [0] },
+        { width: '200px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '20px', targets: [3] },
+        { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '20px', targets: [7] },
+        { width: '20px', targets: [8] }
+    ];
+    var diploma_cur_sub_cols = [
+        { data: 'subj_code', name: 'subj_code', title: 'Course Code'},
+        { data: 'subj_description', name: 'subj_description', title: 'Course Title' },
+        { data: 'semester', name: 'semester', title: 'Semester' },
+        { data: 'year_level', name: 'year_level', title: 'Year Level' },
+        { data: 'lec_units', name: 'lec_units', title: 'Lec' },
+        { data: 'lab_units', name: 'lab_units', title: 'Lab' },
+        { data: 'units', name: 'units', title: 'Total' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }else if (data === 4) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="not-verified-'+id+'">Not Verified</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status ==1){
+                    status = "Delete"
+                }
+
+                if(row.status == 1){
+                    return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Subject">
+                                <button style="border:none" 
+                                    data-id = "${data.id}"
+                                    data-subjec-id = "${data.subjectID}"
+                                    data-semester = "${data.semester}"
+                                    data-year-level = "${data.year_level}"
+                                    data-lec-units = "${data.lec_units}" 
+                                    data-leb-units = "${data.lab_units}"
+                                    class="editDiplomaCurriculumSubjectModal table-action" title="Edit Curriculum" aria-haspopup="true" aria-expanded="false" >
+                                    <i class="la la-edit text-warning mr-1"></i>
+                                </button>
+                            </div>
+                            <div data-toggle="tooltip" title="" >
+                                <a href="javascript:void(0)" class="remove_curriculum_subject" title="${status} Subject" id="${data.id}" status="${data.status}" class="trash_action">
+                                    <i class="la la-trash text-danger mr-1"></i>
+                                </a>
+                            </div>
+                        </div>   
+                    `;  
+                }else if(row.status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="remove_curriculum_subject"  title="${status} Subject" id="${data.id}" status="${data.status}" >
+                                <i class="fa fa-redo text-info mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }    
+            }
+        }
+        // Add more columns as needed
+    ];
+
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); 
+    var table_diploma_curriculum_subject = $('#diploma-curriculum-subject-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/diploma/curriculum/subjects/'+id,
+        columnDefs:diploma_cur_sub_colDefs,
+        order: [[1, 'asc']],
+        columns: diploma_cur_sub_cols
+    });
+    //datatable for diploma curriculum subjects===========================================
+
+    //datatable for diploma curriculum subjects offering=================================================
+    var diploma_cur_sub_off_colDefs = [
+        { width: '40px', targets: [0] },
+        { width: '200px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '20px', targets: [3] },
+        { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '20px', targets: [7] }
+    ];
+    var diploma_cur_sub_off_cols = [
+        { data: 'subj_code', name: 'subj_code', title: 'Course Code'},
+        { data: 'subj_description', name: 'subj_description', title: 'Course Title' },
+        { data: 'section', name: 'section', title: 'Section' },
+        { data: 'semester', name: 'semester', title: 'Semester' },
+        { data: 'sy', name: 'year_level', title: 'Year Level' },
+        { data: 'trainer_name', name: 'trainer_name', title: 'Trainer' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }else if (data === 4) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="not-verified-'+id+'">Not Verified</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status ==1){
+                    status = "Delete"
+                }
+
+                if(row.status == 1){
+                    return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Subject Offering">
+                                <button style="border:none" 
+                                    data-id = "${data.id}"
+                                    data-subjec-id = "${data.subjectID}"
+                                    data-semester = "${data.semester}"
+                                    data-sy = "${data.sy}"
+                                    data-trainer-id = "${data.trainerID}" 
+                                    data-section = "${data.section}"
+                                    class="editDiplomaCurriculumSubjectOfferingModal table-action" title="Edit Subject Offering" aria-haspopup="true" aria-expanded="false" >
+                                    <i class="la la-edit text-warning mr-1"></i>
+                                </button>
+                            </div>
+                            <div data-toggle="tooltip" title="" >
+                                <a href="javascript:void(0)" class="remove_curriculum_subject_offering" title="${status} Subject" id="${data.id}" status="${data.status}" class="trash_action">
+                                    <i class="la la-trash text-danger mr-1"></i>
+                                </a>
+                            </div>
+                        </div>   
+                    `;  
+                }else if(row.status ==0){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="remove_curriculum_subject_offering"  title="${status} Subject" id="${data.id}" status="${data.status}" >
+                                <i class="fa fa-redo text-info mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }    
+            }
+        }
+        // Add more columns as needed
+    ];
+
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); 
+    var table_diploma_curriculum_subject_offering = $('#diploma-curriculum-subject-offering-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/diploma/curriculum/subjects_offering/'+id,
+        columnDefs:diploma_cur_sub_off_colDefs,
+        order: [[1, 'asc']],
+        columns: diploma_cur_sub_off_cols
+    });
+    //datatable for diploma curriculum subjects offering===========================================
+
+
+
+
     //datatable for subject=====================================================================
     var subject_colDefs = [
         { width: '10px', targets: [0] },
@@ -338,11 +692,15 @@ $(function() {
         { width: '30px', targets: [2] },
         { width: '30px', targets: [3] },
         { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] }
     ];
     var subject_cols = [
         { data: 'subj_code', name: 'subj_code', title: 'Code'},
         { data: 'subj_description', name: 'subj_description', title: 'Description' },
-        { data: 'units', name: 'units', title: 'Units' },
+        { data: 'lec_units', name: 'lec_units', title: 'Lec' },
+        { data: 'lab_units', name: 'lab_units', title: 'Lab' },
+        { data: 'units', name: 'units', title: 'Total Units' },
         {
             data: 'subj_status',
             name: 'status',
@@ -377,7 +735,8 @@ $(function() {
                             <button 
                             data-id = "${data.id}"
                             data-code = "${data.subj_code}"
-                            data-units = "${data.units}"
+                            data-lec-units = "${data.lec_units}"
+                            data-lab-units = "${data.lab_units}"
                             data-description = "${data.subj_description}" 
                             style="border:none" class="editSubjectModal table-action" title="Edit Diploma" aria-haspopup="true" aria-expanded="false" >
                                 <i class="la la-edit text-warning mr-1"></i>
@@ -630,7 +989,12 @@ $(function() {
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
-                            <a href="/admin/trainer/schedules/${data.id}" class="table-action"  title="View Schedules" >
+                            <a href="/admin/trainer/schedules/${data.id}" class="table-action"  title="View Qualification Schedules" >
+                                <i class="la la-list text-info mr-1"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Subject Schedules">
+                            <a href="/admin/trainer/subject-schedules/${data.id}" class="table-action"  title="View Subject Schedules" >
                                 <i class="la la-list text-info mr-1"></i>
                             </a>
                         </div>
@@ -1362,6 +1726,148 @@ $(function() {
         columns: trainerQualSched_cols
     });
     //datatable for trainer qualification schedule===================================================
+    
+    //datatable for trainer subject schedule================================================
+        var trainerSubjectSched_colDefs = [
+            { width: '10px', targets: [0] },
+            { width: '50px', targets: [1] },
+            { width: '80px', targets: [2] },
+            { width: '50px', targets: [3] },
+            { width: '30px', targets: [4] },
+            { width: '20px', targets: [5] },
+            { width: '40px', targets: [6] },
+            { width: '10px', targets: [7] }
+        
+        ];
+        var trainerSubjectSched_cols = [
+            {
+                data: null,
+                title: '#', // Column header for the row count
+                render: function (data, type, row, meta) {
+                    // Calculate the row count and display it
+                    return meta.row + 1;
+                }
+            },
+            { data: 'diploma_name', name: 'diploma_name', title: 'Diploma' },
+            { data: 'subj_code', name: 'subj_code', title: 'Subject' },
+            {
+                data: null,
+                name: 't_fname',
+                title: 'Trainer',
+                render: function (data, type, full, meta) {
+                    var fullName = full.t_fname + ' ' + full.t_mname + ' ' + full.t_lname;
+                    return fullName.trim(); 
+                }
+            },
+            { data: 'section', name: 'section', title: 'Section' },
+            { data: 'semester', name: 'semester', title: 'Semester' },
+            { data: 'sy', name: 'sy', title: 'SY' },
+            {
+                data: null,
+                title: 'ACTIONS',
+                sortable:false,
+                render: function(data, type, row) {
+                    var status = "Activate";
+                    if(data.status ==1){
+                        status = "Deactivate"
+                    }
+                    if(data.status ==1){
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" >
+                                <a href="/admin/trainer/subject-schedules/offering-enrolled-students/${data.subOfferingID}" class=""  title="View Enrolled Students" status="" >
+                                    <i class="fa fa-user text-success mr-1"></i>
+                                </a>
+                            </div>
+                        </div>   
+                        `;  
+                    }else if(data.status ==0){
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" >
+                                <a href="/admin/trainer/schedules/qualification/${data.id}" class=""  title="View Enrolled Students" status="" >
+                                    <i class="fa fa-user text-success mr-1"></i>
+                                </a>
+                            </div>
+                            <div data-toggle="tooltip" title="" >
+                                <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.id}" status="${row.status}" >
+                                    <i class="fa fa-redo text-info mr-1"></i>
+                                </a>
+                            </div>
+                        </div>   
+                        `;  
+                    }    
+                }
+            }
+            // Add more columns as needed
+        ];
+        // Get the URL and extract the value after the last slash
+        var url = window.location.href;
+        var parts = url.split('/');
+        var id = parts.pop(); // This will give you the "1" in your example URL
+    
+        var tableSubjectSched_trainer = $('#trainerqualificationsSubjectschedule-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/trainerqualification/subject-schedules/'+id,
+            columnDefs: trainerSubjectSched_colDefs,
+            order: [[3, 'desc']],
+            columns: trainerSubjectSched_cols
+        });
+    //datatable for trainer subject schedule===================================================
+        
+    //datatable for trainer subject schedule enrollee================================================
+    var trainerSubjectSchedEnrollee_colDefs = [
+        { width: '10px', targets: [0] },
+        { width: '80px', targets: [1] },
+        { width: '80px', targets: [2] },
+        { width: '50px', targets: [3] }
+    
+    ];
+    var trainerSubjectSchedEnrollee_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'fullname', name: 'fullname', title: 'Student' },
+        { data: 'adv_year_level', name: 'adv_year_level', title: 'Year Level' },
+        { 
+            data: 'grade', 
+            name: 'grade', 
+            title: 'Grade',
+            render: function(data, type, row) {   
+                return '<a title="Edit grade" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger display-grade" id="display-'+row.aesID+'" >'+row.grade+'</span><input type="text" id="inputSubjGrade-'+row.aesID+'" value="'+row.grade+'" data-id="'+row.aesID+'" style="width: 60px;display:none" class="edit-grade" /></a>';
+            }
+        }
+        // Add more columns as needed
+    ];
+
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var tableSubjectSchedEnrollee_trainer = $('#trainerSubjectScheduleEnrollee-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/trainer/subject-schedules/offering-enrolled-students/'+id,
+        columnDefs: trainerSubjectSchedEnrollee_colDefs,
+        order: [[2, 'asc']],
+        columns: trainerSubjectSchedEnrollee_cols,
+        pageLength: 50,
+        buttons: [
+            'copy', 'csv', 'excel', 'pdf', 'print' // Include the export buttons
+        ]
+    });
+
+    //datatable for trainer subject schedule enrollee===================================================
+
     function displayStat(storedDate){
         
         var currentDate = new Date();
@@ -1681,7 +2187,7 @@ $(function() {
     //datatable for trainer qualification schedule enrollee===================================================
 
     //datatable for assessor qualification schedule enrollee================================================
-    var trainerQualSchedEnrollee_colDefs = [
+    var assessorQualSchedEnrollee_colDefs = [
         { width: '5px', targets: [0] },  //row number
         { width: '30px', targets: [1] }, //lastname
         { width: '30px', targets: [2] }, //firstname
@@ -1690,10 +2196,9 @@ $(function() {
         { width: '30px', targets: [5] }, //Grade
         { width: '30px', targets: [6] },
         { width: '30px', targets: [7] },
-        { width: '30px', targets: [8] },
-        { width: '30px', targets: [9] }
+        { width: '30px', targets: [8] }
     ];
-    var trainerQualSchedEnrollee_cols = [
+    var assessorQualSchedEnrollee_cols = [
         {
             data: null,
             title: '#', // Column header for the row count
@@ -1755,84 +2260,6 @@ $(function() {
                 }
                 return data;
             }
-        },{
-            data: null,
-            title: 'ACTIONS',
-            sortable:false,
-            render: function(data, type, row) {
-                var status = "Activate";
-                if(data.qe_status ==1){
-                    status = "Deactivate"
-                }
-                
-                var avg = parseFloat(row.average).toFixed(2);
-                if(avg<=0){
-                    if(data.qe_status ==1){
-                        return `
-                        <div id="table-action">
-                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Enrollee ">
-                                <a href="javascript:void(0)" class="editQualificationEnrolleeModal table-action"
-                                data-id = "${row.enrollID}"
-                                data-scholarship = "${row.scholarship}"
-                                data-fname = "${row.fname}"
-                                data-mname = "${row.mname}"
-                                data-lname = "${row.lname}"
-                                style="border:none" title="Edit Enrollee" >
-                                    <i class="la la-edit text-warning mr-1"></i>
-                                </a>
-                            </div>
-                            <div data-toggle="tooltip" title="" >
-                                <a href="" class="deact_trai_qual_sched_enrollee"  title="${status} Enrollee" id="${row.enrollID}" status="${row.qe_status}" >
-                                    <i class="la la-trash text-danger mr-1"></i>
-                                </a>
-                            </div>
-                        </div>   
-                        `;  
-                    }else if(data.qe_status ==0){
-                        return `
-                        <div id="table-action">
-                            <div data-toggle="tooltip" title="" >
-                                <a href="" class="deact_trai_qual_sched_enrollee"  title="${status} Enrollee" id="${row.enrollID}" status="${row.qe_status}" >
-                                    <i class="fa fa-redo text-info mr-1"></i>
-                                </a>
-                            </div>
-                        </div>   
-                        `;  
-                    }  
-                }else{
-                    if(row.assessor_name==null){
-                    return `
-                        <div id="table-action">
-                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Enrollee ">
-                                <a href="javascript:void(0)" class="addQualificationEnrolleeAssessorModal table-action"
-                                data-id = "${row.enrollID}"
-                               
-                                style="border:none" title="Assign Assessor" >
-                                    <i class="far fa-plus-square text-success mr-1"></i>
-                                </a>
-                            </div> 
-                        </div>  
-                    `;  
-
-                }else{
-                    return `
-                        <div id="table-action">
-                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Assessor ">
-                                <a href="javascript:void(0)" class="editQualificationEnrolleeAssessorModal table-action"
-                                data-id = "${row.enrollID}"
-                                data-assessor-name = "${row.assessor_name}"
-                                data-assessor-id = "${row.assessor_id}"
-                                data-enroll-assessor-id = "${row.enroll_assessor_id}"
-                                style="border:none" title="Edit Assessor" >
-                                    <i class="fas fa-pen-alt text-success mr-1"></i>
-                                </a>
-                            </div> 
-                        </div>  
-                    `;
-                }
-
-                }
-            }
         }
         // Add more columns as needed
     ];
@@ -1842,14 +2269,14 @@ $(function() {
     var id = parts.pop(); // This will give you the "1" in your example URL
     var id2 = parts.pop();
 
-    var tableQual_trainer = $('#assessorqualificationsscheduleEnrollee-table').DataTable({
+    var tableQual_assessor = $('#assessorqualificationsscheduleEnrollee-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
         ajax: baseUrlAction()+'/assessorqualification/schedules/enrollees/'+id2+'/'+id,
-        columnDefs: trainerQualSchedEnrollee_colDefs,
+        columnDefs: assessorQualSchedEnrollee_colDefs, 
         order: [[1, 'asc']],
-        columns: trainerQualSchedEnrollee_cols
+        columns: assessorQualSchedEnrollee_cols
     }); 
 
     //datatable for assessor qualification schedule enrollee===================================================
@@ -2008,6 +2435,13 @@ $(function() {
         }
     });
     $('[data-toggle="tooltip"]').tooltip();
+
+    $(document).on('click', '#setSemSY', function(event) {
+        $('#setSemSyModal').modal('show');
+        
+        syDropDown("setsy");
+    });
+
     getCurrentTime();
     setInterval(getCurrentTime, 1000);
     $('#export-pdf').click(function(){
@@ -2336,10 +2770,10 @@ $(function() {
                         $('#allID_assessor').val($('#allID_assessor').val()+row.ID+",");
                     }
                     if (average <= 0) {
-                        $('#saveEnrolleeGrades').show();
+                        $('#saveEnrolleeGrades_assessor').show();
                         return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" />';
                     } else {
-                        $('#saveEnrolleeGrades').hide();
+                        $('#saveEnrolleeGrades_assessor').hide();
                         return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-ass'+row.ID+'">'+average+'</span>';
                     }  
                 }
@@ -2419,7 +2853,7 @@ $(function() {
                 var url = window.location.href;
                 var parts = url.split('/');
                 var urlid = parts.pop();
-                reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"asc");
+                reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,1,"asc");
 
                 $('#enrolleegrades-table').show(200);
 
@@ -2468,16 +2902,13 @@ $(function() {
                 }
 
                 //reload table in background
-               /*  var url = window.location.href;
-                var parts = url.split('/');
-                var urlid = parts.pop();
-                reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"asc");
-                */
+
                 var url = window.location.href;
                 var parts = url.split('/');
                 var urlid = parts.pop();
                 var urlid2 = parts.pop();
-                reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,1,"ASC");
+
+                reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, assessorQualSchedEnrollee_colDefs, assessorQualSchedEnrollee_cols, tableQual_assessor,1,"ASC");
                 $('#enrolleegrades-assessor-table').show(200);
 
                 setTimeout(function(){
@@ -2600,19 +3031,85 @@ $(function() {
         }, 100) 
     });
 
-   /*  $('#trainerqualificationsscheduleEnrollee-table').on('click', '.view_add_grade_assessor', function() {
-       
-        var enrollID = $(this)[0].getAttribute('data-id');
-        $('#enrollIDtext_assessor').val(enrollID);
+    $('#edit_grade_subject_offering').on('click', function() {
+        $('.display-grade').hide();
+        $('#edit_grade_subject_offering').hide();
+        $('.edit-grade').fadeIn();
+        $('#cancel_edit_grade_subject_offering').fadeIn();
+        $('#save_grade_subject_offering').fadeIn();
+        
+    });
+    $('#cancel_edit_grade_subject_offering').on('click', function() {
+        $('.edit-grade').hide();
+        $('#cancel_edit_grade_subject_offering').hide();
+        $('.display-grade').fadeIn();
+        $('#edit_grade_subject_offering').fadeIn();
+        $('#save_grade_subject_offering').hide();
+    });
+    $('#save_grade_subject_offering').on('click', function() {
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
 
-        //datatable for viewgrades================================================================
-        view_grades_assessor(enrollID);
-        //datatable for viewgrades================================================================ 
+        Swal.fire({
+            title: "Are you sure want to save the grades ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, save the grades !"
+        }).then(function(result) {
+            if (result.value) {
+                var tableSubjectSchedEnrollee_trainer = $('#trainerSubjectScheduleEnrollee-table').DataTable();
 
-        setTimeout(function(){
-            $('#inputViewCompGradesAssessor').modal('show');
-        }, 100) 
-    }); */
+                tableSubjectSchedEnrollee_trainer.rows().every(function() {
+                    var data = this.data();
+                    var newGrade = $('#inputSubjGrade-'+data.aesID).val();
+
+                    $.ajax({
+                        type:'POST',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        url:  baseUrlAction()+'/admin/update_enrolled_subOffering_grade', //activate_deactivate_subject
+                        data:{
+                            id: data.aesID,
+                            grade: newGrade
+                        },
+                        success:function(res){
+                            console.log(res);
+                            if(res.status == "success") {
+                                $('#trainerSubjectScheduleEnrollee-table').hide();
+                                toastr.success(res.message);
+                            }
+                            setTimeout(function(){
+                                $(".alert-area-display").fadeOut('slow'); 
+                            }, 1500)
+                        }, error:function(err){
+                            console.log(err);
+                            ERR="";
+                            if(err.responseJSON.errors) {
+                                var error = err.responseJSON.errors;
+                                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                            
+                                for(var a=0; a<error_array.length; a++ ){
+                                    ERR +='<li>' + error_array[a][1] +'</li>';
+                                }
+                            }else {
+                                ERR +='<li>' + err.responseJSON.message +'</li>';
+                            }
+                            row += ERR;
+                            toastr.error(row);
+                        },
+                    });
+                });   
+            }
+            setTimeout(function(){
+                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,2,"ASC");  
+            }, 80)
+        });
+        $('.edit-grade').hide();
+        $('#cancel_edit_grade_subject_offering').hide();
+        $('.display-grade').fadeIn();
+        $('#edit_grade_subject_offering').fadeIn();
+        $('#save_grade_subject_offering').hide();
+    });
     $('#assessorqualificationsscheduleEnrollee-table').on('click', '.view_add_grade_assessor', function() {
        
         var enrollID = $(this)[0].getAttribute('data-id');
@@ -2681,6 +3178,239 @@ $(function() {
                         }
                         row += ERR;
                         toastr.error(row);
+                    },
+                });
+            }
+        });
+
+    });
+
+    $(document).on('click', '.deact_diploma_curriculum', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+       // alert(id);
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+       // alert(urlid);
+        Swal.fire({
+            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/activate_deactivate_diploma_curriculum',
+                    data:{
+                        id: id,
+                        status: updatedStatus
+                    },
+                    success:function(res){
+                        console.log(res);
+                        if(res.status == "success") {
+                            $('#diploma-curriculum-table').hide();
+                            toastr.success(res.message);
+                            setTimeout(function(){
+                                reload_table2('#diploma-curriculum-table','diploma/curriculum/'+urlid, diploma_cur_colDefs, diploma_cur_cols, table_diploma_curriculum,1,"ASC");
+                                $('.modal-header .close').trigger('click');
+                            }, 100)
+                        }
+                        setTimeout(function(){
+                            $(".alert-area-display").fadeOut('slow'); 
+                        }, 1500)
+                    }, error:function(err){
+                        console.log(err);
+                        ERR="";
+                        if(err.responseJSON.errors) {
+                            var error = err.responseJSON.errors;
+                            var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                        
+                            for(var a=0; a<error_array.length; a++ ){
+                                ERR +='<li>' + error_array[a][1] +'</li>';
+                            }
+                        }else {
+                            ERR +='<li>' + err.responseJSON.message +'</li>';
+                        }
+                        row += ERR;
+                        toastr.error(row);
+                    },
+                });
+            }
+        });
+
+    });
+
+    $(document).on('click', '.remove_curriculum_subject', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+       // alert(id);
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+       // alert(urlid);
+
+        Swal.fire({
+            title: "Are you sure you want to " + $(this).attr('title') + " ?",
+            html: "Please enter your password to confirm: <input type='password' id='verificationPassword' class='swal2-input'>",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, " + $(this).attr('title') + " !"
+        }).then(function(result) {
+            if (result.value) {
+                // Get the entered password
+                var enteredPassword = $('#verificationPassword').val();
+
+                // Perform AJAX request to verify the password on the server
+                $.ajax({
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url: baseUrlAction() + '/admin/verify_the_password',
+                    data: {
+                        password: enteredPassword
+                    },
+                    success: function(verificationResult) {
+                        if (verificationResult.status === 'success') {
+                            // Password verification successful, proceed with subject removal
+                            $.ajax({
+                                type:'POST',
+                                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                                url:  baseUrlAction()+'/admin/remove_curriculum_subjects',
+                                data:{
+                                    id: id,
+                                    status: updatedStatus
+                                },
+                                success:function(res){
+                                    console.log(res);
+                                    if(res.status == "success") {
+                                        $('#diploma-curriculum-subject-table').hide();
+                                        toastr.success(res.message);
+                                        setTimeout(function(){
+                                            reload_table2('#diploma-curriculum-subject-table','diploma/curriculum/subjects/'+urlid, diploma_cur_sub_colDefs, diploma_cur_sub_cols, table_diploma_curriculum_subject,1,"ASC");
+                                            $('.modal-header .close').trigger('click');
+                                        }, 200)
+                                    }
+                                    setTimeout(function(){
+                                        $(".alert-area-display").fadeOut('slow'); 
+                                    }, 1500)
+                                }, error:function(err){
+                                    console.log(err);
+                                    ERR="";
+                                    if(err.responseJSON.errors) {
+                                        var error = err.responseJSON.errors;
+                                        var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                    
+                                        for(var a=0; a<error_array.length; a++ ){
+                                            ERR +='<li>' + error_array[a][1] +'</li>';
+                                        }
+                                    }else {
+                                        ERR +='<li>' + err.responseJSON.message +'</li>';
+                                    }
+                                    row += ERR;
+                                    toastr.error(row);
+                                },
+                            });
+                        } else {
+                            // Password verification failed
+                            Swal.fire('Error', 'Invalid password. Please try again.', 'error');
+                        }
+                    },
+                    error: function(err) {
+                        // ... (handle AJAX error)
+                    },
+                });
+            }
+        });
+
+    });
+
+    $(document).on('click', '.remove_curriculum_subject_offering', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+       // alert(id);
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+       // alert(urlid);
+
+        Swal.fire({
+            title: "Are you sure you want to " + $(this).attr('title') + " ?",
+            html: "Please enter your password to confirm: <input type='password' id='verificationPassword' class='swal2-input'>",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, " + $(this).attr('title') + " !"
+        }).then(function(result) {
+            if (result.value) {
+                // Get the entered password
+                var enteredPassword = $('#verificationPassword').val();
+
+                // Perform AJAX request to verify the password on the server
+                $.ajax({
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url: baseUrlAction() + '/admin/verify_the_password',
+                    data: {
+                        password: enteredPassword
+                    },
+                    success: function(verificationResult) {
+                        if (verificationResult.status === 'success') {
+                            // Password verification successful, proceed with subject removal
+                            $.ajax({
+                                type:'POST',
+                                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                                url:  baseUrlAction()+'/admin/remove_curriculum_subjects_offering',
+                                data:{
+                                    id: id,
+                                    status: updatedStatus
+                                },
+                                success:function(res){
+                                    console.log(res);
+                                    if(res.status == "success") {
+                                        $('#diploma-curriculum-subject-offering-table').hide();
+                                        toastr.success(res.message);
+                                        setTimeout(function(){
+                                            reload_table2('#diploma-curriculum-subject-offering-table','diploma/curriculum/subjects_offering/'+urlid, diploma_cur_sub_off_colDefs, diploma_cur_sub_off_cols,table_diploma_curriculum_subject_offering,1,"ASC");
+                                            $('.modal-header .close').trigger('click');
+                                        }, 200)
+                                    }
+                                    setTimeout(function(){
+                                        $(".alert-area-display").fadeOut('slow'); 
+                                    }, 1500)
+                                }, error:function(err){
+                                    console.log(err);
+                                    ERR="";
+                                    if(err.responseJSON.errors) {
+                                        var error = err.responseJSON.errors;
+                                        var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                    
+                                        for(var a=0; a<error_array.length; a++ ){
+                                            ERR +='<li>' + error_array[a][1] +'</li>';
+                                        }
+                                    }else {
+                                        ERR +='<li>' + err.responseJSON.message +'</li>';
+                                    }
+                                    row += ERR;
+                                    toastr.error(row);
+                                },
+                            });
+                        } else {
+                            // Password verification failed
+                            Swal.fire('Error', 'Invalid password. Please try again.', 'error');
+                        }
+                    },
+                    error: function(err) {
+                        // ... (handle AJAX error)
                     },
                 });
             }
@@ -3450,6 +4180,77 @@ function getCookie(name) {
     return null;
 }
 
+
+//Advise
+$("#advise").click(function(){
+    $("#advisingForm").submit();
+});
+
+$("#advisingForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#advise').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        advise();
+    } else {
+        form.reportValidity();
+    
+        $("#advise").html("Advise").fadeIn("slow");
+        setTimeout(function () {
+          $("#advisingForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function advise(){
+    var row="";
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/advising',
+        data:{
+            user_id: $('#listOfStudents').val(),
+            diplomaID: $('#listOfDiploma').val(),
+            adv_year_level: $('#year_level').val(),
+            status: 1
+        },
+        success:function(res){
+            $("#advise").html("Advise").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#advisingForm input[type='text']").val("");
+                
+                 toastr.success(res.message);
+                setTimeout(function(){
+                   /*  reload_table('#diploma-table','diploma', diploma_colDefs, diploma_cols, table_diploma);
+                    $('.modal-header .close').trigger('click'); */
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#advise").html("Advise").fadeIn("slow");
+        }
+    }); 
+}
+
+//Advise
+
 //Add New Diploma 
 $("#addNewDiploma").click(function(){
     $("#addDiplomaForm").submit();
@@ -3483,6 +4284,7 @@ function addNewDiploma(){
         data:{
             name: $('#name').val(),
             description: $('#description').val(),
+            pqf_level: $('#pqf_level').val(),
             status: 1
         },
         success:function(res){
@@ -3519,6 +4321,306 @@ function addNewDiploma(){
 
 //Add New Diploma 
 
+//Add New Diploma Curriculum
+$("#addNewDiplomaCurriculum").click(function(){
+    $("#addDiplomaCurriculumForm").submit();
+});
+
+$("#addDiplomaCurriculumForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewDiplomaCurriculum').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        addNewDiplomaCurriculum();
+    } else {
+        form.reportValidity();
+    
+        $("#addNewDiplomaCurriculum").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#addDiplomaCurriculumForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function addNewDiplomaCurriculum(){
+    
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-diploma-curriculum',
+        data:{
+            diplomaID: $('#diploma_id').val(),
+            date_approved: $('#date_finished_').val(),
+            sy_first_implemented: $('#sy_').val(),
+            pqf_level: $('#pqfz_level').val(),
+            status: 1
+        },
+        success:function(res){
+            $("#addNewDiplomaCurriculum").html("Submit").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addDiplomaCurriculumForm input[type='text']").val("");
+                $('#diploma-curriculum-table').hide();
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    //reload_table('#diploma-curriculum-table','diploma', diploma_colDefs, diploma_cols, table_diploma);
+                    reload_table2('#diploma-curriculum-table','diploma/curriculum/'+urlid, diploma_cur_colDefs, diploma_cur_cols, table_diploma_curriculum,1,"ASC");
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewDiplomaCurriculum").html("Submit").fadeIn("slow");
+        }
+    }); 
+}
+
+//Add New Diploma Curriculum
+
+//Add New Diploma Curriculum Subject
+$("#addNewDiplomaCurriculumSubject").click(function(){
+    $("#addDiplomaCurriculumSubjectForm").submit();
+});
+
+$("#addDiplomaCurriculumSubjectForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewDiplomaCurriculumSubject').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        addNewDiplomaCurriculumSubject();
+    } else {
+        form.reportValidity();
+    
+        $("#addNewDiplomaCurriculumSubject").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#addDiplomaCurriculumSubjectForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function addNewDiplomaCurriculumSubject(){
+    
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-diploma-curriculum-subject',
+        data:{
+            diplomaCurriculumID: $('#diplomaCurrID').val(),
+            subjectID: $('#listOfSubjects').val(),
+            semester: $('#semester').val(),
+            year_level: $('#year_level').val(),
+            status: 1
+        },
+        success:function(res){
+            $("#addNewDiplomaCurriculumSubject").html("Submit").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addDiplomaCurriculumSubjectForm input[type='text']").val("");
+                $('#diploma-curriculum-subject-table').hide();
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table2('#diploma-curriculum-subject-table','diploma/curriculum/subjects/'+urlid, diploma_cur_sub_colDefs, diploma_cur_sub_cols, table_diploma_curriculum_subject,1,"ASC");
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewDiplomaCurriculumSubject").html("Submit").fadeIn("slow");
+        }
+    }); 
+}
+
+//Add New Diploma Curriculum Subject
+
+
+//Add New Diploma Curriculum Subject Offering
+$("#addNewDiplomaCurriculumSubjectOffering").click(function(){
+    $("#addDiplomaCurriculumSubjectOfferingForm").submit();
+});
+
+$("#addDiplomaCurriculumSubjectOfferingForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewDiplomaCurriculumSubjectOffering').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        addNewDiplomaCurriculumSubjectOffering();
+    } else {
+        form.reportValidity();
+    
+        $("#addNewDiplomaCurriculumSubjectOffering").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#addDiplomaCurriculumSubjectOfferingForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function addNewDiplomaCurriculumSubjectOffering(){
+    
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-diploma-curriculum-subject-offering',
+        data:{
+            diplomaCurriculumID: $('#diplomaCurrID').val(),
+            subjectID: $('#listOfSubjectsOf').val(),
+            trainerID: $('#listOfTrainerOf').val(),
+            semester: $('#semesterOf').val(),
+            sy: $('#syOf').val(),
+            section: $('#sectionOf').val(),
+            status: 1
+        },
+        success:function(res){
+            $("#addNewDiplomaCurriculumSubjectOffering").html("Submit").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addDiplomaCurriculumSubjectOfferingForm input[type='text']").val("");
+                $('#diploma-curriculum-subject-offering-table').hide();
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table2('#diploma-curriculum-subject-offering-table','diploma/curriculum/subjects_offering/'+urlid, diploma_cur_sub_off_colDefs, diploma_cur_sub_off_cols,table_diploma_curriculum_subject_offering,1,"ASC");
+                    $('.modal-header .close').trigger('click');
+                }, 200)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewDiplomaCurriculumSubjectOffering").html("Submit").fadeIn("slow");
+        }
+    }); 
+}
+//Add New Diploma Curriculum Subject Offering
+
+//set sem sy
+$("#selectSemSy").click(function(){
+    $("#setSemSYForm").submit();
+});
+
+$("#setSemSYForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#selectSemSy').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        selectSemSy();
+    } else {
+        form.reportValidity();
+        setTimeout(function () {
+          $("#setSemSYForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function selectSemSy(){
+    
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/set-sem-sy',
+        data:{
+            w_semester: $('#setsem').val(),
+            w_sy: $('#setsy').val(),
+            status: 1
+        },
+        success:function(res){
+            if( res.status == "success" ){
+                $("#setSemSYForm input[type='text']").val("");
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    window.location.href = url;
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#selectSemSy").html("Set").fadeIn("slow");
+        }
+    }); 
+}
+
+//set sem sy
+
+
 //edit diploma
 $("#saveChangesDiploma").click(function(){
     $("#editDiplomaForm").submit();
@@ -3551,6 +4653,7 @@ function saveChangesDiploma(){
             id: $('#dipid').val(),
             name: $('#ename').val(),
             description: $('#edescription').val(),
+            pqf_level: $('#epqf_level').val(),
             status: 1
         },
         success:function(res){
@@ -3585,6 +4688,219 @@ function saveChangesDiploma(){
 }
 //edit diploma
 
+//edit diploma Curriculum
+$("#saveChangesDiplomaCurriculum").click(function(){
+    $("#editDiplomaCurriculumForm").submit();
+});
+$("#editDiplomaCurriculumForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#saveChangesDiplomaCurriculum').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        saveChangesDiplomaCurriculum();
+    } else {
+        form.reportValidity();
+    
+        $("#saveChangesDiplomaCurriculum").html("Save").fadeIn("slow");
+        setTimeout(function () {
+          $("#editDiplomaCurriculumForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+function saveChangesDiplomaCurriculum(){
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/save-changes-diploma-curriculum',
+        data:{
+            id: $('#diplomaCur_id').val(),
+            date_approved: $('#edate_finished_').val(),
+            sy_first_implemented: $('#esy_').val(),
+            pqf_level: $('#epqfz_level').val()
+        },
+        success:function(res){
+            $("#saveChangesDiplomaCurriculum").html("Save").fadeIn("slow");
+            if( res.status == "success" ){
+                $('#diploma-curriculum-table').hide();
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table2('#diploma-curriculum-table','diploma/curriculum/'+urlid, diploma_cur_colDefs, diploma_cur_cols, table_diploma_curriculum,1,"ASC");
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#saveChangesDiplomaCurriculum").html("Save").fadeIn("slow");
+        }
+    }); 
+}
+//edit diploma Curriculum
+
+//edit diploma Curriculum Subject
+$("#saveDiplomaCurriculumSubject").click(function(){
+    $("#editDiplomaCurriculumSubjectForm").submit();
+});
+$("#editDiplomaCurriculumSubjectForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#saveDiplomaCurriculumSubject').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        saveDiplomaCurriculumSubject();
+    } else {
+        form.reportValidity();
+    
+        $("#saveDiplomaCurriculumSubject").html("Save").fadeIn("slow");
+        setTimeout(function () {
+          $("#editDiplomaCurriculumSubjectForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+function saveDiplomaCurriculumSubject(){
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+    var diplm_level = $('#diplm_level').val();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/save-changes-diploma-curriculum-subject',
+        data:{
+            id: $('#currSubjectID').val(),
+            subjectID: $('#elistOfSubjects').val(),
+            semester: $('#esemester').val(),
+            year_level: $('#eyear_level').val()
+        },
+        success:function(res){
+            $("#saveDiplomaCurriculumSubject").html("Save").fadeIn("slow");
+            if( res.status == "success" ){
+                $('#diploma-curriculum-subject-table').hide();
+                 toastr.success(res.message);
+                 setTimeout(function(){
+                    reload_table2('#diploma-curriculum-subject-table','diploma/curriculum/subjects/'+urlid, diploma_cur_sub_colDefs, diploma_cur_sub_cols, table_diploma_curriculum_subject,1,"ASC");
+                    $('.modal-header .close').trigger('click');
+                }, 2000)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#saveDiplomaCurriculumSubject").html("Save").fadeIn("slow");
+        }
+    }); 
+}
+//edit diploma Curriculum Subject
+
+//edit diploma Curriculum Subject Offering
+$("#saveChangesSubjectOffering").click(function(){
+    $("#editDiplomaCurriculumSubjectOfferingForm").submit();
+});
+$("#editDiplomaCurriculumSubjectOfferingForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#saveChangesSubjectOffering').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        saveChangesSubjectOffering();
+    } else {
+        form.reportValidity();
+    
+        $("#saveChangesSubjectOffering").html("Save").fadeIn("slow");
+        setTimeout(function () {
+          $("#editDiplomaCurriculumSubjectOfferingForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+function saveChangesSubjectOffering(){
+    var row="";
+    var url = window.location.href;
+    var parts = url.split('/');
+    var urlid = parts.pop();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/save-changes-diploma-curriculum-subject-offering',
+        data:{
+            id: $('#e_subjectOfferingID').val(),
+            subjectID: $('#e_listOfSubjectsOf').val(),
+            trainerID: $('#e_listOfTrainerOf').val(),
+            semester: $('#e_semesterOf').val(),
+            sy: $('#e_syOf').val(),
+            section: $('#e_sectionOf').val()
+        },
+        success:function(res){
+            $("#saveChangesSubjectOffering").html("Save").fadeIn("slow");
+            if( res.status == "success" ){
+                $('#diploma-curriculum-subject-offering-table').hide();
+                toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table2('#diploma-curriculum-subject-offering-table','diploma/curriculum/subjects_offering/'+urlid, diploma_cur_sub_off_colDefs, diploma_cur_sub_off_cols,table_diploma_curriculum_subject_offering,1,"ASC");
+                    $('.modal-header .close').trigger('click');
+                }, 200)
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#saveChangesSubjectOffering").html("Save").fadeIn("slow");
+        }
+    }); 
+}
+//edit diploma Curriculum Subject Offering
+
+
 //edit subject
 $("#saveChangesSubject").click(function(){
     $("#editSubjectForm").submit();
@@ -3609,7 +4925,12 @@ $("#editSubjectForm").submit(function (e) {
 });
 function saveChangesSubject(){
     var row="";
-    
+    // Get the values of lec_units and lab_units
+    var lecUnits = parseFloat($('#elec_units').val()) || 0;
+    var labUnits = parseFloat($('#elab_units').val()) || 0;
+
+    // Calculate the total units
+    var totalUnits = lecUnits + labUnits;
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -3618,7 +4939,9 @@ function saveChangesSubject(){
             subj_id: $('#subjid').val(),
             subj_code: $('#esubj_code').val(),
             subj_description: $('#esubj_description').val(),
-            units: $('#eunits').val(),
+            lec_units: lecUnits,
+            lab_units: labUnits,
+            units: totalUnits,
             subj_status: 1
         },
         success:function(res){
@@ -4419,6 +5742,7 @@ function saveQualScheduleEnrolleeAssessor(){
     var url = window.location.href;
     var parts = url.split('/');
     var urlid = parts.pop();
+
     var row="";
     $.ajax({
         type:'post',
@@ -4432,10 +5756,10 @@ function saveQualScheduleEnrolleeAssessor(){
             $("#saveQualScheduleEnrolleeAssessor").html("Save").fadeIn("slow");
             if( res.status == "success" ){
                 $("#editQualScheduleEnrolleeAssessorForm input[type='text']").val("");
-                $('#trainerqualificationsscheduleEnrollee-table').hide();
+                $('#assessorqualificationsscheduleEnrollee-table').hide();
                  toastr.success(res.message);
                 setTimeout(function(){
-                    reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"ASC");
+                    reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+id, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, tableQual_trainer ,1,"ASC");
                     $('.modal-header .close').trigger('click');
                 }, 500)
             }
@@ -4603,10 +5927,133 @@ function addNewAssessor(){
 }
 //Add New Assessor 
 
+//show edit diploma curriculum modal
+$('#diploma-curriculum-table').on('click', '.editDiplomaCurriculumModal', function() {
+    syDropDown("esy_");
+    $('#ename').val($(this)[0].getAttribute('data-diploma-name'));
+    $('#edate_finished_').val($(this)[0].getAttribute('data-approved'));
+    $('#esy_').val($(this)[0].getAttribute('data-implemented'));
+    $('#epqfz_level').val($(this)[0].getAttribute('data-pqf-level'));
+    $('#diplomaCur_id').val($(this)[0].getAttribute('data-id')); 
+
+    setTimeout(function(){
+        $('#editDiplomaCurriculumModal').modal('show');
+    }, 200)
+});
+//show edit diploma curriculum modal
+
+//show edit diploma curriculum subject modal
+$('#diploma-curriculum-subject-table').on('click', '.editDiplomaCurriculumSubjectModal', function() {
+    $('#currSubjectID').val($(this)[0].getAttribute('data-id'));
+    $('#esemester').val($(this)[0].getAttribute('data-semester'));
+    $('#eyear_level').val($(this)[0].getAttribute('data-year-level'));
+    $('#diplm_level').val($('#diplomaLevel').val());
+    var currentSubject = $(this)[0].getAttribute('data-subjec-id');
+    $('.selectpicker2').html("");
+     var selectElement = $('.selectpicker2'); 
+     $.ajax({
+        type:'get',
+        url: baseUrlAction()+'/list-subjects',
+        data:{},
+        success:function(data){       			
+            if(jQuery.isEmptyObject(data)){          
+                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+            }else{ 
+                $.each(data, function(key,value){  
+                    var name = value.subj_code+"  -  "+value.subj_description;
+
+                    selectElement.append($('<option>', { value: value.id, text: name }));
+                    
+                });  
+                //$('#elistOfSubjects option:contains("' + currentSubjectText + '")').prop('selected', true);
+                $('#elistOfSubjects').val(currentSubject);    
+            } 
+            selectElement.selectpicker('refresh');    
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+
+    //$('#elistOfSubjects').val();
+
+    setTimeout(function(){
+        $('#editDiplomaCurriculumSubjectModal').modal('show');
+    }, 200)
+});
+//show edit diploma curriculum subject modal
+
+//show edit diploma curriculum subject offering modal
+$('#diploma-curriculum-subject-offering-table').on('click', '.editDiplomaCurriculumSubjectOfferingModal', function() {
+    $('#e_subjectOfferingID').val($(this)[0].getAttribute('data-id'));
+    $('#e_semesterOf').val($(this)[0].getAttribute('data-semester'));
+    $('#e_sectionOf').val($(this)[0].getAttribute('data-section'));
+    syDropDown("e_syOf");
+    $('#e_syOf').val($(this)[0].getAttribute('data-sy'));
+
+    var url = window.location.href;
+    var parts = url.split('/');
+    var tqid = parts.pop();
+
+    var currentSubject = $(this)[0].getAttribute('data-subjec-id');
+    $('.selectpicker').html("");
+     var selectElement = $('.selectpicker'); 
+     $.ajax({
+        type:'get',
+        url: baseUrlAction()+'/list-subjects-in-curriculum/'+tqid,
+        data:{},
+        success:function(data){       			
+            if(jQuery.isEmptyObject(data)){          
+                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+            }else{ 
+                $.each(data, function(key,value){  
+                    var name = value.subj_code+"  -  "+value.subj_description;
+                    selectElement.append($('<option>', { value: value.id, text: name }));
+                });  
+                $('#e_listOfSubjectsOf').val(currentSubject);    
+            } 
+            selectElement.selectpicker('refresh');    
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+
+    var currentTrainer = $(this)[0].getAttribute('data-trainer-id');
+    $('.selectpickerT').html("");  
+    var selectElementT = $('.selectpickerT'); 
+    $.ajax({
+       type:'get',
+       url: baseUrlAction()+'/list-trainer',
+       data:{},
+       success:function(data){       			
+           if(jQuery.isEmptyObject(data)){          
+                selectElementT.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+           }else{ 
+               $.each(data, function(key,value){  
+                   var name = value.t_lname+", "+value.t_fname;
+                   if(value.t_mname != null) {
+                       name+=" "+value.t_mname
+                   }
+                   selectElementT.append($('<option>', { value: value.id, text: name }));
+               });      
+               $('#e_listOfTrainerOf').val(currentTrainer);
+           } 
+           selectElementT.selectpicker('refresh');    
+       }, error:function(err){
+           console.log(err);
+       }
+   });
+  
+    setTimeout(function(){
+        $('#editDiplomaCurriculumSubjectOfferingModal').modal('show');
+    }, 200)
+});
+//show edit diploma curriculum subject offering modal
+
 //show edit diploma modal
 $('#diploma-table').on('click', '.editDiplomaModal', function() {
     $('#ename').val($(this)[0].getAttribute('data-name'));
     $('#edescription').val($(this)[0].getAttribute('data-description'));
+    $('#epqf_level').val($(this)[0].getAttribute('data-pqf-level'));
     $('#dipid').val($(this)[0].getAttribute('data-id'));
 
     setTimeout(function(){
@@ -4619,7 +6066,8 @@ $('#diploma-table').on('click', '.editDiplomaModal', function() {
 $('#subject-table').on('click', '.editSubjectModal', function() {
     $('#esubj_code').val($(this)[0].getAttribute('data-code'));
     $('#esubj_description').val($(this)[0].getAttribute('data-description'));
-    $('#eunits').val($(this)[0].getAttribute('data-units'));
+    $('#elec_units').val($(this)[0].getAttribute('data-lec-units'));
+    $('#elab_units').val($(this)[0].getAttribute('data-lab-units'));
     $('#subjid').val($(this)[0].getAttribute('data-id'));
 
     setTimeout(function(){
@@ -4684,6 +6132,7 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.editQualificatio
     var name = $(this)[0].getAttribute('data-assessor-name');
     var assessor_id = $(this)[0].getAttribute('data-assessor-id');
     $('#enrollassessor_id').val($(this)[0].getAttribute('data-enroll-assessor-id'));
+
     $('.selectpicker').html("");  
     var selectElement = $('.selectpicker'); 
     selectElement.append($('<option>', { value: assessor_id, text: name }));
@@ -4784,26 +6233,18 @@ $('#tmc-table').on('click', '.editTMCQualificationModal', function() {
 });                     
 //show edit trainer TMC modal
 
-//show edit trainer qualification modal
-var earrayListQualificationDesc = [];
-var earrayListQualificationType = [];
-var earrayListQualificationID = [];
-
-$(document).on('click', '.editTrainerQualificationModal', function(event) {
-    
-    $('#equal_code_').html("");
-    $('#esy_').html("");
+function syDropDown(id){
+    $('#'+id).html("");
     //dynamic SY dropdown
 
-    
     // Get the select element
-    var selectElement = document.getElementById("esy_");
+    var selectElement = document.getElementById(id);
 
     // Get the current year
     var currentYear = new Date().getFullYear();
 
     // Generate options for school years two years backward
-    for (var i = currentYear - 2; i <= currentYear+1; i++) {
+    for (var i = currentYear - 8; i <= currentYear+1; i++) {
         // Determine the school year format (e.g., 2021-2022)
         var syStart = i;
         var syEnd = i + 1;
@@ -4818,7 +6259,41 @@ $(document).on('click', '.editTrainerQualificationModal', function(event) {
         selectElement.appendChild(option);
     }
     //dynamic SY dropdown
+}
+
+
+//show edit trainer qualification modal
+var earrayListQualificationDesc = [];
+var earrayListQualificationType = [];
+var earrayListQualificationID = [];
+
+$(document).on('click', '.editTrainerQualificationModal', function(event) {
     
+    $('#equal_code_').html("");
+    
+    syDropDown("esy_");
+
+    //get sem and sy of user logged
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        data:{ },
+        success:function(data){
+            if (data.length > 0) {
+                // If there are results
+                $.each(data, function (key, value) {
+                    $("#esy_").val(value.w_sy);
+                });
+            } else {
+                $("#esy_").val("2023-2024");
+            } 
+
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+    //get sem and sy of user logged
 
     var qualcode = $(this)[0].getAttribute('data-code');
     var qualdesc = $(this)[0].getAttribute('data-description');
@@ -5074,29 +6549,8 @@ $('#addNewtrainerQualification_').on('click',  function() {
     });  
 
     //dynamic SY dropdown
-    // Get the select element
-    var selectElement = document.getElementById("sy_");
-
-    // Get the current year
-    var currentYear = new Date().getFullYear();
-
-    // Generate options for school years two years backward
-    for (var i = currentYear - 2; i <= currentYear+1; i++) {
-        // Determine the school year format (e.g., 2021-2022)
-        var syStart = i;
-        var syEnd = i + 1;
-        var sy = syStart + "-" + syEnd;
-
-        // Create an option element and set its value and text
-        var option = document.createElement("option");
-        option.value = sy;
-        option.textContent = sy;
-
-        // Append the option to the select element
-        selectElement.appendChild(option);
-    }
-    //dynamic SY dropdown
-
+    syDropDown("sy_");
+    
     setTimeout(function(){
         $('#addTrainerQualificationModal').modal('show');
     }, 200)
@@ -5208,24 +6662,99 @@ $('#qual_code_').on('change',  function() {
     $('#nc_type_').val(arrayListQualificationType[$(this).val()]);
     $('#qualid_').val(arrayListQualificationID[$(this).val()]);
 }); 
+
+function dropdown_students(){
+    var newOptions = [];   
+    $('.selectpicker').html("");
+    var selectElement = $('.selectpicker'); 
+    $.ajax({
+       type:'get',
+       url: baseUrlAction()+'/list-students',
+       data:{},
+       success:function(data){       			
+           if(jQuery.isEmptyObject(data)){          
+               selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+           }else{ 
+               $.each(data, function(key,value){  
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
+                   }
+                   selectElement.append($('<option>', { value: value.id, text: name }));
+               });      
+           } 
+           selectElement.selectpicker('refresh');    
+       }, error:function(err){
+           console.log(err);
+       }
+   });   
+}
+
+function dropdown_diploma(){
+    var newOptions = [];   
+    $('.selectpickerD').html("");
+    var selectElement = $('.selectpickerD'); 
+    $.ajax({
+       type:'get',
+       url: baseUrlAction()+'/list-diploma',
+       data:{},
+       success:function(data){       			
+           if(jQuery.isEmptyObject(data)){          
+               selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+           }else{ 
+               $.each(data, function(key,value){  
+                   selectElement.append($('<option>', { value: value.id, text: value.name }));
+               });      
+           } 
+           selectElement.selectpicker('refresh');    
+       }, error:function(err){
+           console.log(err);
+       }
+   });   
+}
+
 //add new enrollee
 $('#addNewrQualScheduleEnrollee_').on('click',  function() { 
-     var newOptions = [];   
+    dropdown_students();
+    setTimeout(function(){
+        $('#addQualSchedEnrolleeModal').modal('show'); 
+    }, 200)
+}); 
+//add new enrollee
+
+
+$('#addDiplomaCurriculum').on('click',  function() {
+    
+    var diploma_name = $(this)[0].getAttribute('diploma-name');
+    var diploma_id = $(this)[0].getAttribute('diploma-id');
+    $('#name').val(diploma_name);
+    $('#diploma_id').val(diploma_id);
+    
+    //alert(diploma_name);
+    syDropDown("sy_");
+
+    setTimeout(function(){
+        $('#addDiplomaCurriculumModal').modal('show');
+    }, 200)
+});
+
+$('#addCurriculumSubject').on('click',  function() {
+    var url = window.location.href;
+    var parts = url.split('/');
+    var tqid = parts.pop();
+    var newOptions = [];   
      $('.selectpicker').html("");
      var selectElement = $('.selectpicker'); 
      $.ajax({
         type:'get',
-        url: baseUrlAction()+'/list-students',
+        url: baseUrlAction()+'/list-subjects',
         data:{},
         success:function(data){       			
             if(jQuery.isEmptyObject(data)){          
                 selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
             }else{ 
                 $.each(data, function(key,value){  
-                    var name = value.lname+", "+value.fname;
-                    if(value.mname != null) {
-                        name+=" "+value.mname
-                    }
+                    var name = value.subj_code+"  -  "+value.subj_description;
                     selectElement.append($('<option>', { value: value.id, text: name }));
                 });      
             } 
@@ -5233,12 +6762,98 @@ $('#addNewrQualScheduleEnrollee_').on('click',  function() {
         }, error:function(err){
             console.log(err);
         }
-    });   
+    }); 
+
+    $('#diplomaCurrID').val(tqid);
+     
     setTimeout(function(){
-        $('#addQualSchedEnrolleeModal').modal('show'); 
+        $('#addDiplomaCurriculumSubjectModal').modal('show');
     }, 200)
+});
+
+$('#addCurriculumSubjectOffering').on('click',  function() {
+    var url = window.location.href;
+    var parts = url.split('/');
+    var tqid = parts.pop();
+    var newOptions = [];   
+
+     $('.selectpicker').html("");
+     var selectElement = $('.selectpicker'); 
+     $.ajax({
+        type:'get',
+        url: baseUrlAction()+'/list-subjects-in-curriculum/'+tqid,
+        data:{},
+        success:function(data){       			
+            if(jQuery.isEmptyObject(data)){          
+                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+            }else{ 
+                $.each(data, function(key,value){  
+                    var name = value.subj_code+"  -  "+value.subj_description;
+                    selectElement.append($('<option>', { value: value.id, text: name }));
+                });      
+            } 
+            selectElement.selectpicker('refresh');    
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+
+
+    $('.selectpickerT').html("");  
+    var selectElementT = $('.selectpickerT'); 
+    $.ajax({
+       type:'get',
+       url: baseUrlAction()+'/list-trainer',
+       data:{},
+       success:function(data){       			
+           if(jQuery.isEmptyObject(data)){          
+                selectElementT.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+           }else{ 
+               $.each(data, function(key,value){  
+                   var name = value.t_lname+", "+value.t_fname;
+                   if(value.t_mname != null) {
+                       name+=" "+value.t_mname
+                   }
+                   selectElementT.append($('<option>', { value: value.id, text: name }));
+               });      
+           } 
+           selectElementT.selectpicker('refresh');    
+       }, error:function(err){
+           console.log(err);
+       }
+   });
+
+   //get sem and sy of user logged
+   $.ajax({
+    type:'post',
+    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+    url: baseUrlAction()+'/get-sem-sy-userlogged',
+    data:{ },
+    success:function(data){
+        if (data.length > 0) {
+            // If there are results
+            $.each(data, function (key, value) {
+                $("#semesterOf").val(value.w_semester);
+                $("#syOf").val(value.w_sy);
+            });
+        } else {
+            $("#semesterOf").val("1st");
+            $("#syOf").val("2023-2024");
+        } 
+
+    }, error:function(err){
+        console.log(err);
+    }
 }); 
-//add new enrollee
+//get sem and sy of user logged
+
+    $('#diplomaCurrID').val(tqid);
+    syDropDown("syOf");
+     
+    setTimeout(function(){
+        $('#addDiplomaCurriculumSubjectOfferingModal').modal('show');
+    }, 200)
+});
 
 //add new trainer qualification
 var arrayListQualificationDesc = [];
@@ -5280,36 +6895,442 @@ $('#addNewtrainerQualSchedule_').on('click',  function() {
     });  
 
     //dynamic SY dropdown
-    // Get the select element
-    var selectElement = document.getElementById("sy_");
+    syDropDown("sy_");
 
-    // Get the current year
-    var currentYear = new Date().getFullYear();
+    //get sem and sy of user logged
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        data:{ },
+        success:function(data){
+            if (data.length > 0) {
+                // If there are results
+                $.each(data, function (key, value) {
+                    $("#sy_").val(value.w_sy);
+                });
+            } else {
+                $("#sy_").val("2023-2024");
+            } 
 
-    // Generate options for school years two years backward
-    for (var i = currentYear - 2; i <= currentYear+1; i++) {
-        // Determine the school year format (e.g., 2021-2022)
-        var syStart = i;
-        var syEnd = i + 1;
-        var sy = syStart + "-" + syEnd;
-
-        // Create an option element and set its value and text
-        var option = document.createElement("option");
-        option.value = sy;
-        option.textContent = sy;
-
-        // Append the option to the select element
-        selectElement.appendChild(option);
-    }
-    //dynamic SY dropdown
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+    //get sem and sy of user logged
 
     setTimeout(function(){
         $('#addTrainerQualSchedModal').modal('show');
     }, 200)
 }); 
-////add new trainer qualification
+//add new trainer qualification
+
+
+//datatable for student enrolled subjects===================================================
+var studentStudentEnrolledSubjects_colDefs = [
+    { width: '50px', targets: [0] },
+    { width: '80px', targets: [1] },
+    { width: '20px', targets: [2] },
+    { width: '30px', targets: [3] },
+    { width: '30px', targets: [4] },
+    { width: '20px', targets: [5] }
+];
+var studentStudentEnrolledSubjects_cols = [
+    { data: 'subj_code', name: 'subj_code', title: 'Code' },
+    { data: 'subj_description', name: 'subj_description', title: 'Description' },
+    { data: 'units', name: 'units', title: 'Units' },
+    { data: 'section', name: 'section', title: 'Section' },
+    { 
+        data: null,
+        title: 'Trainer',
+        render: function(data, type, row) {
+            return data.t_fname + ' ' + (data.t_mname ? data.t_mname + ' ' : '') + data.t_lname;
+        }
+    },
+    {
+        data: null,
+        title: 'ACTIONS',
+        sortable:false,
+        render: function(data, type, row) {
+            var status = "Activate";
+            if(data.status ==1){
+                status = "Deactivate"
+            }
+        
+            return `
+            <button type="button" class="btn btn-light-primary font-weight-bold font-size-6 px-4 py-1 mr-1 dropdown-toggle"
+                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Actions
+            </button>
+            <div id="table-action">
+                <div data-toggle="tooltip" title="" >
+                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                <!--begin::Navigation-->
+                <ul class="navi flex-column navi-hover py-2">
+                    <li
+                        class="navi-header font-weight-bolder text-uppercase font-size-sm text-primary pb-2">
+                        Choose an option:
+                    </li>
+                    <li class="navi-item">
+                        <a class="removeEnrolledSubject" status="${data.aes_status}" href="javascript:void(0)" data-id="${data.aesID}" data-advising="${data.advisingID}" class="navi-link">
+                            <span class="navi-icon"><i class="la la-trash-o"></i></span>
+                            <span class="navi-text">Remove</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+                <!--end::Navigation-->
+            </div>
+            `;  
+        
+        }
+    }
+    // Add more columns as needed
+];
+var tableStudentEnrolledSubjects_advising="";
+//datatable for student enrolled subjects===================================================
+
+$('#selectStudentforRegistrationButton').on('click',  function() {
+    var studID = $('#listOfStudentsReg').val();
+    $('#student-enrolled-curriculum-subject-offering-table').html("");
+
+    $.ajax({
+        type:'get',
+        url: baseUrlAction()+'/retrieve-student-name-and-diploma/'+studID,
+        data:{
+            id: studID
+        },
+        success:function(data){    
+           
+            // Destroy the existing DataTable instance
+            if ($.fn.DataTable.isDataTable('#student-enrolled-curriculum-subject-offering-table')) {
+                $('#student-enrolled-curriculum-subject-offering-table').DataTable().destroy();
+            }
+            
+            var name = "";
+            
+            if(data.mname != null) {
+                name = data.fname+" "+data.mname+" "+data.lname;
+            }else{
+                name = data.fname+" "+data.lname;
+            } 
+ 
+            $('#studentReg').html("ID:"+data.user_id+"-"+name);
+            $('#studentReg').data('id', data.user_id);
+            $('#studentRegYear').html(data.adv_year_level+" - "+data.name);
+            $('#advisingID').val(data.advisingID);
+            $('#student-enrolled-curriculum-subject-offering-table').fadeIn();
+            
+            //datatable for student enrolled subjects===================================================
+            tableStudentEnrolledSubjects_advising = $('#student-enrolled-curriculum-subject-offering-table').DataTable({
+                responsive: true,
+                processing: true,
+                serverSide: true,
+                ajax: baseUrlAction()+'/studentenrolledsubjets/registration/'+data.advisingID,
+                columnDefs: studentStudentEnrolledSubjects_colDefs,
+                order: [[3, 'desc']],
+                columns: studentStudentEnrolledSubjects_cols,
+                footerCallback: function(row, data, start, end, display) {
+                    var api = this.api();
+            
+                    // Calculate total units
+                    var totalUnits = api
+                        .column(2) // column index of 'units'
+                        .data()
+                        .reduce(function(a, b) {
+                            return parseFloat(a) + parseFloat(b);
+                        }, 0);
+            
+                    // Append the total units row to the table footer
+                    $('#totalUnits').html("Total Units: "+totalUnits);
+                }
+            });
+            //datatable for student enrolled subjects===================================================
+            
+        }, error:function(err){
+            console.log(err);
+        }
+    }); 
+    
+    $('.modal-header .close').trigger('click');
+});
+
+$(document).on('click', '.removeEnrolledSubject', function() {
+    //alert($(this)[0].getAttribute('data-id'));
+    //alert($(this)[0].getAttribute('data-advising'));
+   
+    event.preventDefault(); 
+        var adv_id = $(this)[0].getAttribute('data-advising');
+        var row="";
+        var id = $(this)[0].getAttribute('data-id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+
+        Swal.fire({
+            title: "Are you sure want to remove this subject?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, remove this subject !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/remove_Enrolled_Subject',
+                    data:{
+                        id: id,
+                        status: updatedStatus
+                    },
+                    success:function(res){
+                        console.log(res);
+                        if(res.status == "success") {
+                            $('#student-enrolled-curriculum-subject-offering-table').hide();
+                            toastr.success(res.message);
+
+                             // Destroy the existing DataTable instance
+                            if ($.fn.DataTable.isDataTable('#student-enrolled-curriculum-subject-offering-table')) {
+                                $('#student-enrolled-curriculum-subject-offering-table').DataTable().destroy();
+
+                                setTimeout(function(){
+                                    //datatable for student enrolled subjects===================================================
+                                   var tableStudentEnrolledSubjects_advising = $('#student-enrolled-curriculum-subject-offering-table').DataTable({
+                                       responsive: true,
+                                       processing: true,
+                                       serverSide: true,
+                                       ajax: baseUrlAction()+'/studentenrolledsubjets/registration/'+adv_id,
+                                       columnDefs: studentStudentEnrolledSubjects_colDefs,
+                                       order: [[3, 'desc']],
+                                       columns: studentStudentEnrolledSubjects_cols,
+                                       footerCallback: function(row, data, start, end, display) {
+                                           var api = this.api();
+                                   
+                                           // Calculate total units
+                                           var totalUnits = api
+                                               .column(2) // column index of 'units'
+                                               .data()
+                                               .reduce(function(a, b) {
+                                                   return parseFloat(a) + parseFloat(b);
+                                               }, 0);
+                                   
+                                           // Append the total units row to the table footer
+                                           $('#totalUnits').html("Total Units: "+totalUnits);
+                                       }
+                                   });
+                                   $('#student-enrolled-curriculum-subject-offering-table').fadeIn();
+                                   //datatable for student enrolled subjects===================================================
+                                   $('.modal-header .close').trigger('click');
+                               }, 100)
+                            }
+                            
+                            
+                        }
+                        setTimeout(function(){
+                            $(".alert-area-display").fadeOut('slow'); 
+                        }, 1500)
+                    }, error:function(err){
+                        console.log(err);
+                        ERR="";
+                        if(err.responseJSON.errors) {
+                            var error = err.responseJSON.errors;
+                            var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                        
+                            for(var a=0; a<error_array.length; a++ ){
+                                ERR +='<li>' + error_array[a][1] +'</li>';
+                            }
+                        }else {
+                            ERR +='<li>' + err.responseJSON.message +'</li>';
+                        }
+                        row += ERR;
+                        toastr.error(row);
+                    },
+                });
+            }
+        }); 
+});
+
+
+//select student registration
+$('#selectStudentRegistration').on('click',  function() {
+
+    $('.selectpickerReg').html("");
+    var selectElement = $('.selectpickerReg'); 
+    $.ajax({
+       type:'get',
+       url: baseUrlAction()+'/list-students-advised',
+       data:{},
+       success:function(data){       			
+           if(jQuery.isEmptyObject(data)){          
+               selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+           }else{ 
+               $.each(data, function(key,value){  
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
+                   }
+                   selectElement.append($('<option>', { value: value.user_id, text: name }));
+               });      
+           } 
+           selectElement.selectpicker('refresh');    
+       }, error:function(err){
+           console.log(err);
+       }
+   }); 
+
+    setTimeout(function(){
+        $('#selectStudentRegistrationModal').modal('show');
+    }, 100)
+});
+//select student registration
+
+//select subject offering to enroll
+$('#enrollNewSubjectOffering').on('click',  function() {
+    var test = $('#studentReg').data('id');
+    if(test!=""){
+        $('.selectpickerSubReg').html("");
+        var selectElement = $('.selectpickerSubReg'); 
+        $.ajax({
+            type:'get',
+            url: baseUrlAction()+'/list-subjects-offered',
+            data:{},
+            success:function(data){       			
+                if(jQuery.isEmptyObject(data)){          
+                    selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+                }else{ 
+                    $.each(data, function(key,value){  
+                        selectElement.append($('<option>', { value: value.csoID, text: value.subj_code+" - "+value.subj_description+" - "+value.section }));
+                    });      
+                } 
+                selectElement.selectpicker('refresh');    
+                $('#selectSubjectOfferringtoRegistrationModal').modal('show');
+                $('#selectedStudentID').val($('#advisingID').val());
+            }, error:function(err){
+                console.log(err);
+            }
+        }); 
+
+       // setTimeout(function(){
+            $('#selectSubjectOfferringtoRegistrationModal').modal('show');
+        //}, 100)
+        
+        //$('#selectedStudentID').val($('#advisingID').val());
+    }else{
+        Swal.fire({
+            icon: 'warning',
+            title: 'No selected Student',
+            text: 'A student must be selected first before enrolling a subject!',
+        });
+    }
+});
+//select subject offering to enroll
+
+//Add New Subject offered subject in registration
+$("#selectSubjectToEnrollButton").click(function(){
+    $("#addOfferedSubjectToAdvisedStudForm").submit();
+});
+
+$("#addOfferedSubjectToAdvisedStudForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#selectSubjectToEnrollButton').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        selectSubjectToEnrollButton();
+    } else {
+        form.reportValidity();
+    
+        $("#selectSubjectToEnrollButton").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#addOfferedSubjectToAdvisedStudForm input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function selectSubjectToEnrollButton(){
+    
+    var row="";
+    var advisingID = $('#selectedStudentID').val();
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/enroll-new-offered-subject-details',
+        data:{
+            advisingID: advisingID,
+            subjectOfferingID: $('#listOfSubjectsOfferedReg').val(),
+            grade: 0,
+            status: 1
+        },
+        success:function(res){
+            $("#selectSubjectToEnrollButton").html("Submit").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addOfferedSubjectToAdvisedStudForm input[type='text']").val("");
+                $('#student-enrolled-curriculum-subject-offering-table').hide();
+                toastr.success(res.message);
+                 // Destroy the existing DataTable instance
+                 if ($.fn.DataTable.isDataTable('#student-enrolled-curriculum-subject-offering-table')) {
+                    $('#student-enrolled-curriculum-subject-offering-table').DataTable().destroy();
+
+                    setTimeout(function(){
+                        //datatable for student enrolled subjects===================================================
+                       var tableStudentEnrolledSubjects_advising = $('#student-enrolled-curriculum-subject-offering-table').DataTable({
+                           responsive: true,
+                           processing: true,
+                           serverSide: true,
+                           ajax: baseUrlAction()+'/studentenrolledsubjets/registration/'+advisingID,
+                           columnDefs: studentStudentEnrolledSubjects_colDefs,
+                           order: [[3, 'desc']],
+                           columns: studentStudentEnrolledSubjects_cols,
+                           footerCallback: function(row, data, start, end, display) {
+                               var api = this.api();
+                       
+                               // Calculate total units
+                               var totalUnits = api
+                                   .column(2) // column index of 'units'
+                                   .data()
+                                   .reduce(function(a, b) {
+                                       return parseFloat(a) + parseFloat(b);
+                                   }, 0);
+                       
+                               // Append the total units row to the table footer
+                               $('#totalUnits').html("Total Units: "+totalUnits);
+                           }
+                       });
+                       $('#student-enrolled-curriculum-subject-offering-table').fadeIn();
+                       //datatable for student enrolled subjects===================================================
+                       $('.modal-header .close').trigger('click');
+                   }, 100)
+                }
+            }
+            
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#selectSubjectToEnrollButton").html("Submit").fadeIn("slow");
+        }
+    }); 
+}
+
+//Add New Subject offered subject in registration
 
 //Add New Subject 
+$("#addNewSubject").click(function(){
+    $("#addSubjectForm").submit();
+});
+
 $("#addSubjectForm").submit(function (e) {
     e.preventDefault();
     toastr.clear();
@@ -5332,6 +7353,13 @@ $("#addSubjectForm").submit(function (e) {
 function addNewSubject(){
     
     var row="";
+    // Get the values of lec_units and lab_units
+    var lecUnits = parseFloat($('#lec_units').val()) || 0;
+    var labUnits = parseFloat($('#lab_units').val()) || 0;
+
+    // Calculate the total units
+    var totalUnits = lecUnits + labUnits;
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -5339,7 +7367,9 @@ function addNewSubject(){
         data:{
             subj_code: $('#subj_code').val(),
             subj_description: $('#subj_description').val(),
-            units : $('#units').val(),
+            lec_units: lecUnits,
+            lab_units: labUnits,
+            units: totalUnits, // Add the total units
             status: 1
         },
         success:function(res){
@@ -5373,9 +7403,7 @@ function addNewSubject(){
         }
     }); 
 }
-$("#addNewSubject").click(function(){
-    $("#addSubjectForm").submit();
-});
+
 //Add New Subject 
 
 //Add New Competency 
