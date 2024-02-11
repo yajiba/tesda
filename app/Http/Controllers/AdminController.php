@@ -1706,6 +1706,7 @@ class AdminController extends Controller
                     'remarks'=> 'nullable|string',
                  
                 ]);
+
                 $validatedProfile['address'] = $address;
                 $profile =  $user->profile;
                 

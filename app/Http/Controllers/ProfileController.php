@@ -26,12 +26,13 @@ class ProfileController extends Controller
      * Display the user's profile form.
      */
     public function profile() {
-     
-      
+        $user = Auth::user();
+        if($user->roles->name == "student" ) {
             $class = Auth::user()->profile->classifications;
             $docs = Auth::user()->profile->submitted_documents;
 
             // Decode the JSON string into a PHP array
+          
             $classificationIds = json_decode($class);
             $docsID = json_decode($docs);   
             // Check if decoding was successful
@@ -50,6 +51,15 @@ class ProfileController extends Controller
             } else {
                 echo "Error decoding JSON string.";
             }
+        }else{
+            return view('profile', [
+                'page_title' => 'Profile', 
+                'user' => Auth::user(),
+                'classifications' => null,
+                'documents' => null,
+                'profile' => Auth::user()->profile,  // Use $classifications instead of $profile
+            ]);
+        }
     }
 
     public function resetPassword(Request $request,$token) {
@@ -124,15 +134,15 @@ class ProfileController extends Controller
             try {
                 DB::beginTransaction();
 
-                $validatedData = $request->validate([
+                /* $validatedData = $request->validate([
                     'fname' => 'required|string|max:255',
                     'mname' => 'nullable|string|max:255',
                     'lname' => 'required|string|max:255',
-                ]);
+                ]); */
                 
                 $user = User::find(auth()->user()->id);
                 
-                if (!$user) {
+                /* if (!$user) {
                     DB::rollBack();
                     return response()->json([
                         'status' => 'error',
@@ -140,35 +150,35 @@ class ProfileController extends Controller
                     ], 404);
                 }
                 
-                $user_update = $user->update($validatedData);
+                $user_update = $user->update($validatedData); */
                 
                 $validatedProfile = $request->validate([
-                    'mobile' => 'required|numeric|min:10',
+                    /* 'mobile' => 'required|numeric|min:10',
                     'gender' => 'required|string',
-                    'civil_status' => 'required|string',
+                    'civil_status' => 'required|string', */
                     'photo' => 'nullable|string',
-                    'birthdate' => 'required|string',
-                    'photo'=> 'nullable|string',
+                    /* 'birthdate' => 'required|string', */
                 ]);
                 
                 $profile = $user->profile;
                 
                 if ($profile) {
                     $profile->update($validatedProfile);
-                }
                 
-                if ($user_update) {
-                    DB::commit();
-                    return response()->json([
-                        'status' => 'success',
-                        'message' => 'Profile updated successfully',
-                    ], 200);
-                } else {
-                    DB::rollBack();
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'Failed to update user data',
-                    ], 500);
+                
+                    if ($profile) {
+                        DB::commit();
+                        return response()->json([
+                            'status' => 'success',
+                            'message' => 'Profile updated successfully',
+                        ], 200);
+                    } else {
+                        DB::rollBack();
+                        return response()->json([
+                            'status' => 'error',
+                            'message' => 'Failed to update user data',
+                        ], 500);
+                    }
                 }
                 
             } catch (\Exception $e) {

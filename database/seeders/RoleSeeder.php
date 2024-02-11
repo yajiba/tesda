@@ -21,6 +21,7 @@ class RoleSeeder extends Seeder
         Role::create(['name' => 'instructor', 'description' => 'Instructor']);
         Role::create(['name' => 'student', 'description' => 'Student']);
         Role::create(['name' => 'trainer', 'description' => 'Trainer']);
+        Role::create(['name' => 'assessor', 'description' => 'Assestment Office']);
       
    
     }

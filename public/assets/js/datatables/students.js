@@ -14,7 +14,7 @@ function error_alert(message, type){
     return row;
 }
 
-function reset_address(){
+/* function reset_address(){
     $('#birth_region').ph_locations('fetch_list');
     $('#region').ph_locations('fetch_list');
     
@@ -25,11 +25,13 @@ function reset_address(){
     $('#city').ph_locations('fetch_list', [{"province_code": 1507}]);
 
     $('#barangay').ph_locations('fetch_list', [{"city_code": 150708}]);
-}
+} */
+
 $(function() {
     
-    
-    $('.region').ph_locations({'location_type': 'regions'});
+  
+
+    /* $('.region').ph_locations({'location_type': 'regions'});
     $('.province').ph_locations({'location_type': 'provinces'});
     $('.city').ph_locations({'location_type': 'cities'});
     $('.barangay').ph_locations({'location_type': 'barangays'});
@@ -47,7 +49,7 @@ $(function() {
         var province_code = $(this).val();
         $('#ebirth_city').removeAttr('disabled');
         $('#ebirth_city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
-    });
+    }); 
     
 
     $('#eregion').on('change', function(){ 
@@ -76,7 +78,7 @@ $(function() {
         $('#add_barangay').val(selectedOptionHtml);
      
     });
-        
+        */
     $('.eclassification #eclassification-24').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
@@ -701,7 +703,7 @@ $(function() {
                     $('.doc_tor').fadeOut();
                     $('.doc_note').fadeOut();
                     $("#addStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
-                    reset_address();
+                  /*   reset_address(); */
                     $('#student-table').hide();
                      toastr.success(res.message);
                     setTimeout(function(){
@@ -902,7 +904,7 @@ $(function() {
                     $('.edoc_tor').fadeOut();
                     $('.edoc_note').fadeOut();
                     $("#editStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
-                    reset_address();
+                   /*  reset_address(); */
                     $('#student-table').hide();
                      toastr.success(res.message);
                     setTimeout(function(){

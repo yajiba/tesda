@@ -1,4 +1,126 @@
+
+
+function getAddress(type,code,subtype) {
+    if(code == null) {
+        var settings = {
+            "url": "https://psgc.gitlab.io/api/"+type+"/",
+            "method": "GET",
+            "timeout": 0,
+          }; 
+    }else{
+        var settings = {
+            "url": "https://psgc.gitlab.io/api/"+type+"/"+code+"/"+subtype,
+            "method": "GET",
+            "timeout": 0,
+          }; 
+    }
+  
+
+      return settings;
+      
+}
+function build_options(params){
+    var shtml = "";
+    shtml += '<option value="">--Select Option--</option>';
+    for(var i=0; i<params.length;i++){
+        shtml += '<option value="' + params[i].code + '">';
+        shtml +=  params[i].name ;
+        shtml += '</option>';
+    }
+    return shtml
+}
 $(function() {
+
+    async function fetchAndPopulate(field,type,code,subtype) {
+   
+        try {
+            let region = getAddress(type,code,subtype);
+            let response = await $.ajax(region);
+            $(''+field+'').html(build_options(JSON.parse(response)));
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+    
+    fetchAndPopulate('.region','regions',null,null)
+
+    $('#birth_region').on('change', function(){ 
+        let code = $(this).val();
+        $('#birth_province').removeAttr('disabled');
+        fetchAndPopulate('#birth_province','regions',code,'provinces');
+    });
+    $('#ebirth_region').on('change', function(){ 
+        let code = $(this).val();
+        $('#ebirth_province').removeAttr('disabled');
+        fetchAndPopulate('#ebirth_province','regions',code,'provinces');
+    });
+
+    $('#region').on('change', function(){ 
+        let code = $(this).val();
+        let selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_region').val(selectedOptionHtml);
+        $('#province').removeAttr('disabled');
+        fetchAndPopulate('#province','regions',code,'provinces');
+    });
+    $('#eregion').on('change', function(){ 
+        let code = $(this).val();
+        $('#eprovince').removeAttr('disabled');
+        let selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_region').val(selectedOptionHtml);
+        fetchAndPopulate('#eprovince','regions',code,'provinces');
+    });
+
+    $('#birth_province').on('change', function(){ 
+        let code = $(this).val();
+        $('#birth_city').removeAttr('disabled');
+        fetchAndPopulate('#birth_city','provinces',code,'municipalities');
+    });
+    $('#ebirth_province').on('change', function(){ 
+        let code = $(this).val();
+        $('#ebirth_city').removeAttr('disabled');
+        fetchAndPopulate('#ebirth_city','provinces',code,'municipalities');
+    });
+
+    $('#province').on('change', function(){ 
+        let code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_province').val(selectedOptionHtml);
+        $('#city').removeAttr('disabled');
+        fetchAndPopulate('#city','provinces',code,'municipalities');
+    });
+
+    $('#eprovince').on('change', function(){ 
+        let code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_province').val(selectedOptionHtml);
+        $('#ecity').removeAttr('disabled');
+        fetchAndPopulate('#ecity','provinces',code,'municipalities');
+    });
+
+    $('#city').on('change', function(){ 
+        let code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_city').val(selectedOptionHtml);
+        $('#barangay').removeAttr('disabled');
+        fetchAndPopulate('#barangay','municipalities',code,'barangays');
+    });
+    $('#ecity').on('change', function(){ 
+        let code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_city').val(selectedOptionHtml);
+        $('#ebarangay').removeAttr('disabled');
+        fetchAndPopulate('#ebarangay','municipalities',code,'barangays');
+    });
+
+    $('#barangay').on('change', function(){ 
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_barangay').val(selectedOptionHtml);
+    });
+    $('#ebarangay').on('change', function(){ 
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#add_barangay').val(selectedOptionHtml);
+    });
+
     //display TOR details =========================
     var url = window.location.href;
     var parts = url.split('/');
@@ -1872,7 +1994,7 @@ $(function() {
         "showMethod": "fadeIn",
         "hideMethod": "fadeOut"
     };
-    $('.region').ph_locations({'location_type': 'regions'});
+   /*  $('.region').ph_locations({'location_type': 'regions'});
     $('.province').ph_locations({'location_type': 'provinces'});
     $('.city').ph_locations({'location_type': 'cities'});
     $('.barangay').ph_locations({'location_type': 'barangays'});
@@ -1930,7 +2052,7 @@ $(function() {
         var selectedOptionHtml = $(this).find('option:selected').html();
         $('#add_barangay').val(selectedOptionHtml);
      
-    });
+    }); */
         
     $('.classification #classification-24').click(function(){
         var isChecked = $(this).prop('checked');

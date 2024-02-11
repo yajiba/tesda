@@ -93,10 +93,13 @@
                                                     <div class="image-input image-input-outline image-input-circle"
                                                         id="kt_user_avatar"
                                                         style="background-image: url(/assets/media/users/blank.png)">
+                                                      
+                                                      
                                                         <div class="image-input-wrapper" id="photo"
                                                             style="background-image: url({{ $profile->photo }})">
                                                         </div>
-
+                                                      
+                                                      
                                                         <label
                                                             class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow"
                                                             data-action="change" data-toggle="tooltip" title=""
@@ -298,8 +301,11 @@
                                                         id="guardian_name" placeholder="Jonh Doe" value="{{$profile->guardian_name}}" disabled/>
 
                                                 </div>
+                                               
+                                            </div>
+                                            <div class="form-group row">
                                                 <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
-                                                <div class="col-md-4 col-xl-3">
+                                                <div class="col-md-8 col-xl-8">
                                                     <input class="form-control form-control-lg " type="text"
                                                         id="guardian_address" value="{{$profile->guardian_address}}" placeholder="Poblacion Lupon Davao Oriental" disabled/>
                                                 </div>
@@ -339,7 +345,7 @@
                                                 <label class="col-xl-2 col-md-2 text-right col-form-label">Last School Attended</label>
                                                 <div class="col-md-5 col-xl-5">
                                                     <input class="form-control form-control-lg " type="text"
-                                                        placeholder="Davao Oriental State University" id="last_school_att" value="{{$profile->last_school_att}}" />
+                                                        placeholder="Davao Oriental State University" id="last_school_att" value="{{$profile->last_school_att}}" disabled />
                                                 </div>
                                                 <label class="col-xl-2 col-md-2 text-right col-form-label">Year</label>
                                                 <div class="col-md-2 col-xl-2">
@@ -440,6 +446,16 @@
                                             </div>
                                             @endif
                                             <div class="separator separator-dashed my-10"></div>
+                                            <div class="form-group row">
+                                                <label class="col-xl-3 col-lg-3 text-right col-form-label"></label>
+                                                <div class="col-lg-12 col-xl-12">
+                                                    <div class="input-group input-group-lg profile-btn">
+                                                        <button type="submit"
+                                                            class="btn btn-success font-weight-bold"
+                                                            id="updateProfile">Save Changes</button>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </form>
                                     </div>
                                     <!--end::Tab Content-->
