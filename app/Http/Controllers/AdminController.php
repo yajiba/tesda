@@ -7,15 +7,23 @@ use Illuminate\Http\Request;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Style\Table;
+use Illuminate\Support\Facades\Auth;
+
 
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use App\Models\Diploma;
+use App\Models\DiplomaCurriculum;
+use App\Models\CurriculumSubjects;
+use App\Models\SubjectOffering;
 use App\Models\Subjects;
 use App\Models\Profile;
 use App\Models\Qualification;
+use App\Models\WorkingSemSy;
 use App\Models\Trainer;
 use App\Models\Assessor;
+use App\Models\Advising; 
+use App\Models\AdvisingEnrolledSubjects;
 use App\Models\AssessorQualification;
 use App\Models\QualificationCompetency;
 use App\Models\TrainerQualification;
@@ -34,61 +42,112 @@ use App\Models\Document;
 use App\Rules\CheckAge;
 use Illuminate\Support\Facades\Mail;
 use Yajra\DataTables\DataTables;
+use Barryvdh\DomPDF\Facade as PDF;
 
 class AdminController extends Controller
 {
+    public function exportWord_2(Request $request, $id)
+    {
+        $phpWord = new PhpWord();
+
+        // Add a section with landscape orientation
+        $section = $phpWord->addSection([
+            'orientation' => 'landscape',
+            'marginTop' => 0,
+            'marginRight' => 0,
+            'marginBottom' => 0,
+            'marginLeft' => 0,
+        ]);
+
+        // Set margin to zero for the entire page
+        $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]);
+
+        // Add image at the top of the section
+        $imagePath = 'assets/js/HeaderROG2.png'; // Replace with the actual path to your image
+        $imageOptions = ['width' => 845, 'height' => 160, 'alignment' => 'center'];
+
+        // Add image to the section
+        $section->addImage(
+            $imagePath,
+            $imageOptions
+        );
+
+        //$this->show_assess_name($assessor)
+        $section->addText(
+            strtoupper("COMPOSITE GRADES IN " . $this->show_subject_offering_details($id) . " " . $this->show_subject_offering_sem_sy($id)),
+            ['size' => 12, 'lineHeight' => 0.8],
+            ['alignment' => 'center','spaceAfter' => 0]
+        );
+
+        // Add table with 4 columns and 10 rows
+        $table = $section->addTable();
+        $table->setWidth(3000);
+        for ($i = 0; $i < 10; $i++) {
+            $row = $table->addRow();
+            for ($j = 0; $j < 4; $j++) {
+                $cell = $row->addCell();
+                $cell->addText('Cell ' . ($i * 4 + $j + 1));
+            }
+        }
+
+        // Save the document
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save(storage_path('app/public/data.docx'));
+
+        // Download the document
+        return response()->download(storage_path('app/public/data.docx'))->deleteFileAfterSend(true);
+    }
+
     public function exportWord(Request $request, $id, $assessor)
     {
         $phpWord = new PhpWord();
 
         // Add a section with landscape orientation
-        $section = $phpWord->addSection(['orientation' => 'landscape']);
+        $section = $phpWord->addSection([
+            'orientation' => 'landscape',
+            'marginTop' => 0,
+            'marginRight' => 0,
+            'marginBottom' => 0,
+            'marginLeft' => 0,
+        ]);
+
         // Set margin to zero for the entire page
         $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]);
 
-        // Add a header to the section
-        $header = $section->addHeader();
+        // Add image at the top of the section
+        $imagePath = 'assets/js/HeaderROG2.png'; // Replace with the actual path to your image
+        $imageOptions = ['width' => 845, 'height' => 160, 'alignment' => 'center'];
 
-        // Set margin to zero for the header
-        $header->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]);
-        /* // Add text to the header
-        $header->addText(
-            "DAVAO ORIENTAL POLYTECHNIC INSTITUTE",
-            ['size' => 12, 'bold' => true, 'lineHeight' => 0.8], // Set the font size and make it bold
-            ['alignment' => 'center']
-        );
-
-        $header->addText(
-            "(Formerly Lupon School of Fisheries)",
-            ['size' => 10, 'bold' => false, 'lineHeight' => 0.8], // Set the font size and make it bold
-            ['alignment' => 'center']
-        );
-
-        $header->addText(
-            "Panuncialman St., Poblacion, Lupon, Davao Oriental",
-            ['size' => 10, 'bold' => false, 'lineHeight' => 0.8], // Set the font size and make it bold
-            ['alignment' => 'center']
-        ); */
-
-       /*  // Add image to the header */ 
-        $imagePath = 'assets/js/HeaderROG.png'; // Replace with the actual path to your image
-        $fullPageWidth = 792; // inches
-        $fullPageHeight = 612; // inches
-        $header->addImage(
+        // Add image to the section
+        $section->addImage(
             $imagePath,
-            ['width' => 900, 'height' => 100, 'alignment' => 'right']
-        ); 
+            $imageOptions
+        );
 
-        $section->addText("Assessor: ".$this->show_assess_name($assessor) , ['size' => 10, 'lineHeight' => 0.8 ], ['alignment' => 'left']);
-        $section->addText("Date Printed: " . Carbon::now()->format('Y-m-d H:i:s') , ['size' => 10, 'lineHeight' => 0.8 ], ['alignment' => 'left']);
+        //$this->show_assess_name($assessor)
+        $section->addText(
+            strtoupper("COMPOSITE GRADES IN " . $this->show_qualification_description($id) . " " . $this->show_qualification_ncType($id) . " CY " . $this->show_tainer_qualification_sy($id)),
+            ['size' => 12, 'lineHeight' => 0.8],
+            ['alignment' => 'center','spaceAfter' => 0]
+        );
+
+        $dateFromString = $this->show_tainer_qualification_duration_From($id);
+        $dateToString = $this->show_tainer_qualification_duration_To($id);
+
+        $formattedFromDate = Carbon::parse($dateFromString)->format('F j, Y');
+        $formattedToDate = Carbon::parse($dateToString)->format('F j, Y');
+
+        $hours = $this->show_tainer_qualification_duration_Hours($id);
+        $section->addText("From: ".$formattedFromDate.' to '.$formattedToDate.' ('.$hours.' Hours)', ['size' => 10, 'lineHeight' => 0.8 ], ['alignment' => 'center']);
         
         // Create a table with 10 rows and 5 columns
-        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000']);
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'alignment' => 'center']);
+        $table->setWidth(3000);
 
         //Header
-        $table->addRow();
-        $table->addCell(7000, ['gridSpan' => 1])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-        $table->addCell(4500, ['gridSpan' => 14])->addText("Subject: ".$this->show_qualification_description($id)." - ".$this->show_qualification_ncType($id), null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+        /* $table->addRow();
+        $table->addCell(4000, ['gridSpan' => 1])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+        $table->addCell(500, ['gridSpan' => 14])->addText("Subject: ", null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]); */
         //Header
 
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
@@ -133,11 +192,10 @@ class AdminController extends Controller
                     ->get(); 
                     
                     $resultCount = $enrolleegrade->count();
-                    $partition = 14000 / $resultCount;
+                    $partition = 12000 / $resultCount;
 
                     if($count==1){
                         $num=1;
-                        
                         
                         $uniqueCompetencyType = []; // Array to store unique competency types
                         $allCompetencyType = [];    // Array to store all competency types
@@ -149,7 +207,6 @@ class AdminController extends Controller
                             if (!in_array($enrolleess2, $uniqueCompetencyType)) {
                                 array_push($uniqueCompetencyType, $enrolleess2); // Push unique competency type
                             }
-
                             array_push($allCompetencyType, $enrolleess2); // Push all competency type
                         }
 
@@ -158,19 +215,19 @@ class AdminController extends Controller
 
                         //labels Competency Types
                         $table->addRow();
-                        $table->addCell(1000, ['gridSpan' => 1,'borderColor' => 'fffff',])->addText("Student Name", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-
+                        $table->addCell(3500, ['gridSpan' => 1,'borderColor' => 'fffff',])->addText("Student Name", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                         // Iterate through unique competency types
                         foreach ($uniqueCompetencyType as $competencyType) {
                             // Determine the count for the current competency type
                             $count1 = $counts[$competencyType];
 
-                            $table->addCell(1000, ['gridSpan' => $count1])->addText($competencyType, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                            $table->addCell(300, ['gridSpan' => $count1])->addText($competencyType, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                         }
+                        $table->addCell(700, ['gridSpan' => 1])->addText(" Remarks ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
                         //labels UC
                         $table->addRow();
-                        $table->addCell(1000, ['gridSpan' => 1,'borderColor' => 'fffff',])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                        $table->addCell(3500, ['gridSpan' => 1,'borderColor' => 'fffff',])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
                         // Iterate through unique competency types
                         foreach ($uniqueCompetencyType as $competencyType) {
@@ -182,15 +239,10 @@ class AdminController extends Controller
                                 $table->addCell($partition)->addText('UC ' . $i, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                             }
                         }
+                        $table->addCell(700, ['gridSpan' => 1])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
                     }
          
-                //Name
-                /* $table->addRow();
-                $table->addCell(1000, ['gridSpan' => 1])->addText("Sample11", null, ['alignment' => 'center']);
-                $table->addCell(800)->addText($count, null, ['alignment' => 'center']);
-                $table->addCell(4500, ['gridSpan' => $resultCount-1 ])->addText("Name: ".$enrollee->lname.', '.$enrollee->fname.' '.$enrollee->mname, null, ['alignment' => 'left']); */
-
                 //create name
                 $table->addRow();
                 $table->addCell(1000, ['gridSpan' => 1])->addText('  '.$count.'.  '.$enrollee->lname.', '.$enrollee->fname.' '.$enrollee->mname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
@@ -201,6 +253,7 @@ class AdminController extends Controller
                  
                     $table->addCell($partition)->addText($enrolleess->grades, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 }
+                $table->addCell(700, ['gridSpan' => 1])->addText(" C ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
             }
 
         // Save the document
@@ -210,9 +263,96 @@ class AdminController extends Controller
         // Download the document
         return response()->download(storage_path('app/public/data.docx'))->deleteFileAfterSend(true);
     }  
-    
-    
-    
+    public function show_tainer_qualification_duration_Hours($id)
+    {
+        $quer = DB::table('trainer_qualifications as a')
+            ->join('qualification as b', 'b.id', '=', 'a.qualificationID')
+            ->where('a.id', $id)
+            ->select('b.actual_hours')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->actual_hours; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
+    public function show_tainer_qualification_duration_From($id)
+    {
+        $quer = DB::table('trainer_qualifications as a')
+            ->join('qualification as b', 'b.id', '=', 'a.qualificationID')
+            ->where('a.id', $id)
+            ->select('a.date_started', 'a.date_finished')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->date_started; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
+
+    public function show_tainer_qualification_duration_To($id)
+    {
+        $quer = DB::table('trainer_qualifications as a')
+            ->join('qualification as b', 'b.id', '=', 'a.qualificationID')
+            ->where('a.id', $id)
+            ->select('a.date_started', 'a.date_finished')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->date_finished; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
+
+    public function show_tainer_qualification_sy($id)
+    {
+        $quer = DB::table('trainer_qualifications as a')
+            ->join('qualification as b', 'b.id', '=', 'a.qualificationID')
+            ->where('a.id', $id)
+            ->select('a.sy')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->sy; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
+
+    public function show_subject_offering_sem_sy($id)
+    {
+        $quer = DB::table('curriculum_subject_offering as a')
+            ->where('a.id', $id)
+            ->select(
+                'a.sy',
+                'a.semester'
+                )
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->semester.' semester of CY '.$quer->first()->sy; // or $quer[0]->qual_description;
+        } else {
+            return null; // or handle the case where no results are found
+        }        
+    }
+
+    public function show_subject_offering_details($id)
+    {
+        $quer = DB::table('curriculum_subject_offering as a')
+            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+            ->where('a.id','=', $id)
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->subj_code.' '.$quer->first()->subj_description.' ('.$quer->first()->section.')'; 
+        } else {
+            return "Not Found! ".$id; // or handle the case where no results are found
+        }        
+    }
+
     public function show_qualification_description($id)
     {
         $quer = DB::table('trainer_qualifications as a')
@@ -241,6 +381,46 @@ class AdminController extends Controller
             return null; // or handle the case where no results are found
         }        
     }
+    public function show_diploma_name($id)
+    {
+        $quer = DB::table('diploma')
+            ->where('id', $id)
+            ->select('name')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->name; 
+        } else {
+            return null;
+        }        
+    }
+    public function show_diploma_curriculum_name($id)
+    {
+        $quer = DB::table('diploma_curriculum as a')
+            ->join('diploma as b', 'b.id', '=', 'a.diplomaID')
+            ->where('a.id', $id)
+            ->select('b.name')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->name; 
+        } else {
+            return null;
+        }        
+    }
+    public function show_diploma_pqf($id)
+    {
+        $quer = DB::table('diploma_curriculum')
+            ->where('diplomaID', $id)
+            ->select('pqf_level')
+            ->get();
+
+        if ($quer->isNotEmpty()) {
+            return $quer->first()->pqf_level; 
+        } else {
+            return null;
+        }        
+    }
     public function view()
     {
         $users = User::whereHas('roles', function ($query) {
@@ -266,6 +446,70 @@ class AdminController extends Controller
         ]);
         
     }
+    public function view_subject_offering($level, $id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+
+            $diploma = DB::table('curriculum_subject_offering as aa')
+                    ->where('aa.diplomaCurriculumID','=', $id)
+                    ->where('aa.status','=', 1)
+                    ->where('aa.semester','=', $w_semester)
+                    ->where('aa.sy','=', $w_sy)
+                    ->orderBy('aa.id', 'desc')
+                    ->get();
+
+            $sessionId = Auth::user();
+            return view('admin.diploma_curriculum_subject_offering_list', [
+                'diploma_name' => $this->show_diploma_curriculum_name($id),
+                'diploma_id' => $id,
+                'diploma' =>  $diploma,
+                'pqf_level' => $level,
+                'user' =>  $sessionId,
+                'page_title' => 'Diploma Curriculum Subjects'
+            ]);
+        }
+        
+    }
+    public function view_diploma_curriculum($id)
+    {
+        $diploma = DB::table('diploma_curriculum as a')
+                ->join('diploma as b', 'b.id', '=', 'a.diplomaID')
+                ->where('a.diplomaID', $id)
+                ->orderBy('a.id', 'desc')
+                ->get();
+
+        return view('admin.diploma_curriculum_list', [
+            'diploma_name' => $this->show_diploma_name($id),
+            'diploma_id' => $id,
+            'diploma' =>  $diploma,
+            'page_title' => 'Diploma Curriculum'
+        ]);
+        
+    }
+
+    public function view_diploma_curriculum_subjects($level, $id)
+    {
+        $diploma = DB::table('curriculum_subjects as aa')
+                ->where('aa.diplomaCurriculumID','=', $id)
+                ->where('aa.status','=', 1)
+                ->orderBy('aa.id', 'desc')
+                ->get();
+
+        $sessionId = Auth::user();
+        return view('admin.diploma_curriculum_subject_list', [
+            'diploma_name' => $this->show_diploma_curriculum_name($id),
+            'diploma_id' => $id,
+            'diploma' =>  $diploma,
+            'pqf_level' => $level,
+            'user' =>  $sessionId,
+            'page_title' => 'Diploma Curriculum Subjects'
+        ]);
+        
+    }
+
     public function view_subjects()
     {
         $subject = DB::table('subjects')->get();
@@ -284,6 +528,14 @@ class AdminController extends Controller
 
         return view('admin.qualification_list', [
             'qualification' =>  $qualifications,
+            'page_title' =>  $page_title
+        ]);  
+    }
+    public function view_registration()
+    {
+        $page_title = 'Registration';
+
+        return view('admin.registration_list', [
             'page_title' =>  $page_title
         ]);  
     }
@@ -312,6 +564,14 @@ class AdminController extends Controller
     {
         $assessor = Assessor::find($id);
         return $assessor->a_fname." ".$assessor->a_lname;         
+    }
+    public function show_subject_code_description_section($id)
+    {
+        $data = DB::table('curriculum_subject_offering as a')
+                ->join('subjects as b', 'b.id','=','a.subjectID')
+                ->where('a.id',$id)
+                ->first(); 
+        return $data->subj_code." ".$data->subj_description." (".$data->section.")";         
     }
     
     public function show_student_name($id)
@@ -470,25 +730,94 @@ class AdminController extends Controller
     }
     public function view_trainerSchedules(Request $request, $id)
     {
-        $trainerId = $id;
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_sy = optional($selectedSemSy)->w_sy;
 
-        $trainerqualificationschedule = DB::table('trainer_qualifications')
-        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-        ->where('trainer_qualifications.trainerID', $trainerId)
-        ->where('trainer_qualifications.tq_type',1)
-        ->select(
-            'qualification.*',
-             DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
-            'trainer_qualifications.*', 
-            'trainer_qualifications.id as trainqualID' 
-        )
-        ->get();
+            $trainerId = $id;
 
-        return view('admin.trainerqualificationschedule_list', [
-            'trainerqualificationschedule' =>  $trainerqualificationschedule,
-            'page_title' => $this->show_trainer_name($trainerId)
-        ]);  
+            $trainerqualificationschedule = DB::table('trainer_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->where('trainer_qualifications.trainerID', $trainerId)
+            ->where('trainer_qualifications.tq_type',1)
+            ->where('trainer_qualifications.sy',$w_sy)
+            ->select(
+                'qualification.*',
+                DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
+                'trainer_qualifications.*', 
+                'trainer_qualifications.id as trainqualID' 
+            )
+            ->get();
+
+            return view('admin.trainerqualificationschedule_list', [
+                'trainerqualificationschedule' =>  $trainerqualificationschedule,
+                'page_title' => $this->show_trainer_name($trainerId)
+            ]);  
+        }
     }
+
+    public function view_trainerSubjectSchedules(Request $request, $id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+
+            $trainerId = $id;
+
+            $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
+            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+            ->where('c.id', $trainerId)
+            ->where('a.status',1)
+            ->where('a.sy',$w_sy)
+            ->where('a.semester',$w_semester)
+            ->select(
+                'a.*',
+                'b.*', 
+                'c.*' 
+            )
+            ->get();
+
+            return view('admin.trainerqualificationSubjectschedule_list', [
+                'trainerqualificationschedule' =>  $trainerqualificationschedule,
+                'page_title' => $this->show_trainer_name($trainerId)
+            ]);  
+        }
+    }
+
+    public function view_trainerSubjectSchedulesEnrollee(Request $request, $id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+
+            $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+                ->join('advising as b', 'b.id', '=', 'a.advisingID')
+                ->join('users as c', 'c.id', '=', 'b.user_id')
+                ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+                ->where('a.subjectOfferingID', $id)
+                ->where('a.status',1)
+                ->where('b.adv_sy',$w_sy)
+                ->where('b.adv_semester',$w_semester)
+                ->select(
+                    'a.*',
+                    'b.*', 
+                    'c.fname',
+                    'c.mname', 
+                    'c.lname', 
+                    'd.*'
+                )
+                ->get();
+
+            return view('admin.trainerSubjectscheduleEnrollee_list', [
+                'trainerqualificationschedule' =>  $trainerqualificationschedule,
+                'page_title' => $this->show_subject_code_description_section($id)
+            ]);  
+        }
+    }
+
     public function view_assessorSchedules(Request $request, $id)
     {
       
@@ -575,6 +904,74 @@ class AdminController extends Controller
         return DataTables::of($diploma)->make(true);
         
     }
+    public function datatable_diploma_curriculum_list($id)
+    {   
+        $diplomaCurriculum = DB::table('diploma_curriculum as a')
+                ->join('diploma as b', 'b.id', '=', 'a.diplomaID')
+                ->where('a.diplomaID', $id)
+                ->select(
+                    'a.*',
+                    'b.name'
+                )
+                ->orderBy('a.id', 'desc')
+                ->get();
+        return DataTables::of($diplomaCurriculum)->make(true);
+        
+    }
+    public function datatable_diploma_curriculum_subjects_list($id)
+    {   
+
+        $results = DB::table('curriculum_subjects as a')
+                ->join('diploma_curriculum as b', 'b.id', '=', 'a.diplomaCurriculumID')
+                ->join('subjects as c', 'c.id', '=', 'a.subjectID')
+                ->where('b.id', '=', $id)
+                ->where('a.status', '=', 1)
+                ->select(
+                    'c.id as subjectID',
+                    'c.subj_code', 
+                    'c.subj_description', 
+                    'c.lec_units', 
+                    'c.lab_units', 
+                    'c.units',
+                    'a.*'
+                    )
+                ->orderBy('a.id', 'asc')
+                ->get();
+        return DataTables::of($results)->make(true);
+        
+    }
+
+    public function datatable_subject_offering_list($id)
+    {   
+        $selectedSemSy = $this->getSemSyUserlogged2();
+
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $results = DB::table('curriculum_subject_offering as a')
+                ->join('diploma_curriculum as b', 'b.id', '=', 'a.diplomaCurriculumID')
+                ->join('subjects as c', 'c.id', '=', 'a.subjectID')
+                ->where('b.id', '=', $id)
+                ->where('a.status', '=', 1)
+                ->where('a.semester', '=', $w_semester)
+                ->where('a.sy', '=', $w_sy)
+                ->select(
+                    'c.id as subjectID',
+                    'c.subj_code', 
+                    'c.subj_description', 
+                    'a.*',
+                    DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = a.trainerID ) as trainer_name"),
+                )
+                ->orderBy('a.id', 'asc')
+                ->get();
+
+            return DataTables::of($results)->make(true);
+        } else {
+            return DataTables::of([])->make(true);
+        }
+        
+    }
+
     public function datatable_subject_list($status = null)
     {   
         $subject = DB::table('subjects')->orderBy('id', 'desc')->get();
@@ -618,11 +1015,107 @@ class AdminController extends Controller
         $data = DB::table('users')->where('roles_id',4)->get(); 
         return $data; 
     }
+    public function dropdown_student_advised_list(Request $request)
+    {   
+        $htmldata = $request->all();
+
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $w_semester = optional($selectedSemSy)->w_semester;
+
+            $data = DB::table('advising as a')
+                    ->join('users as b', 'b.id', '=', 'a.user_id')
+                    ->where('b.roles_id', 4)
+                    ->where('a.adv_semester', $w_semester)
+                    ->where('a.adv_sy', $w_sy)
+                    ->get(); 
+            return $data; 
+        }
+    }
     public function dropdown_assessor_list(Request $request)
     {   
         $htmldata = $request->all();
 
         $data = DB::table('assessor')->where('a_status',1)->get(); 
+        return $data; 
+    }
+    public function dropdown_diploma_list(Request $request)
+    {   
+        $htmldata = $request->all();
+
+        $data = DB::table('diploma')->where('status',1)->get(); 
+        return $data; 
+    }
+    public function dropdown_trainer_list(Request $request)
+    {   
+        $htmldata = $request->all();
+
+        $data = DB::table('trainer')->where('t_status',1)->get(); 
+        return $data; 
+    }
+    public function dropdown_subject_list(Request $request)
+    {   
+        $htmldata = $request->all();
+
+        $data = DB::table('subjects')->where('subj_status',1)->get(); 
+        return $data; 
+    }
+    public function dropdown_subject_in_curr_list(Request $request, $id)
+    {   
+        $htmldata = $request->all();
+
+        $data = DB::table('curriculum_subjects as a')
+                ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+                ->where('a.diplomaCurriculumID',$id)
+                ->where('a.status',1)
+                ->get(); 
+        return $data; 
+    }
+    public function dropdown_subject_offered_list()
+    {   
+        $selectedSemSy = $this->getSemSyUserlogged2();
+
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $w_semester = optional($selectedSemSy)->w_semester;
+            
+        $data = DB::table('curriculum_subject_offering as a')
+                ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+                ->where('a.semester',$w_semester)
+                ->where('a.sy',$w_sy)
+                ->where('a.status',1)
+                ->select(
+                    'a.*',
+                    'b.*', 
+                    'a.id as csoID'
+                )
+                ->get(); 
+
+        return $data; 
+    }
+    public function retrieve_student_name_and_diploma(Request $request, $id)
+    {   
+        $htmldata = $request->all();
+
+        $selectedSemSy = $this->getSemSyUserlogged2();
+
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $w_semester = optional($selectedSemSy)->w_semester;
+
+        $data = DB::table('users as a')
+                ->join('advising as b', 'b.user_id', '=', 'a.id')
+                ->join('diploma as c', 'c.id', '=', 'b.diplomaID')
+                ->where('b.user_id',$htmldata['id'])
+                ->where('b.status',1)
+                ->where('b.adv_semester',$w_semester)
+                ->where('b.adv_sy',$w_sy)
+                ->select(
+                    'a.*',
+                    'b.*', 
+                    'c.*',
+                    'b.id as advisingID'
+                )
+                ->first(); 
         return $data; 
     }
     public function datatable_viewgrades_list2(Request $request)
@@ -785,23 +1278,108 @@ class AdminController extends Controller
         }
         return DataTables::of($trainerqualificationschedule)->make(true);
     }
-    public function datatable_trainerqualificationschedule_list($id)
+
+    public function datatable_studentenrolledsubjects_registration_list($id)
     {   
-        $trainerqualificationschedule = DB::table('trainer_qualifications')
-                ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-                //->join('qualification_enrollee', 'qualification_enrollee.trainer_qualID', '=', 'trainer_qualifications.id')
-                ->where('trainer_qualifications.trainerID', $id)
-                ->where('trainer_qualifications.tq_type',1)
-                ->select(
-                    'qualification.*',
-                     DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
-                    'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
-                    'trainer_qualifications.id as trainqualID', // Select the 'name' column from 'qualification' table with an alias
-                    
-                    )
+        try {
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+                ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
+                ->join('subjects as c', 'c.id', '=', 'b.subjectID')
+                ->join('trainer as d', 'd.id', '=', 'b.trainerID')
+                ->where('a.advisingID', $id)
+                ->where('a.status',1)
+                ->select('a.*','b.*','c.*','d.*','a.id as aesID','a.status as aes_status')
                 ->get();
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+        }
         return DataTables::of($trainerqualificationschedule)->make(true);
     }
+
+    public function datatable_trainerqualificationschedule_list($id)
+    {   
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $trainerqualificationschedule = DB::table('trainer_qualifications')
+                    ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+                    //->join('qualification_enrollee', 'qualification_enrollee.trainer_qualID', '=', 'trainer_qualifications.id')
+                    ->where('trainer_qualifications.trainerID', $id)
+                    ->where('trainer_qualifications.tq_type',1)
+                    ->where('trainer_qualifications.sy',$w_sy)
+                    ->select(
+                        'qualification.*',
+                        DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
+                        'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+                        'trainer_qualifications.id as trainqualID', // Select the 'name' column from 'qualification' table with an alias
+                        )
+                    ->get();
+            return DataTables::of($trainerqualificationschedule)->make(true);
+        } else {
+            return DataTables::of([])->make(true);
+        }
+    }
+
+    public function datatable_trainerqualificationSubjectschedule_list($id)
+    {   
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+
+            $trainerId = $id;
+
+            $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
+            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+            ->where('c.id', $trainerId)
+            ->where('a.status',1)
+            ->where('a.semester',$w_semester)
+            ->where('a.sy',$w_sy)
+            ->select(
+                'a.*',
+                'b.*', 
+                'c.*' ,
+                'a.id as subOfferingID',
+                DB::raw("(SELECT name FROM diploma d, diploma_curriculum e WHERE d.id = e.diplomaID and e.id = a.diplomaCurriculumID ) as diploma_name"),
+            )
+            ->get();
+            return DataTables::of($trainerqualificationschedule)->make(true);
+        } else {
+            return DataTables::of([])->make(true);
+        }
+    }
+
+    public function datatable_trainerSubjectscheduleEnrollee_list($id)
+    {   
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+
+            $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+                ->join('advising as b', 'b.id', '=', 'a.advisingID')
+                ->join('users as c', 'c.id', '=', 'b.user_id')
+                ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+                ->where('a.subjectOfferingID', $id)
+                ->where('a.status',1)
+                ->where('b.adv_sy',$w_sy)
+                ->where('b.adv_semester',$w_semester)
+                ->select(
+                    'a.id as aesID',
+                    'a.*',
+                    'b.*', 
+                    'd.*',
+                    DB::raw("CONCAT(c.lname, ', ', c.lname, ' ', c.mname) as fullname")
+                )
+                ->get();
+
+            return DataTables::of($trainerqualificationschedule)->make(true);
+        } else {
+            return DataTables::of([])->make(true);
+        }
+    }
+
     public function datatable_assessorassessmentschedule_list($id)
     {   
         
@@ -910,6 +1488,7 @@ class AdminController extends Controller
         if($quer->count()){ $found = true; }
         return $found;
     }
+    
     public function addNewStudentDetails(Request $request){
         $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'));
         $uli_exist = $this->if_exist('user_profile','uli',$request->input('uli'));
@@ -1018,6 +1597,7 @@ class AdminController extends Controller
                 $validatedDiploma = $request->validate([
                     'description' => 'required|string',
                     'name' => 'required|string',
+                    'pqf_level' => 'required|string',
                     'status' => 'required|numeric',
                 ]);
                 $diploma = Diploma::create($validatedDiploma);
@@ -1032,6 +1612,244 @@ class AdminController extends Controller
             }
         }
     }
+
+    public function advising(Request $request){
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $diploma_exist = false;
+
+        if ($selectedSemSy) {
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+            
+            $quer = DB::table("advising")
+                ->where("user_id", "=", $request->input('user_id') )
+                ->where("adv_semester", "=", $w_semester )
+                ->where("adv_sy", "=", $w_sy )
+                ->where("status", "=", 1 )
+                ->get();
+
+            if($quer->count()){ $diploma_exist = true; }
+        }
+
+        if($diploma_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Student already advised!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedDiploma = $request->validate([
+                    'user_id' => 'required|numeric',
+                    'diplomaID' => 'required|numeric',
+                    'adv_year_level' => 'required|string',
+                    'status' => 'required|numeric',
+                ]);
+
+                $validatedDiploma['adv_semester'] = $w_semester;
+                $validatedDiploma['adv_sy'] = $w_sy;
+
+                $diploma = Advising::create($validatedDiploma);
+ 
+                if($diploma){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Student Successfully Advised!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewDiplomaCurriculum(Request $request){
+        
+        $diploma_exist = false;
+        $quer = DB::table("diploma_curriculum")
+            ->where("diplomaID", "=", $request->input('diplomaID') )
+            ->where("date_approved", "=", $request->input('date_approved') )
+            ->get();
+        $quer2 = DB::table("diploma_curriculum")
+            ->where("diplomaID", "=", $request->input('diplomaID') )
+            ->where("pqf_level", "=", $request->input('pqf_level') )
+            ->get();
+   
+        if( $quer->count() ){ 
+            $diploma_exist = true; 
+            $message = "Curriculum with the same date approved already exist!";
+        }else if( $quer2->count() ){
+            $diploma_exist = true; 
+            $message = "Curriculum with the same pqf level already exist!";
+        }
+
+        if($diploma_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => $message
+            ],422);
+        }else { 
+            try {
+                DB::beginTransaction();
+                $validatedDiploma = $request->validate([
+                    'diplomaID' => 'required|numeric',
+                    'date_approved' => 'required|string',
+                    'sy_first_implemented' => 'required|string',
+                    'pqf_level' => 'required|string',
+                    'status' => 'required|numeric',
+                ]);
+                $diploma = DiplomaCurriculum::create($validatedDiploma);
+ 
+                if($diploma){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Diploma Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+    public function setSemesterSy(Request $request){
+        
+        $diploma_exist = false;
+        $currentUser = auth()->user()->id;
+
+        $quer = DB::table("working_sem_sy")
+            ->where("user_id", $currentUser )
+            ->get();
+   
+        if( $quer->count() > 0 ){
+               try {
+                    DB::beginTransaction();
+                
+                    $validatedWorkingSem = $request->validate([
+                        'w_semester' => 'required|string',
+                        'w_sy' => 'required|string',
+                        'status' => 'required|string', 
+                    ]);
+                    
+                    $setSemSy_update = WorkingSemSy::where('user_id', $currentUser)
+                                        ->update($validatedWorkingSem);
+                
+                    if($setSemSy_update){
+                        DB::commit();
+                        return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
+                    }
+                } catch (\Exception $e) {
+                    return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                    DB::rollback();
+                }
+        }else { 
+               try {
+                   DB::beginTransaction();
+                   $currentUser = auth()->user()->id;
+                   $request['user_id'] = $currentUser;
+                   $validatedWorkingSem = $request->validate([
+                        'w_semester' => 'required|string',
+                        'w_sy' => 'required|string',
+                        'status' => 'required|string',
+                        'user_id' => 'required|numeric'
+                    ]);
+                   
+
+                   $semesterSY = WorkingSemSy::create($validatedWorkingSem);
+    
+                   if($semesterSY){
+                       DB::commit();
+                       return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
+                   }
+               } catch (\Exception $e) {
+                   return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                   DB::rollback();
+               }
+           }
+    }
+    public function addNewDiplomaCurriculumSubject(Request $request){
+        
+     $diploma_exist = false;
+     $quer = DB::table("curriculum_subjects")
+         ->where("diplomaCurriculumID", "=", $request->input('diplomaCurriculumID') )
+         ->where("subjectID", "=", $request->input('subjectID') )
+         ->where("status", "=", 1 )
+         ->get();
+
+    
+     if($quer->count()){ $diploma_exist = true; }
+
+        if($diploma_exist){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma Subject already exist!'
+            ],422);
+        }else { 
+            try {
+                DB::beginTransaction();
+                $validatedDiploma = $request->validate([
+                    'diplomaCurriculumID' => 'required|numeric',
+                    'subjectID' => 'required|numeric',
+                    'semester' => 'required|string',
+                    'year_level' => 'required|string',
+                    'status' => 'required|numeric',
+                ]);
+                $diploma = CurriculumSubjects::create($validatedDiploma);
+ 
+                if($diploma){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function addNewDiplomaCurriculumSubjectOffering(Request $request){
+        
+        $diploma_exist = false;
+        $quer = DB::table("curriculum_subject_offering")
+            ->where("diplomaCurriculumID", "=", $request->input('diplomaCurriculumID') )
+            ->where("subjectID", "=", $request->input('subjectID') )
+            ->where("trainerID", "=", $request->input('trainerID') )
+            ->where("semester", "=", $request->input('semester') )
+            ->where("sy", "=", $request->input('sy') )
+            ->where("section", "=", $request->input('section') )
+            ->where("status", "=", 1 )
+            ->get();
+   
+       
+        if($quer->count()){ $diploma_exist = true; }
+   
+           if($diploma_exist){
+               return response()->json([
+                   'status' => 'failed',
+                   'message' => 'Subject Offering already exist!'
+               ],422);
+           }else { 
+               try {
+                   DB::beginTransaction();
+                   $validatedDiploma = $request->validate([
+                       'diplomaCurriculumID' => 'required|numeric',
+                       'subjectID' => 'required|numeric',
+                       'trainerID' => 'required|numeric',
+                       'semester' => 'required|string',
+                       'sy' => 'required|string',
+                       'section' => 'required|string',
+                       'status' => 'required|numeric',
+                   ]);
+                   $diploma = SubjectOffering::create($validatedDiploma);
+    
+                   if($diploma){
+                       DB::commit();
+                       return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
+                   }
+               } catch (\Exception $e) {
+                   return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                   DB::rollback();
+               }
+           }
+       }
+
     public function addNewCompetencyDetails(Request $request){
         
         $quer = DB::table('qualification_competencies')
@@ -1083,16 +1901,54 @@ class AdminController extends Controller
                 $validatedSubject = $request->validate([
                     'subj_code' => 'required|string',
                     'subj_description' => 'required|string',
-                    'units' => 'required|numeric|max:10|gte:0|not_in:0',
+                    'units' => 'required|numeric|max:20|gte:0|not_in:0',
+                    'lec_units' => 'required|numeric|max:15',
+                    'lab_units' => 'required|numeric|max:15',
                 ],[
                     'subj_code.required' => 'The subject code is required.',
                     'subj_description.required' => 'The subject description is required.',
-                    'units.required' => 'The units field is required.',
-                    'units.max' => 'The units must not exceed 10.',
-                    'units.gte' => 'The units must not below 1 .',
-                    'units.not_in' => 'The units must not below 1 .',
+                    'lec_units.max' => 'The lecture units must not exceed 15.',
+                    'lec_units.gte' => 'The lecture units must not below 1.',
+                    'lab_units.max' => 'The laboratory units must not exceed 15.',
+                    'lab_units.gte' => 'The laboratory units must not below 1.',
+                    'units.not_in' => 'The Total units must not below 1.',
                 ]);
                 $subject = Subjects::create($validatedSubject);
+ 
+                if($subject){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
+
+    public function enrollNewOfferedSubjects(Request $request){
+        
+        $quer = DB::table('advising_enrolled_subjects')
+            ->where('advisingID', $request->input('advisingID'))
+            ->where('subjectOfferingID', $request->input('subjectOfferingID'))
+            ->where('status', 1)
+            ->get();
+
+        if($quer->count() > 0){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject already enrolled!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedSubject = $request->validate([
+                    'advisingID' => 'required|numeric',
+                    'subjectOfferingID' => 'required|numeric',
+                    'grade' => 'required|numeric',
+                    'status' => 'required|numeric'
+                ]);
+                $subject = AdvisingEnrolledSubjects::create($validatedSubject);
  
                 if($subject){
                     DB::commit();
@@ -1847,6 +2703,7 @@ class AdminController extends Controller
                 $validatedDiploma = $request->validate([
                     'name' => 'required|string',
                     'description' => 'required|string',
+                    'pqf_level' => 'required|string',
                 ]);
                 $diploma_update = $diploma->update($validatedDiploma);
                
@@ -1861,6 +2718,132 @@ class AdminController extends Controller
                
             }
         }
+    }
+
+    public function saveChangesDiplomaCurriculumDetails(Request $request){
+        $diploma = DiplomaCurriculum::find($request->input('id'));
+        if(!$diploma){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Diploma Curriculum not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedDiploma = $request->validate([
+                    'date_approved' => 'required|string',
+                    'sy_first_implemented' => 'required|string',
+                    'pqf_level' => 'required|string',
+                ]);
+                $diploma_update = $diploma->update($validatedDiploma);
+               
+                if($diploma_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Diploma Curriculum Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+               
+            }
+        }
+    }
+
+    public function saveChangesDiplomaCurriculumSubjectDetails(Request $request){
+        $diploma = CurriculumSubjects::find($request->input('id'));
+        if(!$diploma){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Curriculum Subject not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedDiploma = $request->validate([
+                    'subjectID' => 'required|numeric',
+                    'semester' => 'required|string',
+                    'year_level' => 'required|string',
+                ]);
+              
+                $diploma_update = $diploma->update($validatedDiploma);
+               
+                if($diploma_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Curriculum Subject Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+               
+            }
+        }
+    }
+
+    public function saveChangesDiplomaCurriculumSubjectOfferingDetails(Request $request){
+        
+        $diploma = SubjectOffering::find($request->input('id'));
+
+        if (!$diploma) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject Offering not found!'
+            ], 404);
+        } else {
+            try {
+                DB::beginTransaction();
+
+                // Validate the incoming request data
+                $validatedDiploma = $request->validate([
+                    'subjectID' => 'required|numeric',
+                    'trainerID' => 'required|numeric',
+                    'semester' => 'required|string',
+                    'sy' => 'required|string',
+                    'section' => 'required|string',
+                ]);
+
+                // Check if the updated data already exists
+                $existingDiploma = SubjectOffering::where('subjectID', $validatedDiploma['subjectID'])
+                    ->where('trainerID', $validatedDiploma['trainerID'])
+                    ->where('semester', $validatedDiploma['semester'])
+                    ->where('sy', $validatedDiploma['sy'])
+                    ->where('section', $validatedDiploma['section'])
+                    ->where('id', '!=', $diploma->id) // Exclude the current record being updated
+                    ->first();
+
+                if ($existingDiploma) {
+                    // Data already exists, return an appropriate response
+                    return response()->json([
+                        'status' => 'failed',
+                        'message' => 'The updated data already exists!'
+                    ], 422);
+                }
+
+                // Check if any changes were made
+                //if ($diploma->isDirty($validatedDiploma)) {
+                    // Changes were made, update the diploma
+                    $diploma_update = $diploma->update($validatedDiploma);
+
+                    if ($diploma_update) {
+                        DB::commit();
+                        return response()->json(['status' => 'success', 'message' => 'Subject Offering Successfully Updated!'], 200);
+                    }
+                //} else {
+                    // No changes made
+                //    return response()->json(['status' => 'success', 'message' => 'No changes made.'], 200);
+                //}
+            } catch (\Exception $e) {
+                // Handle exceptions
+                return response()->json(['status' => 'failed', 'message' => $e->getMessage()], 422);
+
+                // Rollback the transaction
+                DB::rollback();
+            }
+        }
+
     }
     
     public function saveChangesIndividualGrade(Request $request){
@@ -1961,6 +2944,30 @@ class AdminController extends Controller
             DB::rollback();
         } 
     }
+
+    public function updateEnrolledSubOffering_grade(Request $request){
+       
+        $subject = AdvisingEnrolledSubjects::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedSubject = $request->validate([
+                'id' => 'required',
+                'grade' => 'required|numeric',
+            ]);
+            $subject_update = $subject->update($validatedSubject);
+            
+            if($subject_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
     public function activateDeactivateDiploma(Request $request){
        
         $diploma = Diploma::find($request->input('id'));
@@ -1983,6 +2990,96 @@ class AdminController extends Controller
             DB::rollback();
         } 
     }
+    public function removeCurriculumSubjects(Request $request){
+       
+        $diploma = CurriculumSubjects::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedDiploma = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            $diploma_update = $diploma->update($validatedDiploma);
+            
+            if($diploma_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Removed!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+    public function removeCurriculumSubjectsOffering(Request $request){
+       
+        $diploma = SubjectOffering::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedDiploma = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            $diploma_update = $diploma->update($validatedDiploma);
+            
+            if($diploma_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Subject Offering Successfully Removed!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+    public function activateDeactivateDiplomaCurriculum(Request $request){
+       
+        $diploma = DiplomaCurriculum::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedDiploma = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            $diploma_update = $diploma->update($validatedDiploma);
+            
+            if($diploma_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Curriculum Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
+    public function removeEnrolledSubject(Request $request){
+       
+        $diploma = AdvisingEnrolledSubjects::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedDiploma = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            $diploma_update = $diploma->update($validatedDiploma);
+            
+            if($diploma_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Removed!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
     public function activateDeactivateTMC(Request $request){
        
         $trainerTMC = TrainerTMC::find($request->input('id'));
@@ -2027,9 +3124,21 @@ class AdminController extends Controller
             DB::rollback();
         } 
     }
+    public function verifyThePassword(Request $request){
+       
+        $enteredPassword = $request->input('password');
+        $userPassword = auth()->user()->password;
+
+        if (Hash::check($enteredPassword, $userPassword)) {
+            return response()->json(['status' => 'success']);
+        } else {
+            return response()->json(['status' => 'error']);
+        }
+        
+    }
     public function activateDeactivateTrainer(Request $request){
        
-        $trainer = Trainer::find($request->input('id'));
+        $trainer = Trainer::find($request->input('password'));
         
         try {
             DB::beginTransaction();
@@ -2152,14 +3261,17 @@ class AdminController extends Controller
                 $validatedSubject = $request->validate([
                     'subj_code' => 'required|string',
                     'subj_description' => 'required|string',
-                    'units' => 'required|numeric|max:10|gte:0|not_in:0',
+                    'lec_units' => 'required|numeric|max:15',
+                    'lab_units' => 'required|numeric|max:15',
+                    'units' => 'required|numeric|max:20|gte:0|not_in:0',
                 ],[
                     'subj_code.required' => 'The subject code is required.',
                     'subj_description.required' => 'The subject description is required.',
-                    'units.required' => 'The units field is required.',
-                    'units.max' => 'The units must not exceed 10.',
-                    'units.gte' => 'The units must not below 1.',
-                    'units.not_in' => 'The units must not below 1.',
+                    'lec_units.max' => 'The lecture units must not exceed 15.',
+                    'lec_units.gte' => 'The lecture units must not below 1.',
+                    'lab_units.max' => 'The laboratory units must not exceed 15.',
+                    'lab_units.gte' => 'The laboratory units must not below 1.',
+                    'units.not_in' => 'The Total units must not below 1.',
                 ]);
 
                 $subject_update = $subject->update($validatedSubject);
@@ -2612,6 +3724,21 @@ class AdminController extends Controller
                     ->join('user_profile', 'user_profile.user_id', '=', 'qualification_enrollee.user_id')
                     ->where('qualification_enrollee.id', $data['id'])
                     ->get();
+        return $quer2;
+    }
+
+    public function getSemSyUserlogged(){ 
+        $currentUser = auth()->user()->id;
+        $quer2 = DB::table('working_sem_sy as a')
+                    ->where('a.user_id', $currentUser)
+                    ->get();
+        return $quer2;
+    }
+    public function getSemSyUserlogged2(){ 
+        $currentUser = auth()->user()->id;
+        $quer2 = DB::table('working_sem_sy as a')
+                    ->where('a.user_id', $currentUser)
+                    ->first();
         return $quer2;
     }
 

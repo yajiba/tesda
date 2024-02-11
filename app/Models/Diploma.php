@@ -21,6 +21,7 @@ class Diploma extends Authenticatable
     protected $fillable = [
         'name',
         'description',
+        'pqf_level',
         'status',
     ];
 

@@ -8,7 +8,7 @@
                 <!--begin::Header Nav-->
                 <ul class="menu-nav ">
 
-                    <h3>{{ ucwords(Auth::user()->roles->name) }} Module</h3>
+                    <h3>{{ ucwords(Auth::user()->roles->name) }} Module | <span id="w_sem_sy"></span></h3>
 
 
                 </ul>
@@ -695,6 +695,13 @@
                             </a>
                         </li>
                         <li class="navi-item">
+                            <a href="javascript:void(0)" id="setSemSY" class="navi-link">
+                                <span class="navi-icon"><i class="la la-calendar"></i></span>
+                                <span id="setSemSY" class="navi-text">Sem|SY</span>
+                            </a>
+                        </li>
+                        
+                        <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <x-dropdown-link :href="route('logout')"
@@ -704,6 +711,7 @@
                                 </x-dropdown-link>
                             </form>
                         </li>
+                        
                     </div>
                 </div>
                
@@ -714,3 +722,4 @@
     </div>
     <!--end::Container-->
 </div>
+<x-pages.diploma.sem-sy-settings-modal />

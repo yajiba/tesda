@@ -17,6 +17,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('name')->nullable();
             $table->string('description')->nullable();
+            $table->string('pqf_level')->nullable();
             $table->tinyInteger('status')->default(1);
             $table->timestamps();
         });
