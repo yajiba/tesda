@@ -74,6 +74,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
    
     Route::get('admin/registration', [App\Http\Controllers\AdminController::class, 'view_registration']);
 
+    Route::get('admin/user-request', [App\Http\Controllers\AdminController::class, 'view_user_request']);
+    Route::get('/user-request', [App\Http\Controllers\AdminController::class, 'datatable_view_user_list']);
+
+    Route::get('admin/user-request/{id}', [App\Http\Controllers\AdminController::class, 'view_user_query_request']);
+    Route::get('/user-request/{id}', [App\Http\Controllers\AdminController::class, 'datatable_view_user_query_list']);
+
     Route::get('admin/qualification/competencies/{id}', [App\Http\Controllers\AdminController::class, 'view_qualification_competencies']);
     Route::get('/qualification/competencies/{id}', [App\Http\Controllers\AdminController::class, 'datatable_qualification_competencies_list']);
     
@@ -91,11 +97,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/trainer/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules']); 
     Route::get('/admin/assessor/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules']); 
-    Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']); 
+    Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']);
+    Route::get('/admin/student/enrolled-subjects/{id}',[App\Http\Controllers\AdminController::class, 'view_studentEnrolledSubjects']);  
+    
     Route::get('/trainerqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationschedule_list']);
     Route::get('/assessorassessment/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorassessmentschedule_list']);
     Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
-    
+    Route::get('/student/enrolled-subjects-sch/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentenrolledsubjects_list']);
+
     Route::get('/admin/trainer/subject-schedules/offering-enrolled-students/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedulesEnrollee']); 
     Route::get('/trainer/subject-schedules/offering-enrolled-students/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerSubjectscheduleEnrollee_list']);
     Route::get('/admin/trainer/subject-schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedules']); 
@@ -268,6 +277,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //activate deactivate subject
     Route::post('/admin/activate_deactivate_subject',[App\Http\Controllers\AdminController::class, 'activateDeactivateSubject']); 
 
+    //activate deactivate subject
+    Route::post('/admin/activate_deactivate_qualification',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualification']); 
+
     //update offered subject grade
     Route::post('/admin/update_enrolled_subOffering_grade',[App\Http\Controllers\AdminController::class, 'updateEnrolledSubOffering_grade']); 
 
@@ -280,6 +292,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //activate deactivate qualification competency
     Route::post('/admin/activate_deactivate_qual_competency',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualCompetency']); 
     
+    //activate deactivate qualification competency
+    Route::post('/admin/approve_disapprove_request_edit_q',[App\Http\Controllers\AdminController::class, 'approveDisapproveRequestEdit']); 
+
     //activate deactivate enrollee
     Route::post('/admin/activate_deactivate_qual_sched_enrollee',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualSchedEnrollee']); 
 
@@ -295,16 +310,12 @@ Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled'])->name('student.enrolled');
     Route::get('/student/viewgrades/{id}', [App\Http\Controllers\StudentController::class, 'viewgrades_list']);
     Route::post('/student/request_document',[App\Http\Controllers\StudentController::class, 'request_document']); 
-    
-    
-  
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
     Route::get('/student/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
    
-    
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
 

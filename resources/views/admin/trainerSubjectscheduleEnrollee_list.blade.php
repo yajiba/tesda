@@ -76,33 +76,10 @@
                                         <li class="navi-item">
                                             <a href="/{{ Auth::user()->roles->name }}/export-word_2/{{$id}}" class="navi-link">
                                                 <span class="navi-icon"><i class="la la-print"></i></span>
-                                                <span class="navi-text">Print</span>
+                                                <span class="navi-text">Download</span>
                                             </a>
                                         </li>
-                                        <li class="navi-item">
-                                            <a href="#" class="navi-link">
-                                                <span class="navi-icon"><i class="la la-copy"></i></span>
-                                                <span class="navi-text">Copy</span>
-                                            </a>
-                                        </li>
-                                        <li class="navi-item">
-                                            <a href="#" class="navi-link">
-                                                <span class="navi-icon"><i class="la la-file-excel-o"></i></span>
-                                                <span class="navi-text">Excel</span>
-                                            </a>
-                                        </li>
-                                        <li class="navi-item">
-                                            <a href="#" class="navi-link">
-                                                <span class="navi-icon"><i class="la la-file-text-o"></i></span>
-                                                <span class="navi-text">CSV</span>
-                                            </a>
-                                        </li>
-                                        <li class="navi-item">
-                                            <a href="#" class="navi-link">
-                                                <span class="navi-icon"><i class="la la-file-pdf-o"></i></span>
-                                                <span class="navi-text">PDF</span>
-                                            </a>
-                                        </li>
+                                        
                                     </ul>
                                     <!--end::Navigation-->
                                 </div>

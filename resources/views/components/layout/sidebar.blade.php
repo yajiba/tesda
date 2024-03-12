@@ -58,9 +58,14 @@
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Qualifications</span>
                     </a>
                 </li>
-                <li class="menu-item {{ $page[4] == 'qualification' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                <li class="menu-item {{ $page[4] == 'registration' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/registration" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Registration</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'user-request' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/user-request" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">User Request</span>
                     </a>
                 </li>
             @endif
