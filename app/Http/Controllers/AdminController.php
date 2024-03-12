@@ -15,6 +15,8 @@ use App\Models\User;
 use App\Models\Diploma;
 use App\Models\DiplomaCurriculum;
 use App\Models\CurriculumSubjects;
+use App\Models\DopRequest;
+use App\Models\DopRequestQuery;
 use App\Models\SubjectOffering;
 use App\Models\Subjects;
 use App\Models\Profile;
@@ -78,18 +80,52 @@ class AdminController extends Controller
             ['size' => 12, 'lineHeight' => 0.8],
             ['alignment' => 'center','spaceAfter' => 0]
         );
+        $section->addText("");
+
 
         // Add table with 4 columns and 10 rows
-        $table = $section->addTable();
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'alignment' => 'center']);
         $table->setWidth(3000);
-        for ($i = 0; $i < 10; $i++) {
-            $row = $table->addRow();
-            for ($j = 0; $j < 4; $j++) {
-                $cell = $row->addCell();
-                $cell->addText('Cell ' . ($i * 4 + $j + 1));
-            }
-        }
+       
+        $row = $table->addRow();
+         
+        $cell = $row->addCell()->addText('#', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $cell = $row->addCell()->addText('ULI ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $cell = $row->addCell()->addText('Name ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $cell = $row->addCell()->addText('Grade ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
 
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status',1)
+            ->where('b.adv_sy',$w_sy)
+            ->where('b.adv_semester',$w_semester)
+            ->select(
+                'a.id as aesID',
+                'a.*',
+                'b.*', 
+                'd.*',
+                DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
+            )
+            ->orderBy('c.lname', 'ASC')
+            ->get();
+
+            $count=0;
+            foreach ($trainerqualificationschedule as $enrollee) {
+                $count++;
+
+                $row = $table->addRow();
+                $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+            }
+      
         // Save the document
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
         $objWriter->save(storage_path('app/public/data.docx'));
@@ -539,6 +575,26 @@ class AdminController extends Controller
             'page_title' =>  $page_title
         ]);  
     }
+    public function view_user_request()
+    {
+        $page_title = 'User Request';
+        $qualifications = DB::table('dop_request')->get();
+
+        return view('admin.user_request_list', [
+            'qualifications' =>  $qualifications,
+            'page_title' =>  $page_title
+        ]);  
+    }
+    public function view_user_query_request()
+    {
+        $page_title = 'User Request Queries';
+        $qualifications = DB::table('dop_request_query')->get();
+
+        return view('admin.user_request_query_list', [
+            'qualifications' =>  $qualifications,
+            'page_title' =>  $page_title
+        ]);  
+    }
     public function show_qualification($id)
     {
         $qualification = Qualification::find($id);
@@ -723,6 +779,24 @@ class AdminController extends Controller
         ->get();
 
         return view('admin.studentqualificationschedule_list', [
+            'trainerqualificationschedule' =>  $trainerqualificationschedule,
+            'page_title' => $this->show_student_name($trainerId),
+            'stud_id' => $id
+        ]);  
+    }
+    public function view_studentEnrolledSubjects(Request $request, $id)
+    {
+        $trainerId = $id;
+
+        $trainerqualificationschedule = DB::table('advising as a')
+        ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+        ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+        ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+        ->where('a.user_id', $id)
+        ->where('b.status',1)
+        ->get();
+
+        return view('admin.studentEnrolledSubjects_list', [
             'trainerqualificationschedule' =>  $trainerqualificationschedule,
             'page_title' => $this->show_student_name($trainerId),
             'stud_id' => $id
@@ -983,6 +1057,26 @@ class AdminController extends Controller
         $qualification = DB::table('qualification')->orderBy('id', 'desc')->get();
         return DataTables::of($qualification)->make(true);
         
+    }
+    public function datatable_view_user_list($status = null)
+    {   
+        $qualification = DB::table('dop_request as a')
+                ->orderBy('id', 'desc')
+                ->get();
+        return DataTables::of($qualification)->make(true);
+    }
+    public function datatable_view_user_query_list($id)
+    {   
+        
+        $qualification = DB::table('dop_request_query as a')
+                ->select(
+                    'a.*',
+                    DB::raw('(SELECT b.created_at FROM dop_request as b WHERE b.id = a.dopRequestID) as created_at'),
+                   )
+                ->where('dopRequestID',$id)
+                ->orderBy('id', 'desc')
+                ->get();
+        return DataTables::of($qualification)->make(true);
     }
     public function datatable_qualification_competencies_list($id)
     {   
@@ -1254,24 +1348,44 @@ class AdminController extends Controller
         return DataTables::of($assessqualification)->make(true);
         
     }
-    //datatable_studentqualificationschedule_list mao ne ginagamit sa ajax table | without s
     public function datatables_studentqualificationschedule_list($id)
     {   
         try {
         $trainerqualificationschedule = DB::table('qualification_enrollee')
-                ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
-                ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-                ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
-                ->where('qualification_enrollee.user_id', $id)
-                ->where('trainer_qualifications.tq_type',1)
+            ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+            ->where('qualification_enrollee.user_id', $id)
+            ->where('trainer_qualifications.tq_type',1)
+            ->select(
+                'qualification_enrollee.*',
+                'qualification.*',
+                    DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
+                    DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+                'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
+                'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
+            )
+            ->get();
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+        }
+        return DataTables::of($trainerqualificationschedule)->make(true);
+    }
+
+    public function datatable_studentenrolledsubjects_list($id)
+    {   
+        try {
+            $trainerqualificationschedule = DB::table('advising as a')
+                ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+                ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+                ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+                ->join('trainer as e', 'e.id', '=', 'c.trainerID')
+                ->where('a.user_id', $id)
+                ->where('b.status',1)
                 ->select(
-                    'qualification_enrollee.*',
-                    'qualification.*',
-                     DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
-                     DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
-                    'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
-                    'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
-                )
+                    'a.*','b.*','c.*','d.*',
+                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname')
+                    )
                 ->get();
         } catch (\Exception $e) {
             dd($e->getMessage());
@@ -1370,7 +1484,7 @@ class AdminController extends Controller
                     'a.*',
                     'b.*', 
                     'd.*',
-                    DB::raw("CONCAT(c.lname, ', ', c.lname, ' ', c.mname) as fullname")
+                    DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
                 )
                 ->get();
 
@@ -2671,7 +2785,7 @@ class AdminController extends Controller
             DB::rollback();
         }
         
-    }
+    } 
 
     public function saveChangesDiplomaDetails(Request $request){
         $diploma = Diploma::find($request->input('id'));
@@ -2929,6 +3043,29 @@ class AdminController extends Controller
         } 
     }
 
+    public function activateDeactivateQualification(Request $request){
+       
+        $subject = Qualification::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedSubject = $request->validate([
+                'id' => 'required',
+                'qual_status' => 'required',
+            ]);
+            $subject_update = $subject->update($validatedSubject);
+            
+            if($subject_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
     public function updateEnrolledSubOffering_grade(Request $request){
        
         $subject = AdvisingEnrolledSubjects::find($request->input('id'));
@@ -2940,12 +3077,72 @@ class AdminController extends Controller
                 'id' => 'required',
                 'grade' => 'required|numeric',
             ]);
-            $subject_update = $subject->update($validatedSubject);
+            $id = $validatedSubject['id'];
+            $grade = $validatedSubject['grade'];
+
+            // Check the details of $id
+            $lookupData = DB::table('advising_enrolled_subjects as a')
+                ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
+                ->join('subjects as c', 'c.id', '=', 'b.subjectID')
+                ->join('trainer as d', 'd.id', '=', 'b.trainerID')
+                ->where('a.id', $id)
+                ->where('a.status', 1)
+                ->first();
+             
+
+            $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
+            //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
             
-            if($subject_update){
-                DB::commit();
-                return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Updated!'], 200);
-            }
+            $reqDescription = $lookupData->t_lname.','.$lookupData->t_fname.' '.$lookupData->t_mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
+            
+            $lookupData2 = DB::table('dop_request as a')
+                ->where('a.request', $reqDescription)
+                ->where('a.status', 1)
+                ->orderBy('a.id','DESC')
+                ->first();
+            
+
+            if ( $request->input('count') > 1 ) {
+                $validatedInfo2 = [
+                    'dopRequestID' => $lookupData2->id,
+                    'query' => $query
+                ];
+                $qualification2 = DopRequestQuery::create($validatedInfo2); 
+                if($qualification2){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
+                }
+            }else{
+                    if($lookupData2){
+                        DB::table('dop_request')
+                            ->where('request', $reqDescription)
+                            ->update(['status' => 0]);
+                    } 
+
+                    $validatedInfo = [
+                        'accountID' => $currentUser = auth()->user()->id,
+                        'account_type' => 'Trainer',
+                        'request' => $reqDescription,
+                        'status' => 1,
+                    ];
+                    $qualification = DopRequest::create($validatedInfo); 
+                    $lastInsertedId = $qualification->id;
+
+                    $validatedInfo2 = [
+                        'dopRequestID' => $lastInsertedId,
+                        'query' => $query
+                    ];
+                    $qualification2 = DopRequestQuery::create($validatedInfo2); 
+
+                    if($qualification && $qualification2){
+                        DB::commit();
+                        return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
+                    }
+                } 
+
+            
+
+            
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
@@ -3122,7 +3319,7 @@ class AdminController extends Controller
     }
     public function activateDeactivateTrainer(Request $request){
        
-        $trainer = Trainer::find($request->input('password'));
+        $trainer = Trainer::find($request->input('id'));
         
         try {
             DB::beginTransaction();
@@ -3230,6 +3427,41 @@ class AdminController extends Controller
             DB::rollback();
         } 
     }
+    public function approveDisapproveRequestEdit(Request $request){
+        try {
+            DB::beginTransaction();
+            
+            $validatedQualComp = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            
+            $id = $request->input('id');
+            $qualcomp = DopRequest::find($id);
+            $qualcomp_update = $qualcomp->update($validatedQualComp);
+            
+            if($qualcomp_update && ($request->input('status')==2) ){
+
+                $quer = DB::table("dop_request_query")
+                    ->where("dopRequestID", "=", $id )
+                    ->get();
+                
+                foreach ($quer as $query) {
+                    DB::statement($query->query);
+                }
+
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Request has been approved!'], 200);
+            }else{
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Request has been disapproved!'], 200);
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+        } 
+    }
+    
 
     public function saveChangesSubjectDetails(Request $request){
         $subject = Subjects::find($request->input('subj_id'));

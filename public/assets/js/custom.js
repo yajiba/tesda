@@ -284,6 +284,118 @@ $(function() {
     });
     //datatable for student qualification schedule===================================================
 
+    //datatable for student enrolled subjects schedule================================================
+    var studentEnrolledSubjects_colDefs = [
+        { width: '50px', targets: [0] },
+        { width: '80px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '10px', targets: [7] },
+        { width: '30px', targets: [8] }
+    ];
+    var studentEnrolledSubjects_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'subj_code', name: 'subj_code', title: 'Code' },
+        { data: 'subj_description', name: 'subj_description', title: 'Description' },
+        { data: 'adv_semester', name: 'adv_semester', title: 'Semester' },
+        { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
+        { data: 'fullname', name: 'fullname', title: 'Trainer' },
+        { data: 'grade', name: 'grade', title: 'Grade' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.tq_status ==1){
+                    status = "Deactivate"
+                }
+               
+                return `
+                <button type="button" class="btn btn-light-primary font-weight-bold font-size-6 px-4 py-1 mr-1 dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Request
+                </button>
+                <div id="table-action">
+                    <div data-toggle="tooltip" title="" >
+                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                    <!--begin::Navigation-->
+                    <ul class="navi flex-column navi-hover py-2">
+                        <li
+                            class="navi-header font-weight-bolder text-uppercase font-size-sm text-primary pb-2">
+                            Choose an option:
+                        </li>
+                        <li class="navi-item">
+                            <a href="/admin/student/schedules/enrolled/${row.id}"  data-id="${row.id}"  class="navi-link">
+                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
+                                <span class="navi-text">TOR</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="/admin/student/schedules/hd/${row.id}/${row.id}" class="navi-link">
+                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
+                                <span class="navi-text">Honorable Dismissal</span>
+                            </a>
+                        </li>
+                        <li class="navi-item">
+                            <a href="/admin/student/schedules/goodmoral/${row.id}/${row.id}" class="navi-link">
+                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
+                                <span class="navi-text">Good Moral</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!--end::Navigation-->
+                </div>
+                `;  
+               
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+
+    var tableEnrolledSubjects_student = $('#studentEnrolledSubjects-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/student/enrolled-subjects-sch/'+id,
+        columnDefs: studentEnrolledSubjects_colDefs,
+        order: [[3, 'desc']],
+        columns: studentEnrolledSubjects_cols
+    });
+    //datatable for student enrolled subjects schedule===================================================
+
     //datatable for diploma=====================================================================
     var diploma_colDefs = [
         { width: '100px', targets: [0] },
@@ -329,7 +441,7 @@ $(function() {
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="">
                             <a href="/admin/diploma/curriculum/${data.id}" class="table-action"  title="View Curriculums" >
-                                <i class="la la-eye text-info mr-1"></i>
+                                <i class="la la-eye text-primary icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Diploma">
@@ -339,12 +451,12 @@ $(function() {
                                 data-pqf-level = "${data.pqf_level}"
                                 data-description = "${data.description}" 
                                 class="editDiplomaModal table-action" title="Edit Diploma" aria-haspopup="true" aria-expanded="false" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </button>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="javascript:void(0)" class="deact_diploma" title="${status} Diploma" id="${data.id}" status="${data.status}" class="trash_action">
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -354,7 +466,7 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_diploma"  title="${status} Diploma" id="${data.id}" status="${data.status}" >
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -422,13 +534,13 @@ $(function() {
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="">
                             <a href="/admin/diploma/curriculum/subjects/${data.pqf_level}/${data.id}" class="table-action"  title="View Prospectus" >
-                                <i class="la la-eye text-info mr-1"></i>
+                                <i class="la la-eye text-primary icon-lg"></i>
                             </a>
                         </div>
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="">
                             <a href="/admin/diploma/curriculum/subjects_offering/${data.pqf_level}/${data.id}" class="table-action"  title="Course Offering" >
-                                <i class="far fa-plus-square text-info mr-1"></i>
+                                <i class="far fa-plus-square text-primary icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Curriculum">
@@ -440,12 +552,12 @@ $(function() {
                                 data-implemented = "${data.sy_first_implemented}" 
                                 data-pqf-level = "${data.pqf_level}"
                                 class="editDiplomaCurriculumModal table-action" title="Edit Curriculum" aria-haspopup="true" aria-expanded="false" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </button>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="javascript:void(0)" class="deact_diploma_curriculum" title="${status} Diploma" id="${data.id}" status="${data.status}" class="trash_action">
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -455,7 +567,7 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_diploma_curriculum"  title="${status} Diploma" id="${data.id}" status="${data.status}" >
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-primary icon-md"></i>
                             </a>
                         </div>
                     </div>   
@@ -544,12 +656,12 @@ $(function() {
                                     data-lec-units = "${data.lec_units}" 
                                     data-leb-units = "${data.lab_units}"
                                     class="editDiplomaCurriculumSubjectModal table-action" title="Edit Curriculum" aria-haspopup="true" aria-expanded="false" >
-                                    <i class="la la-edit text-warning mr-1"></i>
+                                    <i class="la la-edit text-warning icon-lg"></i>
                                 </button>
                             </div>
                             <div data-toggle="tooltip" title="" >
                                 <a href="javascript:void(0)" class="remove_curriculum_subject" title="${status} Subject" id="${data.id}" status="${data.status}" class="trash_action">
-                                    <i class="la la-trash text-danger mr-1"></i>
+                                    <i class="la la-trash text-danger icon-lg"></i>
                                 </a>
                             </div>
                         </div>   
@@ -559,7 +671,7 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="remove_curriculum_subject"  title="${status} Subject" id="${data.id}" status="${data.status}" >
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -683,8 +795,6 @@ $(function() {
     //datatable for diploma curriculum subjects offering===========================================
 
 
-
-
     //datatable for subject=====================================================================
     var subject_colDefs = [
         { width: '10px', targets: [0] },
@@ -739,13 +849,13 @@ $(function() {
                             data-lab-units = "${data.lab_units}"
                             data-description = "${data.subj_description}" 
                             style="border:none" class="editSubjectModal table-action" title="Edit Diploma" aria-haspopup="true" aria-expanded="false" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </button>
                         </div>
                         
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_subject" title="${status} Subject" id="${data.id}" status="${data.subj_status}" class="trash_action">
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -814,7 +924,7 @@ $(function() {
             sortable:false,
             render: function(data, type, row) {
                 var status = "Activate";
-                if(data.status ==1){
+                if(data.qual_status ==1){
                     status = "Deactivate"
                 }
                 return `
@@ -822,7 +932,7 @@ $(function() {
                     
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                         <a href="/admin/qualification/competencies/${data.id}" class="table-action"  title="View Competencies" >
-                            <i class="la la-eye"></i>
+                            <i class="la la-eye text-primary icon-lg"></i>
                         </a>
                     </div>
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Subject">
@@ -835,12 +945,12 @@ $(function() {
                         data-nominal_hours = "${data.nominal_hours}"
                         data-actual_hours = "${data.actual_hours}"
                         style="border:none" class="editQualificationModal table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
-                            <i class="la la-edit"></i>
+                            <i class="la la-edit text-warning icon-lg"></i>
                         </button>
                     </div>
                     <div data-toggle="tooltip" title="" >
-                        <a href="javascript:void(0)" title="${status} Dimploma" id="${data.id}" status="${data.qual_status}" class="trash_action">
-                            <i class="la la-trash"></i>
+                        <a href="javascript:void(0)" class="deact_qualification" title="${status} Qualification" id="${data.id}" status="${data.qual_status}" >
+                            <i class="la la-trash text-danger icon-lg"></i>
                         </a>
                     </div>
                 </div>   
@@ -859,6 +969,129 @@ $(function() {
         columns: qualification_cols
     });
     //datatable for qualification================================================================
+
+     //datatable for user request================================================================
+    var user_request_colDefs = [
+        { width: '80px', targets: [0] },
+        { width: '60px', targets: [1] },
+        { width: '300', targets: [2] },
+        { width: '60px', targets: [3] },
+        { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] }
+  
+    ];
+    var user_request_cols = [
+        { data: 'accountID', name: 'accountID', title: 'User' },
+        { data: 'account_type', name: 'account_type', title: 'Type' },
+        { data: 'request', name: 'request', title: 'Request'},
+        { data: 'created_at', name: 'created_at', title: 'Date'},
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="active-'+id+'" >Pending</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Disapproved</span><a/>';
+                    } else if (data === 2) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="inactive-'+id+'">Approved</span><a/>';
+                    } 
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status == 1){
+                    return `
+                    <div id="table-action">
+                        
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                            <a href="/admin/user-request/${data.id}" class="table-action"  title="View Queries" >
+                                <i class="la la-eye text-primary icon-lg"></i>
+                            </a>
+                        </div>
+                        
+                        <div data-toggle="tooltip" title="" >
+                            <a href="javascript:void(0)" class="approve_disapprove_request_edit" title="Approve" id="${data.id}" status="2">
+                                <i class="la la-thumbs-up text-success icon-lg"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="javascript:void(0)" class="approve_disapprove_request_edit" title="Disapprove" id="${data.id}" status="0" >
+                                <i class="la la-thumbs-down text-danger icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if( data.status == 2 || data.status == 0 ){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                            <a href="/admin/user-request/${data.id}" class="table-action"  title="View Queries" >
+                                <i class="la la-eye text-primary icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }
+            }
+        }
+        // Add more columns as needed
+    ];
+    var table_user_request = $('#user-request-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/user-request',
+        columnDefs:user_request_colDefs,
+        order: [[1, 'asc']],
+        columns: user_request_cols
+    });
+    //datatable for user request================================================================
+
+
+    //datatable for user request query================================================================
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); 
+
+    var user_request_query_colDefs = [
+        { width: '20px', targets: [0] },
+        { width: '300', targets: [1] },
+        { width: '80', targets: [2] }
+    ];
+    var user_request_query_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'query', name: 'query', title: 'Query' },
+        { data: 'created_at', name: 'created_at', title: 'Date' },
+        // Add more columns as needed
+    ];
+    var table_user_request = $('#user-request-query-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/user-request/'+id,
+        columnDefs:user_request_query_colDefs,
+        order: [[1, 'asc']],
+        columns: user_request_query_cols
+    });
+    //datatable for user request================================================================
+
 
     //datatable for qualification competencies===================================================
     var qualification_competencies_colDefs = [
@@ -985,17 +1218,17 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                             <a href="/admin/trainer/${data.id}" class="table-action"  title="View Profile" >
-                                <i class="la la-eye text-success mr-1"></i>
+                                <i class="la la-eye text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
                             <a href="/admin/trainer/schedules/${data.id}" class="table-action"  title="View Qualification Schedules" >
-                                <i class="la la-list text-info mr-1"></i>
+                                <i class="la la-list-ul text-info icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Subject Schedules">
                             <a href="/admin/trainer/subject-schedules/${data.id}" class="table-action"  title="View Subject Schedules" >
-                                <i class="la la-list text-info mr-1"></i>
+                                <i class="la la-list-alt text-info icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Trainer">
@@ -1007,12 +1240,12 @@ $(function() {
                             data-email = "${data.t_email}"
                             data-status = "${data.t_status}"
                             style="border:none" class="editTrainerModal table-action" title="Edit Trainer" aria-haspopup="true" aria-expanded="false" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </button>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trainer"  title="${status} Trainer" id="${row.id}" status="${row.t_status}" class="trash_action">
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                             
                         </div>
@@ -1023,17 +1256,17 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                             <a href="/admin/trainer/${data.id}" class="table-action"  title="View Profile" >
-                                <i class="la la-eye text-success mr-1"></i>
+                                <i class="la la-eye text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
                             <a href="/admin/trainer/schedules/${data.id}" class="table-action"  title="View Schedules" >
-                                <i class="la la-list text-info mr-1"></i>
+                                <i class="la la-list text-info icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trainer"  title="${status} Trainer" id="${row.id}" status="${row.t_status}" class="trash_action">
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                             
                         </div>
@@ -1099,12 +1332,12 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                             <a href="/admin/assessor/${data.id}" class="table-action"  title="View Profile" >
-                                <i class="la la-eye text-success mr-1"></i>
+                                <i class="la la-eye text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
                             <a href="/admin/assessor/schedules/${data.id}" class="table-action"  title="View Schedules" >
-                                <i class="la la-list text-info mr-1"></i>
+                                <i class="la la-list text-info icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Trainer">
@@ -1116,12 +1349,12 @@ $(function() {
                             data-email = "${data.a_email}"
                             data-status = "${data.a_status}"
                             style="border:none" class="editAssessorModal table-action" title="Edit Assessor" aria-haspopup="true" aria-expanded="false" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </button>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_assessor"  title="${status} Assessor" id="${row.id}" status="${row.a_status}" class="trash_action">
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                             
                         </div>
@@ -1132,17 +1365,17 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                             <a href="/admin/trainer/${data.id}" class="table-action"  title="View Profile" >
-                                <i class="la la-eye text-success mr-1"></i>
+                                <i class="la la-eye text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
                             <a href="/admin/trainer/schedules/${data.id}" class="table-action"  title="View Schedules" >
-                                <i class="la la-list text-info mr-1"></i>
+                                <i class="la la-list text-info icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_assessor"  title="${status} Assessor" id="${row.id}" status="${row.a_status}" class="trash_action">
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -1317,12 +1550,12 @@ $(function() {
                             data-valid = "${data.valid_until}"
                             data-level = "${data.level}"
                             style="border:none" title="Edit NTTC" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_assess_nttc"  title="${status} NTTC" id="${row.id}" status="${row.ta_status}" >
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -1332,7 +1565,7 @@ $(function() {
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" >
                                 <a href="" class="deact_trai_assess_nttc" title="${status} NTTC" id="${data.id}" status="${row.ta_status}" >
-                                    <i class="fas fa-redo text-info mr-1"></i>
+                                    <i class="fas fa-redo text-info icon-lg"></i>
                                 </a>
                             </div>
                         </div>   
@@ -1431,12 +1664,12 @@ $(function() {
                             data-valid = "${data.valid_until}"
                             data-level = "${data.level}"
                             style="border:none" title="Edit Qualification" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_tmc"  title="${status} TMC" id="${row.train_assessor_tmcID_table}" status="${row.ta_status}" >
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -1446,7 +1679,7 @@ $(function() {
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" >
                                 <a href="" class="deact_trai_tmc" title="${status} TMC" id="${row.train_assessor_tmcID_table}" status="${row.ta_status}" >
-                                    <i class="fas fa-redo text-info mr-1"></i>
+                                    <i class="fas fa-redo text-info icon-lg"></i>
                                 </a>
                             </div>
                         </div>   
@@ -1550,12 +1783,12 @@ $(function() {
                             data-sy = "${data.sy}"
                             data-qualType = "took"
                             style="border:none" title="Edit Qualification" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual"  title="${status} Qualification" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -1565,7 +1798,7 @@ $(function() {
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" >
                                 <a href="" class="deact_trai_qual" title="${status} Qualification" id="${data.id}" status="${row.tq_status}" >
-                                    <i class="fas fa-redo text-info mr-1"></i>
+                                    <i class="fas fa-redo text-info icon-lg"></i>
                                 </a>
                             </div>
                         </div>   
@@ -1663,7 +1896,7 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
-                                <i class="fa fa-user text-success mr-1"></i>
+                                <i class="fa fa-list text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
@@ -1681,12 +1914,12 @@ $(function() {
                             data-sy = "${data.sy}"
                             data-qualType = "taught"
                             style="border:none" title="Edit Qualification" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -1696,12 +1929,12 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
-                                <i class="fa fa-user text-success mr-1"></i>
+                                <i class="fa fa-user text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -1858,7 +2091,7 @@ $(function() {
         serverSide: true,
         ajax: baseUrlAction()+'/trainer/subject-schedules/offering-enrolled-students/'+id,
         columnDefs: trainerSubjectSchedEnrollee_colDefs,
-        order: [[2, 'asc']],
+        order: [[1, 'asc']],
         columns: trainerSubjectSchedEnrollee_cols,
         pageLength: 50,
         buttons: [
@@ -1926,7 +2159,7 @@ $(function() {
                 var idstat = row.tq_status;
                 if (type === 'display' || type === 'filter') {
                     // Check the status value and render the appropriate button
-                  /*   var id = row.id;
+                   /*var id = row.id;
                     if (idstat == 1) {
                         return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Ongoing</span></a>';
                     } else if (idstat == 0) {
@@ -1934,8 +2167,7 @@ $(function() {
                     } */
 
                     return displayStat(row.date_finished);
-                   
-                    
+                      
                 }
                 return data;
             }
@@ -1954,10 +2186,10 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/assessor/schedules/assessment/${row.trainer_qualID}/${row.assessor_id}" class=""  title="View Students" status="" >
-                                <i class="fa fa-user text-success mr-1"></i>
+                                <i class="fa fa-user text-success icon-lg"></i>
                             </a>
                         </div>
-                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
+                        <!--<div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Qualification ">
                             <a href="javascript:void(0)" class="editTrainerQualificationModal table-action"
                             data-id = "${row.trainer_qualID}"
                             data-id2 = "${data.qualificationID}"
@@ -1967,14 +2199,14 @@ $(function() {
                             data-nctype = "${data.nc_type}"
                             data-sy = "${data.sy}"
                             style="border:none" title="Edit Qualification" >
-                                <i class="la la-edit text-warning mr-1"></i>
+                                <i class="la la-edit text-warning icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="la la-trash text-danger mr-1"></i>
+                                <i class="la la-trash text-danger icon-lg"></i>
                             </a>
-                        </div>
+                        </div> -->
                     </div>   
                     `;  
                 }else if(data.tq_status ==0){
@@ -1982,12 +2214,12 @@ $(function() {
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Students" status="" >
-                                <i class="fa fa-user text-success mr-1"></i>
+                                <i class="fa fa-user text-success icon-lg"></i>
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
                             <a href="" class="deact_trai_qual_sched"  title="${status} Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
-                                <i class="fa fa-redo text-info mr-1"></i>
+                                <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                         </div>
                     </div>   
@@ -2793,12 +3025,12 @@ $(function() {
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                                 <a href="javascript:void(0)" class="table-action enable-edit_assessor" data-id="${row.ID}"  title="Edit Grade" >
-                                    <i class="la la-edit"></i>
+                                    <i class="la la-edit text-warning icon-lg"></i>
                                 </a>
                             </div>
                             <div style="display:none" id="save-ass${row.ID}"  data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
                                 <a href="javascript:void(0)" class="table-action saveIndividualGrade_assessor" data-id="${row.ID}"  title="View Schedules" >
-                                    <i class="la la-save"></i>
+                                    <i class="la la-save text-primary icon-lg"></i>
                                 </a>
                             </div>
                         </div>   
@@ -3060,17 +3292,19 @@ $(function() {
             if (result.value) {
                 var tableSubjectSchedEnrollee_trainer = $('#trainerSubjectScheduleEnrollee-table').DataTable();
 
+                var count=0;
                 tableSubjectSchedEnrollee_trainer.rows().every(function() {
                     var data = this.data();
                     var newGrade = $('#inputSubjGrade-'+data.aesID).val();
-
+                    count++;
                     $.ajax({
                         type:'POST',
                         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
                         url:  baseUrlAction()+'/admin/update_enrolled_subOffering_grade', //activate_deactivate_subject
                         data:{
                             id: data.aesID,
-                            grade: newGrade
+                            grade: newGrade,
+                            count: count
                         },
                         success:function(res){
                             console.log(res);
@@ -3101,7 +3335,7 @@ $(function() {
                 });   
             }
             setTimeout(function(){
-                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,2,"ASC");  
+                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");  
             }, 80)
         });
         $('.edit-grade').hide();
@@ -3157,6 +3391,63 @@ $(function() {
                             toastr.success(res.message);
                             setTimeout(function(){
                                 reload_table2('#subject-table','subject', subject_colDefs, subject_cols, table_subject,1,"ASC");  
+                                $('.modal-header .close').trigger('click');
+                            }, 500)
+                        }
+                        setTimeout(function(){
+                            $(".alert-area-display").fadeOut('slow'); 
+                        }, 1500)
+                    }, error:function(err){
+                        console.log(err);
+                        ERR="";
+                        if(err.responseJSON.errors) {
+                            var error = err.responseJSON.errors;
+                            var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                        
+                            for(var a=0; a<error_array.length; a++ ){
+                                ERR +='<li>' + error_array[a][1] +'</li>';
+                            }
+                        }else {
+                            ERR +='<li>' + err.responseJSON.message +'</li>';
+                        }
+                        row += ERR;
+                        toastr.error(row);
+                    },
+                });
+            }
+        });
+
+    });
+
+    $(document).on('click', '.deact_qualification', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+
+        Swal.fire({
+            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/activate_deactivate_qualification',
+                    data:{
+                        id: id,
+                        qual_status: updatedStatus
+                    },
+                    success:function(res){
+                        console.log(res);
+                        if(res.status == "success") {
+                            $('#qualification-table').hide();
+                            toastr.success(res.message);
+                            setTimeout(function(){
+                                reload_table2('#qualification-table','qualification', qualification_colDefs, qualification_cols, table_qualification,1,"ASC");  
                                 $('.modal-header .close').trigger('click');
                             }, 500)
                         }
@@ -4002,6 +4293,54 @@ $(function() {
                         reload_table('#qualification-competencies-table','qualification/competencies/'+urlid, qualification_competencies_colDefs, qualification_competencies_cols, table_qualification_competency);
                         $('.modal-header .close').trigger('click');
                     }, 500)
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow'); 
+                }, 600)
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+            },
+        });
+
+    });
+
+    $(document).on('click', '.approve_disapprove_request_edit', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+
+         $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/admin/approve_disapprove_request_edit_q',
+            data:{
+                id: id,
+                status: status
+            },
+            success:function(res){
+                console.log(res);
+                if(res.status == "success") {
+                    $('#user-request-table').hide();
+                    toastr.success(res.message);
+                    
+                    setTimeout(function(){
+                        reload_table2('#user-request-table','user-request', user_request_colDefs, user_request_cols, table_user_request, 1, "ASC");  
+                        $('.modal-header .close').trigger('click');
+                    }, 400)
                 }
                 setTimeout(function(){
                     $(".alert-area-display").fadeOut('slow'); 
@@ -6317,7 +6656,7 @@ $(document).on('click', '.editTrainerQualificationModal', function(event) {
             }else{ 
                 var count=0;
                 row += '<option value="'+qualcode+'">'+qualcode+'</option> '; 
-                 $.each(data, function(key,value){  
+                $.each(data, function(key,value){  
                     row += '<option value="'+count+'">'+value.qual_code+'</option> '; 
                     earrayListQualificationDesc.push(value.qual_description);
                     earrayListQualificationType.push(value.nc_type);

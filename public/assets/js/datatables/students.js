@@ -360,8 +360,13 @@ $(function() {
                 return `
                 <div id="table-action">
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/student/schedules/${data.id}" class="table-action"  title="View Grades">
-                            <i class="la la-eye"></i>
+                        <a href="/admin/student/schedules/${data.id}" class="table-action"  title="View Enrolled Qualifications">
+                            <i class="la la-list text-success icon-lg" ></i>
+                        </a>
+                    </div>
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                        <a href="/admin/student/enrolled-subjects/${data.id}" class="table-action"  title="View Enrolled Subjects">
+                            <i class="far fa-clipboard text-success icon-lg" ></i>
                         </a>
                     </div>
                     <div class="" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
@@ -404,13 +409,13 @@ $(function() {
                         data-doc_note_desc="${data.profile.doc_note_desc}"
                         data-remarks="${data.profile.remarks}"
                         class="editStudentModal table-action" title="Edit Student" aria-haspopup="true" aria-expanded="false" >
-                            <i class="la la-edit"></i>
+                            <i class="la la-edit icon-lg"></i>
                         </button>
                     </div>
                     ${data.status == 0 || data.status ==1 ? `
                     <div data-toggle="tooltip" title="">
                         <a href="javascript:void(0)" title="${status} Student" id="${data.id}" status="${data.status}" class="trash_action">
-                            <i class="la la-trash"></i>
+                            <i class="la la-trash icon-lg"></i>
                         </a>
                     </div>
                     ` : ''}
