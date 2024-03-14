@@ -378,14 +378,16 @@
                                             </div>
                                             <!--end::Heading-->
                                             <div class=" row">
-                                            @if($classifications->count() > 0)
-                                                    <ul>
-                                                        @foreach($classifications as $classification)
-                                                            <li>{{ $classification->name }}</li>
-                                                        @endforeach
-                                                    </ul>
-                                                @else
-                                                    <p>No classifications found.</p>
+                                            @if($classifications !== null)
+                                                @if($classifications->count() > 0)
+                                                            <ul>
+                                                                @foreach($classifications as $classification)
+                                                                    <li>{{ $classification->name }}</li>
+                                                                @endforeach
+                                                            </ul>
+                                                        @else
+                                                            <p>No classifications found.</p>
+                                                        @endif
                                                 @endif
                                             </div>
                                             <div class="form-group row class_specify mt-5 " style="display: none">
@@ -405,6 +407,7 @@
                                             </div>
                                             <!--end::Heading-->
                                             <div class=" row">
+                                            @if($documents !== null)
                                             @if($documents->count() > 0)
                                                     <ul>
                                                         @foreach($documents as $document)
@@ -414,6 +417,7 @@
                                                 @else
                                                     <p>No classifications found.</p>
                                                 @endif
+                                            @endif
                                             </div>
                                             <div class="form-group row doc_other " style="display: none">
                                                 <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify</label>

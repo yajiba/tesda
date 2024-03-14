@@ -1177,6 +1177,41 @@ $(function() {
     });
     //datatable for trainer================================================================
 
+    //datatable for assessment================================================================
+    var dashboard_assessment_colDefs = [];
+    var dashboard_assessment_cols = [
+        {
+            data: 'date_assessment',
+            name: 'date_assessment',
+            title: 'Date of Assessment',
+            render: function(data, type, row) {
+                // Format the date using 'F j, Y' format
+                if (type === 'display' || type === 'filter') {
+                    return data ? new Date(data).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+                }
+                return data;
+            }
+        },
+        { data: 't_lname', name: 't_lname', title: 'Last Name' },
+        { data: 't_fname', name: 't_fname', title: 'First Name' },
+        { data: 't_mname', name: 't_mname', title: 'Middle Name' },
+        { data: 'qual_code', name: 'qual_code', title: 'Qualification Code' },
+        { data: 'qual_description', name: 'qual_description', title: 'Qualification Description' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Type' },
+       
+        // Add more columns as needed
+    ];
+    var table_dashboard_assessment = $('#assessment-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/admin/dashboard_assessment',
+        columnDefs: dashboard_assessment_colDefs,
+        order: [[0, 'asc']],
+        columns: dashboard_assessment_cols
+    });
+    //datatable for assessment================================================================
+
     //datatable for assessor================================================================
     var assessor_colDefs = [
         { width: '50px', targets: [0] },
