@@ -1,5 +1,4 @@
 
-
 function getAddress(type,code,subtype) {
     if(code == null) {
         var settings = {
