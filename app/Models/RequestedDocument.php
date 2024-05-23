@@ -12,6 +12,8 @@ class RequestedDocument extends Model
     protected $fillable = [
         'doc_type',
         'purpose',
+        'date_claim',
+        'status', //1=pending, 0=disapproved, 2=approved, 3=cancelled
         'user_id'
     ];
 }

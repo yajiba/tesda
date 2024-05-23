@@ -14,6 +14,7 @@ function error_alert(message, type){
     return row;
 }
 
+
 /* function reset_address(){
     $('#birth_region').ph_locations('fetch_list');
     $('#region').ph_locations('fetch_list');
@@ -202,6 +203,10 @@ $(function() {
         { width: '100px', targets: [1] },
         { width: '100px', targets: [2] },
         { width: '100px', targets: [3] },
+        { width: '100px', targets: [4] },
+        { width: '100px', targets: [5] },
+        { width: '100px', targets: [6] },
+        { width: '100px', targets: [7] },
        
     ];
     var enrolled_cols = [
@@ -230,7 +235,64 @@ $(function() {
                 return data;
             }
         },
+        { data: 'sy', name: 'sy', title: 'SY', width: '100px', },
+        { 
+            data: 'average', 
+            name: 'average', 
+            title: 'Trainer (Grade)',
+            render: function(data, type, row) {   
+                var avg = parseFloat(row.average).toFixed(2);
+                if(avg>0){
+                    if(row.resultss==1){
+                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }else{
+                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }
+                   
+                }else{
+                    return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                }
+            }
+        },
+        { data: 'remarks2', name: 'remarks2', title: 'Trainer (Remarks)', width: '100px', },
+        { 
+            data: 'average_ass', 
+            name: 'average_ass', 
+            title: 'Assessor (Grade)',
+            render: function(data, type, row) {   
+                var avg = parseFloat(row.average_ass).toFixed(2);
+                if (!isNaN(avg)) {
+                    if(avg>0){
+                        if(row.resultss==1){
+                            return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                        }else{
+                            return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                        }
+                    
+                    }else{
+                        return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }
+                }else{
+                    return 'No Assessor';
+                }
+            }
+        },
         {
+            data: 'remarks',
+            name: 'remarks',
+            title: 'Assessor (Remarks)',
+            width: '100px',
+            render: function(data, type, row) {
+                var avg = parseFloat(row.average_ass).toFixed(2);
+                if (!isNaN(avg)) {
+                    return row.remarks;
+                }else{
+                    return '';
+                }
+            }
+        }
+        
+        /* {
             data: null,
             title: 'Actions',
             sortable:false, 
@@ -246,7 +308,7 @@ $(function() {
                     `;  
                
             }
-        }
+        } */
       
     ];
     var student_colDefs = [
@@ -264,6 +326,15 @@ $(function() {
         { width: '50px', targets: [11] },
        
     ];
+    var table = $('#enrolled-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/student/enrolled',
+        columnDefs:enrolled_colDefs,
+        order: [[0, 'asc']],
+        columns: enrolled_cols
+    });
 
     var student_cols = [
         { data: null, sortable:false, name: 'id', title: '',
@@ -446,15 +517,7 @@ $(function() {
        
         // Add more columns as needed
     ];
-    var table = $('#enrolled-table').DataTable({
-        responsive: true,
-        processing: true,
-        serverSide: true,
-        ajax: baseUrlAction()+'/student/enrolled',
-        columnDefs:enrolled_colDefs,
-        order: [[0, 'asc']],
-        columns: enrolled_cols
-    });
+
 
     var table = $('#student-table').DataTable({
         responsive: true,
@@ -942,6 +1005,182 @@ $(function() {
         $("#editStudentForm").submit();
     });
 
+    //datatable for requested documents=====================================================================
+    var requested_docs_colDefs = [
+        { width: '30px', targets: [0] },
+        { width: '100px', targets: [1] },
+        { width: '300px', targets: [2] },
+        { width: '80px', targets: [3] },
+        { width: '80px', targets: [4] },
+        { width: '60px', targets: [5] },
+        { width: '60px', targets: [6] }
+    ];
+    var requested_docs_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'doc_type', name: 'doc_type', title: 'Document'},
+        { data: 'purpose', name: 'purpose', title: 'Purpose' },
+        { data: 'created_at', name: 'created_at', title: 'Requested' },
+        { data: 'date_claim', name: 'date_claim', title: 'Claim' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+    
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (row.status == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="active-'+id+'" >Pending</span></a>';
+                    } else if (row.status == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Disapproved</span><a/>';
+                    }else if (row.status == 2) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="not-verified-'+id+'">Approved</span><a/>';
+                    }else if (row.status == 3) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="not-verified-'+id+'">Claimed</span><a/>';
+                    }
+               
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(row.status == 1){
+                    status = "Cancel"
+                }
+                if(row.status == 1){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Request">
+                            <button 
+                            data-id = "${data.id}"
+                            data-doc-type = "${data.doc_type}"
+                            data-purpose= "${data.purpose}"
+                            style="border:none" class="editRequestDocumentModal table-action" title="Edit Request" aria-haspopup="true" aria-expanded="false" >
+                                <i class="la la-edit text-warning icon-lg"></i>
+                            </button>
+                        </div>
+                        
+                       
+                    </div>   
+                    `;  
+                }else if(row.status == 0){
+                    return `
+                    `; 
+                }else if(row.status == 2){
+                    return `
+                    `; 
+                }else if(row.status == 3){
+                    return `
+                    `; 
+                }
+            }
+        }
+        // Add more columns as needed
+    ];
+    var table_requested_documents = $('#requested-docs-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/requested-docs-datatables/'+$('#user').val(),
+        columnDefs:requested_docs_colDefs,
+        order: [[1, 'asc']],
+        columns: requested_docs_cols
+    });
+    //datatable for requested documents=====================================================================
+
+    //show edit request document modal
+    $('#requested-docs-table').on('click', '.editRequestDocumentModal', function() {
+        $('#edoc_type').val($(this)[0].getAttribute('data-doc-type'));
+        $('#epurpose').val($(this)[0].getAttribute('data-purpose'));
+        $('#eID').val($(this)[0].getAttribute('data-id'));
+        setTimeout(function(){
+            $('#editRequestDocModal').modal('show');
+        }, 200)
+    });
+    //show edit request document modal
+
+    //edit requested document
+    $("#editrequestDocumentSubmit").click(function(){
+        $("#edit-request-document-form").submit();
+    });
+    $("#edit-request-document-form").submit(function (e) {
+        e.preventDefault();
+        toastr.clear();
+        $('#editrequestDocumentSubmit').html("Processing...");
+        var form = $(this)[0];
+    
+        if (form.checkValidity() ) {
+            editrequestDocumentSubmit();
+        } else {
+            form.reportValidity();
+        
+            $("#editrequestDocumentSubmit").html("Save").fadeIn("slow");
+            setTimeout(function () {
+            $("#edit-request-document-form input").removeClass('invalid-input');
+            }, 2000);
+        
+        }
+    });
+
+    
+    function editrequestDocumentSubmit(){
+        var row="";
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+        var user = $('#user').val();
+ 
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/student/save-changes-requested-documents',
+            data:{
+                doc_type: $('#edoc_type').val(),
+                purpose: $('#epurpose').val(),
+                id: $('#eID').val()
+            },
+            success:function(res){
+                $("#editrequestDocumentSubmit").html("Save").fadeIn("slow");
+                if( res.status == "success" ){
+                    $('#requested-docs-table').DataTable().destroy();
+                    $('#requested-docs-table').hide();
+                    toastr.success(res.message);
+                    setTimeout(function(){
+                        reload_table2('#requested-docs-table','requested-docs-datatables/'+user, requested_docs_colDefs, requested_docs_cols, table_requested_documents, 1,"ASC");
+                        //reload_table('#requested-docs-table','/requested-docs-datatables/'+user);
+                        $('.modal-header .close').trigger('click');
+                    }, 200)
+                }
+                
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+                row += ERR;
+                toastr.error(row);
+                $("#editrequestDocumentSubmit").html("Save").fadeIn("slow");
+            }
+        }); 
+    }
+    //edit requested document
     
     //Activate/Deactivate
     $('#student-table').on('click', '.trash_action', function(e) {
@@ -1001,4 +1240,104 @@ $(function() {
             $(tableid).fadeIn('slow');
         },300);
     }
+    
+    function reload_table2(tableid, url, colDefs, cols, table, sortedColumn, arrangement) {
+        var newTable;
+        var currentTable = $(tableid).DataTable();
+        var currentPage = currentTable.page(); 
+        var currentSearch = currentTable.search(); 
+
+        // Check if DataTable already exists
+        if ($.fn.DataTable.isDataTable(tableid)) {
+            // If the DataTable already exists, destroy it
+            $(tableid).DataTable().destroy();
+        }
+    
+        // Initialize the DataTable
+        newTable = $(tableid).DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: baseUrlAction() + '/' + url,
+                type: 'GET', // You may need to specify the HTTP method (GET or POST) based on your server-side script.
+            },
+            columnDefs: colDefs,
+            order: [[sortedColumn, arrangement]],
+            columns: cols,
+            initComplete: function(settings, json) {
+                $(tableid).fadeIn('slow');
+            }
+        });
+    
+        newTable.page(currentPage).search(currentSearch).draw(false);
+
+        return newTable;
+    }
+
+    //datatable for student enrolled subjects schedule================================================
+    var studentEnrolledSubjects_colDefs = [
+        { width: '50px', targets: [0] },
+        { width: '80px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '10px', targets: [7] }
+    ];
+    var studentEnrolledSubjects_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'subj_code', name: 'subj_code', title: 'Code' },
+        { data: 'subj_description', name: 'subj_description', title: 'Description' },
+        { data: 'adv_semester', name: 'adv_semester', title: 'Semester' },
+        { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
+        { data: 'fullname', name: 'fullname', title: 'Trainer' },
+        { data: 'grade', name: 'grade', title: 'Grade' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        }
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+    var id2= $('#user').val();
+
+    if ($.fn.DataTable.isDataTable('#studentEnrolledSubjects-tables')) {
+        $('#studentEnrolledSubjects-tables').DataTable().destroy();
+    }
+    var tableEnrolledSubjects_student = $('#studentEnrolledSubjects-tables').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/student/enrolled-subjects-schs/'+id2,
+        columnDefs: studentEnrolledSubjects_colDefs,
+        order: [[3, 'desc']],
+        columns: studentEnrolledSubjects_cols
+    });
+    //datatable for student enrolled subjects schedule===================================================
 });

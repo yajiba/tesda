@@ -79,6 +79,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('admin/user-request', [App\Http\Controllers\AdminController::class, 'view_user_request']);
     Route::get('/user-request', [App\Http\Controllers\AdminController::class, 'datatable_view_user_list']);
 
+    Route::get('admin/student-requested-documents', [App\Http\Controllers\AdminController::class, 'view_student_requested_docs']);
+    Route::get('/student-requested-docs-datatables', [App\Http\Controllers\AdminController::class, 'datatable_student_requested_docs_list']);
+
     Route::get('admin/user-request/{id}', [App\Http\Controllers\AdminController::class, 'view_user_query_request']);
     Route::get('/user-request/{id}', [App\Http\Controllers\AdminController::class, 'datatable_view_user_query_list']);
 
@@ -279,6 +282,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //activate deactivate subject
     Route::post('/admin/activate_deactivate_subject',[App\Http\Controllers\AdminController::class, 'activateDeactivateSubject']); 
 
+    //approve student requested documents
+    Route::post('/admin/approve_student_requested_docs',[App\Http\Controllers\AdminController::class, 'approveStudRequestedDocs']);
+    
+    //disapprove student requested documents
+    Route::post('/admin/disapprove_student_requested_docs',[App\Http\Controllers\AdminController::class, 'disapproveStudRequestedDocs']); 
+
+    //mark as claimed
+    Route::post('/admin/markas_claimed',[App\Http\Controllers\AdminController::class, 'markas_claimed']); 
+
+
     //activate deactivate subject
     Route::post('/admin/activate_deactivate_qualification',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualification']); 
 
@@ -309,9 +322,17 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
+    Route::get('/student/requested-docs', [App\Http\Controllers\StudentController::class, 'requested_docs'])->name('student.requested-docs');
+    Route::get('/student/transcript', [App\Http\Controllers\StudentController::class, 'transcript'])->name('student.transcript');
     Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled'])->name('student.enrolled');
     Route::get('/student/viewgrades/{id}', [App\Http\Controllers\StudentController::class, 'viewgrades_list']);
     Route::post('/student/request_document',[App\Http\Controllers\StudentController::class, 'request_document']); 
+    Route::get('/requested-docs-datatables/{id}', [App\Http\Controllers\StudentController::class, 'datatable_requested_docs_list']);
+    
+    //save changes qualification competency
+    Route::post('/student/save-changes-requested-documents',[App\Http\Controllers\StudentController::class, 'saveChangesRequestedDocumentsDetails']); 
+   
+    Route::get('/student/enrolled-subjects-schs/{id}', [App\Http\Controllers\StudentController::class, 'datatable_studentenrolledsubjects_list']);
 });
 
 Route::middleware('auth')->group(function () {

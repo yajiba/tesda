@@ -13,7 +13,7 @@
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark"> Subjects Enrolled of {{ $page_title }}</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
-                                {{ number_format(count($trainerqualificationschedule)) }} Student Qualifications Schedules</span>
+                                {{ number_format(count($trainerqualificationschedule)) }} Enrolled Subjects</span>
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->

@@ -68,12 +68,30 @@
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">User Request</span>
                     </a>
                 </li>
+                <li class="menu-item {{ $page[4] == 'requested-documents' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Requested Documents</span>
+                    </a>
+                </li>
             @endif
+
+            @if (Auth::user()->roles->name == 'student')
             <li class="menu-item {{ $page[4] == 'profile' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                 href="/{{ Auth::user()->roles->name }}/profile" class="menu-link "><span class="svg-icon menu-icon"><i
                         class="fas fa-user"></i></span>
                 <span class="menu-text">Profile</span></a>
             </li>
+            <li class="menu-item {{ $page[4] == 'requested-docs' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                href="/{{ Auth::user()->roles->name }}/requested-docs" class="menu-link "><span class="svg-icon menu-icon"><i
+                        class="fas fa-user"></i></span>
+                <span class="menu-text">Requests</span></a>
+            </li>
+            <li class="menu-item {{ $page[4] == 'transcript' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                href="/{{ Auth::user()->roles->name }}/transcript" class="menu-link "><span class="svg-icon menu-icon"><i
+                        class="fas fa-user"></i></span>
+                <span class="menu-text">Transcript</span></a>
+            </li>
+            @endif
 
         </ul>
         <!--end::Menu Nav-->

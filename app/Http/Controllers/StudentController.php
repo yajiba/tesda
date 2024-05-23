@@ -16,11 +16,47 @@ class StudentController extends Controller
         $schoolYear = SchoolYearHelper::getSchoolYear();
         return view('student.dashboard', [
             'page_title' => 'Dashboard',
-            'sy' => $schoolYear
+            'sy' => $schoolYear,
+            'user' => Auth::id()
+        ]);
+    }
+    public function requested_docs() {
+        $schoolYear = SchoolYearHelper::getSchoolYear();
+        return view('student.requested-docs', [
+            'page_title' => 'Requested Documents',
+            'sy' => $schoolYear,
+            'user' => Auth::id()
+        ]);
+    }
+    public function transcript() {
+        $schoolYear = SchoolYearHelper::getSchoolYear();
+        return view('student.transcript', [
+            'page_title' => 'Transcript of Records',
+            'sy' => $schoolYear,
+            'user' => Auth::id()
         ]);
     }
    
-   
+    public function datatable_studentenrolledsubjects_list($id)
+    {   
+        try {
+            $trainerqualificationschedule = DB::table('advising as a')
+                ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+                ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+                ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+                ->join('trainer as e', 'e.id', '=', 'c.trainerID')
+                ->where('a.user_id', $id)
+                ->where('b.status',1)
+                ->select(
+                    'a.*','b.*','c.*','d.*',
+                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname')
+                    )
+                ->get();
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+        }
+        return DataTables::of($trainerqualificationschedule)->make(true);
+    }
     public function datatable_list($status = null)
     {   
         if($status == null) {
@@ -49,8 +85,18 @@ class StudentController extends Controller
         ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
         ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
         ->where('qe.user_id', '=',$currentUserId)
-        ->where('tq.sy', '=',$schoolYear)
-        ->select('q.qual_description', 'tq.date_started', 'tq.date_finished', 'qe.id')
+        //->where('tq.sy', '=','2023-2024')
+        ->select(
+            'q.qual_description', 
+            'tq.date_started', 
+            'tq.date_finished', 
+            'qe.id', 
+            'tq.sy',
+             DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qe.id ) as remarks'),
+             DB::raw('(SELECT CASE WHEN AVG(x.grades) > 0 AND AVG(x.grades) < 4 THEN "Competent" ELSE "Not Yet Competent"  END AS remarks1 FROM enrollee_grade x WHERE x.qual_enrollee_id = qe.id) as remarks2'),
+             DB::raw('(SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) as average'),
+             DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qe.id) as average_ass'),
+             )
         ->get();
         return DataTables::of($result)->make(true);
         
@@ -109,13 +155,53 @@ class StudentController extends Controller
             
             ]);
             $currentUserId = Auth::id();
+            $validateRequest['status'] = 1;
+            $validateRequest['date_claim'] = "0000-00-00";
             $validateRequest['user_id'] = $currentUserId;
+
             $request = RequestedDocument::create($validateRequest);
             if($request){
                 return response()->json(['status'=> 'success', 'message' => 'Successfully Requested Document!'], 200);
             }
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+        }
+    }
+    public function datatable_requested_docs_list($id)
+    {   
+        $qualificationcompetencies = DB::table('requested_documents')
+                ->where('user_id', $id)
+                ->where('status', '!=' , "4")
+                ->get();
+        return DataTables::of($qualificationcompetencies)->make(true);
+    }
+    public function saveChangesRequestedDocumentsDetails(Request $request){
+        $subject = RequestedDocument::find($request->input('id'));
+        if(!$subject){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Request not found!'
+            ],404);
+        }else {
+            try {
+                DB::beginTransaction();
+              
+                $validatedSubject = $request->validate([
+                    'doc_type' => 'required|string',
+                    'purpose' => 'required|string'
+                ]);
+
+                $subject_update = $subject->update($validatedSubject);
+               
+                if($subject_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Request Successfully Updated!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+               
+                DB::rollback();
+            }
         }
     }
 }
