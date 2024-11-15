@@ -1497,12 +1497,31 @@ $(function() {
                 return data;
             }
         },
-        { data: 't_lname', name: 't_lname', title: 'Last Name' },
-        { data: 't_fname', name: 't_fname', title: 'First Name' },
-        { data: 't_mname', name: 't_mname', title: 'Middle Name' },
+        { data: 'trainer_full_name', name: 't_lname', title: 'Trainer' },
         { data: 'qual_code', name: 'qual_code', title: 'Qualification Code' },
         { data: 'qual_description', name: 'qual_description', title: 'Qualification Description' },
         { data: 'nc_type', name: 'nc_type', title: 'NC Type' },
+        /* { data: 'trainer_qualID', name: 'trainer_qualID', title: 'TrainerQual ID' }, */
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+        
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/trainer/trainer-qualification-enrollee/${data.trainer_qualID}" class=""  title="View Enrolled Students" status="" >
+                            <a href="/admin/trainer/subject-schedules/offering-enrolled-students/${data.trainer_qualID}" class=""  title="View Enrolled Students ${data.trainer_qualID}" status="" >
+                                <i class="fa fa-user text-success mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+               
+            }
+        }
+        
        
         // Add more columns as needed
     ];
@@ -8881,6 +8900,62 @@ $("#addNewTrainersQualSchedule").click(function(){
                 $printableDiv2.remove();
                 
                 $('#masker').html($printableDiv);
+              
+            }
+        });
+        
+        
+    });
+    
+    $("#downloadTORDiploma").click(function () {
+        Swal.fire({
+            title: "Are you sure want to print this Transcript ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, proceed to printing !"
+        }).then(function(result) {
+            if (result.value) {
+                
+                //var $printableDiv = $('.pageTOR').clone();
+                
+                $('.card-title').hide();
+                $('.subheader').hide();
+                $('.dropdown-inline').hide();
+                $('#kt_subheader').hide();
+                $('.topbar').hide();
+                
+                var $pprintableDiv2 = $('.pageTORR').clone();
+
+                $('body').css({"margin-top":"-40px", "padding-left": "10px", "padding-right": "20px","margin-left": "-10px","font-size":"12pt"});
+                // Trigger the print window
+                $('.info').css({"font-size":"12pt"});
+                $('.table-responsive').css({"font-size":"12pt"});
+                $('table thead tr th').css({"border":"1px solid black"});
+
+                var printStyle = $('<style>@media print {td {background-color: #032596 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;}}</style>');
+      
+                // Append the style to the head
+                $('body').append(printStyle);
+                
+                // Apply styles using jQuery to ensure immediate visual feedback
+                $('.semYearLevel').css('background-color', '#032596');
+                
+                
+                //window.setTimeout(function() {
+                    window.print();
+                 // }, 100);
+
+                // Remove the cloned div after printing
+                $pprintableDiv2.remove();
+                $('.card-title').show();
+                $('.subheader').show();
+                $('.dropdown-inline').show();
+                $('#kt_subheader').show();
+                $('.topbar').show();
+                $('body').css({"margin-top":"0px", "padding-left": "0px", "padding-right": "0px","margin-left": "0px","font-size":"10pt"});
+                $('.info').css({"font-size":"10pt"});
+                $('.table-responsive').css({"font-size":"10pt"});
+                $('#masker').html($pprintableDiv2);
               
             }
         });

@@ -1284,7 +1284,8 @@ $(function() {
         { width: '30px', targets: [4] },
         { width: '20px', targets: [5] },
         { width: '20px', targets: [6] },
-        { width: '10px', targets: [7] }
+        { width: '10px', targets: [7] },
+        { width: '10px', targets: [8] }
     ];
     var studentEnrolledSubjects_cols = [
         {
@@ -1297,6 +1298,7 @@ $(function() {
         },
         { data: 'subj_code', name: 'subj_code', title: 'Code' },
         { data: 'subj_description', name: 'subj_description', title: 'Description' },
+        { data: 'DipName', name: 'DipName', title: 'Diploma' },
         { data: 'adv_semester', name: 'adv_semester', title: 'Semester' },
         { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },

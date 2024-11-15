@@ -49,7 +49,12 @@ class StudentController extends Controller
                 ->where('b.status',1)
                 ->select(
                     'a.*','b.*','c.*','d.*',
-                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname')
+                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname'),
+                    DB::raw('(SELECT y.name 
+                            FROM diploma_curriculum x 
+                            JOIN diploma y ON x.diplomaID = y.id 
+                            WHERE x.id = c.diplomaCurriculumID 
+                            LIMIT 1) as DipName')
                     )
                 ->get();
         } catch (\Exception $e) {
@@ -85,7 +90,6 @@ class StudentController extends Controller
         ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
         ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
         ->where('qe.user_id', '=',$currentUserId)
-        //->where('tq.sy', '=','2023-2024')
         ->select(
             'q.qual_description', 
             'tq.date_started', 
