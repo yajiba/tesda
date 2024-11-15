@@ -35,6 +35,7 @@ use App\Models\Enrollee_Assessor_Grade;
 use App\Models\Enrollee_Grade;
 use App\Models\TrainerTMC;
 use App\Models\TrainerNTTC;
+use App\Models\RequestedDocument;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -585,6 +586,27 @@ class AdminController extends Controller
             'page_title' =>  $page_title
         ]);  
     }
+    public function view_student_requested_docs()
+    {
+        $page_title = 'Student Requested Documents';
+        $qualifications = DB::table('requested_documents')->get();
+
+        return view('admin.student_requested_documents_list', [
+            'qualifications' =>  $qualifications,
+            'page_title' =>  $page_title
+        ]);  
+    }
+    public function datatable_student_requested_docs_list()
+    {   
+        $qualificationcompetencies = DB::table('requested_documents as rd')
+            ->join('users as u', 'u.id', '=', 'rd.user_id')
+            ->select(
+                'rd.*',
+                DB::raw('CONCAT(u.fname, " ", u.mname, " ", u.lname) as student_name')
+            )
+            ->get();
+        return DataTables::of($qualificationcompetencies)->make(true);
+    }
     public function view_user_query_request()
     {
         $page_title = 'User Request Queries';
@@ -784,6 +806,24 @@ class AdminController extends Controller
             'stud_id' => $id
         ]);  
     }
+    public function view_studentDiplomaTOR(Request $request, $id)
+    {
+        $trainerId = $id;
+
+        $trainerqualificationschedule = DB::table('advising as a')
+        ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+        ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+        ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+        ->where('a.user_id', $id)
+        ->where('b.status',1)
+        ->get();
+
+        return view('admin.diploma_TOR', [
+            'trainerqualificationschedule' =>  $trainerqualificationschedule,
+            'page_title' => $this->show_student_name($trainerId),
+            'stud_id' => $id
+        ]);  
+    }
     public function view_studentEnrolledSubjects(Request $request, $id)
     {
         $trainerId = $id;
@@ -915,6 +955,19 @@ class AdminController extends Controller
         $trainerSchedId = $id;
         $trainerqualificationscheduleEnrollee = DB::table('qualification_enrollee')
         ->where('trainer_qualID', $trainerSchedId)
+        ->get();
+
+        return view('admin.trainerqualificationscheduleenrollee_list', [
+            'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
+            'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+        ]);  
+    }
+    public function view_trainerQualification_enrollee(Request $request, $id)
+    {
+        $trainerSchedId = $id;
+        $trainerqualificationscheduleEnrollee = DB::table('trainer_qualifications as q')
+        ->join('qualification_enrollee as qe', 'q.id', '=', 'qe.trainer_qualID')
+        ->where('qe.trainer_qualID', $trainerSchedId)
         ->get();
 
         return view('admin.trainerqualificationscheduleenrollee_list', [
@@ -3059,6 +3112,83 @@ class AdminController extends Controller
         } 
     }
 
+    public function approveStudRequestedDocs(Request $request){
+       
+        $subject = RequestedDocument::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            $oneWeekAfterToday = now()->addWeek()->format('Y-m-d');
+            $validatedSubject = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+                'date_claim' => [
+                    'required',
+                    'date', // Basic date validation
+                    'after_or_equal:' . $oneWeekAfterToday, // Ensure 'date_claim' is on or before one week after today
+                ],
+            ]);
+
+            $subject_update = $subject->update($validatedSubject);
+            
+            if($subject_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Document Request Approved!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
+    public function disapproveStudRequestedDocs(Request $request){
+       
+        $subject = RequestedDocument::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedSubject = $request->validate([
+                'id' => 'required',
+                'status' => 'required'
+            ]);
+
+            $subject_update = $subject->update($validatedSubject);
+            
+            if($subject_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Document Request Disapproved!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
+    public function markas_claimed(Request $request){
+       
+        $subject = RequestedDocument::find($request->input('id'));
+        
+        try {
+            DB::beginTransaction();
+            
+            $validatedSubject = $request->validate([
+                'id' => 'required',
+                'status' => 'required'
+            ]);
+
+            $subject_update = $subject->update($validatedSubject);
+            
+            if($subject_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Document Request Mark as claimed!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        } 
+    }
+
     public function activateDeactivateQualification(Request $request){
        
         $subject = Qualification::find($request->input('id'));
@@ -3104,7 +3234,6 @@ class AdminController extends Controller
                 ->where('a.id', $id)
                 ->where('a.status', 1)
                 ->first();
-             
 
             $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
             //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);

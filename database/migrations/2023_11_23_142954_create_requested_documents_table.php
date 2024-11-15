@@ -17,6 +17,8 @@ return new class extends Migration
             $table->id();
             $table->string('doc_type');
             $table->string('purpose');
+            $table->string('date_claim');
+            $table->tinyInteger('status')->default(1); //1=Pending 2=Approved 0=Disapproved
             $table->unsignedBigInteger('user_id');
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');

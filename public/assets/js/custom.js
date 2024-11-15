@@ -457,46 +457,11 @@ $(function() {
             render: function(data, type, row) {
                 var status = "Activate";
                 if(data.tq_status ==1){
-                    status = "Deactivate"
+                    status = "Deactivate";
                 }
-               
                 return `
-                <button type="button" class="btn btn-light-primary font-weight-bold font-size-6 px-4 py-1 mr-1 dropdown-toggle"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    Request
-                </button>
-                <div id="table-action">
-                    <div data-toggle="tooltip" title="" >
-                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
-                    <!--begin::Navigation-->
-                    <ul class="navi flex-column navi-hover py-2">
-                        <li
-                            class="navi-header font-weight-bolder text-uppercase font-size-sm text-primary pb-2">
-                            Choose an option:
-                        </li>
-                        <li class="navi-item">
-                            <a href="/admin/student/schedules/enrolled/${row.id}"  data-id="${row.id}"  class="navi-link">
-                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                <span class="navi-text">TOR</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="/admin/student/schedules/hd/${row.id}/${row.id}" class="navi-link">
-                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                <span class="navi-text">Honorable Dismissal</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="/admin/student/schedules/goodmoral/${row.id}/${row.id}" class="navi-link">
-                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                <span class="navi-text">Good Moral</span>
-                            </a>
-                        </li>
-                    </ul>
-                    <!--end::Navigation-->
-                </div>
+                &nbsp;
                 `;  
-               
             }
         }
         // Add more columns as needed
@@ -1178,6 +1143,113 @@ $(function() {
     });
     //datatable for user request================================================================
 
+    //datatable for requested documents=====================================================================
+    var requested_docs_colDefs = [
+        { width: '30px', targets: [0] },
+        { width: '200px', targets: [1] },
+        { width: '100px', targets: [2] },
+        { width: '300px', targets: [3] },
+        { width: '80px', targets: [4] },
+        { width: '60px', targets: [5] },
+        { width: '60px', targets: [6] },
+        { width: '60px', targets: [7] }
+    ];
+    var requested_docs_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                // Calculate the row count and display it
+                return meta.row + 1;
+            }
+        },
+        { data: 'student_name', name: 'student_name', title: 'Student'},
+        { data: 'doc_type', name: 'doc_type', title: 'Document'},
+        { data: 'purpose', name: 'purpose', title: 'Purpose' },
+        { data: 'created_at', name: 'created_at', title: 'Requested' },
+        { data: 'date_claim', name: 'date_claim', title: 'Claim' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+    
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (row.status == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning" id="active-'+id+'" >Pending</span></a>';
+                    } else if (row.status == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Disapproved</span><a/>';
+                    }else if (row.status == 2) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="not-verified-'+id+'">Approved</span><a/>';
+                    }else if (row.status == 3) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="not-verified-'+id+'">Claimed</span><a/>';
+                    }
+               
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(row.status == 1){
+                    status = "Cancel"
+                }
+                if(row.status == 1){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Request">
+                            <button 
+                            data-id = "${data.id}"
+                            data-action = "Approve"
+                            style="border:none" class="approveStudDocumentRequest table-action" title="Approve Request" aria-haspopup="true" aria-expanded="false" >
+                                <i class="la la-thumbs-up text-success icon-lg"></i>
+                            </button>
+                        </div>
+                        
+                        <div data-toggle="tooltip" title="" >
+                            <a href="javascript:void(0);"  data-id = "${data.id}"  data-action = "Disapprove" class="approveStudDocumentRequest" title="Disapprove Request" id="${data.id}" status="${data.status}" class="trash_action">
+                            <i class="la la-thumbs-down text-danger icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+                }else if(row.status == 0){
+                    return `
+                    `; 
+                }else if(row.status == 2){
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Request">
+                            <button 
+                            data-id = "${data.id}"
+                            data-action = "Approve"
+                            style="border:none" class="markClaimed table-action" title="Mark as claimed" aria-haspopup="true" aria-expanded="false" >
+                                <i class="fas fa-check-double text-success icon-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                    `; 
+                }else if(row.status == 3){
+                    return `
+                    
+                    `; 
+                }
+            }
+        }
+        // Add more columns as needed
+    ];
+    var table_student_requested_docs = $('#student-requested-documents-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/student-requested-docs-datatables',
+        columnDefs:requested_docs_colDefs,
+        order: [[1, 'asc']],
+        columns: requested_docs_cols
+    });
+    //datatable for requested documents=====================================================================
 
     //datatable for user request query================================================================
     var url = window.location.href;
@@ -1424,12 +1496,31 @@ $(function() {
                 return data;
             }
         },
-        { data: 't_lname', name: 't_lname', title: 'Last Name' },
-        { data: 't_fname', name: 't_fname', title: 'First Name' },
-        { data: 't_mname', name: 't_mname', title: 'Middle Name' },
+        { data: 'trainer_full_name', name: 't_lname', title: 'Trainer' },
         { data: 'qual_code', name: 'qual_code', title: 'Qualification Code' },
         { data: 'qual_description', name: 'qual_description', title: 'Qualification Description' },
         { data: 'nc_type', name: 'nc_type', title: 'NC Type' },
+        /* { data: 'trainer_qualID', name: 'trainer_qualID', title: 'TrainerQual ID' }, */
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+        
+                    return `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="" >
+                            <a href="/admin/trainer/trainer-qualification-enrollee/${data.trainer_qualID}" class=""  title="View Enrolled Students" status="" >
+                            <a href="/admin/trainer/subject-schedules/offering-enrolled-students/${data.trainer_qualID}" class=""  title="View Enrolled Students ${data.trainer_qualID}" status="" >
+                                <i class="fa fa-user text-success mr-1"></i>
+                            </a>
+                        </div>
+                    </div>   
+                    `;  
+               
+            }
+        }
+        
        
         // Add more columns as needed
     ];
@@ -2339,6 +2430,7 @@ $(function() {
                 }
                 if(data.tq_status ==1){
                     return `
+                    aaa
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/assessor/schedules/assessment/${row.trainer_qualID}/${row.assessor_id}" class=""  title="View Students" status="" >
@@ -2369,7 +2461,7 @@ $(function() {
                     return `
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
-                            <a href="/admin/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Students" status="" >
+                            <a href="/admin/assessor/schedules/assessment/${row.trainer_qualID}/${row.assessor_id}" class=""  title="View Students" status="" >
                                 <i class="fa fa-user text-success icon-lg"></i>
                             </a>
                         </div>
@@ -2446,7 +2538,7 @@ $(function() {
                 }
             }
         },
-        { data: 'remarks', name: 'remarks', title: 'Remarks' },        
+        { data: 'remarks', name: 'remarks', title: 'Remarkssss' },        
         { 
             data: 'assessor_name', 
             name: 'assessor_name', 
@@ -3527,7 +3619,66 @@ $(function() {
             $('#inputViewCompGradesAssessor').modal('show');
         }, 100) 
     });
+    $(document).on('click', '.markClaimed', function(event) {
+        event.preventDefault(); 
+        var row="";
+        var id = $(this).attr('data-id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+        //alert(id);
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+       // alert(urlid);
+        Swal.fire({
+            title: "Are you sure want to Mark as claimed this request ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/markas_claimed',
+                    data:{
+                        id: id,
+                        status: 3
+                    },
+                    success:function(res){
+                        console.log(res);
+                        if(res.status == "success") {
+                            $('#subject-table').hide();
+                            toastr.success(res.message);
+                            setTimeout(function(){
+                                reload_table2('#student-requested-documents-table','student-requested-docs-datatables', requested_docs_colDefs, requested_docs_cols, table_student_requested_docs,1,"ASC");  
+                                $('.modal-header .close').trigger('click');
+                            }, 500)
+                        }
+                        setTimeout(function(){
+                            $(".alert-area-display").fadeOut('slow'); 
+                        }, 1500)
+                    }, error:function(err){
+                        console.log(err);
+                        ERR="";
+                        if(err.responseJSON.errors) {
+                            var error = err.responseJSON.errors;
+                            var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                        
+                            for(var a=0; a<error_array.length; a++ ){
+                                ERR +='<li>' + error_array[a][1] +'</li>';
+                            }
+                        }else {
+                            ERR +='<li>' + err.responseJSON.message +'</li>';
+                        }
+                        row += ERR;
+                        toastr.error(row);
+                    },
+                });
+            }
+        });
 
+    });
     $(document).on('click', '.deact_subject', function(event) {
         event.preventDefault(); 
         var row="";
@@ -4689,6 +4840,123 @@ function getCookie(name) {
     return null;
 }
 
+//approve student document request
+$("#approveStudentRequestedDocumentsButtonModal").click(function(){
+    $("#approve-document-request-form").submit();
+});
+
+$("#approve-document-request-form").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#approveStudentRequestedDocumentsButtonModal').html("Processing...");
+    var form = $(this)[0];
+   
+    if (form.checkValidity() ) {
+        approveStudentRequestedDocuments();
+    } else {
+        form.reportValidity();
+    
+        $("#approveStudentRequestedDocumentsButtonModal").html("Submit").fadeIn("slow");
+        setTimeout(function () {
+          $("#approve-document-request-form input").removeClass('invalid-input');
+        }, 2000);
+    
+    }
+});
+
+function approveStudentRequestedDocuments(){
+    var row="";
+    var id = $('#requestDocsID').val();
+    var date_claim = $('#date_claim').val();
+
+    $.ajax({
+        type:'POST',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/approve_student_requested_docs',
+        data:{
+            id: id,
+            status: 2,
+            date_claim: date_claim
+        },
+        success:function(res){
+            console.log(res);
+            if(res.status == "success") {
+                $('#student-requested-documents-table').hide();
+                toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table2('#student-requested-documents-table','student-requested-docs-datatables', requested_docs_colDefs, requested_docs_cols, table_student_requested_docs,1,"ASC");  
+                    $('.modal-header .close').trigger('click');
+                }, 500)
+            }
+            setTimeout(function(){
+                $(".alert-area-display").fadeOut('slow'); 
+            }, 1500)
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#approveStudentRequestedDocumentsButtonModal").html("Submit").fadeIn("slow");
+        },
+    });
+}
+//approve student document request
+
+//
+function disapproveStudentRequestedDocuments(id){
+    var row="";
+    var id = id;
+
+    $.ajax({
+        type:'POST',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/disapprove_student_requested_docs',
+        data:{
+            id: id,
+            status: 0
+        },
+        success:function(res){
+            console.log(res);
+            if(res.status == "success") {
+                $('#student-requested-documents-table').hide();
+                toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table2('#student-requested-documents-table','student-requested-docs-datatables', requested_docs_colDefs, requested_docs_cols, table_student_requested_docs,1,"ASC");  
+                    $('.modal-header .close').trigger('click');
+                }, 500)
+            }
+            setTimeout(function(){
+                $(".alert-area-display").fadeOut('slow'); 
+            }, 1500)
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+            
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+        },
+    });
+}
+//
 
 //Advise
 $("#advise").click(function(){
@@ -6584,6 +6852,24 @@ $('#subject-table').on('click', '.editSubjectModal', function() {
     }, 200)
 });
 //show edit subject modal
+
+
+//show approve student document request modal
+$('#student-requested-documents-table').on('click', '.approveStudDocumentRequest', function() {
+    var action = $(this)[0].getAttribute('data-action');
+    var reqID = $(this)[0].getAttribute('data-id');
+    if(action=="Approve"){
+        $('#requestDocsID').val( reqID );
+        setTimeout(function(){
+            $('#approveDisapproveDocsRequestModal').modal('show');
+        }, 200) 
+    }else{
+        disapproveStudentRequestedDocuments(reqID);
+    }
+});
+//show approve student document request modal
+
+
 
 //editQualificationEnrolleeModal
 //show edit qualification enrollee modal
@@ -8613,6 +8899,62 @@ $("#addNewTrainersQualSchedule").click(function(){
                 $printableDiv2.remove();
                 
                 $('#masker').html($printableDiv);
+              
+            }
+        });
+        
+        
+    });
+    
+    $("#downloadTORDiploma").click(function () {
+        Swal.fire({
+            title: "Are you sure want to print this Transcript ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, proceed to printing !"
+        }).then(function(result) {
+            if (result.value) {
+                
+                //var $printableDiv = $('.pageTOR').clone();
+                
+                $('.card-title').hide();
+                $('.subheader').hide();
+                $('.dropdown-inline').hide();
+                $('#kt_subheader').hide();
+                $('.topbar').hide();
+                
+                var $pprintableDiv2 = $('.pageTORR').clone();
+
+                $('body').css({"margin-top":"-40px", "padding-left": "10px", "padding-right": "20px","margin-left": "-10px","font-size":"12pt"});
+                // Trigger the print window
+                $('.info').css({"font-size":"12pt"});
+                $('.table-responsive').css({"font-size":"12pt"});
+                $('table thead tr th').css({"border":"1px solid black"});
+
+                var printStyle = $('<style>@media print {td {background-color: #032596 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;}}</style>');
+      
+                // Append the style to the head
+                $('body').append(printStyle);
+                
+                // Apply styles using jQuery to ensure immediate visual feedback
+                $('.semYearLevel').css('background-color', '#032596');
+                
+                
+                //window.setTimeout(function() {
+                    window.print();
+                 // }, 100);
+
+                // Remove the cloned div after printing
+                $pprintableDiv2.remove();
+                $('.card-title').show();
+                $('.subheader').show();
+                $('.dropdown-inline').show();
+                $('#kt_subheader').show();
+                $('.topbar').show();
+                $('body').css({"margin-top":"0px", "padding-left": "0px", "padding-right": "0px","margin-left": "0px","font-size":"10pt"});
+                $('.info').css({"font-size":"10pt"});
+                $('.table-responsive').css({"font-size":"10pt"});
+                $('#masker').html($pprintableDiv2);
               
             }
         });

@@ -13,22 +13,22 @@
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark"> Subjects Enrolled of {{ $page_title }}</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
-                                {{ number_format(count($trainerqualificationschedule)) }} Student Qualifications Schedules</span>
+                                {{ number_format(count($trainerqualificationschedule)) }} Enrolled Subjects</span>
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
+                            {{-- <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
                                 data-placement="left" >
                                 <!--begin::Trigger Modal-->
-                                {{-- <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
+                                 <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal">
                                     New Qualification Schedule
                                 </a>
-                                <x-pages.schedule.add-trainer-qual-schedule-modal />  --}}
-                                {{-- <x-pages.student.add-student-modal-neil /> --}}
+                                <x-pages.schedule.add-trainer-qual-schedule-modal /> 
+                                <x-pages.student.add-student-modal-neil /> 
                                 <!--views compoment-->
-                            </div>
-                            {{-- <div class="dropdown dropdown-inline">
+                            </div> --}}
+                            <div class="dropdown dropdown-inline">
                                 <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="svg-icon svg-icon-md">
@@ -48,9 +48,9 @@
                                             </g>
                                         </svg>
                                         <!--end::Svg Icon-->
-                                    </span> Request
+                                    </span> Actions
                                 </button>
-
+                                
                                 <!--begin::Dropdown Menu-->
                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                     <!--begin::Navigation-->
@@ -66,9 +66,9 @@
                                             </a>
                                         </li>
                                         <li class="navi-item">
-                                            <a href="#" class="navi-link">
+                                            <a href="/admin/student/enrolled-subjects/TOR/{{ $stud_id }}" class="navi-link">
                                                 <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                                <span class="navi-text">Good Moral</span>
+                                                <span class="navi-text">TOR</span>
                                             </a>
                                         </li>
                                         
@@ -76,7 +76,7 @@
                                     <!--end::Navigation-->
                                 </div>
                                 <!--end::Dropdown Menu-->
-                            </div> --}}
+                            </div> 
                             <!--end::Dropdown-->
 
 
