@@ -12,8 +12,8 @@
                 <!--begin::Education-->
                 <div class="d-flex flex-row">
                     <!--begin::Aside-->
-                    
-                    
+
+
                     <!--end::Aside-->
 
                     <!--begin::Content-->
@@ -93,13 +93,13 @@
                                                     <div class="image-input image-input-outline image-input-circle"
                                                         id="kt_user_avatar"
                                                         style="background-image: url(/assets/media/users/blank.png)">
-                                                      
-                                                      
+
+
                                                         <div class="image-input-wrapper" id="photo"
                                                             style="background-image: url({{ $profile->photo }})">
                                                         </div>
-                                                      
-                                                      
+
+
                                                         <label
                                                             class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow"
                                                             data-action="change" data-toggle="tooltip" title=""
@@ -210,7 +210,7 @@
                                                     value="{{ $profile->nationality }}"placeholder="Filipino" id="nationality" disabled/>
                                                 </div>
                                             </div>
-                                        
+
                                             <div class="separator separator-dashed my-10"></div>
                                             <!--begin::Heading-->
                                             <div class="row">
@@ -219,9 +219,9 @@
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                               
+
                                             </div>
-                                        
+
                                             <!--end::Heading-->
                                             <div class="separator separator-dashed my-10"></div>
                                             <!--begin::Heading-->
@@ -255,9 +255,9 @@
                                                     </div>
 
                                                 </div>
-                                               
+
                                             </div>
-                                            
+
                                             <div class="form-group row">
                                             <label class="col-xl-2 col-md-2 text-right col-form-label">Email Address</label>
                                                 <div class="col-xl-3 col-md-4">
@@ -281,11 +281,11 @@
                                             <!--end::Heading-->
                                             <div class="form-group row">
                                                 <label class="col-xl-12 col-md-12  col-form-label ">{{$profile->address}}</label>
-                                                
+
                                             </div>
-                                            
-                                          
-                                        
+
+
+
                                             <div class="separator separator-dashed my-10"></div>
                                             <!--begin::Heading-->
                                             <div class="row">
@@ -301,7 +301,7 @@
                                                         id="guardian_name" placeholder="Jonh Doe" value="{{$profile->guardian_name}}" disabled/>
 
                                                 </div>
-                                               
+
                                             </div>
                                             <div class="form-group row">
                                                 <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
@@ -363,7 +363,7 @@
                                             </div>
                                             <!--end::Heading-->
                                             <div class="form-group row">
-                                            
+
                                                 <div class="col-md-4 col-xl-4">
                                                     <input class="form-control form-control-lg " type="text"
                                                         placeholder="College Undergraduate" id="educational_att" disabled />
@@ -391,7 +391,7 @@
                                                 @endif
                                             </div>
                                             <div class="form-group row class_specify mt-5 " style="display: none">
-                                                
+
                                                 <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
                                                 <div class="col-md-4 col-xl-4">
                                                     <input class="form-control form-control-lg " type="text"
@@ -425,7 +425,7 @@
                                                     <input class="form-control form-control-lg " type="text"
                                                         id="doc_class"  />
                                                 </div>
-                                                
+
                                             </div>
                                             <div class="form-group row doc_tor " style="display: none">
                                                 <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>
@@ -484,7 +484,7 @@
                                                                     class="la la-lock"></i></span></div>
                                                         <input type="password" class="form-control form-control-lg form-control-solid" placeholder="Current Password" id="current-password"  required/>
                                                     </div>
-                                                       
+
                                                 </div>
                                             </div>
                                             <div class="form-group row">
@@ -498,7 +498,7 @@
                                                         <input type="password" class="form-control form-control-lg form-control-solid" placeholder="New Password" id="password"  required/>
                                                     </div>
                                                     <span class="form-text text-muted"> Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character.</span>
-                                                       
+
                                                 </div>
                                             </div>
                                             <div class="form-group row">
@@ -510,7 +510,7 @@
                                                                     class="la la-lock"></i></span></div>
                                                             <input type="password" class="form-control form-control-lg form-control-solid" placeholder="Verify Password" id="confirm-password" required />
                                                     </div>
-                                                    
+
                                                 </div>
                                             </div>
                                             <div class="form-group row">
@@ -531,7 +531,7 @@
                                                 </div>
                                             </div>
 
-                                           
+
                                         </form>
                                     </div>
                                     <!--end::Tab Content-->

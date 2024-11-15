@@ -17,4 +17,8 @@ class DashboardController extends Controller
         ->get();
         return DataTables::of($results)->make(true);
     }
+
+    public function dashboard () {
+
+    }
 }

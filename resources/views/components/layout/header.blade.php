@@ -70,7 +70,7 @@
                                     <a class="nav-link" data-toggle="tab"
                                         href="#topbar_notifications_events">Events</a>
                                 </li>
-                               
+
                             </ul>
                             <!--end::Tabs-->
                         </div>
@@ -660,7 +660,7 @@
                             </div>
                             <!--end::Tabpane-->
 
-                           
+
                         </div>
                         <!--end::Content-->
                     </form>
@@ -676,7 +676,7 @@
                             <span class="text-muted font-weight-bold">Hi&nbsp;</span>
                             <span class="text-dark-75 font-weight-bold">{{ Auth::user()->fname }}</span>
                         </div>
-                      
+
                         <div class="symbol symbol-success ml-2">
                             @if(optional(Auth::user()->profile)->photo != null)
                                 <img alt="Pic" src="{{Auth::user()->profile->photo}}"/>
@@ -686,7 +686,7 @@
                         </div>
                         <i class="fa fa-angle-down ml-3" id="profile-arrow"></i>
                     </a>
-                   
+
                     <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right" id="user-profile">
                         <li class="navi-item">
                             <a href="/{{ Auth::user()->roles->name }}/profile" class="navi-link">
@@ -700,7 +700,7 @@
                                 <span id="setSemSY" class="navi-text">Sem|SY</span>
                             </a>
                         </li>
-                        
+
                         <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
@@ -711,10 +711,10 @@
                                 </x-dropdown-link>
                             </form>
                         </li>
-                        
+
                     </div>
                 </div>
-               
+
             </div>
             <!--end::User-->
         </div>
