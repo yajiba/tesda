@@ -7,7 +7,7 @@ use App\Http\Controllers\RegistrarController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TrainerController;
-use App\Http\Controllers\AccessorController;
+use App\Http\Controllers\AssessorController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -340,8 +340,8 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
 
 });
-Route::middleware(['auth', 'role:accessor'])->group(function () {
-    Route::get('/accessor/dashboard', [App\Http\Controllers\AccessorController::class, 'index'])->name('accessor.dashboard');
+Route::middleware(['auth', 'role:assessor'])->group(function () {
+    Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
 
 });
 
