@@ -338,6 +338,11 @@ Route::middleware(['auth', 'role:student'])->group(function () {
 });
 Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
+    Route::get('/trainer/qualification', [App\Http\Controllers\TrainerController::class, 'qualification'])->name('trainer.qualification');
+    Route::get('/trainer/trainertmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainertmc_list']);
+    Route::get('/trainer/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
+    Route::get('/trainer/trainerqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualification_list']);
+    Route::get('/trainer/trainernttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainernttc_list']);
 
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
@@ -348,12 +353,9 @@ Route::middleware(['auth', 'role:assessor'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
     Route::get('/student/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
-
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
-
     Route::post('/profile/update-profile-password', [App\Http\Controllers\ProfileController::class, 'updateProfilePassword']);
-
 });
 Route::get('/reset-password/{id}', [App\Http\Controllers\ProfileController::class, 'resetPassword']);
 Route::post('/profile/update-password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);

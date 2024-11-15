@@ -32,6 +32,7 @@
                         href="{{ route('student.list') }}" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
                         <span class="menu-text">Students</span></a>
                 </li>
+                @if (Auth::user()->roles->name == 'admin')
                 <li class="menu-item {{ $page[4] == 'trainer' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/trainer" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-users"></i></span> <span class="menu-text">Trainer</span>
@@ -42,6 +43,7 @@
                         <span class="svg-icon menu-icon"><i class="fas fa-users"></i></span> <span class="menu-text">Assessor</span>
                     </a>
                 </li>
+                @endif
                 <li class="menu-item {{ $page[4] == 'diploma' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/diploma" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="far fa-file-alt"></i></span> <span class="menu-text">Diploma Program</span>
@@ -52,7 +54,7 @@
                         <span class="svg-icon menu-icon"><i class="fas fa-archive"></i></span> <span class="menu-text">Subject</span>
                     </a>
                 </li>
-               
+
                 <li class="menu-item {{ $page[4] == 'qualification' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/qualification" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Qualifications</span>

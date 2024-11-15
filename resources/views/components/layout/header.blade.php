@@ -1,5 +1,7 @@
 <div id="kt_header" class="header  header-fixed ">
     <!--begin::Container-->
+    <input type="hidden" value="{{Auth::user()->roles->name}}" id="auth-user-role"/>
+    <input type="hidden" value="{{Auth::id()}}" id="auth-user-id"/>
     <div class=" container-fluid  d-flex align-items-stretch justify-content-between">
         <!--begin::Header Menu Wrapper-->
         <div class="header-menu-wrapper header-menu-wrapper-left" id="kt_header_menu_wrapper">

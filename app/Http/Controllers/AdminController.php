@@ -24,7 +24,7 @@ use App\Models\Qualification;
 use App\Models\WorkingSemSy;
 use App\Models\Trainer;
 use App\Models\Assessor;
-use App\Models\Advising; 
+use App\Models\Advising;
 use App\Models\AdvisingEnrolledSubjects;
 use App\Models\AssessorQualification;
 use App\Models\QualificationCompetency;
@@ -87,9 +87,9 @@ class AdminController extends Controller
         // Add table with 4 columns and 10 rows
         $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'alignment' => 'center']);
         $table->setWidth(3000);
-       
+
         $row = $table->addRow();
-         
+
         $cell = $row->addCell()->addText('#', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $cell = $row->addCell()->addText('ULI ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $cell = $row->addCell()->addText('Name ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
@@ -109,7 +109,7 @@ class AdminController extends Controller
             ->select(
                 'a.id as aesID',
                 'a.*',
-                'b.*', 
+                'b.*',
                 'd.*',
                 DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
             )
@@ -126,7 +126,7 @@ class AdminController extends Controller
                 $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
             }
-      
+
         // Save the document
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
         $objWriter->save(storage_path('app/public/data.docx'));
@@ -176,7 +176,7 @@ class AdminController extends Controller
 
         $hours = $this->show_tainer_qualification_duration_Hours($id);
         $section->addText("From: ".$formattedFromDate.' to '.$formattedToDate.' ('.$hours.' Hours)', ['size' => 10, 'lineHeight' => 0.8 ], ['alignment' => 'center']);
-        
+
         // Create a table with 10 rows and 5 columns
         $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'alignment' => 'center']);
         $table->setWidth(3000);
@@ -226,14 +226,14 @@ class AdminController extends Controller
                         'c.comp_category',
                         'c.comp_desc'
                     )
-                    ->get(); 
-                    
+                    ->get();
+
                     $resultCount = $enrolleegrade->count();
                     $partition = 12000 / $resultCount;
 
                     if($count==1){
                         $num=1;
-                        
+
                         $uniqueCompetencyType = []; // Array to store unique competency types
                         $allCompetencyType = [];    // Array to store all competency types
 
@@ -279,7 +279,7 @@ class AdminController extends Controller
                         $table->addCell(700, ['gridSpan' => 1])->addText(" ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
                     }
-         
+
                 //create name
                 $table->addRow();
                 $table->addCell(1000, ['gridSpan' => 1])->addText('  '.$count.'.  '.$enrollee->lname.', '.$enrollee->fname.' '.$enrollee->mname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
@@ -287,7 +287,7 @@ class AdminController extends Controller
                     if($count==1){
                         array_push($competency,  $enrolleess->comp_category.' | '.$enrolleess->comp_desc);
                     }
-                 
+
                     $table->addCell($partition)->addText($enrolleess->grades, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 }
                 $table->addCell(700, ['gridSpan' => 1])->addText(" C ", null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
@@ -299,7 +299,7 @@ class AdminController extends Controller
 
         // Download the document
         return response()->download(storage_path('app/public/data.docx'))->deleteFileAfterSend(true);
-    }  
+    }
     public function show_tainer_qualification_duration_Hours($id)
     {
         $quer = DB::table('trainer_qualifications as a')
@@ -312,7 +312,7 @@ class AdminController extends Controller
             return $quer->first()->actual_hours; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
     public function show_tainer_qualification_duration_From($id)
     {
@@ -326,7 +326,7 @@ class AdminController extends Controller
             return $quer->first()->date_started; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
 
     public function show_tainer_qualification_duration_To($id)
@@ -341,7 +341,7 @@ class AdminController extends Controller
             return $quer->first()->date_finished; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
 
     public function show_tainer_qualification_sy($id)
@@ -356,7 +356,7 @@ class AdminController extends Controller
             return $quer->first()->sy; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
 
     public function show_subject_offering_sem_sy($id)
@@ -373,7 +373,7 @@ class AdminController extends Controller
             return $quer->first()->semester.' semester of CY '.$quer->first()->sy; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
 
     public function show_subject_offering_details($id)
@@ -384,10 +384,10 @@ class AdminController extends Controller
             ->get();
 
         if ($quer->isNotEmpty()) {
-            return $quer->first()->subj_code.' '.$quer->first()->subj_description.' ('.$quer->first()->section.')'; 
+            return $quer->first()->subj_code.' '.$quer->first()->subj_description.' ('.$quer->first()->section.')';
         } else {
             return "Not Found! ".$id; // or handle the case where no results are found
-        }        
+        }
     }
 
     public function show_qualification_description($id)
@@ -402,7 +402,7 @@ class AdminController extends Controller
             return $quer->first()->qual_description; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
     public function show_qualification_ncType($id)
     {
@@ -416,7 +416,7 @@ class AdminController extends Controller
             return $quer->first()->nc_type; // or $quer[0]->qual_description;
         } else {
             return null; // or handle the case where no results are found
-        }        
+        }
     }
     public function show_diploma_name($id)
     {
@@ -426,10 +426,10 @@ class AdminController extends Controller
             ->get();
 
         if ($quer->isNotEmpty()) {
-            return $quer->first()->name; 
+            return $quer->first()->name;
         } else {
             return null;
-        }        
+        }
     }
     public function show_diploma_curriculum_name($id)
     {
@@ -440,10 +440,10 @@ class AdminController extends Controller
             ->get();
 
         if ($quer->isNotEmpty()) {
-            return $quer->first()->name; 
+            return $quer->first()->name;
         } else {
             return null;
-        }        
+        }
     }
     public function show_diploma_pqf($id)
     {
@@ -453,15 +453,15 @@ class AdminController extends Controller
             ->get();
 
         if ($quer->isNotEmpty()) {
-            return $quer->first()->pqf_level; 
+            return $quer->first()->pqf_level;
         } else {
             return null;
-        }        
+        }
     }
     public function view()
     {
         $users = User::whereHas('roles', function ($query) {
-            $query->where('id', 4); 
+            $query->where('id', 4);
         })->get();
         $classifications = Classification::all();
         $documents = Document::all();
@@ -471,7 +471,7 @@ class AdminController extends Controller
             'documents' => $documents,
             'page_title' => 'Students'
         ]);
-        
+
     }
     public function view_diploma()
     {
@@ -481,7 +481,7 @@ class AdminController extends Controller
             'diploma' =>  $diploma,
             'page_title' => 'Diploma'
         ]);
-        
+
     }
     public function view_subject_offering($level, $id)
     {
@@ -508,7 +508,7 @@ class AdminController extends Controller
                 'page_title' => 'Diploma Curriculum Subjects'
             ]);
         }
-        
+
     }
     public function view_diploma_curriculum($id)
     {
@@ -524,7 +524,7 @@ class AdminController extends Controller
             'diploma' =>  $diploma,
             'page_title' => 'Diploma Curriculum'
         ]);
-        
+
     }
 
     public function view_diploma_curriculum_subjects($level, $id)
@@ -544,7 +544,7 @@ class AdminController extends Controller
             'user' =>  $sessionId,
             'page_title' => 'Diploma Curriculum Subjects'
         ]);
-        
+
     }
 
     public function view_subjects()
@@ -558,7 +558,7 @@ class AdminController extends Controller
     }
     public function view_qualification()
     {
-        
+
         $qualifications = DB::table('qualification')->get();
 
         $page_title = 'Qualifications';
@@ -566,7 +566,7 @@ class AdminController extends Controller
         return view('admin.qualification_list', [
             'qualification' =>  $qualifications,
             'page_title' =>  $page_title
-        ]);  
+        ]);
     }
     public function view_registration()
     {
@@ -574,7 +574,7 @@ class AdminController extends Controller
 
         return view('admin.registration_list', [
             'page_title' =>  $page_title
-        ]);  
+        ]);
     }
     public function view_user_request()
     {
@@ -584,7 +584,7 @@ class AdminController extends Controller
         return view('admin.user_request_list', [
             'qualifications' =>  $qualifications,
             'page_title' =>  $page_title
-        ]);  
+        ]);
     }
     public function view_student_requested_docs()
     {
@@ -594,10 +594,10 @@ class AdminController extends Controller
         return view('admin.student_requested_documents_list', [
             'qualifications' =>  $qualifications,
             'page_title' =>  $page_title
-        ]);  
+        ]);
     }
     public function datatable_student_requested_docs_list()
-    {   
+    {
         $qualificationcompetencies = DB::table('requested_documents as rd')
             ->join('users as u', 'u.id', '=', 'rd.user_id')
             ->select(
@@ -615,12 +615,12 @@ class AdminController extends Controller
         return view('admin.user_request_query_list', [
             'qualifications' =>  $qualifications,
             'page_title' =>  $page_title
-        ]);  
+        ]);
     }
     public function show_qualification($id)
     {
         $qualification = Qualification::find($id);
-        return $qualification->qual_description;         
+        return $qualification->qual_description;
     }
     public function view_qualification_competencies(Request $request, $id)
     {
@@ -631,36 +631,36 @@ class AdminController extends Controller
         return view('admin.qualification_competencies_list', [
             'qualification' =>  $qualifications,
             'page_title' =>  $page_title
-        ]);  
+        ]);
     }
     public function show_trainer_name($id)
     {
-        $trainer = Trainer::find($id);
-        return $trainer->t_fname." ".$trainer->t_lname;         
+        $trainer = User::find($id);
+        return $trainer->fname." ".$trainer->lname;
     }
     public function show_assess_name($id)
     {
         $assessor = Assessor::find($id);
-        return $assessor->a_fname." ".$assessor->a_lname;         
+        return $assessor->a_fname." ".$assessor->a_lname;
     }
     public function show_subject_code_description_section($id)
     {
         $data = DB::table('curriculum_subject_offering as a')
                 ->join('subjects as b', 'b.id','=','a.subjectID')
                 ->where('a.id',$id)
-                ->first(); 
-        return $data->subj_code." ".$data->subj_description." (".$data->section.")";         
+                ->first();
+        return $data->subj_code." ".$data->subj_description." (".$data->section.")";
     }
-    
+
     public function show_student_name($id)
     {
         $trainer = User::find($id);
-        return $trainer->fname." ".$trainer->lname;         
+        return $trainer->fname." ".$trainer->lname;
     }
     public function show_student_gender($id)
     {
         $trainer = Profile::find($id);
-        return $trainer->gender;         
+        return $trainer->gender;
     }
     public function view_assessorProfile(Request $request, $id)
     {
@@ -670,15 +670,15 @@ class AdminController extends Controller
             ->orderBy('assess_qualifications.id', 'desc')
             ->select(
                 'qualification.*',
-                'assess_qualifications.*', 
-                'assess_qualifications.id as assessqualID' 
+                'assess_qualifications.*',
+                'assess_qualifications.id as assessqualID'
             )
             ->get();
 
         return view('admin.assessqualification_list', [
             'assessqualification' =>  $assessqualification,
             'page_title' => $this->show_assess_name($id)
-        ]);  
+        ]);
     }
     public function view_trainerProfile(Request $request, $id)
     {
@@ -690,32 +690,32 @@ class AdminController extends Controller
             ->orderBy('trainer_qualifications.id', 'desc')
             ->select(
                 'qualification.*',
-                'trainer_qualifications.*', 
-                'trainer_qualifications.id as trainqualID' 
+                'trainer_qualifications.*',
+                'trainer_qualifications.id as trainqualID'
             )
             ->get();
 
         return view('admin.trainerqualification_list', [
             'trainerqualification' =>  $trainerqualification,
             'page_title' => $this->show_trainer_name($id)
-        ]);  
+        ]);
     }
-    public function dropdownsubject(Request $request){ 
+    public function dropdownsubject(Request $request){
         $htmldata = $request->all();
 
-        $data = DB::table('qualification')->get(); 
-        return $data; 
+        $data = DB::table('qualification')->get();
+        return $data;
     }
-    public function getAssessorsName(Request $request){ 
+    public function getAssessorsName(Request $request){
         $htmldata = $request->all();
 
         $data = DB::table('trainer_qualifications_assessor')
                 ->where('trainer_qualifications_assessor.trainer_qualID',$htmldata['trainqualID'])
-                ->get(); 
-        return $data; 
+                ->get();
+        return $data;
     }
     public function datatable_studentqualificationschedule_list($id)
-    {  
+    {
         $studentqualificationschedule = DB::table('qualification_enrollee')
         ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
         ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
@@ -736,12 +736,12 @@ class AdminController extends Controller
     }
     public function view_student_gradesfor_qualification(Request $request, $id)
     {
-       
+
         return view('admin.studentgradesforqualification_list', [
             'trainerqualificationschedule' =>  "Sample Page Display",
             'page_title' => "Sample name",
             'stud_id' => $id
-        ]);  
+        ]);
     }
     public function student_hd(Request $request, $id, $enroll)
     {
@@ -761,7 +761,7 @@ class AdminController extends Controller
             'stud_id' => $id,
             'qualification' => $qualification,
             'syenrolled' => $sy
-        ]);  
+        ]);
     }
     public function student_goodmoral(Request $request, $id, $enroll)
     {
@@ -781,7 +781,7 @@ class AdminController extends Controller
             'stud_id' => $id,
             'qualification' => $qualification,
             'syenrolled' => $sy
-        ]);  
+        ]);
     }
     public function view_studentSchedules(Request $request, $id)
     {
@@ -804,7 +804,7 @@ class AdminController extends Controller
             'trainerqualificationschedule' =>  $trainerqualificationschedule,
             'page_title' => $this->show_student_name($trainerId),
             'stud_id' => $id
-        ]);  
+        ]);
     }
     public function view_studentDiplomaTOR(Request $request, $id)
     {
@@ -822,7 +822,7 @@ class AdminController extends Controller
             'trainerqualificationschedule' =>  $trainerqualificationschedule,
             'page_title' => $this->show_student_name($trainerId),
             'stud_id' => $id
-        ]);  
+        ]);
     }
     public function view_studentEnrolledSubjects(Request $request, $id)
     {
@@ -840,7 +840,7 @@ class AdminController extends Controller
             'trainerqualificationschedule' =>  $trainerqualificationschedule,
             'page_title' => $this->show_student_name($trainerId),
             'stud_id' => $id
-        ]);  
+        ]);
     }
     public function view_trainerSchedules(Request $request, $id)
     {
@@ -858,15 +858,15 @@ class AdminController extends Controller
             ->select(
                 'qualification.*',
                 DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
-                'trainer_qualifications.*', 
-                'trainer_qualifications.id as trainqualID' 
+                'trainer_qualifications.*',
+                'trainer_qualifications.id as trainqualID'
             )
             ->get();
 
             return view('admin.trainerqualificationschedule_list', [
                 'trainerqualificationschedule' =>  $trainerqualificationschedule,
                 'page_title' => $this->show_trainer_name($trainerId)
-            ]);  
+            ]);
         }
     }
 
@@ -888,15 +888,15 @@ class AdminController extends Controller
             ->where('a.semester',$w_semester)
             ->select(
                 'a.*',
-                'b.*', 
-                'c.*' 
+                'b.*',
+                'c.*'
             )
             ->get();
 
             return view('admin.trainerqualificationSubjectschedule_list', [
                 'trainerqualificationschedule' =>  $trainerqualificationschedule,
                 'page_title' => $this->show_trainer_name($trainerId)
-            ]);  
+            ]);
         }
     }
 
@@ -917,10 +917,10 @@ class AdminController extends Controller
                 ->where('b.adv_semester',$w_semester)
                 ->select(
                     'a.*',
-                    'b.*', 
+                    'b.*',
                     'c.fname',
-                    'c.mname', 
-                    'c.lname', 
+                    'c.mname',
+                    'c.lname',
                     'd.*'
                 )
                 ->get();
@@ -928,13 +928,13 @@ class AdminController extends Controller
             return view('admin.trainerSubjectscheduleEnrollee_list', [
                 'trainerqualificationschedule' =>  $trainerqualificationschedule,
                 'page_title' => $this->show_subject_code_description_section($id)
-            ]);  
+            ]);
         }
     }
 
     public function view_assessorSchedules(Request $request, $id)
     {
-      
+
         $assessorId = $id; // Replace with the desired assessor_id
 
         $qualifications = DB::table('qualification_enrollee_assessor as a')
@@ -948,7 +948,7 @@ class AdminController extends Controller
         return view('admin.assessorqualificationschedule_list', [
             'trainerqualificationschedule' =>  $qualifications,
             'page_title' => $this->show_assess_name($assessorId)
-        ]);  
+        ]);
     }
     public function view_trainerSchedules_enrollee(Request $request, $id)
     {
@@ -960,7 +960,7 @@ class AdminController extends Controller
         return view('admin.trainerqualificationscheduleenrollee_list', [
             'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
             'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
-        ]);  
+        ]);
     }
     public function view_trainerQualification_enrollee(Request $request, $id)
     {
@@ -973,7 +973,7 @@ class AdminController extends Controller
         return view('admin.trainerqualificationscheduleenrollee_list', [
             'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
             'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
-        ]);  
+        ]);
     }
     public function view_assessorSchedules_enrollee(Request $request, $id, $assessor)
     {
@@ -987,7 +987,7 @@ class AdminController extends Controller
         return view('admin.assessorqualificationscheduleenrollee_list', [
             'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
             'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
-        ]);  
+        ]);
     }
     public function show_qualificationfromschedule_name($id)
     {
@@ -996,18 +996,20 @@ class AdminController extends Controller
         ->where('trainer_qualifications.id', $id)
         ->first();
 
-        return $trainerqualification->qual_code;         
+        return $trainerqualification->qual_code;
     }
-    public function view_trainer() 
+    public function view_trainer()
     {
-        $trainer = DB::table('trainer')->get();
-
+       /*  $trainer = DB::table('trainer')->get(); */
+        $trainer = User::whereHas('roles', function ($query) {
+            $query->where('id', 5);
+        })->get();
         return view('admin.trainer_list', [
             'trainer' =>  $trainer,
             'page_title' => 'Trainer'
         ]);
     }
-    public function view_assessor() 
+    public function view_assessor()
     {
         $trainer = DB::table('assessor')->get();
 
@@ -1023,16 +1025,16 @@ class AdminController extends Controller
             'student' =>  $student,
             'page_title' => $student->fname." ".$student->lname
         ]);
-        
+
     }
     public function datatable_diploma_list($status = null)
-    {   
+    {
         $diploma = DB::table('diploma')->orderBy('id', 'desc')->get();
         return DataTables::of($diploma)->make(true);
-        
+
     }
     public function datatable_diploma_curriculum_list($id)
-    {   
+    {
         $diplomaCurriculum = DB::table('diploma_curriculum as a')
                 ->join('diploma as b', 'b.id', '=', 'a.diplomaID')
                 ->where('a.diplomaID', $id)
@@ -1043,10 +1045,10 @@ class AdminController extends Controller
                 ->orderBy('a.id', 'desc')
                 ->get();
         return DataTables::of($diplomaCurriculum)->make(true);
-        
+
     }
     public function datatable_diploma_curriculum_subjects_list($id)
-    {   
+    {
 
         $results = DB::table('curriculum_subjects as a')
                 ->join('diploma_curriculum as b', 'b.id', '=', 'a.diplomaCurriculumID')
@@ -1055,21 +1057,21 @@ class AdminController extends Controller
                 ->where('a.status', '=', 1)
                 ->select(
                     'c.id as subjectID',
-                    'c.subj_code', 
-                    'c.subj_description', 
-                    'c.lec_units', 
-                    'c.lab_units', 
+                    'c.subj_code',
+                    'c.subj_description',
+                    'c.lec_units',
+                    'c.lab_units',
                     'c.units',
                     'a.*'
                     )
                 ->orderBy('a.id', 'asc')
                 ->get();
         return DataTables::of($results)->make(true);
-        
+
     }
 
     public function datatable_subject_offering_list($id)
-    {   
+    {
         $selectedSemSy = $this->getSemSyUserlogged2();
 
         if ($selectedSemSy) {
@@ -1084,8 +1086,8 @@ class AdminController extends Controller
                 ->where('a.sy', '=', $w_sy)
                 ->select(
                     'c.id as subjectID',
-                    'c.subj_code', 
-                    'c.subj_description', 
+                    'c.subj_code',
+                    'c.subj_description',
                     'a.*',
                     DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = a.trainerID ) as trainer_name"),
                 )
@@ -1096,31 +1098,31 @@ class AdminController extends Controller
         } else {
             return DataTables::of([])->make(true);
         }
-        
+
     }
 
     public function datatable_subject_list($status = null)
-    {   
+    {
         $subject = DB::table('subjects')->orderBy('id', 'desc')->get();
         return DataTables::of($subject)->make(true);
-        
+
     }
     public function datatable_qualification_list($status = null)
-    {   
+    {
         $qualification = DB::table('qualification')->orderBy('id', 'desc')->get();
         return DataTables::of($qualification)->make(true);
-        
+
     }
     public function datatable_view_user_list($status = null)
-    {   
+    {
         $qualification = DB::table('dop_request as a')
                 ->orderBy('id', 'desc')
                 ->get();
         return DataTables::of($qualification)->make(true);
     }
     public function datatable_view_user_query_list($id)
-    {   
-        
+    {
+
         $qualification = DB::table('dop_request_query as a')
                 ->select(
                     'a.*',
@@ -1132,38 +1134,41 @@ class AdminController extends Controller
         return DataTables::of($qualification)->make(true);
     }
     public function datatable_qualification_competencies_list($id)
-    {   
+    {
         $qualificationcompetencies = DB::table('qualification_competencies')
                 ->where('qual_id', $id)
                 ->get();
         return DataTables::of($qualificationcompetencies)->make(true);
     }
     public function datatable_schedule_list($status = null)
-    {   
+    {
         $qualification = DB::table('qualification')->orderBy('id', 'desc')->get();
         return DataTables::of($qualification)->make(true);
     }
     public function datatable_trainer_list($status = null)
-    {   
-        $trainer = DB::table('trainer')->orderBy('id', 'desc')->get();
+    {
+       /*  $trainer = DB::table('trainer')->orderBy('id', 'desc')->get(); */
+       $trainer = User::whereHas('roles', function ($query) {
+        $query->where('id', 5);
+    })->orderBy('id', 'desc')->get();
         return DataTables::of($trainer)->make(true);
-        
+
     }
     public function datatable_assessor_list($status = null)
-    {   
+    {
         $trainer = DB::table('assessor')->orderBy('id', 'desc')->get();
         return DataTables::of($trainer)->make(true);
-        
+
     }
     public function dropdown_student_list(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
-        $data = DB::table('users')->where('roles_id',4)->get(); 
-        return $data; 
+        $data = DB::table('users')->where('roles_id',4)->get();
+        return $data;
     }
     public function dropdown_student_advised_list(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
         $selectedSemSy = $this->getSemSyUserlogged2();
@@ -1176,56 +1181,56 @@ class AdminController extends Controller
                     ->where('b.roles_id', 4)
                     ->where('a.adv_semester', $w_semester)
                     ->where('a.adv_sy', $w_sy)
-                    ->get(); 
-            return $data; 
+                    ->get();
+            return $data;
         }
     }
     public function dropdown_assessor_list(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
-        $data = DB::table('assessor')->where('a_status',1)->get(); 
-        return $data; 
+        $data = DB::table('assessor')->where('a_status',1)->get();
+        return $data;
     }
     public function dropdown_diploma_list(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
-        $data = DB::table('diploma')->where('status',1)->get(); 
-        return $data; 
+        $data = DB::table('diploma')->where('status',1)->get();
+        return $data;
     }
     public function dropdown_trainer_list(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
-        $data = DB::table('trainer')->where('t_status',1)->get(); 
-        return $data; 
+        $data = DB::table('trainer')->where('t_status',1)->get();
+        return $data;
     }
     public function dropdown_subject_list(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
-        $data = DB::table('subjects')->where('subj_status',1)->get(); 
-        return $data; 
+        $data = DB::table('subjects')->where('subj_status',1)->get();
+        return $data;
     }
     public function dropdown_subject_in_curr_list(Request $request, $id)
-    {   
+    {
         $htmldata = $request->all();
 
         $data = DB::table('curriculum_subjects as a')
                 ->join('subjects as b', 'b.id', '=', 'a.subjectID')
                 ->where('a.diplomaCurriculumID',$id)
                 ->where('a.status',1)
-                ->get(); 
-        return $data; 
+                ->get();
+        return $data;
     }
     public function dropdown_subject_offered_list()
-    {   
+    {
         $selectedSemSy = $this->getSemSyUserlogged2();
 
         $w_sy = optional($selectedSemSy)->w_sy;
         $w_semester = optional($selectedSemSy)->w_semester;
-            
+
         $data = DB::table('curriculum_subject_offering as a')
                 ->join('subjects as b', 'b.id', '=', 'a.subjectID')
                 ->where('a.semester',$w_semester)
@@ -1233,15 +1238,15 @@ class AdminController extends Controller
                 ->where('a.status',1)
                 ->select(
                     'a.*',
-                    'b.*', 
+                    'b.*',
                     'a.id as csoID'
                 )
-                ->get(); 
+                ->get();
 
-        return $data; 
+        return $data;
     }
     public function retrieve_student_name_and_diploma(Request $request, $id)
-    {   
+    {
         $htmldata = $request->all();
 
         $selectedSemSy = $this->getSemSyUserlogged2();
@@ -1258,15 +1263,15 @@ class AdminController extends Controller
                 ->where('b.adv_sy',$w_sy)
                 ->select(
                     'a.*',
-                    'b.*', 
+                    'b.*',
                     'c.*',
                     'b.id as advisingID'
                 )
-                ->first(); 
-        return $data; 
+                ->first();
+        return $data;
     }
     public function datatable_viewgrades_list2(Request $request)
-    {   
+    {
         $htmldata = $request->all();
 
         $enrolleegrade = DB::table('enrollee_grade')
@@ -1274,22 +1279,22 @@ class AdminController extends Controller
                 ->where('enrollee_grade.qual_enrollee_id', $htmldata['id'])
                 ->select(
                     'enrollee_grade.*',
-                    'qualification_competencies.*', 
+                    'qualification_competencies.*',
                     'enrollee_grade.id as enrollID'
                 )
                 ->get();
         return $enrolleegrade;
-        
+
     }
-    
+
     public function datatable_viewgrades_list($id)
-    {   
+    {
         $enrolleegrade = DB::table('enrollee_grade')
                 ->join('qualification_competencies', 'qualification_competencies.id', '=', 'enrollee_grade.qual_comp_id')
                 ->where('enrollee_grade.qual_enrollee_id', $id)
                 ->select(
                     'enrollee_grade.*',
-                    'qualification_competencies.*', 
+                    'qualification_competencies.*',
                     'enrollee_grade.id as enrollID'
                 )
                 ->get();
@@ -1297,7 +1302,7 @@ class AdminController extends Controller
     }
 
     public function datatable_viewgrades_list_assessor($id)
-    {   
+    {
         $enrolleegrade = DB::table('qualification_enrollee_assessor_grades as a')
             ->join('qualification_enrollee_assessor as b', 'b.id', '=', 'a.qual_enrollee_assessor_id')
             ->join('qualification_competencies as c', 'c.id', '=', 'a.qual_comp_id')
@@ -1313,7 +1318,7 @@ class AdminController extends Controller
     }
 
     public function datatable_trainerqualification_list($id)
-    {   
+    {
         $trainerqualification = DB::table('trainer_qualifications')
                 ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
                 ->where('trainer_qualifications.trainerID', $id)
@@ -1326,10 +1331,10 @@ class AdminController extends Controller
                 )
                 ->get();
         return DataTables::of($trainerqualification)->make(true);
-        
+
     }
     public function datatable_trainernttc_list($id)
-    {   
+    {
         $trainerassessornttc = DB::table('trainer_assessor_nttc')
                 ->join('qualification', 'qualification.id', '=', 'trainer_assessor_nttc.qualificationID')
                 ->where('trainer_assessor_nttc.trainer_assessor_ID', $id)
@@ -1342,10 +1347,10 @@ class AdminController extends Controller
                 )
                 ->get();
         return DataTables::of($trainerassessornttc)->make(true);
-        
+
     }
     public function datatable_assessornttc_list($id)
-    {   
+    {
         $trainerassessornttc = DB::table('trainer_assessor_nttc')
                 ->join('qualification', 'qualification.id', '=', 'trainer_assessor_nttc.qualificationID')
                 ->where('trainer_assessor_nttc.trainer_assessor_ID', $id)
@@ -1358,10 +1363,10 @@ class AdminController extends Controller
                 )
                 ->get();
         return DataTables::of($trainerassessornttc)->make(true);
-        
+
     }
     public function datatable_trainertmc_list($id)
-    {   
+    {
         $trainerassessortmc = DB::table('trainer_assessor_tmc')
                 ->where('trainer_assessor_tmc.trainer_assessor_tmcID', $id)
                 ->where('trainer_assessor_tmc.owner_type',"Trainer")
@@ -1374,7 +1379,7 @@ class AdminController extends Controller
         return DataTables::of($trainerassessortmc)->make(true);
     }
     public function datatable_assessortmc_list($id)
-    {   
+    {
         $trainerassessortmc = DB::table('trainer_assessor_tmc')
                 ->where('trainer_assessor_tmc.trainer_assessor_tmcID', $id)
                 ->where('trainer_assessor_tmc.owner_type',"Assessor")
@@ -1387,22 +1392,22 @@ class AdminController extends Controller
         return DataTables::of($trainerassessortmc)->make(true);
     }
     public function datatable_assessorqualification_list($id)
-    {   
+    {
         $assessqualification = DB::table('assess_qualifications')
             ->join('qualification', 'qualification.id', '=', 'assess_qualifications.qualificationID')
             ->where('assess_qualifications.assessorID', $id)
             ->orderBy('assess_qualifications.id', 'desc')
             ->select(
                 'qualification.*',
-                'assess_qualifications.*', 
-                'assess_qualifications.id as assessqualID' 
+                'assess_qualifications.*',
+                'assess_qualifications.id as assessqualID'
             )
             ->get();
         return DataTables::of($assessqualification)->make(true);
-        
+
     }
     public function datatables_studentqualificationschedule_list($id)
-    {   
+    {
         try {
         $trainerqualificationschedule = DB::table('qualification_enrollee')
             ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
@@ -1426,7 +1431,7 @@ class AdminController extends Controller
     }
 
     public function datatable_studentenrolledsubjects_list($id)
-    {   
+    {
         try {
             $trainerqualificationschedule = DB::table('advising as a')
                 ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
@@ -1447,7 +1452,7 @@ class AdminController extends Controller
     }
 
     public function datatable_studentenrolledsubjects_registration_list($id)
-    {   
+    {
         try {
         $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
@@ -1464,7 +1469,7 @@ class AdminController extends Controller
     }
 
     public function datatable_trainerqualificationschedule_list($id)
-    {   
+    {
         $selectedSemSy = $this->getSemSyUserlogged2();
         if ($selectedSemSy) {
             $w_sy = optional($selectedSemSy)->w_sy;
@@ -1488,7 +1493,7 @@ class AdminController extends Controller
     }
 
     public function datatable_trainerqualificationSubjectschedule_list($id)
-    {   
+    {
         $selectedSemSy = $this->getSemSyUserlogged2();
         if ($selectedSemSy) {
             $w_semester = optional($selectedSemSy)->w_semester;
@@ -1505,7 +1510,7 @@ class AdminController extends Controller
             ->where('a.sy',$w_sy)
             ->select(
                 'a.*',
-                'b.*', 
+                'b.*',
                 'c.*' ,
                 'a.id as subOfferingID',
                 DB::raw("(SELECT name FROM diploma d, diploma_curriculum e WHERE d.id = e.diplomaID and e.id = a.diplomaCurriculumID ) as diploma_name"),
@@ -1518,7 +1523,7 @@ class AdminController extends Controller
     }
 
     public function datatable_trainerSubjectscheduleEnrollee_list($id)
-    {   
+    {
         $selectedSemSy = $this->getSemSyUserlogged2();
         if ($selectedSemSy) {
             $w_semester = optional($selectedSemSy)->w_semester;
@@ -1535,7 +1540,7 @@ class AdminController extends Controller
                 ->select(
                     'a.id as aesID',
                     'a.*',
-                    'b.*', 
+                    'b.*',
                     'd.*',
                     DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
                 )
@@ -1548,13 +1553,13 @@ class AdminController extends Controller
     }
 
     public function datatable_assessorassessmentschedule_list($id)
-    {   
-        
+    {
+
         $qualifications = DB::table('qualification_enrollee_assessor as a')
             ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
             ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
             ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
-            ->select( 
+            ->select(
                 'c.id as TrainerQualID',
                 'c.date_finished',
                 'c.date_assessment',
@@ -1570,14 +1575,14 @@ class AdminController extends Controller
             )
             ->where('a.assessor_id', $id)
             ->get();
-        
+
         // Use Laravel collection to filter unique TrainerQualID
         $uniqueQualifications = $qualifications->unique('TrainerQualID');
-    
+
         return DataTables::of($uniqueQualifications)->make(true);
     }
     public function datatable_trainerqualificationscheduleenrollee_list($id)
-    {   
+    {
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
                 ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
                 ->where('qualification_enrollee.trainer_qualID', $id)
@@ -1591,9 +1596,9 @@ class AdminController extends Controller
                     DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
-                    DB::raw('(SELECT CASE 
-                                    WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent" 
-                                    ELSE "Not Yet Competent" 
+                    DB::raw('(SELECT CASE
+                                    WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent"
+                                    ELSE "Not Yet Competent"
                                 END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
                     )
@@ -1601,7 +1606,7 @@ class AdminController extends Controller
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
     }
     public function datatable_assessorqualificationscheduleenrollee_list($id,$assessor)
-    {   
+    {
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
                 ->join('qualification_enrollee_assessor', 'qualification_enrollee_assessor.qual_enrollee_id', '=', 'qualification_enrollee.id')
                 ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
@@ -1655,7 +1660,7 @@ class AdminController extends Controller
         if($quer->count()){ $found = true; }
         return $found;
     }
-    
+
     public function addNewStudentDetails(Request $request){
         $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'));
         $uli_exist = $this->if_exist('user_profile','uli',$request->input('uli'));
@@ -1690,8 +1695,8 @@ class AdminController extends Controller
                 $validatedUser['password'] = Hash::make(Hash::make($request->input('lname')));
                 $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
                 $user = User::create($validatedUser);
-               
-              
+
+
                 $validatedProfile = $request->validate([
                     'uli' => 'required|string',
                     'mobile' => 'required|numeric|min:10',
@@ -1731,12 +1736,12 @@ class AdminController extends Controller
                     'doc_tor_desc'=> 'nullable|string',
                     'doc_note_desc'=> 'nullable|string',
                     'remarks'=> 'nullable|string',
-                 
+
                 ]);
                 $validatedProfile['user_id'] = $user->id;
                 $validatedProfile['address'] = $address;
-                
-                
+
+
                 $profile = Profile::create($validatedProfile);
                 if($user && $profile){
                     DB::commit();
@@ -1750,7 +1755,7 @@ class AdminController extends Controller
     }
 
     public function addNewDiplomaDetails(Request $request){
-        
+
         $diploma_exist = $this->if_exist('diploma','name',$request->input('dipname'));
 
         if($diploma_exist){
@@ -1768,7 +1773,7 @@ class AdminController extends Controller
                     'status' => 'required|numeric',
                 ]);
                 $diploma = Diploma::create($validatedDiploma);
- 
+
                 if($diploma){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Diploma Successfully Added!'], 200);
@@ -1787,7 +1792,7 @@ class AdminController extends Controller
         if ($selectedSemSy) {
             $w_semester = optional($selectedSemSy)->w_semester;
             $w_sy = optional($selectedSemSy)->w_sy;
-            
+
             $quer = DB::table("advising")
                 ->where("user_id", "=", $request->input('user_id') )
                 ->where("adv_semester", "=", $w_semester )
@@ -1817,7 +1822,7 @@ class AdminController extends Controller
                 $validatedDiploma['adv_sy'] = $w_sy;
 
                 $diploma = Advising::create($validatedDiploma);
- 
+
                 if($diploma){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Student Successfully Advised!'], 200);
@@ -1830,7 +1835,7 @@ class AdminController extends Controller
     }
 
     public function addNewDiplomaCurriculum(Request $request){
-        
+
         $diploma_exist = false;
         $quer = DB::table("diploma_curriculum")
             ->where("diplomaID", "=", $request->input('diplomaID') )
@@ -1840,12 +1845,12 @@ class AdminController extends Controller
             ->where("diplomaID", "=", $request->input('diplomaID') )
             ->where("pqf_level", "=", $request->input('pqf_level') )
             ->get();
-   
-        if( $quer->count() ){ 
-            $diploma_exist = true; 
+
+        if( $quer->count() ){
+            $diploma_exist = true;
             $message = "Curriculum with the same date approved already exist!";
         }else if( $quer2->count() ){
-            $diploma_exist = true; 
+            $diploma_exist = true;
             $message = "Curriculum with the same pqf level already exist!";
         }
 
@@ -1854,7 +1859,7 @@ class AdminController extends Controller
                 'status' => 'failed',
                 'message' => $message
             ],422);
-        }else { 
+        }else {
             try {
                 DB::beginTransaction();
                 $validatedDiploma = $request->validate([
@@ -1865,7 +1870,7 @@ class AdminController extends Controller
                     'status' => 'required|numeric',
                 ]);
                 $diploma = DiplomaCurriculum::create($validatedDiploma);
- 
+
                 if($diploma){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Diploma Successfully Added!'], 200);
@@ -1877,27 +1882,27 @@ class AdminController extends Controller
         }
     }
     public function setSemesterSy(Request $request){
-        
+
         $diploma_exist = false;
         $currentUser = auth()->user()->id;
 
         $quer = DB::table("working_sem_sy")
             ->where("user_id", $currentUser )
             ->get();
-   
+
         if( $quer->count() > 0 ){
                try {
                     DB::beginTransaction();
-                
+
                     $validatedWorkingSem = $request->validate([
                         'w_semester' => 'required|string',
                         'w_sy' => 'required|string',
-                        'status' => 'required|string', 
+                        'status' => 'required|string',
                     ]);
-                    
+
                     $setSemSy_update = WorkingSemSy::where('user_id', $currentUser)
                                         ->update($validatedWorkingSem);
-                
+
                     if($setSemSy_update){
                         DB::commit();
                         return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
@@ -1906,7 +1911,7 @@ class AdminController extends Controller
                     return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                     DB::rollback();
                 }
-        }else { 
+        }else {
                try {
                    DB::beginTransaction();
                    $currentUser = auth()->user()->id;
@@ -1917,10 +1922,10 @@ class AdminController extends Controller
                         'status' => 'required|string',
                         'user_id' => 'required|numeric'
                     ]);
-                   
+
 
                    $semesterSY = WorkingSemSy::create($validatedWorkingSem);
-    
+
                    if($semesterSY){
                        DB::commit();
                        return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
@@ -1932,7 +1937,7 @@ class AdminController extends Controller
            }
     }
     public function addNewDiplomaCurriculumSubject(Request $request){
-        
+
      $diploma_exist = false;
      $quer = DB::table("curriculum_subjects")
          ->where("diplomaCurriculumID", "=", $request->input('diplomaCurriculumID') )
@@ -1940,7 +1945,7 @@ class AdminController extends Controller
          ->where("status", "=", 1 )
          ->get();
 
-    
+
      if($quer->count()){ $diploma_exist = true; }
 
         if($diploma_exist){
@@ -1948,7 +1953,7 @@ class AdminController extends Controller
                 'status' => 'failed',
                 'message' => 'Diploma Subject already exist!'
             ],422);
-        }else { 
+        }else {
             try {
                 DB::beginTransaction();
                 $validatedDiploma = $request->validate([
@@ -1959,7 +1964,7 @@ class AdminController extends Controller
                     'status' => 'required|numeric',
                 ]);
                 $diploma = CurriculumSubjects::create($validatedDiploma);
- 
+
                 if($diploma){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
@@ -1972,7 +1977,7 @@ class AdminController extends Controller
     }
 
     public function addNewDiplomaCurriculumSubjectOffering(Request $request){
-        
+
         $diploma_exist = false;
         $quer = DB::table("curriculum_subject_offering")
             ->where("diplomaCurriculumID", "=", $request->input('diplomaCurriculumID') )
@@ -1983,16 +1988,16 @@ class AdminController extends Controller
             ->where("section", "=", $request->input('section') )
             ->where("status", "=", 1 )
             ->get();
-   
-       
+
+
         if($quer->count()){ $diploma_exist = true; }
-   
+
            if($diploma_exist){
                return response()->json([
                    'status' => 'failed',
                    'message' => 'Subject Offering already exist!'
                ],422);
-           }else { 
+           }else {
                try {
                    DB::beginTransaction();
                    $validatedDiploma = $request->validate([
@@ -2005,7 +2010,7 @@ class AdminController extends Controller
                        'status' => 'required|numeric',
                    ]);
                    $diploma = SubjectOffering::create($validatedDiploma);
-    
+
                    if($diploma){
                        DB::commit();
                        return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
@@ -2018,7 +2023,7 @@ class AdminController extends Controller
        }
 
     public function addNewCompetencyDetails(Request $request){
-        
+
         $quer = DB::table('qualification_competencies')
             ->where('qual_id', $request->input('qual_id'))
             ->where('comp_category', $request->input('comp_category'))
@@ -2041,7 +2046,7 @@ class AdminController extends Controller
                     'comp_status' => 'required|numeric',
                 ]);
                 $competency = QualificationCompetency::create($validatedCompetency);
- 
+
                 if($competency){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Competency Successfully Added!'], 200);
@@ -2054,7 +2059,7 @@ class AdminController extends Controller
     }
 
     public function addNewSubjectDetails(Request $request){
-        
+
         $subject_exist = $this->if_exist('subjects','subj_code',$request->input('subj_code'));
 
         if($subject_exist){
@@ -2081,7 +2086,7 @@ class AdminController extends Controller
                     'units.not_in' => 'The Total units must not below 1.',
                 ]);
                 $subject = Subjects::create($validatedSubject);
- 
+
                 if($subject){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
@@ -2094,7 +2099,7 @@ class AdminController extends Controller
     }
 
     public function enrollNewOfferedSubjects(Request $request){
-        
+
         $quer = DB::table('advising_enrolled_subjects')
             ->where('advisingID', $request->input('advisingID'))
             ->where('subjectOfferingID', $request->input('subjectOfferingID'))
@@ -2116,7 +2121,7 @@ class AdminController extends Controller
                     'status' => 'required|numeric'
                 ]);
                 $subject = AdvisingEnrolledSubjects::create($validatedSubject);
- 
+
                 if($subject){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
@@ -2129,7 +2134,7 @@ class AdminController extends Controller
     }
 
     public function addNewQualificationDetails(Request $request){
-        
+
         $qualification_exist = $this->if_exist('qualification','qual_description',$request->input('qual_description'));
 
         if($qualification_exist){
@@ -2148,7 +2153,7 @@ class AdminController extends Controller
                     'actual_hours' => 'required|integer'
                 ]);
                 $qualification = Qualification::create($validatedQualification);
- 
+
                 if($qualification){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Added!'], 200);
@@ -2161,7 +2166,7 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerDetails(Request $request){
-        
+
         $trainer_exist = $this->if_exist('trainer','t_fname',$request->input('fname'));
 
         if($trainer_exist){
@@ -2194,7 +2199,7 @@ class AdminController extends Controller
                 ]
                 );
                 $trainer = Trainer::create($validatedTrainer);
- 
+
                 if($trainer){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Successfully Added!'], 200);
@@ -2207,7 +2212,7 @@ class AdminController extends Controller
     }
 
     public function addNewAssessorDetails(Request $request){
-        
+
         $trainer_exist = $this->if_exist('assessor','a_fname',$request->input('fname'));
 
         if($trainer_exist){
@@ -2240,7 +2245,7 @@ class AdminController extends Controller
                 ]
                 );
                 $assessor = Assessor::create($validatedAssessor);
- 
+
                 if($assessor){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Added!'], 200);
@@ -2280,7 +2285,7 @@ class AdminController extends Controller
                     ->where('trainer_qualifications.id', $request->input('trainer_qualID'))
                     ->where('trainer_qualifications.tq_status', 1)
                     ->get();
-                
+
                 if($quer2->isEmpty()){
                     // If there are no competencies, rollback and return an error response
                     DB::rollback();
@@ -2288,9 +2293,9 @@ class AdminController extends Controller
                 }
 
                 $proceed = true;
-               
+
                     foreach ($quer2 as $row) {
-                        
+
                         $query = DB::table('enrollee_grade')->insert(
                             [
                                 'qual_comp_id'=>$row->id,
@@ -2304,15 +2309,15 @@ class AdminController extends Controller
                             break;
                         }
                     }
-               
+
 
                 if($newEnrollee && $proceed==true){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Student Successfully Enrolled!'], 200);
                 }else{
-                    return response()->json(['status'=> 'failed', 'message' => 'Qualification has no competencies yet!'], 200);  
+                    return response()->json(['status'=> 'failed', 'message' => 'Qualification has no competencies yet!'], 200);
                 }
-                   
+
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
@@ -2338,7 +2343,7 @@ class AdminController extends Controller
                 ->where('c.id', $request->input('qual_enrollee_id'))
                 ->select('a.id as qual_comp_id', 'a.comp_category', 'a.comp_desc')
                 ->get();
-                
+
                 if($result->isEmpty()){
                     // If there are no competencies, rollback and return an error response
                     DB::rollback();
@@ -2346,9 +2351,9 @@ class AdminController extends Controller
                 }
 
                 $proceed = true;
-               
+
                     foreach ($result as $row) {
-                        
+
                         $query = DB::table('qualification_enrollee_assessor_grades')->insert(
                             [
                                 'qual_comp_id'=>$row->qual_comp_id,
@@ -2362,17 +2367,17 @@ class AdminController extends Controller
                             break;
                         }
                     }
-       
+
             if($result && $proceed==true){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Assigned!'], 200);
             }
-            
+
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
         }
-        
+
     }
 
     public function saveAssignAssessor(Request $request){
@@ -2389,21 +2394,21 @@ class AdminController extends Controller
                 return response()->json(['status' => 'success', 'message' => 'No changes made to Assessor.'], 200);
             }
             $user_update = $user->update($validatedEnrollee);
-       
+
             if($user_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Updated!'], 200);
             }
-            
+
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
         }
-        
+
     }
 
     public function addNewTrainerQualificationDetails(Request $request){
-        
+
         $quer = DB::table('trainer_qualifications')
             ->where('trainerID', $request->input('trainerID'))
             ->where('qualificationID', $request->input('qualificationID'))
@@ -2457,7 +2462,7 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerNTTCDetails(Request $request){
-        
+
         $quer = DB::table('trainer_assessor_nttc')
             ->where('trainer_assessor_ID', $request->input('trainer_assessor_ID'))
             ->where('qualificationID', $request->input('qualificationID'))
@@ -2508,7 +2513,7 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerTMCQualificationDetails(Request $request){
-        
+
         $quer1 = DB::table('trainer_assessor_tmc')
             ->where('certificate_no', $request->input('certificate_no'))
             ->get();
@@ -2533,7 +2538,7 @@ class AdminController extends Controller
                     'issued_on' => 'required|date',
                     'valid_until' => 'required|date|after_or_equal:issued_on|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
                     'certificate_no' => 'required',
-                    'level' => 'required', 
+                    'level' => 'required',
                     'ta_status' => 'required'
                 ], [
                     'owner_type.required' => 'The owner type is required.',
@@ -2550,7 +2555,7 @@ class AdminController extends Controller
                 if( $quer2->count() > 0 ){
                     return response()->json(['status' => 'failed','message' => 'TM Level '.$request->input('level').' already exist on this trainer'],430);
                 }
-                
+
                 $trainerTMCQualification = TrainerTMC::create($validatedTrainerTMCQualification);
 
                 if($trainerTMCQualification){
@@ -2565,7 +2570,7 @@ class AdminController extends Controller
     }
 
     public function addNewAssessorQualificationDetails(Request $request){
-        
+
         $quer = DB::table('assess_qualifications')
             ->where('assessorID', $request->input('assessorID'))
             ->where('qualificationID', $request->input('qualificationID'))
@@ -2602,7 +2607,7 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerQualScheduleDetails(Request $request){
-        
+
             try {
                 DB::beginTransaction();
                 $validatedTrainerQualSchedule = $request->validate([
@@ -2630,7 +2635,7 @@ class AdminController extends Controller
                 ]
                 );
                 $trainerQualSchedule = TrainerQualification::create($validatedTrainerQualSchedule);
- 
+
                 if($trainerQualSchedule){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Qualification Schedule Successfully Added!'], 200);
@@ -2639,9 +2644,9 @@ class AdminController extends Controller
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
             }
-      
+
     }
-   
+
     public function sendEmail($email,$data){
        if(Mail::to($email)->queue(new Mailer($data))){
             return true;
@@ -2676,7 +2681,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedUser = $request->validate([
                     'fname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
                     'mname' => 'nullable|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
@@ -2686,8 +2691,8 @@ class AdminController extends Controller
                 ]);
                 $user_update = $user->update($validatedUser);
                 $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
-                
-              
+
+
                 $validatedProfile = $request->validate([
                     'uli' => 'required|string',
                     'mobile' => 'required|numeric|min:10',
@@ -2727,12 +2732,12 @@ class AdminController extends Controller
                     'doc_tor_desc'=> 'nullable|string',
                     'doc_note_desc'=> 'nullable|string',
                     'remarks'=> 'nullable|string',
-                 
+
                 ]);
 
                 $validatedProfile['address'] = $address;
                 $profile =  $user->profile;
-                
+
                 $profile->update($validatedProfile);
 
                 if($user_update && $profile){
@@ -2741,24 +2746,24 @@ class AdminController extends Controller
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
-               
+
             }
         }
     }
-    
+
     public function updateStatus(Request $request,$id,$status){
         $s = 1;
         if ($status == 1) {
             $s = 0;
         }
-    
+
         $user = $request->user()->find($id);
         if (!$user) {
             return response()->json(['status'=> 'failed', 'message' => 'User not found '.$id], 404);
         }
-    
+
         $user->status = $s;
         if ($user->save()) {
             return response()->json(['status'=> 'success', 'message' => 'Status updated successfully'], 200);
@@ -2771,17 +2776,17 @@ class AdminController extends Controller
         $data = json_decode($jsonData, true);
         $allEnrollmentID;
         $allGrades;
-    
+
         if (isset($data['allEnrollmentID'])) {
             $allEnrollmentID = $data['allEnrollmentID'];
         }
-    
+
         if (isset($data['allGrades'])) {
             $allGrades = $data['allGrades'];
         }
-        
+
         $naayError = false;
-        
+
         for($a=0; $a < sizeof($allEnrollmentID)-1; $a++ ){
             DB::beginTransaction();
             $enrolleegrade = Enrollee_Grade::find($allEnrollmentID[$a]);
@@ -2796,19 +2801,19 @@ class AdminController extends Controller
                     DB::commit();
                 } catch (\Exception $e) {
                     $naayError = true;
-                    break;  
+                    break;
                 }
             }
         }
 
         if($naayError==false){
             return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Saved!'], 200);
-            
+
         }else{
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
         }
-        
+
     }
 
     public function inputGradeAssessor(Request $request){
@@ -2816,17 +2821,17 @@ class AdminController extends Controller
         $data = json_decode($jsonData, true);
         $allEnrollmentID;
         $allGrades;
-    
+
         if (isset($data['allEnrollmentID'])) {
             $allEnrollmentID = $data['allEnrollmentID'];
         }
-    
+
         if (isset($data['allGrades'])) {
             $allGrades = $data['allGrades'];
         }
-        
+
         $naayError = false;
-        
+
         for($a=0; $a < sizeof($allEnrollmentID)-1; $a++ ){
             DB::beginTransaction();
             $enrolleegrade = Enrollee_Assessor_Grade::find($allEnrollmentID[$a]);
@@ -2841,20 +2846,20 @@ class AdminController extends Controller
                     DB::commit();
                 } catch (\Exception $e) {
                     $naayError = true;
-                    break;  
+                    break;
                 }
             }
         }
 
         if($naayError==false){
             return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Saved!'], 200);
-            
+
         }else{
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
         }
-        
-    } 
+
+    }
 
     public function saveChangesDiplomaDetails(Request $request){
         $diploma = Diploma::find($request->input('id'));
@@ -2866,23 +2871,23 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedDiploma = $request->validate([
                     'name' => 'required|string',
                     'description' => 'required|string',
                     'pqf_level' => 'required|string',
                 ]);
                 $diploma_update = $diploma->update($validatedDiploma);
-               
+
                 if($diploma_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Diploma Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
-               
+
             }
         }
     }
@@ -2897,23 +2902,23 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedDiploma = $request->validate([
                     'date_approved' => 'required|string',
                     'sy_first_implemented' => 'required|string',
                     'pqf_level' => 'required|string',
                 ]);
                 $diploma_update = $diploma->update($validatedDiploma);
-               
+
                 if($diploma_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Diploma Curriculum Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
-               
+
             }
         }
     }
@@ -2928,30 +2933,30 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedDiploma = $request->validate([
                     'subjectID' => 'required|numeric',
                     'semester' => 'required|string',
                     'year_level' => 'required|string',
                 ]);
-              
+
                 $diploma_update = $diploma->update($validatedDiploma);
-               
+
                 if($diploma_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Curriculum Subject Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
-               
+
             }
         }
     }
 
     public function saveChangesDiplomaCurriculumSubjectOfferingDetails(Request $request){
-        
+
         $diploma = SubjectOffering::find($request->input('id'));
 
         if (!$diploma) {
@@ -3012,14 +3017,14 @@ class AdminController extends Controller
         }
 
     }
-    
+
     public function saveChangesIndividualGrade(Request $request){
-       
+
         $individualGrade = Enrollee_Grade::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedIndividualGrade = $request->validate([
                 'id' => 'required',
                 'grades' => 'required|numeric|gt:0',
@@ -3029,7 +3034,7 @@ class AdminController extends Controller
                 'grades.gt' => 'The grade field must be greater than 0.',
             ]);
             $individualGrade_update = $individualGrade->update($validatedIndividualGrade);
-            
+
             if($individualGrade_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Grade was Successfully Updated!'], 200);
@@ -3037,16 +3042,16 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function saveChangesIndividualGradeAssessor(Request $request){
-       
+
         $individualGrade = Enrollee_Assessor_Grade::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedIndividualGrade = $request->validate([
                 'id' => 'required',
                 'grades' => 'required|numeric|gt:0',
@@ -3056,7 +3061,7 @@ class AdminController extends Controller
                 'grades.gt' => 'The grade field must be greater than 0.',
             ]);
             $individualGrade_update = $individualGrade->update($validatedIndividualGrade);
-            
+
             if($individualGrade_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Grade was Successfully Updated!'], 200);
@@ -3064,22 +3069,22 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
-    
+
     public function activateDeactivateQualSchedEnrollee(Request $request){
-       
+
         $enrollee = Enrollee::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedEnrollee = $request->validate([
                 'id' => 'required',
                 'qe_status' => 'required',
             ]);
             $enrollee_update = $enrollee->update($validatedEnrollee);
-            
+
             if($enrollee_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Enrollee Successfully Updated!'], 200);
@@ -3087,21 +3092,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateSubject(Request $request){
-       
+
         $subject = Subjects::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedSubject = $request->validate([
                 'id' => 'required',
                 'subj_status' => 'required',
             ]);
             $subject_update = $subject->update($validatedSubject);
-            
+
             if($subject_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Subject Status Successfully Updated!'], 200);
@@ -3109,13 +3114,13 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function approveStudRequestedDocs(Request $request){
-       
+
         $subject = RequestedDocument::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
             $oneWeekAfterToday = now()->addWeek()->format('Y-m-d');
@@ -3130,7 +3135,7 @@ class AdminController extends Controller
             ]);
 
             $subject_update = $subject->update($validatedSubject);
-            
+
             if($subject_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Document Request Approved!'], 200);
@@ -3138,23 +3143,23 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function disapproveStudRequestedDocs(Request $request){
-       
+
         $subject = RequestedDocument::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedSubject = $request->validate([
                 'id' => 'required',
                 'status' => 'required'
             ]);
 
             $subject_update = $subject->update($validatedSubject);
-            
+
             if($subject_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Document Request Disapproved!'], 200);
@@ -3162,23 +3167,23 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function markas_claimed(Request $request){
-       
+
         $subject = RequestedDocument::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedSubject = $request->validate([
                 'id' => 'required',
                 'status' => 'required'
             ]);
 
             $subject_update = $subject->update($validatedSubject);
-            
+
             if($subject_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Document Request Mark as claimed!'], 200);
@@ -3186,22 +3191,22 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function activateDeactivateQualification(Request $request){
-       
+
         $subject = Qualification::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedSubject = $request->validate([
                 'id' => 'required',
                 'qual_status' => 'required',
             ]);
             $subject_update = $subject->update($validatedSubject);
-            
+
             if($subject_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
@@ -3209,16 +3214,16 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function updateEnrolledSubOffering_grade(Request $request){
-       
+
         $subject = AdvisingEnrolledSubjects::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedSubject = $request->validate([
                 'id' => 'required',
                 'grade' => 'required|numeric',
@@ -3237,22 +3242,22 @@ class AdminController extends Controller
 
             $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
             //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
-            
+
             $reqDescription = $lookupData->t_lname.','.$lookupData->t_fname.' '.$lookupData->t_mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
-            
+
             $lookupData2 = DB::table('dop_request as a')
                 ->where('a.request', $reqDescription)
                 ->where('a.status', 1)
                 ->orderBy('a.id','DESC')
                 ->first();
-            
+
 
             if ( $request->input('count') > 1 ) {
                 $validatedInfo2 = [
                     'dopRequestID' => $lookupData2->id,
                     'query' => $query
                 ];
-                $qualification2 = DopRequestQuery::create($validatedInfo2); 
+                $qualification2 = DopRequestQuery::create($validatedInfo2);
                 if($qualification2){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
@@ -3262,7 +3267,7 @@ class AdminController extends Controller
                         DB::table('dop_request')
                             ->where('request', $reqDescription)
                             ->update(['status' => 0]);
-                    } 
+                    }
 
                     $validatedInfo = [
                         'accountID' => $currentUser = auth()->user()->id,
@@ -3270,43 +3275,43 @@ class AdminController extends Controller
                         'request' => $reqDescription,
                         'status' => 1,
                     ];
-                    $qualification = DopRequest::create($validatedInfo); 
+                    $qualification = DopRequest::create($validatedInfo);
                     $lastInsertedId = $qualification->id;
 
                     $validatedInfo2 = [
                         'dopRequestID' => $lastInsertedId,
                         'query' => $query
                     ];
-                    $qualification2 = DopRequestQuery::create($validatedInfo2); 
+                    $qualification2 = DopRequestQuery::create($validatedInfo2);
 
                     if($qualification && $qualification2){
                         DB::commit();
                         return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
                     }
-                } 
+                }
 
-            
 
-            
+
+
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function activateDeactivateDiploma(Request $request){
-       
+
         $diploma = Diploma::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedDiploma = $request->validate([
                 'id' => 'required',
                 'status' => 'required',
             ]);
             $diploma_update = $diploma->update($validatedDiploma);
-            
+
             if($diploma_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Diploma Status Successfully Updated!'], 200);
@@ -3314,21 +3319,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function removeCurriculumSubjects(Request $request){
-       
+
         $diploma = CurriculumSubjects::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedDiploma = $request->validate([
                 'id' => 'required',
                 'status' => 'required',
             ]);
             $diploma_update = $diploma->update($validatedDiploma);
-            
+
             if($diploma_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Removed!'], 200);
@@ -3336,21 +3341,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function removeCurriculumSubjectsOffering(Request $request){
-       
+
         $diploma = SubjectOffering::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedDiploma = $request->validate([
                 'id' => 'required',
                 'status' => 'required',
             ]);
             $diploma_update = $diploma->update($validatedDiploma);
-            
+
             if($diploma_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Subject Offering Successfully Removed!'], 200);
@@ -3358,21 +3363,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateDiplomaCurriculum(Request $request){
-       
+
         $diploma = DiplomaCurriculum::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedDiploma = $request->validate([
                 'id' => 'required',
                 'status' => 'required',
             ]);
             $diploma_update = $diploma->update($validatedDiploma);
-            
+
             if($diploma_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Curriculum Status Successfully Updated!'], 200);
@@ -3380,22 +3385,22 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function removeEnrolledSubject(Request $request){
-       
+
         $diploma = AdvisingEnrolledSubjects::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedDiploma = $request->validate([
                 'id' => 'required',
                 'status' => 'required',
             ]);
             $diploma_update = $diploma->update($validatedDiploma);
-            
+
             if($diploma_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Removed!'], 200);
@@ -3403,22 +3408,22 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
 
     public function activateDeactivateTMC(Request $request){
-       
+
         $trainerTMC = TrainerTMC::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedTrainerTMC = $request->validate([
                 'id' => 'required',
                 'ta_status' => 'required',
             ]);
             $trainerTMC_update = $trainerTMC->update($validatedTrainerTMC);
-            
+
             if($trainerTMC_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Trainer TMC Successfully Updated!'], 200);
@@ -3426,21 +3431,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateNTTC(Request $request){
-       
+
         $trainerNTTC = TrainerNTTC::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedTrainerNTTC = $request->validate([
                 'id' => 'required',
                 'ta_status' => 'required',
             ]);
             $trainerNTTC_update = $trainerNTTC->update($validatedTrainerNTTC);
-            
+
             if($trainerNTTC_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Trainer NTTC Successfully Updated!'], 200);
@@ -3448,10 +3453,10 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function verifyThePassword(Request $request){
-       
+
         $enteredPassword = $request->input('password');
         $userPassword = auth()->user()->password;
 
@@ -3460,21 +3465,21 @@ class AdminController extends Controller
         } else {
             return response()->json(['status' => 'error']);
         }
-        
+
     }
     public function activateDeactivateTrainer(Request $request){
-       
-        $trainer = Trainer::find($request->input('id'));
-        
+
+        $trainer = User::find($request->input('id'));
+
         try {
             DB::beginTransaction();
-            
+
             $validatedTrainer = $request->validate([
                 'id' => 'required',
-                't_status' => 'required',
+                'status' => 'required',
             ]);
             $trainer_update = $trainer->update($validatedTrainer);
-            
+
             if($trainer_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Trainer Status Successfully Updated!'], 200);
@@ -3482,21 +3487,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateAssessor(Request $request){
-       
+
         $assessor = Assessor::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedAssessor = $request->validate([
                 'id' => 'required',
                 'a_status' => 'required',
             ]);
             $assessor_update = $assessor->update($validatedAssessor);
-            
+
             if($assessor_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Assessor Status Successfully Updated!'], 200);
@@ -3504,21 +3509,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateTrainerQual(Request $request){
-       
+
         $trainerqual = TrainerQualification::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedTrainerQual = $request->validate([
                 'id' => 'required',
                 'tq_status' => 'required',
             ]);
             $trainerqual_update = $trainerqual->update($validatedTrainerQual);
-            
+
             if($trainerqual_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
@@ -3526,21 +3531,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateAssessorQual(Request $request){
-       
+
         $assessorqual = AssessorQualification::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedAssessorQual = $request->validate([
                 'id' => 'required',
                 'aq_status' => 'required',
             ]);
             $assessorqual_update = $assessorqual->update($validatedAssessorQual);
-            
+
             if($assessorqual_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
@@ -3548,21 +3553,21 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function activateDeactivateQualCompetency(Request $request){
-       
+
         $qualcomp = QualificationCompetency::find($request->input('id'));
-        
+
         try {
             DB::beginTransaction();
-            
+
             $validatedQualComp = $request->validate([
                 'id' => 'required',
                 'comp_status' => 'required',
             ]);
             $qualcomp_update = $qualcomp->update($validatedQualComp);
-            
+
             if($qualcomp_update){
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Competency Status Successfully Updated!'], 200);
@@ -3570,27 +3575,27 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             DB::rollback();
-        } 
+        }
     }
     public function approveDisapproveRequestEdit(Request $request){
         try {
             DB::beginTransaction();
-            
+
             $validatedQualComp = $request->validate([
                 'id' => 'required',
                 'status' => 'required',
             ]);
-            
+
             $id = $request->input('id');
             $qualcomp = DopRequest::find($id);
             $qualcomp_update = $qualcomp->update($validatedQualComp);
-            
+
             if($qualcomp_update && ($request->input('status')==2) ){
 
                 $quer = DB::table("dop_request_query")
                     ->where("dopRequestID", "=", $id )
                     ->get();
-                
+
                 foreach ($quer as $query) {
                     DB::statement($query->query);
                 }
@@ -3604,9 +3609,9 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-        } 
+        }
     }
-    
+
 
     public function saveChangesSubjectDetails(Request $request){
         $subject = Subjects::find($request->input('subj_id'));
@@ -3618,7 +3623,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedSubject = $request->validate([
                     'subj_code' => 'required|string',
                     'subj_description' => 'required|string',
@@ -3636,14 +3641,14 @@ class AdminController extends Controller
                 ]);
 
                 $subject_update = $subject->update($validatedSubject);
-               
+
                 if($subject_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
@@ -3659,21 +3664,21 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedQualification = $request->validate([
                     'comp_category' => 'required|string',
                     'comp_desc' => 'required|string'
                 ]);
                 $validatedQualification['updated_at'] = now();
                 $qualification_update = $qualificationCompetency->update($validatedQualification);
-               
+
                 if($qualification_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Qualification Competency Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
@@ -3688,7 +3693,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedQualification = $request->validate([
                     'qual_description' => 'required|string',
                     'qual_code' => 'required|string',
@@ -3698,20 +3703,20 @@ class AdminController extends Controller
                 ]);
                 $validatedQualification['updated_at'] = now();
                 $qualification_update = $qualification->update($validatedQualification);
-               
+
                 if($qualification_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
     }
 
-    
+
     public function saveChangesEnrollee(Request $request){
         $enrollee = Enrollee::find($request->input('id'));
         if(!$enrollee){
@@ -3722,7 +3727,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedEnrollee = $request->validate([
                     'id' => 'required|integer',
                     'scholarship' => 'required|string',
@@ -3731,14 +3736,14 @@ class AdminController extends Controller
                     'scholarship.string' => "Scholarship Field is invalid.",
                 ]);
                 $enrollee_update = $enrollee->update($validatedEnrollee);
-               
+
                 if($enrollee_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Enrollee Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
@@ -3754,7 +3759,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedTrainerTMC = $request->validate([
                     'certificate_no' => 'required|string',
                     'level' => 'required|string',
@@ -3794,7 +3799,7 @@ class AdminController extends Controller
                 } */
                 // Update Trainer TMC details
                 $trainerTMC_update = $trainerTMC->update($validatedTrainerTMC);
-               
+
                 if($trainerTMC_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Trainer TMC Successfully Updated!'], 200);
@@ -3816,7 +3821,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedTrainerTMC = $request->validate([
                     'certificate_no' => 'required|string',
                     'level' => 'required|string',
@@ -3856,7 +3861,7 @@ class AdminController extends Controller
                 } */
                 // Update Trainer TMC details
                 $trainerTMC_update = $trainerTMC->update($validatedTrainerTMC);
-               
+
                 if($trainerTMC_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Assessor TMC Successfully Updated!'], 200);
@@ -3878,7 +3883,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedTrainerNTTC = $request->validate([
                     'qualificationID' => 'required',
                     'certificate_no' => 'required|string',
@@ -3903,16 +3908,16 @@ class AdminController extends Controller
                          break;
                      }
                  }
- 
+
                  if (!$changesDetected) {
                       return response()->json(['status' => 'success', 'message' => 'No changes made.'], 200);
                  }
 
                 $trainerNTTC_update = $trainerNTTC->update($validatedTrainerNTTC);
-               
+
                 if($trainerNTTC_update){
                     DB::commit();
-                   
+
                     return response()->json(['status'=> 'success', 'message' =>  $request->input('owner_type').' NTTC Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
@@ -3932,7 +3937,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedTrainer = $request->validate([
                     't_fname' => 'required|string',
                     't_mname' => 'required|string',
@@ -3945,14 +3950,14 @@ class AdminController extends Controller
                     't_email.required' => "Email address is required.",
                 ]);
                 $trainer_update = $trainer->update($validatedTrainer);
-               
+
                 if($trainer_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
@@ -3968,7 +3973,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedAssessor = $request->validate([
                     'a_fname' => 'required|string',
                     'a_mname' => 'required|string',
@@ -3981,14 +3986,14 @@ class AdminController extends Controller
                     'a_email.required' => "Email address is required.",
                 ]);
                 $assessor_update = $assessor->update($validatedAssessor);
-               
+
                 if($assessor_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
@@ -3996,7 +4001,7 @@ class AdminController extends Controller
 
     public function saveChangesTrainerQualificationDetails(Request $request){
         $trainerqualification = TrainerQualification::find($request->input('trainerqualid'));
-      
+
         if(!$trainerqualification){
             return response()->json([
                 'status' => 'failed',
@@ -4005,7 +4010,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedTrainerQualification = $request->validate([
                     'qualificationID' => 'required|integer',
                     'date_started' => 'required|date',
@@ -4026,14 +4031,14 @@ class AdminController extends Controller
                 ]
                 );
                 $trainerqualification_update = $trainerqualification->update($validatedTrainerQualification);
-               
+
                 if($trainerqualification_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
@@ -4041,7 +4046,7 @@ class AdminController extends Controller
 
     public function saveChangesAssessorQualificationDetails(Request $request){
         $assessorqualification = AssessorQualification::find($request->input('assessorqualid'));
-      
+
         if(!$assessorqualification){
             return response()->json([
                 'status' => 'failed',
@@ -4050,7 +4055,7 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
-              
+
                 $validatedAssessorQualification = $request->validate([
                     'accreditation_number' => 'required|string',
                     'date_accredited' => 'required|date',
@@ -4064,20 +4069,20 @@ class AdminController extends Controller
                 ]
                 );
                 $assessorqualification_update = $assessorqualification->update($validatedAssessorQualification);
-               
+
                 if($assessorqualification_update){
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Qualification Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-               
+
                 DB::rollback();
             }
         }
     }
 
-    public function studentInfoTor(Request $request){ 
+    public function studentInfoTor(Request $request){
         $data = $request->all();
 
         $quer2 = DB::table('qualification_enrollee')
@@ -4088,14 +4093,14 @@ class AdminController extends Controller
         return $quer2;
     }
 
-    public function getSemSyUserlogged(){ 
+    public function getSemSyUserlogged(){
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
                     ->where('a.user_id', $currentUser)
                     ->get();
         return $quer2;
     }
-    public function getSemSyUserlogged2(){ 
+    public function getSemSyUserlogged2(){
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
                     ->where('a.user_id', $currentUser)
@@ -4103,9 +4108,9 @@ class AdminController extends Controller
         return $quer2;
     }
 
-    public function qualificationInfoTor(Request $request){ 
+    public function qualificationInfoTor(Request $request){
         $data = $request->all();
-        
+
         $quer2 = DB::table('qualification_enrollee')
                     ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
                     ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
