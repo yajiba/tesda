@@ -6,6 +6,8 @@ use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\RegistrarController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TrainerController;
+use App\Http\Controllers\AccessorController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -30,7 +32,6 @@ Route::get('dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-
     Route::get('/admin/dashboard_assessment', [App\Http\Controllers\DashboardController::class, 'get_assestment']);
     Route::get('/admin/export-word/{id}/{assessor}', [App\Http\Controllers\AdminController::class, 'exportWord']);
     Route::get('/admin/export-word_2/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_2']);
@@ -334,6 +335,14 @@ Route::middleware(['auth', 'role:student'])->group(function () {
     Route::post('/student/save-changes-requested-documents',[App\Http\Controllers\StudentController::class, 'saveChangesRequestedDocumentsDetails']);
 
     Route::get('/student/enrolled-subjects-schs/{id}', [App\Http\Controllers\StudentController::class, 'datatable_studentenrolledsubjects_list']);
+});
+Route::middleware(['auth', 'role:trainer'])->group(function () {
+    Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
+
+});
+Route::middleware(['auth', 'role:accessor'])->group(function () {
+    Route::get('/accessor/dashboard', [App\Http\Controllers\AccessorController::class, 'index'])->name('accessor.dashboard');
+
 });
 
 Route::middleware('auth')->group(function () {

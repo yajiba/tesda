@@ -10,10 +10,10 @@ class DashboardController extends Controller
 {
     public function get_assestment() {
         $results = TrainerQualification::select(
-                'date_assessment', 
-                DB::raw("CONCAT(t.t_fname, ' ', t.t_mname, ' ', t.t_lname) as trainer_full_name"), 
-                'q.qual_code', 
-                'q.qual_description', 
+                'date_assessment',
+                DB::raw("CONCAT(t.t_fname, ' ', t.t_mname, ' ', t.t_lname) as trainer_full_name"),
+                'q.qual_code',
+                'q.qual_description',
                 'q.nc_type',
                 'trainer_qualifications.id as trainer_qualID'
             )
@@ -26,6 +26,6 @@ class DashboardController extends Controller
     }
 
     public function dashboard () {
-
+        return view('admin.dashboard');
     }
 }
