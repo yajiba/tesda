@@ -9,6 +9,7 @@ use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Style\Table;
 use Illuminate\Support\Facades\Auth;
 
+use Illuminate\Validation\Rule;
 
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
@@ -640,8 +641,8 @@ class AdminController extends Controller
     }
     public function show_assess_name($id)
     {
-        $assessor = Assessor::find($id);
-        return $assessor->a_fname." ".$assessor->a_lname;
+        $assessor = User::find($id);
+        return $assessor->fname." ".$assessor->lname;
     }
     public function show_subject_code_description_section($id)
     {
@@ -719,13 +720,13 @@ class AdminController extends Controller
         $studentqualificationschedule = DB::table('qualification_enrollee')
         ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
         ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-        ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+        ->join('users', 'user.id', '=', 'trainer_qualifications.trainerID')
         ->where('qualification_enrollee.user_id', $id)
         ->where('trainer_qualifications.tq_type',1)
         ->select(
             'qualification_enrollee.*',
             'qualification_enrollee.id as enrollID',
-             DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+             DB::raw('CONCAT(fname, " ", mname, " ", lname) as fullname'),
             'qualification.*',
             'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
             'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
@@ -1150,14 +1151,16 @@ class AdminController extends Controller
        /*  $trainer = DB::table('trainer')->orderBy('id', 'desc')->get(); */
        $trainer = User::whereHas('roles', function ($query) {
         $query->where('id', 5);
-    })->orderBy('id', 'desc')->get();
+        })->orderBy('id', 'desc')->get();
         return DataTables::of($trainer)->make(true);
 
     }
     public function datatable_assessor_list($status = null)
     {
-        $trainer = DB::table('assessor')->orderBy('id', 'desc')->get();
-        return DataTables::of($trainer)->make(true);
+        $assessor = User::whereHas('roles', function ($query) {
+            $query->where('id', 2);
+            })->orderBy('id', 'desc')->get();
+            return DataTables::of($assessor)->make(true);
 
     }
     public function dropdown_student_list(Request $request)
@@ -1203,7 +1206,7 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('trainer')->where('t_status',1)->get();
+        $data = DB::table('users')->where('status',1)->where('roles_id',5)->get();
         return $data;
     }
     public function dropdown_subject_list(Request $request)
@@ -1412,14 +1415,14 @@ class AdminController extends Controller
         $trainerqualificationschedule = DB::table('qualification_enrollee')
             ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
             ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-            ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+            ->join('users', 'users.id', '=', 'trainer_qualifications.trainerID')
             ->where('qualification_enrollee.user_id', $id)
             ->where('trainer_qualifications.tq_type',1)
             ->select(
                 'qualification_enrollee.*',
                 'qualification.*',
                     DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
-                    DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+                    DB::raw('CONCAT(fname, " ", mname, " ", lname) as fullname'),
                 'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
                 'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
             )
@@ -2167,38 +2170,32 @@ class AdminController extends Controller
 
     public function addNewTrainerDetails(Request $request){
 
-        $trainer_exist = $this->if_exist('trainer','t_fname',$request->input('fname'));
-
-        if($trainer_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Trainer already exist!'
-            ],422);
-        }else {
             try {
                 DB::beginTransaction();
                 $validatedTrainer = $request->validate([
-                    't_fname' => 'required|string',
-                    't_mname' => 'required|string',
-                    't_lname' => 'required|string',
-                    't_password' => 'required|string',
-                    't_email' => 'required|email|unique:users,email',
+                    'fname' => ['required', 'string'],
+                    'mname' => 'required|string',
+                    'lname' => 'required|string',
+                    'password' => 'required|string',
+                    'roles_id' => 'required|numeric',
+                    'email' => 'required|email|unique:users,email',
                 ],
                 [
-                    't_fname.required' => 'The first name is required.',
-                    't_fname.string' => 'The first name must be a string.',
-                    't_mname.required' => 'The middle name is required.',
-                    't_mname.string' => 'The middle name must be a string.',
-                    't_lname.required' => 'The last name is required.',
-                    't_lname.string' => 'The last name must be a string.',
-                    't_password.required' => 'The password is required.',
-                    't_password.string' => 'The password must be a string.',
-                    't_email.required' => 'The email is required.',
-                    't_email.email' => 'Invalid email format.',
-                    't_email.unique' => 'This email is already taken.',
+                    'fname.required' => 'The first name is required.',
+                    'fname.string' => 'The first name must be a string.',
+                    'mname.required' => 'The middle name is required.',
+                    'mname.string' => 'The middle name must be a string.',
+                    'lname.required' => 'The last name is required.',
+                    'lname.string' => 'The last name must be a string.',
+                    'password.required' => 'The password is required.',
+                    'password.string' => 'The password must be a string.',
+                    'email.required' => 'The email is required.',
+                    'email.email' => 'Invalid email format.',
+                    'email.unique' => 'This email is already taken.',
                 ]
                 );
-                $trainer = Trainer::create($validatedTrainer);
+                $validatedTrainer['password'] = Hash::make($validatedTrainer['password']);
+                $trainer = User::create($validatedTrainer);
 
                 if($trainer){
                     DB::commit();
@@ -2208,7 +2205,7 @@ class AdminController extends Controller
                 return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
             }
-        }
+
     }
 
     public function addNewAssessorDetails(Request $request){
@@ -2224,27 +2221,29 @@ class AdminController extends Controller
             try {
                 DB::beginTransaction();
                 $validatedAssessor = $request->validate([
-                    'a_fname' => 'required|string',
-                    'a_mname' => 'required|string',
-                    'a_lname' => 'required|string',
-                    'a_password' => 'required|string',
-                    'a_email' => 'required|email|unique:users,email',
+                    'fname' => 'required|string',
+                    'mname' => 'required|string',
+                    'lname' => 'required|string',
+                    'password' => 'required|string',
+                    'roles_id' => 'required|numeric',
+                    'email' => 'required|email|unique:users,email',
                 ],
                 [
-                    'a_fname.required' => 'The first name is required.',
-                    'a_fname.string' => 'The first name must be a string.',
-                    'a_mname.required' => 'The middle name is required.',
-                    'a_mname.string' => 'The middle name must be a string.',
-                    'a_lname.required' => 'The last name is required.',
-                    'a_lname.string' => 'The last name must be a string.',
-                    'a_password.required' => 'The password is required.',
-                    'a_password.string' => 'The password must be a string.',
-                    'a_email.required' => 'The email is required.',
-                    'a_email.email' => 'Invalid email format.',
-                    'a_email.unique' => 'This email is already taken.',
+                    'fname.required' => 'The first name is required.',
+                    'fname.string' => 'The first name must be a string.',
+                    'mname.required' => 'The middle name is required.',
+                    'mname.string' => 'The middle name must be a string.',
+                    'lname.required' => 'The last name is required.',
+                    'lname.string' => 'The last name must be a string.',
+                    'password.required' => 'The password is required.',
+                    'password.string' => 'The password must be a string.',
+                    'email.required' => 'The email is required.',
+                    'email.email' => 'Invalid email format.',
+                    'email.unique' => 'This email is already taken.',
                 ]
                 );
-                $assessor = Assessor::create($validatedAssessor);
+                $validatedAssessor['password'] = Hash::make($validatedAssessor['password']);
+                $assessor = User::create($validatedAssessor);
 
                 if($assessor){
                     DB::commit();
@@ -3928,7 +3927,7 @@ class AdminController extends Controller
     }
 
     public function saveChangesTrainerDetails(Request $request){
-        $trainer = Trainer::find($request->input('trainerid'));
+        $trainer = User::find($request->input('trainerid'));
         if(!$trainer){
             return response()->json([
                 'status' => 'failed',
@@ -3939,15 +3938,15 @@ class AdminController extends Controller
                 DB::beginTransaction();
 
                 $validatedTrainer = $request->validate([
-                    't_fname' => 'required|string',
-                    't_mname' => 'required|string',
-                    't_lname' => 'required|string',
-                    't_email' => 'required|email|unique:users,email',
+                    'fname' => 'required|string',
+                    'mname' => 'required|string',
+                    'lname' => 'required|string',
+                   'email' => ['required','email',Rule::unique('users', 'email')->ignore($trainer->id)],
                 ], [
-                    't_fname.required' => "First name is required.",
-                    't_mname.required' => "Middle name is required.",
-                    't_lname.required' => "Last name is required.",
-                    't_email.required' => "Email address is required.",
+                    'fname.required' => "First name is required.",
+                    'mname.required' => "Middle name is required.",
+                    'lname.required' => "Last name is required.",
+                    'email.required' => "Email address is required.",
                 ]);
                 $trainer_update = $trainer->update($validatedTrainer);
 
@@ -3964,7 +3963,7 @@ class AdminController extends Controller
     }
 
     public function saveChangesAssessorDetails(Request $request){
-        $assessor = Assessor::find($request->input('assessorid'));
+        $assessor = User::find($request->input('assessorid'));
         if(!$assessor){
             return response()->json([
                 'status' => 'failed',
@@ -3975,15 +3974,15 @@ class AdminController extends Controller
                 DB::beginTransaction();
 
                 $validatedAssessor = $request->validate([
-                    'a_fname' => 'required|string',
-                    'a_mname' => 'required|string',
-                    'a_lname' => 'required|string',
-                    'a_email' => 'required|email|unique:users,email',
+                    'fname' => 'required|string',
+                    'mname' => 'required|string',
+                    'lname' => 'required|string',
+                    'email' => ['required','email',Rule::unique('users', 'email')->ignore($assessor->id)],
                 ], [
-                    'a_fname.required' => "First name is required.",
-                    'a_mname.required' => "Middle name is required.",
-                    'a_lname.required' => "Last name is required.",
-                    'a_email.required' => "Email address is required.",
+                    'fname.required' => "First name is required.",
+                    'mname.required' => "Middle name is required.",
+                    'lname.required' => "Last name is required.",
+                    'email.required' => "Email address is required.",
                 ]);
                 $assessor_update = $assessor->update($validatedAssessor);
 

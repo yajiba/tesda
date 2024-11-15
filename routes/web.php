@@ -343,11 +343,13 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
     Route::get('/trainer/trainerqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualification_list']);
     Route::get('/trainer/trainernttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainernttc_list']);
-
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
-
+    Route::get('/assessor/qualification', [App\Http\Controllers\AssessorController::class, 'qualification'])->name('assessor.qualification');
+    Route::get('/assessor/assessornttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessornttc_list']);
+    Route::get('/assessor/assessorqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorqualification_list']);
+    Route::get('/assessor/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
 });
 
 Route::middleware('auth')->group(function () {

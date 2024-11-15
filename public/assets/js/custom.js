@@ -1545,13 +1545,13 @@ $(function() {
         { width: '30px', targets: [5] },
     ];
     var assessor_cols = [
-        { data: 'a_lname', name: 'a_lname', title: 'Last Name' },
-        { data: 'a_fname', name: 'a_fname', title: 'First Name' },
-        { data: 'a_mname', name: 'a_mname', title: 'Middle Name' },
-        { data: 'a_email', name: 'a_email', title: 'Email' },
+        { data: 'lname', name: 'lname', title: 'Last Name' },
+        { data: 'fname', name: 'fname', title: 'First Name' },
+        { data: 'mname', name: 'mname', title: 'Middle Name' },
+        { data: 'email', name: 'email', title: 'Email' },
         {
-            data: 'a_status',
-            name: 'a_status',
+            data: 'status',
+            name: 'status',
             title: 'STATUS',
             render: function(data, type, row) {
                 if (type === 'display' || type === 'filter') {
@@ -1571,10 +1571,10 @@ $(function() {
             sortable:false,
             render: function(data, type, row) {
                 var status = "Activate";
-                if(data.a_status == 1){
+                if(data.status == 1){
                     status = "Deactivate"
                 }
-                if(row.a_status == 1){
+                if(row.status == 1){
                     return `
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
@@ -1590,24 +1590,24 @@ $(function() {
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Trainer">
                             <button
                             data-id = "${data.id}"
-                            data-fname = "${data.a_fname}"
-                            data-mname = "${data.a_mname}"
-                            data-lname = "${data.a_lname}"
-                            data-email = "${data.a_email}"
-                            data-status = "${data.a_status}"
+                            data-fname = "${data.fname}"
+                            data-mname = "${data.mname}"
+                            data-lname = "${data.lname}"
+                            data-email = "${data.email}"
+                            data-status = "${data.status}"
                             style="border:none" class="editAssessorModal table-action" title="Edit Assessor" aria-haspopup="true" aria-expanded="false" >
                                 <i class="la la-edit text-warning icon-lg"></i>
                             </button>
                         </div>
                         <div data-toggle="tooltip" title="" >
-                            <a href="" class="deact_assessor"  title="${status} Assessor" id="${row.id}" status="${row.a_status}" class="trash_action">
+                            <a href="" class="deact_assessor"  title="${status} Assessor" id="${row.id}" status="${row.status}" class="trash_action">
                                 <i class="la la-trash text-danger icon-lg"></i>
                             </a>
 
                         </div>
                     </div>
                     `;
-                }else if(row.a_status == 0){
+                }else if(row.status == 0){
                     return `
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
@@ -1621,7 +1621,7 @@ $(function() {
                             </a>
                         </div>
                         <div data-toggle="tooltip" title="" >
-                            <a href="" class="deact_assessor"  title="${status} Assessor" id="${row.id}" status="${row.a_status}" class="trash_action">
+                            <a href="" class="deact_assessor"  title="${status} Assessor" id="${row.id}" status="${row.status}" class="trash_action">
                                 <i class="fa fa-redo text-info icon-lg"></i>
                             </a>
                         </div>
@@ -1727,12 +1727,19 @@ $(function() {
     var url = window.location.href;
     var parts = url.split('/');
     var id = parts.pop(); // This will give you the "1" in your example URL
+    let assessor_role = $('#auth-user-role').val();
+    let qassessorUrl = baseUrlAction()+'/assessorqualification/'+id;
+    if(assessor_role  == 'assessor') {
+        id= $('#auth-user-id').val();
+        qassessorUrl = baseUrlAction()+'/assessor/assessorqualification/'+id
+    }
+    console.log(qassessorUrl)
 
     var table_assessorQual = $('#assessorqualifications-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/assessorqualification/'+id,
+        ajax: qassessorUrl,
         columnDefs: assessorQual_colDefs,
         order: [[1, 'asc']],
         columns: assessorQual_cols
@@ -1828,19 +1835,24 @@ $(function() {
     var id = parts.pop(); // This will give you the "1" in your example URL
     var user = parts.pop();
 
-    let ntvuser_role = $('#auth-user-role').val();
-    let ntvurl = baseUrlAction()+'/trainernttc/'+id;
-    if(ntvuser_role == 'trainer') {
+    let nttcuser_role = $('#auth-user-role').val();
+    let trainerUrl = baseUrlAction()+'/trainernttc/'+id;
+    let assessorUrl = baseUrlAction()+'/assessornttc/'+id;
+    if(nttcuser_role == 'trainer') {
         id = $('#auth-user-id').val();
-        ntvurl = baseUrlAction()+'/trainer/trainernttc/'+id
+        trainerUrl = baseUrlAction()+'/trainer/trainernttc/'+id
+    }else if(nttcuser_role == 'assessor') {
+        id = $('#auth-user-id').val();
+        assessorUrl = baseUrlAction()+'/assessor/assessornttc/'+id
     }
+
 
     if( user==="trainer" ){
         var table_trainernttc = $('#nttc-table').DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: ntvurl,
+            ajax: trainerUrl,
             columnDefs: trainernttcQual_colDefs,
             order: [[3, 'desc']],
             columns: trainernttcQual_cols
@@ -1850,7 +1862,7 @@ $(function() {
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: baseUrlAction()+'/assessornttc/'+id,
+            ajax: assessorUrl,
             columnDefs: trainernttcQual_colDefs,
             order: [[3, 'desc']],
             columns: trainernttcQual_cols
@@ -1961,10 +1973,13 @@ $(function() {
     var user = parts.pop();
     let user_role = $('#auth-user-role').val();
     let dt_url = baseUrlAction()+'/trainertmc/'+id;
-
+    let tmcURL = baseUrlAction()+'/assessortmc/'+id;
     if(user_role == 'trainer') {
         id = $('#auth-user-id').val();
         dt_url = baseUrlAction()+'/trainer/trainertmc/'+id
+    }else if(user_role == 'assessor') {
+        id = $('#auth-user-id').val();
+        tmcURL = baseUrlAction()+'/assessor/assessortmc/'+id
     }
 
 
@@ -1984,7 +1999,7 @@ $(function() {
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: baseUrlAction()+'/assessortmc/'+id,
+            ajax: tmcURL,
             columnDefs: trainertmcQual_colDefs,
             order: [[2, 'desc']],
             columns: trainertmcQual_cols
@@ -5959,10 +5974,10 @@ function saveChangesTrainer(){
         url:  baseUrlAction()+'/admin/save-changes-trainer',
         data:{
             trainerid: $('#trainerid').val(),
-            t_fname: $('#efname').val(),
-            t_mname: $('#emname').val(),
-            t_lname: $('#elname').val(),
-            t_email: $('#eemail').val(),
+            fname: $('#efname').val(),
+            mname: $('#emname').val(),
+            lname: $('#elname').val(),
+            email: $('#eemail').val(),
 
         },
         success:function(res){
@@ -6194,10 +6209,10 @@ function saveChangesAssessor(){
         url:  baseUrlAction()+'/admin/save-changes-assessor',
         data:{
             assessorid: $('#assessorid').val(),
-            a_fname: $('#efname').val(),
-            a_mname: $('#emname').val(),
-            a_lname: $('#elname').val(),
-            a_email: $('#eemail').val()
+            fname: $('#efname').val(),
+            mname: $('#emname').val(),
+            lname: $('#elname').val(),
+            email: $('#eemail').val()
         },
         success:function(res){
 
@@ -6622,17 +6637,19 @@ $("#addTrainerForm").submit(function (e) {
 
 function addNewTrainer(){
     var row="";
+    var currentYear = new Date().getFullYear();
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
         url:  baseUrlAction()+'/admin/add-new-trainer-details',
         data:{
-            t_fname: $('#fname').val(),
-            t_mname: $('#mname').val(),
-            t_lname: $('#lname').val(),
-            t_email: $('#email').val(),
-            t_password: "Default123",
-            t_status: 1
+            fname: $('#fname').val(),
+            mname: $('#mname').val(),
+            lname: $('#lname').val(),
+            email: $('#email').val(),
+            password: $('#lname').val()+$('#fname').val()+currentYear,
+            status: 1,
+            roles_id: 5
         },
         success:function(res){
             $("#addNewTrainer").html("Submit").fadeIn("slow");
@@ -6693,17 +6710,19 @@ $("#addAssessorForm").submit(function (e) {
 
 function addNewAssessor(){
     var row="";
+    var currentYear = new Date().getFullYear();
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
         url:  baseUrlAction()+'/admin/add-new-assessor-details',
         data:{
-            a_fname: $('#fname').val(),
-            a_mname: $('#mname').val(),
-            a_lname: $('#lname').val(),
-            a_email: $('#email').val(),
-            a_password: "Default123",
-            a_status: 1
+            fname: $('#fname').val(),
+            mname: $('#mname').val(),
+            lname: $('#lname').val(),
+            email: $('#email').val(),
+            password: $('#lname').val()+$('#fname').val()+currentYear,
+            status: 1,
+            roles_id: 2
         },
         success:function(res){
             $("#addNewAssessor").html("Submit").fadeIn("slow");
