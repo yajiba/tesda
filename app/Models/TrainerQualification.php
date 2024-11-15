@@ -19,6 +19,7 @@ class TrainerQualification extends Authenticatable
      */
     protected $table = 'trainer_qualifications';
     protected $fillable = [
+        'id',
         'trainerID',
         'qualificationID',
         'tq_status',

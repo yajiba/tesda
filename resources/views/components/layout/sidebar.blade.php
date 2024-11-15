@@ -44,7 +44,7 @@
                 </li>
                 <li class="menu-item {{ $page[4] == 'diploma' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/diploma" class="menu-link">
-                        <span class="svg-icon menu-icon"><i class="far fa-file-alt"></i></span> <span class="menu-text">Diploma</span>
+                        <span class="svg-icon menu-icon"><i class="far fa-file-alt"></i></span> <span class="menu-text">Diploma Program</span>
                     </a>
                 </li>
                 <li class="menu-item {{ $page[4] == 'subject' ? ' menu-item-active' : '' }}" aria-haspopup="true">
@@ -89,7 +89,7 @@
             <li class="menu-item {{ $page[4] == 'transcript' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                 href="/{{ Auth::user()->roles->name }}/transcript" class="menu-link "><span class="svg-icon menu-icon"><i
                         class="fas fa-user"></i></span>
-                <span class="menu-text">Transcript</span></a>
+                <span class="menu-text">Blank</span></a>
             </li>
             @endif
 

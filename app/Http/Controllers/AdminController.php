@@ -806,6 +806,24 @@ class AdminController extends Controller
             'stud_id' => $id
         ]);  
     }
+    public function view_studentDiplomaTOR(Request $request, $id)
+    {
+        $trainerId = $id;
+
+        $trainerqualificationschedule = DB::table('advising as a')
+        ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+        ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+        ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+        ->where('a.user_id', $id)
+        ->where('b.status',1)
+        ->get();
+
+        return view('admin.diploma_TOR', [
+            'trainerqualificationschedule' =>  $trainerqualificationschedule,
+            'page_title' => $this->show_student_name($trainerId),
+            'stud_id' => $id
+        ]);  
+    }
     public function view_studentEnrolledSubjects(Request $request, $id)
     {
         $trainerId = $id;
@@ -937,6 +955,19 @@ class AdminController extends Controller
         $trainerSchedId = $id;
         $trainerqualificationscheduleEnrollee = DB::table('qualification_enrollee')
         ->where('trainer_qualID', $trainerSchedId)
+        ->get();
+
+        return view('admin.trainerqualificationscheduleenrollee_list', [
+            'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
+            'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+        ]);  
+    }
+    public function view_trainerQualification_enrollee(Request $request, $id)
+    {
+        $trainerSchedId = $id;
+        $trainerqualificationscheduleEnrollee = DB::table('trainer_qualifications as q')
+        ->join('qualification_enrollee as qe', 'q.id', '=', 'qe.trainer_qualID')
+        ->where('qe.trainer_qualID', $trainerSchedId)
         ->get();
 
         return view('admin.trainerqualificationscheduleenrollee_list', [

@@ -104,7 +104,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/assessor/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules']); 
     Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']);
     Route::get('/admin/student/enrolled-subjects/{id}',[App\Http\Controllers\AdminController::class, 'view_studentEnrolledSubjects']);  
-    
+    Route::get('/admin/student/enrolled-subjects/TOR/{id}',[App\Http\Controllers\AdminController::class, 'view_studentDiplomaTOR']); 
+
     Route::get('/trainerqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationschedule_list']);
     Route::get('/assessorassessment/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorassessmentschedule_list']);
     Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
@@ -129,6 +130,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']); 
     
+    Route::get('/admin/trainer/trainer-qualification-enrollee/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerQualification_enrollee']); 
+
     Route::get('/admin/assessor/schedules/assessment/{id}/{assessor}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules_enrollee']);
 
     Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
