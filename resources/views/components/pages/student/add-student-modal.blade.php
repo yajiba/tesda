@@ -87,7 +87,7 @@
                                     placeholder="Filipino" id="nationality" required/>
                             </div>
                         </div>
-                       
+
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
                         <div class="row">
@@ -128,7 +128,7 @@
                                     placeholder="8000" id="birth_postal" required />
                             </div>
                         </div>
-                       
+
                         <!--end::Heading-->
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
@@ -175,7 +175,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                           
+
                         </div>
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
@@ -212,7 +212,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            
+
                             <label class="col-xl-1 col-md-2 text-right col-form-label">City/State</label>
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
@@ -237,7 +237,7 @@
                                     placeholder="8000" id="postal" required />
                             </div>
                         </div>
-                       
+
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
                         <div class="row">
@@ -275,7 +275,7 @@
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
                             <div class="col-md-2 col-xl-2">
                                 <input class="form-control form-control-lg " type="text"
-                                    placeholder="2023-2024" id="high_year"  required/>
+                                    placeholder="2023" id="high_year"  required/>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -287,7 +287,7 @@
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year Graduated</label>
                             <div class="col-md-2 col-xl-2">
                                 <input class="form-control form-control-lg " type="text"
-                                    placeholder="2023-2024" id="elem_year"   required/>
+                                    placeholder="2024" id="elem_year"   required/>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -299,7 +299,7 @@
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Year</label>
                             <div class="col-md-2 col-xl-2">
                                 <input class="form-control form-control-lg " type="text"
-                                    placeholder="2023-2024" id="last_school_att_year"   required/>
+                                    placeholder="2023" id="last_school_att_year"   required/>
                             </div>
                         </div>
                         <!--end::Heading-->
@@ -312,7 +312,7 @@
                         </div>
                         <!--end::Heading-->
                         <div class="form-group row">
-                           
+
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
                                     placeholder="College Undergraduate" id="educational_att" required />
@@ -342,7 +342,7 @@
                             @endforeach
                         </div>
                         <div class="form-group row class_specify mt-5 " style="display: none">
-                            
+
                             <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
@@ -378,7 +378,7 @@
                                 <input class="form-control form-control-lg " type="text"
                                     id="doc_class" />
                             </div>
-                            
+
                         </div>
                         <div class="form-group row doc_tor " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>

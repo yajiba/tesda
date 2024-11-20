@@ -18,8 +18,8 @@ class UserSeeder extends Seeder
     public function run()
     {
         $faker = Faker::create('en_PH'); // Set the locale to 'en_PH'
-      
-        
+
+
         for ($i = 0; $i < 1000; $i++) {
             $gender = $faker->randomElement(['Male', 'Female']);
             $title = $gender === 'Male' ? $faker->title('male') : $faker->title('female');
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
 
             $mobileNumber = '9' . $faker->numberBetween(100000000, 999999999);
 
-           
+
 
             $user = User::create([
                 'fname' => $firstName,
@@ -35,7 +35,7 @@ class UserSeeder extends Seeder
                 'mname' => $faker->firstNameMale,
                 'email' => $faker->unique()->safeEmail,
                 'email_verified_at' => now(),
-                'password' => bcrypt('password'), 
+                'password' => bcrypt('password'),
                 'roles_id' => $faker->randomElement(['2','3','4','5']),
                 'status' => $faker->randomElement(['1', '0']),
             ]);
@@ -57,6 +57,7 @@ class UserSeeder extends Seeder
                 'street' => $faker->streetAddress,
                 'barangay' => $faker->randomElement(['112507001','112507003','112507006','112507008','112507009','112507010','112507011','112507013','112507014','112507015','112507016','112507017','112507019','112507021','112507022','112507024','112507028','112507029','112507030','112507032','112507033']),
                 'postal' => $faker->numberBetween(8200 , 8210),
+                'full_address' => $faker->address,
                 'region' => '11', // Use the regionName method
                 'province' => $faker->randomElement(['1182','1123','1124','1186','1125']),
                 'city' =>  $faker->randomElement(['112501','112502','112503','112504','112505','112509','112506','112507','112508','112510','112511']),

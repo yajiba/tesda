@@ -1696,8 +1696,7 @@ class AdminController extends Controller
                     'email' => 'required|email|unique:users,email',
                 ]);
                 $validatedUser['password'] = Hash::make(Hash::make($request->input('lname')));
-                $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
-                $user = User::create($validatedUser);
+                 $user = User::create($validatedUser);
 
 
                 $validatedProfile = $request->validate([
@@ -1719,6 +1718,7 @@ class AdminController extends Controller
                     'province'=> 'required|string',
                     'city'=> 'required|string',
                     'postal'=> 'required|string',
+                    'full_address'=> 'required|string',
                     'add_region'=> 'required|string',
                     'add_province'=> 'required|string',
                     'add_city'=> 'required|string',
@@ -1742,8 +1742,6 @@ class AdminController extends Controller
 
                 ]);
                 $validatedProfile['user_id'] = $user->id;
-                $validatedProfile['address'] = $address;
-
 
                 $profile = Profile::create($validatedProfile);
                 if($user && $profile){
@@ -2655,17 +2653,12 @@ class AdminController extends Controller
     public function editStudentDetails(Request $request){
         $user = User::find($request->input('id'));
         $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
-        $uli_exist = $this->if_exist('user_profile','uli',$request->input('uli'),$request->input('id'));
+
         $email_exist = $this->if_exist('users','email',$request->input('email'),$request->input('id'));
         if($user_exist){
             return response()->json([
                 'status' => 'failed',
                 'message' => 'User already existed'
-            ],422);
-        }else if($uli_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'ULI already existed'
             ],422);
         }else if($email_exist){
             return response()->json([
@@ -2693,7 +2686,7 @@ class AdminController extends Controller
 
 
                 $validatedProfile = $request->validate([
-                    'uli' => 'required|string',
+                    'uli' => 'required|string|unique:users,email,' . $user->id,
                     'mobile' => 'required|numeric|min:10',
                     'tel'=> 'nullable|string',
                     'gender'=> 'required|string',

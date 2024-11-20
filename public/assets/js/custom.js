@@ -50,6 +50,7 @@ $(function() {
     });
     $('#ebirth_region').on('change', function(){
         let code = $(this).val();
+
         $('#ebirth_province').removeAttr('disabled');
         fetchAndPopulate('#ebirth_province','regions',code,'provinces');
     });
@@ -57,6 +58,7 @@ $(function() {
     $('#region').on('change', function(){
         let code = $(this).val();
         let selectedOptionHtml = $(this).find('option:selected').text();
+        console.log(selectedOptionHtml);
         $('#add_region').val(selectedOptionHtml);
         $('#province').removeAttr('disabled');
         fetchAndPopulate('#province','regions',code,'provinces');

@@ -4,7 +4,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Add New Qualificationssss</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Add New Qualification</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
@@ -20,7 +20,7 @@
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Code</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <select class="form-control" id="qual_code_">
-                                            
+
                                         </select>
                                     </div>
                                 </div>
@@ -51,11 +51,11 @@
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">School Year</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <select class="form-control" id="sy_">
-                                            
+
                                         </select>
-                                    </div> 
+                                    </div>
                                 </div>
-                                
+
                             </div>
                             <div class="col-lg-6 col-xl-6  col-md-6">
                                 <div class="form-group row">
@@ -68,15 +68,15 @@
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Finished</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <input class="form-control form-control-lg " type="text" value="2015-08-19" id="date_finished_" readonly required/>
-                                    </div>   
+                                    </div>
                                 </div>
                                 <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Assessment</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <input class="form-control form-control-lg " type="text" value="2015-08-19" id="date_assessment_" readonly required/>
-                                    </div>   
+                                    </div>
                                 </div>
-                                
+
                                 <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Learning Delivery</label>
                                     <div class="col-lg-9 col-xl-6">
@@ -85,14 +85,14 @@
                                             <option value="Online">Online</option>
                                             <option value="Blended">Blended</option>
                                         </select>
-                                    </div> 
+                                    </div>
                                 </div>
                                 <div class="separator separator-dashed my-10"></div>
                                 <div class="form-group  alert-area-display"></div>
                             </div>
                         </div>
                     </form>
-                </div>     
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"

@@ -32,12 +32,13 @@ return new class extends Migration
             $table->string('province');
             $table->string('city');
             $table->string('barangay');
-            $table->string('postal');
+            $table->string('postal');/*
             $table->string('add_region');
             $table->string('add_province');
             $table->string('add_city');
             $table->string('add_barangay');
-            $table->string('address');
+            $table->string('address'); */
+            $table->string('full_address');
             $table->string('guardian_name');
             $table->string('guardian_address');
             $table->string('educational_att');
@@ -56,7 +57,7 @@ return new class extends Migration
             $table->text('remarks')->nullable();
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-         
+
         });
         DB::statement("ALTER TABLE user_profile ADD photo MEDIUMBLOB AFTER nationality");
     }
