@@ -1498,7 +1498,7 @@ $(function() {
                 return data;
             }
         },
-        { data: 'trainer_full_name', name: 't_lname', title: 'Trainer' },
+        { data: 'trainer_full_name', name: 'lname', title: 'Trainer' },
         { data: 'qual_code', name: 'qual_code', title: 'Qualification Code' },
         { data: 'qual_description', name: 'qual_description', title: 'Qualification Description' },
         { data: 'nc_type', name: 'nc_type', title: 'NC Type' },

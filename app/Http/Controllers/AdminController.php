@@ -199,10 +199,10 @@ class AdminController extends Controller
                 'qualification_enrollee_assessor.id as qualEnrollAsID',
                 'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                 'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
                 DB::raw("(SELECT uli FROM user_profile WHERE user_id = users.id) as ULI"),
-                DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                 DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                 DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                 DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
@@ -720,7 +720,7 @@ class AdminController extends Controller
         $studentqualificationschedule = DB::table('qualification_enrollee')
         ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
         ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-        ->join('users', 'user.id', '=', 'trainer_qualifications.trainerID')
+        ->join('users', 'users.id', '=', 'trainer_qualifications.trainerID')
         ->where('qualification_enrollee.user_id', $id)
         ->where('trainer_qualifications.tq_type',1)
         ->select(
@@ -882,7 +882,7 @@ class AdminController extends Controller
 
             $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
             ->join('subjects as b', 'b.id', '=', 'a.subjectID')
-            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+            ->join('users as c', 'c.id', '=', 'a.trainerID')
             ->where('c.id', $trainerId)
             ->where('a.status',1)
             ->where('a.sy',$w_sy)
@@ -1090,7 +1090,7 @@ class AdminController extends Controller
                     'c.subj_code',
                     'c.subj_description',
                     'a.*',
-                    DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = a.trainerID ) as trainer_name"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = a.trainerID ) as trainer_name"),
                 )
                 ->orderBy('a.id', 'asc')
                 ->get();
@@ -1440,12 +1440,12 @@ class AdminController extends Controller
                 ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
                 ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
                 ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-                ->join('trainer as e', 'e.id', '=', 'c.trainerID')
+                ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.user_id', $id)
                 ->where('b.status',1)
                 ->select(
                     'a.*','b.*','c.*','d.*',
-                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname')
+                    DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname')
                     )
                 ->get();
         } catch (\Exception $e) {
@@ -1460,7 +1460,7 @@ class AdminController extends Controller
         $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
-                ->join('trainer as d', 'd.id', '=', 'b.trainerID')
+                ->join('users as d', 'd.id', '=', 'b.trainerID')
                 ->where('a.advisingID', $id)
                 ->where('a.status',1)
                 ->select('a.*','b.*','c.*','d.*','a.id as aesID','a.status as aes_status')
@@ -1506,7 +1506,7 @@ class AdminController extends Controller
 
             $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
             ->join('subjects as b', 'b.id', '=', 'a.subjectID')
-            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+            ->join('users as c', 'c.id', '=', 'a.trainerID')
             ->where('c.id', $trainerId)
             ->where('a.status',1)
             ->where('a.semester',$w_semester)
@@ -1574,7 +1574,7 @@ class AdminController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', t_mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
             ->get();
@@ -1594,9 +1594,9 @@ class AdminController extends Controller
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE
@@ -1620,9 +1620,9 @@ class AdminController extends Controller
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
@@ -3227,7 +3227,7 @@ class AdminController extends Controller
             $lookupData = DB::table('advising_enrolled_subjects as a')
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
-                ->join('trainer as d', 'd.id', '=', 'b.trainerID')
+                ->join('users as d', 'd.id', '=', 'b.trainerID')
                 ->where('a.id', $id)
                 ->where('a.status', 1)
                 ->first();
@@ -3235,7 +3235,7 @@ class AdminController extends Controller
             $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
             //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
 
-            $reqDescription = $lookupData->t_lname.','.$lookupData->t_fname.' '.$lookupData->t_mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
+            $reqDescription = $lookupData->lname.','.$lookupData->fname.' '.$lookupData->mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
 
             $lookupData2 = DB::table('dop_request as a')
                 ->where('a.request', $reqDescription)
