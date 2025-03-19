@@ -96,7 +96,7 @@
 
 
                                                         <div class="image-input-wrapper" id="photo"
-                                                            style="background-image: url({{ $profile->photo }})">
+                                                            style="background-image: url({{ !$profile->photo }})">
                                                         </div>
 
 
