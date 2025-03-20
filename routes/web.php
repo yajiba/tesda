@@ -32,9 +32,12 @@ Route::get('dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    //Route::get('/download-word', [AdminController::class, 'exportWord_2']);
+
     Route::get('/admin/dashboard_assessment', [App\Http\Controllers\DashboardController::class, 'get_assestment']);
     Route::get('/admin/export-word/{id}/{assessor}', [App\Http\Controllers\AdminController::class, 'exportWord']);
     Route::get('/admin/export-word_2/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_2']);
+    Route::get('/admin/export-word_HD/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_HD']);
 
     Route::get('/admin/dashboard',[App\Http\Controllers\DashboardController::class, 'dashboard'])->name('admin.dashboard');
 
@@ -120,6 +123,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']);
 
     Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']);
+    Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
+    
+    Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']); 
+    
+    Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']); 
+    
+    Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']); 
 
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
 
@@ -155,6 +165,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     //get qualification info to TOR
     Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']);
+
+    //get qualification info to TOR display-subjects-enrolled
+    Route::get('/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']); 
+
+    //get qualification info to TOR display-subjects-enrolled
+    Route::get('/display-subjects-enrolled-perSem',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSONPerSem']); 
 
     //TOR Student Info
     Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);

@@ -60,7 +60,7 @@
                                             Choose an option:
                                         </li>
                                         <li class="navi-item">
-                                            <a href="/admin/student/schedules/hd/{{ $stud_id }}" class="navi-link">
+                                            <a id="downloadHD" href="javascript:void(0)" class="navi-link">
                                                 <span class="navi-icon"><i class="la la-file-word-o"></i></span>
                                                 <span class="navi-text">Honorable Dismissal</span>
                                             </a>

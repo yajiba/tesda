@@ -9,13 +9,13 @@
             <!--begin::Container-->
             <div class="container-fluid ">
                 <div class="card card-custom">
-                    
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
                     <!--begin::Body-->
                     <div class="card-body ">
                         <!--begin: Datatable-->
                         <div class="flex-grow-1" id="masker" >
-                            <div class="container pageTORR" >
+                            <div class="container pageTORR" id="TORRR">
                                 <div class="d-flex flex-column flex-grow-1 pr-2 pictureHeader" >
                                     <img class="bannerTesda" src="{{ asset('assets/js/DiplomaTORHeader2.png') }}"  />
                                 </div>
@@ -23,16 +23,16 @@
                                     <div class="col-md-9">
                                         <div class="info">
                                             <h2 class="text-center OTR">OFFICIAL TRANSCRIPT OF RECORDS</h2>
-                                            <p><strong>Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> RAQUEL S. TABAY</p>
-                                            <p><strong>Address&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> Pnk. Sta. Cruz, Mandalihan, Poblacion, Lupon, Davao Oriental</p>
-                                            <p><strong>Date of Birth&nbsp;&nbsp;&nbsp;:</strong> June 19, 1992</p>
-                                            <p><strong>Place of Birth&nbsp;&nbsp;:</strong> Lupon, Davao Oriental</p>
-                                            <p><strong>Elementary&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> Lupon Central Elementary School - I</p>
-                                            <p><strong>Year Graduated&nbsp;&nbsp;:</strong> 2004</p>
-                                            <p><strong>High School&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> Lupon National Comprehensive High School</p>
-                                            <p><strong>Year Graduated&nbsp;&nbsp;:</strong> 2008</p>
-                                            <p><strong>Course&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> DIPLOMA IN HOTEL AND RESTAURANT TECHNOLOGY (PQF LEVEL 5)</p>
-                                            <p><strong>Date Graduated&nbsp;&nbsp;:</strong> 2012</p>
+                                            <p><strong>Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_name }}</p>
+                                            <p><strong>Address&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->province }}</p>
+                                            <p><strong>Date of Birth&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->birthdate }}</p>
+                                            <p><strong>Place of Birth&nbsp;&nbsp;:</strong> {{ $stud_info->birth_province }}</p>
+                                            <p><strong>Elementary&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->elementary }}</p>
+                                            <p><strong>Year Graduated&nbsp;&nbsp;:</strong> {{ $stud_info->elem_year_graduated }}</p>
+                                            <p><strong>High School&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->highschool }}</p>
+                                            <p><strong>Year Graduated&nbsp;&nbsp;:</strong> {{ $stud_info->high_year_graduated }}</p>
+                                            <p><strong>Course&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_diploma->name.' ( PQF '.$stud_diploma->pqf_level.' )' }}</p>
+                                            <p><strong>Date Graduated&nbsp;&nbsp;:</strong> </p>
                                             <p><strong>/Last Attended</strong> &nbsp;</p>
                                         
                                             <p>&nbsp;</p>
@@ -41,13 +41,13 @@
                                     <div class="col-md-3">
                                         <div class="right-box">
                                             <img class="userimage" src="{{ asset('assets/js/user.jpg') }}" alt="User Image" />
-                                            <p class="uli-text"><strong>ULI:</strong> TRS-92-719-11025-001</p>
+                                            <p class="uli-text"><strong>ULI:</strong> {{ substr($stud_info->uli, 0, 15) }}</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="table-responsive">
-                                    <table class="table table-bordered">
+                                    <table class="table table-bordered" id="tableTOR">
                                         <thead class="headTableTOR">
                                             <tr>
                                                 <th class="tbheader">Course No.</th>
@@ -58,131 +58,9 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr>
-                                                <td colspan="5" class="text-center semYearLevel">THIRD YEAR (2<sup>nd</sup> SEMESTER)</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-
-                                            <!-- Add additional rows as needed -->
-                                            <tr>
-                                                <td colspan="5" class="text-center semYearLevel">THIRD YEAR (2<sup>nd</sup> SEMESTER)</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
-                                            <tr>
-                                                <td>GE 1</td>
-                                                <td>Purposive Communication</td>
-                                                <td>1.0</td>
-                                                <td>3</td>
-                                                <td>Competent</td>
-                                            </tr>
                                         </tbody>
                                     </table>
 
-                        
-                            
                                 </div>
 
                                 <div class="text-center">
@@ -208,9 +86,9 @@
                             <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-4 bg-gray-200"></div>
                             <!--end::Actions-->
                         </div>
-                        <button id="downloadTORDiploma" type="button" class="btn btn-light-danger font-weight-bolder"
+                        <button userID="{{ Auth::user()->id }}" id="downloadTORDiploma" type="button" class="btn btn-light-success font-weight-bolder"
                                 aria-expanded="false">
-                            <i class="la la-print"></i> Print
+                            <i class="la la-download"></i> Download 
                         </button>
                         <!--end::Header-->
 

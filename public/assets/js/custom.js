@@ -135,6 +135,100 @@ $(function() {
     //used in registratin and advising
 
 
+    
+    $.ajax({
+        type: 'get',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction() + '/display-subjects-enrolled',
+        data: { id: urlid },
+        success: function(data) {
+            // Sort data by school year, semester, and year level
+            data.sort((a, b) => {
+                // Sort by school year
+                const syA = parseInt(a.adv_sy.split('-')[0], 10);
+                const syB = parseInt(b.adv_sy.split('-')[0], 10);
+                if (syA !== syB) return syA - syB;
+    
+                // Sort by semester
+                const semesterOrder = { "1st": 1, "2nd": 2 };
+                const semesterA = semesterOrder[a.adv_semester];
+                const semesterB = semesterOrder[b.adv_semester];
+                if (semesterA !== semesterB) return semesterA - semesterB;
+    
+                // Sort by year level
+                const yearLevelA = parseInt(a.adv_year_level.match(/\d+/)[0], 10);
+                const yearLevelB = parseInt(b.adv_year_level.match(/\d+/)[0], 10);
+                return yearLevelA - yearLevelB;
+            });
+    
+            $("#tableTOR").empty(); // Clear the table
+            processSemesterData(data);
+        },
+        error: function(err) {
+            console.error("Error fetching enrolled subjects:", err);
+        }
+    });
+    
+    // Function to process and append semesters with subjects
+    function processSemesterData(data) {
+        let index = 0;
+    
+        function processNext() {
+            if (index >= data.length) return; // All semesters processed
+    
+            const semester = data[index];
+            index++;
+    
+            // Add semester header
+            const semesterHeader = `
+                <tr>
+                    <td colspan="5" class="text-center semYearLevel">
+                        ${semester.adv_year_level} (${semester.adv_semester}) ${semester.adv_sy}
+                    </td>
+                </tr>
+            `;
+            $("#tableTOR").append(semesterHeader);
+    
+            // Fetch and append subjects for the semester
+            $.ajax({
+                type: 'get',
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                url: baseUrlAction() + '/display-subjects-enrolled-perSem',
+                data: { id: semester.id },
+                success: function(subjects) {
+                    let subjectRows = "";
+                    $.each(subjects, function(_, subject) {
+                        const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
+                        subjectRows += `
+                            <tr>
+                                <td>${subject.subj_code}</td>
+                                <td>${subject.subj_description}</td>
+                                <td>${subject.grade || 0}</td>
+                                <td>${subject.units || 0}</td>
+                                <td>${remarks}</td>
+                            </tr>
+                        `;
+                    });
+    
+                    // Append subjects for this semester and move to the next
+                    $("#tableTOR").append(subjectRows);
+                    processNext();
+                },
+                error: function(err) {
+                    console.error("Error fetching subjects for semester:", err);
+                    processNext(); // Continue even if an error occurs
+                }
+            });
+        }
+    
+        // Start processing the first semester
+        processNext();
+    }
+    
+    
+
+
+    
     //get sem and sy of user logged
     $.ajax({
         type:'post',
@@ -415,9 +509,7 @@ $(function() {
         { width: '30px', targets: [3] },
         { width: '30px', targets: [4] },
         { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] },
-        { width: '10px', targets: [7] },
-        { width: '30px', targets: [8] }
+        { width: '20px', targets: [6] }
     ];
     var studentEnrolledSubjects_cols = [
         {
@@ -466,6 +558,7 @@ $(function() {
                 `;
             }
         }
+       
         // Add more columns as needed
     ];
     // Get the URL and extract the value after the last slash
@@ -3602,6 +3695,7 @@ $(function() {
             showCancelButton: true,
             confirmButtonText: "Yes, save the grades !"
         }).then(function(result) {
+
             if (result.value) {
                 var tableSubjectSchedEnrollee_trainer = $('#trainerSubjectScheduleEnrollee-table').DataTable();
 
@@ -3609,6 +3703,7 @@ $(function() {
                 tableSubjectSchedEnrollee_trainer.rows().every(function() {
                     var data = this.data();
                     var newGrade = $('#inputSubjGrade-'+data.aesID).val();
+                    alert(newGrade);
                     count++;
                     $.ajax({
                         type:'POST',
@@ -8961,12 +9056,21 @@ $("#addNewTrainersQualSchedule").click(function(){
 
     });
 
+    function saveDocumentToFile(doc, fileName) {
+        const packer = new Packer();
+        const mimeType =
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        packer.toBlob(doc).then(blob => {
+        const docblob = blob.slice(0, blob.size, mimeType);
+        saveAs(docblob, fileName);
+        });
+    }
     $("#downloadTORDiploma").click(function () {
         Swal.fire({
-            title: "Are you sure want to print this Transcript ?",
+            title: "Are you sure want to download this Transcript ?",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, proceed to printing !"
+            confirmButtonText: "Yes, proceed to downloading !"
         }).then(function(result) {
             if (result.value) {
 
@@ -9012,8 +9116,33 @@ $("#addNewTrainersQualSchedule").click(function(){
                 $('#masker').html($pprintableDiv2);
 
             }
+        
+
+
+                var url = window.location.href;
+                var parts = url.split('/');
+                var tqid = parts.pop();
+              
+                window.location.href =  baseUrlAction()+'/admin/export-word_2/'+tqid;
         });
-
-
+        
     });
-});
+
+    $("#downloadHD").click(function () {
+        Swal.fire({
+            title: "Are you sure want to download this HD ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, proceed to downloading !"
+        }).then(function(result) {
+            if (result.value) {
+                var url = window.location.href;
+                var parts = url.split('/');
+                var tqid = parts.pop();
+              
+                window.location.href =  baseUrlAction()+'/admin/export-word_HD/'+tqid;
+            }
+        });
+        
+    });
+    });
