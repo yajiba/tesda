@@ -8,6 +8,7 @@ use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Style\Table;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpWord\Style\Image;
 
 
 use Illuminate\Support\Facades\Validator;
@@ -49,90 +50,645 @@ use Barryvdh\DomPDF\Facade as PDF;
 
 class AdminController extends Controller
 {
-    public function exportWord_2(Request $request, $id)
+    public function createWordDocument(Request $request)
+    {
+        // Create a new Word document
+        $phpWord = new PhpWord();
+
+        // Set small margin for the section
+        $section = $phpWord->addSection([
+            'marginLeft' => 0, // Small left margin (in twips)
+            'marginRight' => 400, // Small right margin
+            'marginTop' => 0, // Small top margin
+            'marginBottom' => 400 // Small bottom margin
+        ]);
+
+        // Add an image header to the document
+        $header = $section->addHeader();
+        $header->addImage(
+            public_path('assets/js/DiplomaTORHeader2.png'), // Path to your image
+            [
+                'width' => 550, // Adjust width as needed
+                'height' => 90, // Adjust height as needed
+                'alignment' => 'center',
+                'marginTop' => 0, // Remove top margin
+                'marginLeft' => 0, // Remove left margin
+                'marginRight' => 0, // Remove right margin
+                'marginBottom' => 0 // Remove bottom margin
+            ]
+        );
+
+        // Add content to the document
+        $section->addText('Hello, this is a sample Word document generated in Laravel!');
+
+        // Save the document as a temporary file
+        $fileName = 'sample_document.docx';
+        $tempFilePath = storage_path($fileName);
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFilePath);
+
+        // Return the document as a download
+        return response()->download($tempFilePath)->deleteFileAfterSend(true);
+    }
+    public function getStudentNameInTOR($student) {
+        $quer2 = DB::table('users as a')
+                    ->select(DB::raw("CONCAT(a.fname, ' ', a.mname, ' ', a.lname) as full_name")) // Concatenate columns
+                    ->where('a.id', $student)
+                    ->first();
+        return $quer2->full_name;
+    }
+    public function getStudentInformationInTOR($student) {
+        $quer2 = DB::table('user_profile as a')
+                    ->select('a.*') // Concatenate columns
+                    ->where('a.user_id', $student)
+                    ->first();
+        return $quer2;
+    }
+    public function getStudentDiplomaInTOR($student) {
+        $quer2 = DB::table('advising as a')
+                ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+                ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+                ->join('diploma_curriculum as d', 'd.id', '=', 'c.diplomaCurriculumID')
+                ->join('diploma as e', 'e.id', '=', 'd.diplomaID')
+                ->where('a.user_id', '=', $student)
+                ->select(
+                    'e.*','a.adv_sy'
+                    )
+                ->first();
+        return $quer2;
+    }
+    public function getYearLevelsDiplomaInTOR($student) {
+        $quer2 = DB::table('advising as a')
+                ->where('a.user_id', '=', $student)
+                ->select('a.*')
+                ->get();
+        return $quer2;
+    }
+    public function getYearLevelsDiplomaInTORJSON(Request $request) {
+        $quer2 = DB::table('advising as a')
+                ->where('a.user_id', '=', $request->id)
+                ->select('a.*')
+                ->get();
+        return $quer2;
+    }
+    public function getYearLevelsDiplomaInTORJSONPerSem(Request $request) {
+        $quer2 = DB::table('advising_enrolled_subjects as a')
+                ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
+                ->join('subjects as c', 'c.id', '=', 'b.subjectID')
+                ->where('a.advisingID', '=', $request->id)
+                ->where('a.status', '=', 1)
+                ->select('c.*','a.grade')
+                ->get();
+        return $quer2;
+    }
+    public function getSubjectsEnrolledByYearLevelAndSem($advisingID) {
+        $quer2 = DB::table('advising_enrolled_subjects as a')
+                ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
+                ->join('subjects as c', 'c.id', '=', 'b.subjectID')
+                ->where('a.advisingID', '=', $advisingID)
+                ->where('a.status', '=', 1)
+                ->select('c.*')
+                ->get();
+        return $quer2;
+    }
+    public function exportWord_HD(Request $request, $id)
     {
         $phpWord = new PhpWord();
 
-        // Add a section with landscape orientation
+        // Add a section
         $section = $phpWord->addSection([
-            'orientation' => 'landscape',
+            'orientation' => 'portrait',
             'marginTop' => 0,
             'marginRight' => 0,
             'marginBottom' => 0,
             'marginLeft' => 0,
+            'pageSizeW' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(8.5),
+            'pageSizeH' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(13),
         ]);
+        
+         // Retrieve the necessary data from the database
+         $studentNameInTOR = $this->getStudentNameInTOR($id);
+         $studentInformationInTOR = $this->getStudentInformationInTOR($id);
+         $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
+         $selectedSemSy = $this->getSemSyUserlogged2();
+         $w_semester = optional($selectedSemSy)->w_semester;
+         $w_sy = optional($selectedSemSy)->w_sy;
 
-        // Set margin to zero for the entire page
-        $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0]);
+        // Add a header and insert the image there
+        $header = $section->addHeader();
+        $imagePath = 'assets/js/DiplomaTORHeader2.png'; // Replace with the actual path to your image
+        $imageOptions = ['width' => 590, 'height' => 90, 'alignment' => 'left'];
 
-        // Add image at the top of the section
-        $imagePath = 'assets/js/HeaderROG2.png'; // Replace with the actual path to your image
-        $imageOptions = ['width' => 845, 'height' => 160, 'alignment' => 'center'];
+        // Add image to the header
+        $header->addImage($imagePath, $imageOptions);
 
-        // Add image to the section
-        $section->addImage(
-            $imagePath,
-            $imageOptions
-        );
+        // Set margins to zero for the section
+        $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0 ]);
 
-        //$this->show_assess_name($assessor)
         $section->addText(
-            strtoupper("COMPOSITE GRADES IN " . $this->show_subject_offering_details($id) . " " . $this->show_subject_offering_sem_sy($id)),
-            ['size' => 12, 'lineHeight' => 0.8],
-            ['alignment' => 'center','spaceAfter' => 0]
+            "Date: " . date('F d, Y'), 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText(""); 
+
+        $section->addText(" ",['name' => 'Courier New', 'size' => 6, 'lineHeight' => 0.2]); 
+        // Add text to the section
+        $section->addText(
+            "CERTIFICATE OF HONORABLE DISMISSAL", 
+            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true], 
+            ['alignment' => 'center', 'spaceAfter' => 0]
+        );
+        $section->addText(
+            "TRANSFER CREDENTIAL", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true], 
+            ['alignment' => 'center', 'spaceAfter' => 0]
+        );
+        $section->addText(""); 
+
+        $section->addText(
+            "TO WHOM IT MAY CONCERN:", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "         THIS IS TO CERTIFY that Mr/Ms. ".$studentNameInTOR." who was officially enrolled in ".strtoupper($studentDiplomaInTOR->name)." during SY ".$studentDiplomaInTOR->adv_sy." of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "         A certified copy of his OFFICIAL TRANSCRIPT OF RECORDS will be forwarded only upon the receipt of the RETURN SLIP below.", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "NIMFA M. LIM", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText(
+            "Registrar II", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "Not Valid", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        ); 
+        $section->addText(
+            "Without", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true  ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(
+            "School Seal/", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true  ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText("");
+        $section->addText(
+            "============================================================================", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(
+            "TRANSCRIPT REQUEST", 
+            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true], 
+            ['alignment' => 'center', 'spaceAfter' => 0]
+        );
+        $section->addText("");
+        $section->addText(
+            "Date: " . date('F d, Y'), 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "The Registrar", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(
+            "DAVAO ORIENTAL POLYTECHNIC INSTITUTE", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(
+            "Lupon, Davao Oriental", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "Sir/Madam:", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(""); 
+        $section->addText(
+            "      Please furnish us a copy of the Official Transcript of Records of Mr/Ms. ".$studentNameInTOR." who was a _______________________ student in the Department of __________________________ in your school during the school year ".$studentDiplomaInTOR->adv_sy.".", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "      He is temporarily enrolled in ".strtoupper($studentDiplomaInTOR->name)." upon presenting his Honorable Dismissal granted by your school.", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "      A certified copy of his OFFICIAL TRANSCRIPT OF RECORDS will be forwarded only upon the receipt of the RETURN SLIP below.", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "NIMFA M. LIM", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 1200]]
+        );
+        $section->addText(
+            "Registering Officer", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "________________________", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText(
+            "________________________", 
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
 
-
-        // Add table with 4 columns and 10 rows
-        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'alignment' => 'center']);
-        $table->setWidth(3000);
        
-        $row = $table->addRow();
-         
-        $cell = $row->addCell()->addText('#', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-        $cell = $row->addCell()->addText('ULI ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-        $cell = $row->addCell()->addText('Name ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-        $cell = $row->addCell()->addText('Grade ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
 
+        // Add a footer with the page counter
+        $footer = $section->addFooter();
+        $footerTextRun = $footer->addTextRun(['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]); // Center align the footer text
+        $footerTextRun->addField('PAGE'); // Current page number
+        $footerTextRun->addText(' of ');  // Separator text
+        $footerTextRun->addField('NUMPAGES'); // Total number of pages
+
+        // Save the document
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save(storage_path('app/public/HD_'.$studentNameInTOR.'.docx'));
+
+        // Download the document
+        return response()->download(storage_path('app/public/HD_'.$studentNameInTOR.'.docx'))->deleteFileAfterSend(true);
+    }
+    public function exportWord_2(Request $request, $id)
+    {
+        $phpWord = new PhpWord();
+
+        // Add a section
+        $section = $phpWord->addSection([
+            'orientation' => 'portrait',
+            'marginTop' => 0,
+            'marginRight' => 0,
+            'marginBottom' => 0,
+            'marginLeft' => 0,
+            'pageSizeW' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(8.5),
+            'pageSizeH' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(13),
+        ]);
+        
+
+        // Add a header and insert the image there
+        $header = $section->addHeader();
+        $imagePath = 'assets/js/DiplomaTORHeader2.png'; // Replace with the actual path to your image
+        $imageOptions = ['width' => 590, 'height' => 90, 'alignment' => 'left'];
+
+        // Add image to the header
+        $header->addImage($imagePath, $imageOptions);
+
+        // Set margins to zero for the section
+        $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0 ]);
+
+        $section->addText(" ",['name' => 'Courier New', 'size' => 6, 'lineHeight' => 0.2]); 
+        // Add text to the section
+        $section->addText(
+            "OFFICIAL TRANSCRIPT OF RECORDS", 
+            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true], 
+            ['alignment' => 'center', 'spaceAfter' => 0]
+        );
+        $section->addText(""); 
+        
+
+
+        // Retrieve the necessary data from the database
+        $studentNameInTOR = $this->getStudentNameInTOR($id);
+        $studentInformationInTOR = $this->getStudentInformationInTOR($id);
+        $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
         $selectedSemSy = $this->getSemSyUserlogged2();
         $w_semester = optional($selectedSemSy)->w_semester;
         $w_sy = optional($selectedSemSy)->w_sy;
-        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
-            ->join('advising as b', 'b.id', '=', 'a.advisingID')
-            ->join('users as c', 'c.id', '=', 'b.user_id')
-            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
-            ->where('a.subjectOfferingID', $id)
-            ->where('a.status',1)
-            ->where('b.adv_sy',$w_sy)
-            ->where('b.adv_semester',$w_semester)
-            ->select(
-                'a.id as aesID',
-                'a.*',
-                'b.*', 
-                'd.*',
-                DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
-            )
-            ->orderBy('c.lname', 'ASC')
-            ->get();
 
-            $count=0;
-            foreach ($trainerqualificationschedule as $enrollee) {
-                $count++;
-
-                $row = $table->addRow();
-                $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-            }
+        
+        //Table for Information
+        $table1 = $section->addTable(
+            ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
+        );
+        $table1->setWidth(4200);
       
+        $style = ['indentation' => ['left' => 200]]; 
+        $section->addText('', null, $style); 
+      
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Name", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText(": ".$studentNameInTOR ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+ 
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Address", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell(2100)->addText(": ".$studentInformationInTOR->province, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+       
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Date of Birth",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->birthdate, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Place of Birth", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->province, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Elementary",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->elementary, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Year Graduated",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->elem_year_graduated, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("High School",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->highschool, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Year Graduated",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->high_year_graduated, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Course",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".strtoupper($studentDiplomaInTOR->name), ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("DATE GRADUATED/",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": 2012", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+        $row = $table1->addRow();
+        $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("Last Attended", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText("", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+
+       
+        // Ensure the ULI text is added directly after the table without extra space.
+        $section->addText(
+            "ULI: ".substr($studentInformationInTOR->uli, 0, 15), 
+            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 400]]
+        );
+
+
+        $section->addText(""); 
+
+        //table for grades
+        $table2 = $section->addTable(
+            ['borderSize' => 0, 'borderColor' => 'black', 'alignment' => 'left']
+        );
+        $table2->setWidth(11500);
+      
+        $style2 = ['indentation' => ['left' => 200]]; 
+        $section->addText('', null, $style2); 
+      
+        $row2 = $table2->addRow();
+        $row2->addCell(370, 
+            [
+                'borderTopColor' => 'FFFFFF', 
+                'borderLeftColor' => 'FFFFFF', 
+                'borderBottomColor' => 'FFFFFF', 
+                'borderTopSize' => 0, 
+                'borderLeftSize' => 0, 
+                'borderBottomSize' => 0 
+            ]
+        )->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        
+        $row2->addCell(1350)->addText("Course No.", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row2->addCell(5690)->addText("Descriptive Title", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row2->addCell(1200)->addText("Final Grade", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row2->addCell(900)->addText("Credit Units", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row2->addCell(2300)->addText("Remarks", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        
+        $result = $this->getYearLevelsDiplomaInTOR($id);
+
+        $result = $result->sortBy(function ($item) {
+            $year = (int) filter_var($item->adv_year_level, FILTER_SANITIZE_NUMBER_INT);
+            $semester = $item->adv_semester === '1st' ? 1 : 2;
+            $acadYear = $item->adv_sy;
+        
+            // Combine into a sortable string (e.g., "2023-2024_1_1")
+            return sprintf('%s_%d_%d', $acadYear, $year, $semester);
+        });
+        
+        // Convert back to an array if needed for further use
+        $result = $result->values(); // Retain reindexed keys
+
+        foreach ($result as $item){
+
+                //semester label
+                $row2 = $table2->addRow();
+                $row2->addCell(370, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+                $cell = $row2->addCell(11300, ['bgColor' => '00008B']); 
+                $cell->getStyle()->setGridSpan(5);
+                $cell->addText($item->adv_year_level." (".$item->adv_semester.") ".$item->adv_sy, ['name' => 'Courier New', 'size' => 11, 'bold' => true], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+                $result2 = $this->getSubjectsEnrolledByYearLevelAndSem($item->id);
+                foreach ($result2 as $item2) {
+                    $row2 = $table2->addRow();
+                    $cellStyle = [
+                        'borderTopSize' => 0,
+                        'borderLeftSize' => 0,
+                        'borderBottomSize' => 0,
+                        'borderRightSize' => 0,
+                        'borderTopColor' => 'FFFFFF',
+                        'borderLeftColor' => 'FFFFFF',
+                        'borderBottomColor' => 'FFFFFF',
+                        'borderRightColor' => 'FFFFFF'
+                    ];
+                    $row2->addCell(370, $cellStyle)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(1350, $cellStyle)->addText($item2->subj_code, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(5690, $cellStyle)->addText($item2->subj_description, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(1200, $cellStyle)->addText("1.5", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(900, $cellStyle)->addText($item2->units, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(2300, $cellStyle)->addText("Competent", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                }
+        }
+        
+        $row2 = $table2->addRow();
+        $row2->addCell(370,$cellStyle, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $cell = $row2->addCell(11300,$cellStyle, ['bgColor' => 'FFFFFF']); 
+        $cell->getStyle()->setGridSpan(5);
+        $cell->addText(" ", ['name' => 'Courier New', 'size' => 11, 'bold' => true], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+        $row2 = $table2->addRow();
+        $row2->addCell(370,$cellStyle, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $cell = $row2->addCell(11300, $cellStyle, ['bgColor' => 'FFFFFF']); 
+        $cell->getStyle()->setGridSpan(5);
+        $cell->addText("************************* Transcript Closed *************************", ['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+        $row2 = $table2->addRow();
+        $row2->addCell(370,$cellStyle, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $cell = $row2->addCell(11300, $cellStyle, ['bgColor' => 'FFFFFF']); 
+        $cell->getStyle()->setGridSpan(5);
+        $cell->addText("Anything below this line is INVALID", ['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+        $section->addText(""); 
+        $section->addText("Grading System:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1500]]); 
+        $section->addText(""); 
+
+        //Grading System
+        $table1 = $section->addTable(
+            ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
+        );
+        $table1->setWidth(6030);
+      
+        $style = ['indentation' => ['left' => 200]]; 
+        $section->addText('', null, $style); 
+      
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("GRADE", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("EQUIVALENT" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("INDICATION" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+ 
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("1.0", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("100-95" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Excellent" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+ 
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("1.1-1.5", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("94-90" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Very Good" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("1.6-2.0", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("89-85" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Good" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("2.1-2.5", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("84-80" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Fair" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("2.6-3.0", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("79-75" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Passed" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+
+        $row = $table1->addRow();
+        $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(1500)->addText("5.0", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Below 75" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $row->addCell(2000)->addText("Failed" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+
+
+        //table for purpose
+        $table3 = $section->addTable(
+            ['borderSize' => 0, 'borderColor' => 'black', 'alignment' => 'left']
+        );
+        $table3->setWidth(11500);
+      
+        $style3 = ['indentation' => ['left' => 200]]; 
+        $section->addText('', null, $style2); 
+      
+        $row3 = $table3->addRow();
+        $row3->addCell(370, $cellStyle, [
+            'borderTopColor' => 'FFFFFF', 
+            'borderLeftColor' => 'FFFFFF', 
+            'borderBottomColor' => 'FFFFFF', 
+            'borderTopSize' => 0, 
+            'borderLeftSize' => 0, 
+            'borderBottomSize' => 0
+        ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+
+        $cell3 = $row3->addCell(11300, [
+            'bgColor' => 'FFFFFF', 
+            'borderTopColor' => '000000', 
+            'borderTopSize' => 12, // Adjust size for the top border
+            'borderBottomColor' => '000000', 
+            'borderBottomSize' => 12, // Adjust size for the bottom border
+            'borderLeftColor' => 'FFFFFF', 
+            'borderLeftSize' => 0, // Remove left border
+            'borderRightColor' => 'FFFFFF', 
+            'borderRightSize' => 0 // Remove right border
+        ]);
+        $cell3->getStyle()->setGridSpan(5);
+
+        $cell3->addText(
+            "Official Transcript of Records Good for DORSU, Mati City", 
+            ['name' => 'Courier New', 'size' => 11, 'bold' => true], 
+            ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]
+        );
+
+        $section->addText("Prepared by:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 700]]); 
+        $section->addText();
+        $section->addText(" ",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+        $section->addText("AILYN A. ALINSUB",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+        $section->addText("School Registrar",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+
+        $section->addText(
+            "Not Valid", 
+            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 2050]]
+        );
+        $section->addText(
+            "without School Seal", 
+            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true], 
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 1400]]
+        );
+
+        $section->addText("Certified Correct:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 700]]); 
+        $section->addText();
+        $section->addText(" ",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+        $section->addText("MARIA MAGDALENA P. POMAR, LPT, MVE",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+        $section->addText("Vocational School Administrator III",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+
+        // Add a footer with the page counter
+        $footer = $section->addFooter();
+        $footerTextRun = $footer->addTextRun(['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]); // Center align the footer text
+        $footerTextRun->addField('PAGE'); // Current page number
+        $footerTextRun->addText(' of ');  // Separator text
+        $footerTextRun->addField('NUMPAGES'); // Total number of pages
+
         // Save the document
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
-        $objWriter->save(storage_path('app/public/data.docx'));
+        $objWriter->save(storage_path('app/public/TOR_'.$studentNameInTOR.'.docx'));
 
         // Download the document
-        return response()->download(storage_path('app/public/data.docx'))->deleteFileAfterSend(true);
+        return response()->download(storage_path('app/public/TOR_'.$studentNameInTOR.'.docx'))->deleteFileAfterSend(true);
+
     }
 
     public function exportWord(Request $request, $id, $assessor)
@@ -743,6 +1299,24 @@ class AdminController extends Controller
             'stud_id' => $id
         ]);  
     }
+    public function student_H_dismissal(Request $request, $id)
+    {
+       /*  $trainerqualification = DB::table('qualification')
+        ->join('trainer_qualifications', 'trainer_qualifications.qualificationID', '=', 'qualification.id')
+        ->join('qualification_enrollee', 'qualification_enrollee.trainer_qualID', '=', 'trainer_qualifications.id')
+        ->where('qualification_enrollee.id', $enroll)
+        ->first();
+
+        $qualification = $trainerqualification->qual_description; 
+        $sy = $trainerqualification->sy;*/
+
+        return view('admin.student_h_dismissal', [
+            'trainerqualificationschedule' =>  "Sample Page Display",
+            'page_title' => $this->show_student_name($id),
+            'gender' => $this->show_student_gender($id),
+            'stud_id' => $id
+        ]);  
+    }
     public function student_hd(Request $request, $id, $enroll)
     {
         $trainerqualification = DB::table('qualification')
@@ -818,7 +1392,18 @@ class AdminController extends Controller
         ->where('b.status',1)
         ->get();
 
+       
+        $studentInformationInTOR = $this->getStudentInformationInTOR($id);
+        $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $studentNameInTOR = $this->getStudentNameInTOR($id);
         return view('admin.diploma_TOR', [
+            'stud_name' => $studentNameInTOR,
+            'stud_info' => $studentInformationInTOR,
+            'stud_diploma' => $studentDiplomaInTOR,
             'trainerqualificationschedule' =>  $trainerqualificationschedule,
             'page_title' => $this->show_student_name($trainerId),
             'stud_id' => $id
