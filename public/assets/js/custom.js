@@ -133,8 +133,105 @@ $(function() {
         dropdown_diploma();
     }
     //used in registratin and advising
+<<<<<<< HEAD
 
 
+=======
+    
+    $.ajax({
+        type: 'get',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction() + '/display-subjects-enrolled',
+        data: { id: urlid },
+        success: function(data) {
+            // Sort data by school year, semester, and year level
+            data.sort((a, b) => {
+                // Sort by school year
+                const syA = parseInt(a.adv_sy.split('-')[0], 10);
+                const syB = parseInt(b.adv_sy.split('-')[0], 10);
+                if (syA !== syB) return syA - syB;
+    
+                // Sort by semester
+                const semesterOrder = { "1st": 1, "2nd": 2 };
+                const semesterA = semesterOrder[a.adv_semester];
+                const semesterB = semesterOrder[b.adv_semester];
+                if (semesterA !== semesterB) return semesterA - semesterB;
+    
+                // Sort by year level
+                const yearLevelA = parseInt(a.adv_year_level.match(/\d+/)[0], 10);
+                const yearLevelB = parseInt(b.adv_year_level.match(/\d+/)[0], 10);
+                return yearLevelA - yearLevelB;
+            });
+    
+            $("#tableTOR").empty(); // Clear the table
+            processSemesterData(data);
+        },
+        error: function(err) {
+            console.error("Error fetching enrolled subjects:", err);
+        }
+    });
+    
+    // Function to process and append semesters with subjects
+    function processSemesterData(data) {
+        let index = 0;
+    
+        function processNext() {
+            if (index >= data.length) return; // All semesters processed
+    
+            const semester = data[index];
+            index++;
+    
+            // Add semester header
+            const semesterHeader = `
+                <tr>
+                    <td colspan="5" class="text-center semYearLevel">
+                        ${semester.adv_year_level} (${semester.adv_semester}) ${semester.adv_sy}
+                    </td>
+                </tr>
+            `;
+            $("#tableTOR").append(semesterHeader);
+    
+            // Fetch and append subjects for the semester
+            $.ajax({
+                type: 'get',
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                url: baseUrlAction() + '/display-subjects-enrolled-perSem',
+                data: { id: semester.id },
+                success: function(subjects) {
+                    let subjectRows = "";
+                    $.each(subjects, function(_, subject) {
+                        const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
+                        subjectRows += `
+                            <tr>
+                                <td>${subject.subj_code}</td>
+                                <td>${subject.subj_description}</td>
+                                <td>${subject.grade || 0}</td>
+                                <td>${subject.units || 0}</td>
+                                <td>${remarks}</td>
+                            </tr>
+                        `;
+                    });
+    
+                    // Append subjects for this semester and move to the next
+                    $("#tableTOR").append(subjectRows);
+                    processNext();
+                },
+                error: function(err) {
+                    console.error("Error fetching subjects for semester:", err);
+                    processNext(); // Continue even if an error occurs
+                }
+            });
+        }
+    
+        // Start processing the first semester
+        processNext();
+    }
+    
+    
+
+
+    
+>>>>>>> neil
     //get sem and sy of user logged
     $.ajax({
         type:'post',
@@ -304,8 +401,8 @@ $(function() {
 
     //datatable for student qualification schedule================================================
     var studentQualSched_colDefs = [
-        { width: '50px', targets: [0] },
-        { width: '80px', targets: [1] },
+        { width: '80px', targets: [0] },
+        { width: '50px', targets: [1] },
         { width: '20px', targets: [2] },
         { width: '30px', targets: [3] },
         { width: '30px', targets: [4] },
@@ -315,36 +412,27 @@ $(function() {
         { width: '30px', targets: [8] }
     ];
     var studentQualSched_cols = [
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'nc_type', name: 'nc_type', title: 'NC' },
         { data: 'date_started', name: 'date_started', title: 'Started' },
-        { data: 'date_finished', name: 'date_finished', title: 'Finished' },
         { data: 'sy', name: 'sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },
-        {
-            data: 'qual_status',
-            name: 'qual_status',
-            title: 'STATUS',
+        { 
+            data: 'trainor_grade', 
+            name: 'trainor_grade', 
+            title: 'Trainor Grade',
             render: function(data, type, row) {
-                var idstat = row.tq_status;
-                if (type === 'display' || type === 'filter') {
-                    // Check the status value and render the appropriate button
-                    var id = row.id;
-                    if (idstat == 1) {
-                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
-                    } else if (idstat == 0) {
-                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
-                    }
-                }
-                return data;
+                return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
             }
         },
-        {
-            data: null,
-            title: 'ACTIONS',
-            sortable:false,
+        { data: 'remarks', name: 'remarks', title: 'Remarks' },
+        { 
+            data: 'assessor_grade', 
+            name: 'assessor_grade', 
+            title: 'Assessor Grade',
             render: function(data, type, row) {
+<<<<<<< HEAD
                 var status = "Activate";
                 if(data.tq_status ==1){
                     status = "Deactivate"
@@ -387,9 +475,12 @@ $(function() {
                 </div>
                 `;
 
+=======
+                return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
+>>>>>>> neil
             }
-        }
-        // Add more columns as needed
+        },
+        { data: 'remarks2', name: 'remarks2', title: 'Remarks' }
     ];
     // Get the URL and extract the value after the last slash
     var url = window.location.href;
@@ -415,9 +506,7 @@ $(function() {
         { width: '30px', targets: [3] },
         { width: '30px', targets: [4] },
         { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] },
-        { width: '10px', targets: [7] },
-        { width: '30px', targets: [8] }
+        { width: '20px', targets: [6] }
     ];
     var studentEnrolledSubjects_cols = [
         {
@@ -434,6 +523,7 @@ $(function() {
         { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },
         { data: 'grade', name: 'grade', title: 'Grade' },
+<<<<<<< HEAD
         {
             data: 'status',
             name: 'status',
@@ -466,6 +556,9 @@ $(function() {
                 `;
             }
         }
+=======
+       
+>>>>>>> neil
         // Add more columns as needed
     ];
     // Get the URL and extract the value after the last slash
@@ -1324,6 +1417,7 @@ $(function() {
                     status = "Deactivate"
                 }
                 return `
+<<<<<<< HEAD
                 <div id="table-action">
 
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
@@ -1339,15 +1433,37 @@ $(function() {
                         data-status = "${data.comp_status}"
 
                         style="border:none" class="editQualificationCompModalButton table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
+=======
+                    <div id="table-action" class="d-flex align-items-center gap-2">
+                        <!-- Edit Button (Small with space) -->
+                        <button 
+                            class="editQualificationCompModalButton btn btn-xs btn-primary d-flex align-items-center px-2 py-1" 
+                            data-id="${data.id}"
+                            data-category="${data.comp_category}"
+                            data-description="${data.comp_desc}"
+                            data-status="${data.comp_status}"
+                            data-toggle="tooltip"
+                            title="Edit Competency"
+                            aria-haspopup="true"
+                            aria-expanded="false">
+>>>>>>> neil
                             <i class="la la-edit"></i>
                         </button>
-                    </div>
-                    <div data-toggle="tooltip" title="" >
-                        <a href="" class="deact_qual_competency"  title="${status} Qualification Schedule" id="${data.id}" status="${row.comp_status}" >
+
+                        <!-- Delete Button (Small with space) -->
+                        <button 
+                            class="deact_qual_competency btn btn-xs btn-danger d-flex align-items-center px-2 py-1"
+                            id="${data.id}"
+                            status="${row.comp_status}"
+                            data-toggle="tooltip"
+                            title="Delete Qualification Schedule">
                             <i class="la la-trash"></i>
-                        </a>
+                        </button>
                     </div>
+<<<<<<< HEAD
                 </div>
+=======
+>>>>>>> neil
                 `;
             }
         }
@@ -2418,9 +2534,9 @@ $(function() {
         if (today > storedDate) {
             return "Training Completed </br>"+today+" </br>  "+storedDate;
         } else if (today < storedDate) {
-            return "Training Ongoing 1  </br>"+today+" </br>  "+storedDate;
+            return "Training Ongoing</br>"+today+" </br>  "+storedDate;
         } else {
-            return "Training Ongoing 2  </br>"+today+" </br>  "+storedDate;
+            return "Training Ongoing</br>"+today+" </br>  "+storedDate;
         }
     }
     //datatable for Assessor assessment schedule================================================
@@ -2481,7 +2597,6 @@ $(function() {
                 }
                 if(data.tq_status ==1){
                     return `
-                    aaa
                     <div id="table-action">
                         <div data-toggle="tooltip" title="" >
                             <a href="/admin/assessor/schedules/assessment/${row.trainer_qualID}/${row.assessor_id}" class=""  title="View Students" status="" >
@@ -2679,6 +2794,7 @@ $(function() {
                     `;
 
                 }else{
+                    if(parseFloat(row.average_ass) <=0){
                     return `
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Assessor ">
@@ -2687,12 +2803,19 @@ $(function() {
                                 data-assessor-name = "${row.assessor_name}"
                                 data-assessor-id = "${row.assessor_id}"
                                 data-enroll-assessor-id = "${row.enroll_assessor_id}"
-                                style="border:none" title="Edit Assessor" >
+                                style="border:none" title="Edit Assessor ${row.average_ass}" >
                                     <i class="fas fa-pen-alt text-success mr-1"></i>
                                 </a>
                             </div>
                         </div>
                     `;
+                    }else{
+                        return `
+                            <div id="table-action">
+                               
+                            </div>  
+                        `;
+                    }
                 }
 
                 }
@@ -3152,7 +3275,7 @@ $(function() {
                 var parts = url.split('/');
                 var urlid = parts.pop();
                 var urlid2 = parts.pop();
-                reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,1,"ASC");
+                reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, assessorQualSchedEnrollee_colDefs, assessorQualSchedEnrollee_cols, tableQual_assessor,1,"ASC");
 
 
             }, error:function(err){
@@ -3602,6 +3725,7 @@ $(function() {
             showCancelButton: true,
             confirmButtonText: "Yes, save the grades !"
         }).then(function(result) {
+
             if (result.value) {
                 var tableSubjectSchedEnrollee_trainer = $('#trainerSubjectScheduleEnrollee-table').DataTable();
 
@@ -3609,6 +3733,7 @@ $(function() {
                 tableSubjectSchedEnrollee_trainer.rows().every(function() {
                     var data = this.data();
                     var newGrade = $('#inputSubjGrade-'+data.aesID).val();
+                    alert(newGrade);
                     count++;
                     $.ajax({
                         type:'POST',
@@ -8957,18 +9082,32 @@ $("#addNewTrainersQualSchedule").click(function(){
 
             }
         });
+<<<<<<< HEAD
 
 
     });
 
+=======
+    });
+    function saveDocumentToFile(doc, fileName) {
+        const packer = new Packer();
+        const mimeType =
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        packer.toBlob(doc).then(blob => {
+        const docblob = blob.slice(0, blob.size, mimeType);
+        saveAs(docblob, fileName);
+        });
+    }
+>>>>>>> neil
     $("#downloadTORDiploma").click(function () {
         Swal.fire({
-            title: "Are you sure want to print this Transcript ?",
+            title: "Are you sure want to download this Transcript ?",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, proceed to printing !"
+            confirmButtonText: "Yes, proceed to downloading !"
         }).then(function(result) {
             if (result.value) {
+<<<<<<< HEAD
 
                 //var $printableDiv = $('.pageTOR').clone();
 
@@ -9015,5 +9154,30 @@ $("#addNewTrainersQualSchedule").click(function(){
         });
 
 
+=======
+                var url = window.location.href;
+                var parts = url.split('/');
+                var tqid = parts.pop();
+              
+                window.location.href =  baseUrlAction()+'/admin/export-word_2/'+tqid;
+            }
+        });
+    });
+    $("#downloadHD").click(function () {
+        Swal.fire({
+            title: "Are you sure want to download this HD ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, proceed to downloading !"
+        }).then(function(result) {
+            if (result.value) {
+                var url = window.location.href;
+                var parts = url.split('/');
+                var tqid = parts.pop();
+              
+                window.location.href =  baseUrlAction()+'/admin/export-word_HD/'+tqid;
+            }
+        });
+>>>>>>> neil
     });
 });
