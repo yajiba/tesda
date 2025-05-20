@@ -133,11 +133,7 @@ $(function() {
         dropdown_diploma();
     }
     //used in registratin and advising
-<<<<<<< HEAD
 
-
-=======
-    
     $.ajax({
         type: 'get',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -150,19 +146,19 @@ $(function() {
                 const syA = parseInt(a.adv_sy.split('-')[0], 10);
                 const syB = parseInt(b.adv_sy.split('-')[0], 10);
                 if (syA !== syB) return syA - syB;
-    
+
                 // Sort by semester
                 const semesterOrder = { "1st": 1, "2nd": 2 };
                 const semesterA = semesterOrder[a.adv_semester];
                 const semesterB = semesterOrder[b.adv_semester];
                 if (semesterA !== semesterB) return semesterA - semesterB;
-    
+
                 // Sort by year level
                 const yearLevelA = parseInt(a.adv_year_level.match(/\d+/)[0], 10);
                 const yearLevelB = parseInt(b.adv_year_level.match(/\d+/)[0], 10);
                 return yearLevelA - yearLevelB;
             });
-    
+
             $("#tableTOR").empty(); // Clear the table
             processSemesterData(data);
         },
@@ -170,17 +166,17 @@ $(function() {
             console.error("Error fetching enrolled subjects:", err);
         }
     });
-    
+
     // Function to process and append semesters with subjects
     function processSemesterData(data) {
         let index = 0;
-    
+
         function processNext() {
             if (index >= data.length) return; // All semesters processed
-    
+
             const semester = data[index];
             index++;
-    
+
             // Add semester header
             const semesterHeader = `
                 <tr>
@@ -190,7 +186,7 @@ $(function() {
                 </tr>
             `;
             $("#tableTOR").append(semesterHeader);
-    
+
             // Fetch and append subjects for the semester
             $.ajax({
                 type: 'get',
@@ -211,7 +207,7 @@ $(function() {
                             </tr>
                         `;
                     });
-    
+
                     // Append subjects for this semester and move to the next
                     $("#tableTOR").append(subjectRows);
                     processNext();
@@ -222,16 +218,15 @@ $(function() {
                 }
             });
         }
-    
+
         // Start processing the first semester
         processNext();
     }
-    
-    
 
 
-    
->>>>>>> neil
+
+
+
     //get sem and sy of user logged
     $.ajax({
         type:'post',
@@ -412,72 +407,27 @@ $(function() {
         { width: '30px', targets: [8] }
     ];
     var studentQualSched_cols = [
-        
+
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'nc_type', name: 'nc_type', title: 'NC' },
         { data: 'date_started', name: 'date_started', title: 'Started' },
         { data: 'sy', name: 'sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },
-        { 
-            data: 'trainor_grade', 
-            name: 'trainor_grade', 
+        {
+            data: 'trainor_grade',
+            name: 'trainor_grade',
             title: 'Trainor Grade',
             render: function(data, type, row) {
                 return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
             }
         },
         { data: 'remarks', name: 'remarks', title: 'Remarks' },
-        { 
-            data: 'assessor_grade', 
-            name: 'assessor_grade', 
+        {
+            data: 'assessor_grade',
+            name: 'assessor_grade',
             title: 'Assessor Grade',
             render: function(data, type, row) {
-<<<<<<< HEAD
-                var status = "Activate";
-                if(data.tq_status ==1){
-                    status = "Deactivate"
-                }
-
-                return `
-                <button type="button" class="btn btn-light-primary font-weight-bold font-size-6 px-4 py-1 mr-1 dropdown-toggle"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    Request
-                </button>
-                <div id="table-action">
-                    <div data-toggle="tooltip" title="" >
-                    <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
-                    <!--begin::Navigation-->
-                    <ul class="navi flex-column navi-hover py-2">
-                        <li
-                            class="navi-header font-weight-bolder text-uppercase font-size-sm text-primary pb-2">
-                            Choose an option:
-                        </li>
-                        <li class="navi-item">
-                            <a href="/admin/student/schedules/enrolled/${row.enrollID}"  data-id="${row.enrollID}"  class="navi-link">
-                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                <span class="navi-text">TOR</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="/admin/student/schedules/hd/${row.user_id}/${row.enrollID}" class="navi-link">
-                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                <span class="navi-text">Honorable Dismissal</span>
-                            </a>
-                        </li>
-                        <li class="navi-item">
-                            <a href="/admin/student/schedules/goodmoral/${row.user_id}/${row.enrollID}" class="navi-link">
-                                <span class="navi-icon"><i class="la la-file-word-o"></i></span>
-                                <span class="navi-text">Good Moral</span>
-                            </a>
-                        </li>
-                    </ul>
-                    <!--end::Navigation-->
-                </div>
-                `;
-
-=======
                 return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
->>>>>>> neil
             }
         },
         { data: 'remarks2', name: 'remarks2', title: 'Remarks' }
@@ -523,42 +473,7 @@ $(function() {
         { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },
         { data: 'grade', name: 'grade', title: 'Grade' },
-<<<<<<< HEAD
-        {
-            data: 'status',
-            name: 'status',
-            title: 'STATUS',
-            render: function(data, type, row) {
-                var idstat = row.status;
-                if (type === 'display' || type === 'filter') {
-                    // Check the status value and render the appropriate button
-                    var id = row.id;
-                    if (idstat == 1) {
-                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
-                    } else if (idstat == 0) {
-                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
-                    }
-                }
-                return data;
-            }
-        },
-        {
-            data: null,
-            title: 'ACTIONS',
-            sortable:false,
-            render: function(data, type, row) {
-                var status = "Activate";
-                if(data.tq_status ==1){
-                    status = "Deactivate";
-                }
-                return `
-                &nbsp;
-                `;
-            }
-        }
-=======
-       
->>>>>>> neil
+
         // Add more columns as needed
     ];
     // Get the URL and extract the value after the last slash
@@ -1417,27 +1332,10 @@ $(function() {
                     status = "Deactivate"
                 }
                 return `
-<<<<<<< HEAD
-                <div id="table-action">
-
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/qualification/competencies/${data.id}" class="table-action"  title="View Competencies" >
-                            <i class="la la-eye"></i>
-                        </a>
-                    </div>
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Competency">
-                        <button
-                        data-id = "${data.id}"
-                        data-category = "${data.comp_category}"
-                        data-description = "${data.comp_desc}"
-                        data-status = "${data.comp_status}"
-
-                        style="border:none" class="editQualificationCompModalButton table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
-=======
                     <div id="table-action" class="d-flex align-items-center gap-2">
                         <!-- Edit Button (Small with space) -->
-                        <button 
-                            class="editQualificationCompModalButton btn btn-xs btn-primary d-flex align-items-center px-2 py-1" 
+                        <button
+                            class="editQualificationCompModalButton btn btn-xs btn-primary d-flex align-items-center px-2 py-1"
                             data-id="${data.id}"
                             data-category="${data.comp_category}"
                             data-description="${data.comp_desc}"
@@ -1446,12 +1344,11 @@ $(function() {
                             title="Edit Competency"
                             aria-haspopup="true"
                             aria-expanded="false">
->>>>>>> neil
                             <i class="la la-edit"></i>
                         </button>
 
                         <!-- Delete Button (Small with space) -->
-                        <button 
+                        <button
                             class="deact_qual_competency btn btn-xs btn-danger d-flex align-items-center px-2 py-1"
                             id="${data.id}"
                             status="${row.comp_status}"
@@ -1460,10 +1357,6 @@ $(function() {
                             <i class="la la-trash"></i>
                         </button>
                     </div>
-<<<<<<< HEAD
-                </div>
-=======
->>>>>>> neil
                 `;
             }
         }
@@ -2812,8 +2705,8 @@ $(function() {
                     }else{
                         return `
                             <div id="table-action">
-                               
-                            </div>  
+
+                            </div>
                         `;
                     }
                 }
@@ -9082,12 +8975,6 @@ $("#addNewTrainersQualSchedule").click(function(){
 
             }
         });
-<<<<<<< HEAD
-
-
-    });
-
-=======
     });
     function saveDocumentToFile(doc, fileName) {
         const packer = new Packer();
@@ -9098,7 +8985,6 @@ $("#addNewTrainersQualSchedule").click(function(){
         saveAs(docblob, fileName);
         });
     }
->>>>>>> neil
     $("#downloadTORDiploma").click(function () {
         Swal.fire({
             title: "Are you sure want to download this Transcript ?",
@@ -9107,58 +8993,10 @@ $("#addNewTrainersQualSchedule").click(function(){
             confirmButtonText: "Yes, proceed to downloading !"
         }).then(function(result) {
             if (result.value) {
-<<<<<<< HEAD
-
-                //var $printableDiv = $('.pageTOR').clone();
-
-                $('.card-title').hide();
-                $('.subheader').hide();
-                $('.dropdown-inline').hide();
-                $('#kt_subheader').hide();
-                $('.topbar').hide();
-
-                var $pprintableDiv2 = $('.pageTORR').clone();
-
-                $('body').css({"margin-top":"-40px", "padding-left": "10px", "padding-right": "20px","margin-left": "-10px","font-size":"12pt"});
-                // Trigger the print window
-                $('.info').css({"font-size":"12pt"});
-                $('.table-responsive').css({"font-size":"12pt"});
-                $('table thead tr th').css({"border":"1px solid black"});
-
-                var printStyle = $('<style>@media print {td {background-color: #032596 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;}}</style>');
-
-                // Append the style to the head
-                $('body').append(printStyle);
-
-                // Apply styles using jQuery to ensure immediate visual feedback
-                $('.semYearLevel').css('background-color', '#032596');
-
-
-                //window.setTimeout(function() {
-                    window.print();
-                 // }, 100);
-
-                // Remove the cloned div after printing
-                $pprintableDiv2.remove();
-                $('.card-title').show();
-                $('.subheader').show();
-                $('.dropdown-inline').show();
-                $('#kt_subheader').show();
-                $('.topbar').show();
-                $('body').css({"margin-top":"0px", "padding-left": "0px", "padding-right": "0px","margin-left": "0px","font-size":"10pt"});
-                $('.info').css({"font-size":"10pt"});
-                $('.table-responsive').css({"font-size":"10pt"});
-                $('#masker').html($pprintableDiv2);
-
-            }
-        });
-
-
-=======
                 var url = window.location.href;
                 var parts = url.split('/');
                 var tqid = parts.pop();
-              
+
                 window.location.href =  baseUrlAction()+'/admin/export-word_2/'+tqid;
             }
         });
@@ -9174,10 +9012,9 @@ $("#addNewTrainersQualSchedule").click(function(){
                 var url = window.location.href;
                 var parts = url.split('/');
                 var tqid = parts.pop();
-              
+
                 window.location.href =  baseUrlAction()+'/admin/export-word_HD/'+tqid;
             }
         });
->>>>>>> neil
     });
 });
