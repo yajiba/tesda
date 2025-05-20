@@ -14,6 +14,7 @@
                             <span class="card-label font-weight-bolder text-dark"> Enrollees of {{ $page_title }}</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
                                 {{ number_format(count($trainerqualificationscheduleEnrollee)) }} Enrollee(s)</span>
+                            <span class="text-muted mt-1 font-weight-bold font-size-sm"><span class="Note">Note that you can only change the assessor if no grades have been assigned yet.</span></span> 
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
@@ -29,7 +30,7 @@
                                 <!--views compoment-->
                             </div>
                             <div class="dropdown dropdown-inline">
-                                <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
+                                {{-- <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="svg-icon svg-icon-md">
                                         <!--begin::Svg Icon | path:../assets/media/svg/icons/Design/PenAndRuller.svg--><svg
@@ -49,7 +50,7 @@
                                         </svg>
                                         <!--end::Svg Icon-->
                                     </span> Export
-                                </button>
+                                </button> --}}
 
                                 <!--begin::Dropdown Menu-->
                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
@@ -102,15 +103,17 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
+                        
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="trainerqualificationsscheduleEnrollee-table">
-                        </table>                 
+                        </table>   
+                                     
                     </div>
                     <x-pages.schedule.edit-schedule-enrollee-modal />
                     <x-pages.schedule.add-schedule-enrollee-assessor-modal />
                     <x-pages.schedule.edit-schedule-enrollee-assessor-modal />
                     {{-- <x-pages.schedule.edit-trainer-qual-schedule-modal />  --}}
-                    <x-pages.schedule.input-view-comp-grade-modal /> 
+                    <x-pages.schedule.input-view-comp-grade-modal /> <!--Trainer -->
                     <x-pages.schedule.input-view-comp-grade-modal-assessor /> 
                     <!--end::Body-->
                 </div>
