@@ -12,7 +12,7 @@
                     <div class="card-header flex-wrap border-0 pt-6 pb-0">
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark"> Assessment Schedule of {{ $page_title }}</span>
-                            <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
+                            <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over 
                                 {{ number_format(count($trainerqualificationschedule)) }} Assessment Schedules</span>
                         </h3>
                         <div class="card-toolbar">
@@ -29,7 +29,7 @@
                                 <!--views compoment-->
                             </div>
                             <div class="dropdown dropdown-inline">
-                                <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
+                                {{-- <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="svg-icon svg-icon-md">
                                         <!--begin::Svg Icon | path:../assets/media/svg/icons/Design/PenAndRuller.svg--><svg
@@ -49,10 +49,10 @@
                                         </svg>
                                         <!--end::Svg Icon-->
                                     </span> Export
-                                </button>
+                                </button> --}}
 
                                 <!--begin::Dropdown Menu-->
-                                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
+                                {{-- <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                     <!--begin::Navigation-->
                                     <ul class="navi flex-column navi-hover py-2">
                                         <li
@@ -91,7 +91,7 @@
                                         </li>
                                     </ul>
                                     <!--end::Navigation-->
-                                </div>
+                                </div> --}}
                                 <!--end::Dropdown Menu-->
                             </div>
                             <!--end::Dropdown-->

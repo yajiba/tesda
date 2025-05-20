@@ -1273,20 +1273,51 @@ class AdminController extends Controller
     public function datatable_studentqualificationschedule_list($id)
     {  
         $studentqualificationschedule = DB::table('qualification_enrollee')
-        ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
-        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-        ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
-        ->where('qualification_enrollee.user_id', $id)
-        ->where('trainer_qualifications.tq_type',1)
-        ->select(
-            'qualification_enrollee.*',
-            'qualification_enrollee.id as enrollID',
-             DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
-            'qualification.*',
-            'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
-            'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
-        )
-        ->get();
+            ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+            ->where('qualification_enrollee.user_id', $id)
+            ->where('trainer_qualifications.tq_type', 1)
+            ->select(
+                // Compute Trainor & Assessor Grades
+                DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as trainor_grade'),
+                DB::raw('(SELECT AVG(a.grades) 
+                        FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b 
+                        ON a.qual_enrollee_assessor_id = b.id 
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id) as assessor_grade'),
+
+                // Remarks based on Trainor & Assessor Grades
+                DB::raw('CASE 
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00 
+                            THEN "" 
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4 
+                            THEN "Competent" ELSE "Not Competent" 
+                        END AS remarks'),
+
+                DB::raw('CASE 
+                            WHEN COALESCE((SELECT AVG(a.grades) 
+                                        FROM qualification_enrollee_assessor_grades a
+                                        JOIN qualification_enrollee_assessor b 
+                                        ON a.qual_enrollee_assessor_id = b.id 
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id), 0) = 0.00 
+                            THEN "" 
+                            WHEN (SELECT AVG(a.grades) 
+                                FROM qualification_enrollee_assessor_grades a
+                                JOIN qualification_enrollee_assessor b 
+                                ON a.qual_enrollee_assessor_id = b.id 
+                                WHERE b.qual_enrollee_id = qualification_enrollee.id) < 4 
+                            THEN "Competent" ELSE "Not Competent" 
+                        END AS remarks2'),
+
+                'qualification_enrollee.*',
+                'qualification_enrollee.id as enrollID',
+                DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+                'qualification.*',
+                'trainer_qualifications.*', 
+                'trainer_qualifications.id as trainqualID' 
+            )
+            ->get();
 
         return DataTables::of($studentqualificationschedule)->make(true);
     }
@@ -1385,12 +1416,12 @@ class AdminController extends Controller
         $trainerId = $id;
 
         $trainerqualificationschedule = DB::table('advising as a')
-        ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
-        ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
-        ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-        ->where('a.user_id', $id)
-        ->where('b.status',1)
-        ->get();
+            ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+            ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+            ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+            ->where('a.user_id', $id)
+            ->where('b.status',1)
+            ->get();
 
        
         $studentInformationInTOR = $this->getStudentInformationInTOR($id);
@@ -1465,18 +1496,18 @@ class AdminController extends Controller
             $trainerId = $id;
 
             $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
-            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
-            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
-            ->where('c.id', $trainerId)
-            ->where('a.status',1)
-            ->where('a.sy',$w_sy)
-            ->where('a.semester',$w_semester)
-            ->select(
-                'a.*',
-                'b.*', 
-                'c.*' 
-            )
-            ->get();
+                ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+                ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+                ->where('c.id', $trainerId)
+                ->where('a.status',1)
+                ->where('a.sy',$w_sy)
+                ->where('a.semester',$w_semester)
+                ->select(
+                    'a.*',
+                    'b.*', 
+                    'c.*' 
+                )
+                ->get();
 
             return view('admin.trainerqualificationSubjectschedule_list', [
                 'trainerqualificationschedule' =>  $trainerqualificationschedule,
@@ -1522,16 +1553,39 @@ class AdminController extends Controller
       
         $assessorId = $id; // Replace with the desired assessor_id
 
-        $qualifications = DB::table('qualification_enrollee_assessor as a')
+        /* $qualifications = DB::table('qualification_enrollee_assessor as a')
             ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
             ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
             ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
             ->select('c.id as TrainerQualID', 'c.qualificationID', 'a.qual_enrollee_id')
             ->where('a.assessor_id', $assessorId)
-            ->get();
+            ->get(); */
+        $qualifications = DB::table('qualification_enrollee_assessor as a')
+            ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
+            ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
+            ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
+            ->select( 
+                'c.id as TrainerQualID',
+                'c.date_finished',
+                'c.date_assessment',
+                'e.qual_description',
+                'e.nc_type',
+                'c.sy',
+                'c.tq_status',
+                'c.qualificationID',
+                'a.qual_enrollee_id',
+                'b.trainer_qualID',
+                'a.assessor_id',
+                DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
+            )
+            ->where('a.assessor_id', $id)
+            ->get(); 
+        
+        // Use Laravel collection to filter unique TrainerQualID
+        $uniqueQualifications = $qualifications->unique('TrainerQualID');
 
         return view('admin.assessorqualificationschedule_list', [
-            'trainerqualificationschedule' =>  $qualifications,
+            'trainerqualificationschedule' =>  $uniqueQualifications,
             'page_title' => $this->show_assess_name($assessorId)
         ]);  
     }
@@ -2135,7 +2189,7 @@ class AdminController extends Controller
     public function datatable_assessorassessmentschedule_list($id)
     {   
         
-        $qualifications = DB::table('qualification_enrollee_assessor as a')
+         $qualifications = DB::table('qualification_enrollee_assessor as a')
             ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
             ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
             ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
@@ -2154,8 +2208,8 @@ class AdminController extends Controller
                 DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
-            ->get();
-        
+            ->get(); 
+
         // Use Laravel collection to filter unique TrainerQualID
         $uniqueQualifications = $qualifications->unique('TrainerQualID');
     
@@ -3116,7 +3170,6 @@ class AdminController extends Controller
                     'trainer_assessor_tmcID' => 'required',
                     'owner_type' => 'required',
                     'issued_on' => 'required|date',
-                    'valid_until' => 'required|date|after_or_equal:issued_on|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
                     'certificate_no' => 'required',
                     'level' => 'required', 
                     'ta_status' => 'required'
@@ -3126,8 +3179,6 @@ class AdminController extends Controller
                     'issued_on.date' => 'The issued on field must be a valid date.',
                     'valid_until.required' => 'The valid until date is required.',
                     'valid_until.date' => 'The valid until field must be a valid date.',
-                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the issued on date.',
-                    'valid_until.before_or_equal' => 'The valid until date must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
                     'certificate_no.required' => 'The certificate number is required.',
                     'level.required' => 'The level is required.'
                 ]);
