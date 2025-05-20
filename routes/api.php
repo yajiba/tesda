@@ -24,4 +24,6 @@ Route::controller(\App\Http\Controllers\API\AuthController::class)->group(functi
 });
 Route::middleware('auth:sanctum')->group(function() {
     Route::get('/users', [\App\Http\Controllers\API\AuthController::class,'index'])->name('index');
+    Route::get('/users/{id}', [\App\Http\Controllers\API\AuthController::class,'userwithid'])->name('index');
+
 });

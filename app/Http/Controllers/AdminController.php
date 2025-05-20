@@ -50,6 +50,7 @@ use Barryvdh\DomPDF\Facade as PDF;
 
 class AdminController extends Controller
 {
+
     public function exportWord_2(Request $request, $id)
     {
         $phpWord = new PhpWord();
@@ -308,7 +309,9 @@ class AdminController extends Controller
             ->where('a.id', $id)
             ->select('b.actual_hours')
             ->get();
-
+        //Select b.actual_hours from trainer_qualifications a
+        // join qualification b on b.id = a.qualificationID
+        //where a.id = $id
         if ($quer->isNotEmpty()) {
             return $quer->first()->actual_hours; // or $quer[0]->qual_description;
         } else {
@@ -459,7 +462,7 @@ class AdminController extends Controller
             return null;
         }
     }
-    public function view()
+    public function view_students()
     {
         $users = User::whereHas('roles', function ($query) {
             $query->where('id', 4);
@@ -470,7 +473,7 @@ class AdminController extends Controller
             'students' => $users,
             'classifications' => $classifications,
             'documents' => $documents,
-            'page_title' => 'Students'
+            'page_title' => 'Students',
         ]);
 
     }
