@@ -1016,7 +1016,7 @@ class AdminController extends Controller
             return null;
         }
     }
-    public function view_students()
+    public function view()
     {
         $users = User::whereHas('roles', function ($query) {
             $query->where('id', 4);
