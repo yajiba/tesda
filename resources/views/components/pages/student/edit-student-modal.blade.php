@@ -87,7 +87,7 @@
                                     placeholder="Filipino" id="enationality" required/>
                             </div>
                         </div>
-                       
+
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
                         <div class="row">
@@ -128,7 +128,7 @@
                                     placeholder="8000" id="ebirth_postal" required />
                             </div>
                         </div>
-                       
+
                         <!--end::Heading-->
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
@@ -175,7 +175,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                           
+
                         </div>
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
@@ -212,7 +212,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            
+
                             <label class="col-xl-1 col-md-2 text-right col-form-label">City/State</label>
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
@@ -237,7 +237,7 @@
                                     placeholder="8000" id="epostal" required />
                             </div>
                         </div>
-                       
+
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
                         <div class="row">
@@ -254,7 +254,7 @@
 
                             </div>
                             <label class="col-xl-2 col-md-2 text-right col-form-label">Address</label>
-                            <div class="col-md-8 col-xl-8">
+                            <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
                                     id="eguardian_address" placeholder="Poblacion Lupon Davao Oriental" required/>
                             </div>
@@ -341,7 +341,7 @@
                             @endforeach
                         </div>
                         <div class="form-group row class_specify mt-5 " style="display: none">
-                            
+
                             <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
@@ -377,7 +377,7 @@
                                 <input class="form-control form-control-lg " type="text"
                                     id="edoc_class" />
                             </div>
-                            
+
                         </div>
                         <div class="form-group row doc_tor " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>
@@ -400,7 +400,7 @@
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
-                       
+
                     </form>
                 </div>
             </div>

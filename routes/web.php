@@ -6,6 +6,8 @@ use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\RegistrarController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TrainerController;
+use App\Http\Controllers\AssessorController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -36,17 +38,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/export-word_2/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_2']);
     Route::get('/admin/export-word_HD/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_HD']);
 
-    Route::get('/admin/dashboard', function () {
-         return view('admin.dashboard');
-    })->name('admin.dashboard');
+    Route::get('/admin/dashboard',[App\Http\Controllers\DashboardController::class, 'dashboard'])->name('admin.dashboard');
+
 
     Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
     Route::get('/admin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');
-    
+
     //Datatables
     Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
     Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
-  
+
     Route::get('admin/diploma', [App\Http\Controllers\AdminController::class, 'view_diploma']);
     Route::get('/diploma', [App\Http\Controllers\AdminController::class, 'datatable_diploma_list']);
 
@@ -74,7 +75,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('admin/qualification', [App\Http\Controllers\AdminController::class, 'view_qualification']);
     Route::get('/qualification', [App\Http\Controllers\AdminController::class, 'datatable_qualification_list']);
-   
+
     Route::get('admin/registration', [App\Http\Controllers\AdminController::class, 'view_registration']);
 
     Route::get('admin/user-request', [App\Http\Controllers\AdminController::class, 'view_user_request']);
@@ -88,35 +89,36 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('admin/qualification/competencies/{id}', [App\Http\Controllers\AdminController::class, 'view_qualification_competencies']);
     Route::get('/qualification/competencies/{id}', [App\Http\Controllers\AdminController::class, 'datatable_qualification_competencies_list']);
-    
+
     Route::get('/admin/assessor/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorProfile']);
     Route::get('/assessorqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorqualification_list']);
 
-    Route::get('/admin/trainer/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerProfile']); 
+    Route::get('/admin/trainer/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerProfile']);
     Route::get('/trainerqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualification_list']);
-    
+
     Route::get('/trainernttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainernttc_list']);
     Route::get('/assessornttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessornttc_list']);
 
     Route::get('/trainertmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainertmc_list']);
     Route::get('/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
 
-    Route::get('/admin/trainer/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules']); 
-    Route::get('/admin/assessor/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules']); 
+    Route::get('/admin/trainer/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules']);
+    Route::get('/admin/assessor/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules']);
     Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']);
-    Route::get('/admin/student/enrolled-subjects/{id}',[App\Http\Controllers\AdminController::class, 'view_studentEnrolledSubjects']);  
-    Route::get('/admin/student/enrolled-subjects/TOR/{id}',[App\Http\Controllers\AdminController::class, 'view_studentDiplomaTOR']); 
+    Route::get('/admin/student/enrolled-subjects/{id}',[App\Http\Controllers\AdminController::class, 'view_studentEnrolledSubjects']);
+   Route::get('/admin/student/enrolled-subjects/TOR/{id}',[App\Http\Controllers\AdminController::class, 'view_studentDiplomaTOR']);
 
     Route::get('/trainerqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationschedule_list']);
     Route::get('/assessorassessment/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorassessmentschedule_list']);
     Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
     Route::get('/student/enrolled-subjects-sch/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentenrolledsubjects_list']);
 
-    Route::get('/admin/trainer/subject-schedules/offering-enrolled-students/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedulesEnrollee']); 
+    Route::get('/admin/trainer/subject-schedules/offering-enrolled-students/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedulesEnrollee']);
     Route::get('/trainer/subject-schedules/offering-enrolled-students/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerSubjectscheduleEnrollee_list']);
-    Route::get('/admin/trainer/subject-schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedules']); 
+    Route::get('/admin/trainer/subject-schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedules']);
     Route::get('/trainerqualification/subject-schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationSubjectschedule_list']);
 
+<<<<<<< HEAD
     Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
     
     Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']); 
@@ -126,6 +128,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']); 
     
     Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']); 
+=======
+    Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']);
+
+    Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']);
+
+    Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']);
+
+    Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']);
+>>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
 
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
 
@@ -133,9 +144,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/trainer/schedules/qualification/viewgrades2/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list2']);
 
-    Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']); 
-    
-    Route::get('/admin/trainer/trainer-qualification-enrollee/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerQualification_enrollee']); 
+   Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']);
+
+    Route::get('/admin/trainer/trainer-qualification-enrollee/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerQualification_enrollee']);
 
     Route::get('/admin/assessor/schedules/assessment/{id}/{assessor}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules_enrollee']);
 
@@ -144,7 +155,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/assessorqualification/schedules/enrollees/{id}/{enroll}', [App\Http\Controllers\AdminController::class, 'datatable_assessorqualificationscheduleenrollee_list']);
 
     Route::get('/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
-    
+
     Route::get('/studentenrolledsubjets/registration/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentenrolledsubjects_registration_list']);
 
     Route::get('/list-students', [App\Http\Controllers\AdminController::class, 'dropdown_student_list']);
@@ -160,45 +171,45 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/list-subjects-offered', [App\Http\Controllers\AdminController::class, 'dropdown_subject_offered_list']);
 
     //get qualification info to TOR
-    Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']); 
+    Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']);
 
     //get qualification info to TOR display-subjects-enrolled
-    Route::get('/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']); 
+    Route::get('/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']);
 
     //get qualification info to TOR display-subjects-enrolled
-    Route::get('/display-subjects-enrolled-perSem',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSONPerSem']); 
+    Route::get('/display-subjects-enrolled-perSem',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSONPerSem']);
 
     //TOR Student Info
-    Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']); 
+    Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);
 
     //get sem and sy of userlogged
-    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']); 
+    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
 
     //count pending requests
     Route::post('/count-pending-requests',[App\Http\Controllers\AdminController::class, 'countPendingRequests']); 
 
     //add new competency
-    Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']); 
+    Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']);
     //input grade
-    Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']); 
+    Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']);
     ////input grade assessor
-    Route::post('/admin/trainer/schedules/qualification/input-grade-assessor',[App\Http\Controllers\AdminController::class, 'inputGradeAssessor']); 
+    Route::post('/admin/trainer/schedules/qualification/input-grade-assessor',[App\Http\Controllers\AdminController::class, 'inputGradeAssessor']);
     //add new student
-    Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']); 
+    Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']);
     //add new diploma
     Route::post('/admin/add-new-diploma-details',[App\Http\Controllers\AdminController::class, 'addNewDiplomaDetails']);
     //advising
     Route::post('/admin/advising',[App\Http\Controllers\AdminController::class, 'advising']);
     //add new diploma curriculum
-    Route::post('/admin/add-new-diploma-curriculum',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculum']); 
+    Route::post('/admin/add-new-diploma-curriculum',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculum']);
     //add new diploma curriculum subject
-    Route::post('/admin/add-new-diploma-curriculum-subject',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculumSubject']);  
+    Route::post('/admin/add-new-diploma-curriculum-subject',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculumSubject']);
     //add new diploma curriculum subject
-    Route::post('/admin/add-new-diploma-curriculum-subject-offering',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculumSubjectOffering']); 
+    Route::post('/admin/add-new-diploma-curriculum-subject-offering',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculumSubjectOffering']);
     //select semester school year
-    Route::post('/admin/set-sem-sy',[App\Http\Controllers\AdminController::class, 'setSemesterSy']);    
+    Route::post('/admin/set-sem-sy',[App\Http\Controllers\AdminController::class, 'setSemesterSy']);
     //add new subject
-    Route::post('/admin/add-new-subject-details',[App\Http\Controllers\AdminController::class, 'addNewSubjectDetails']); 
+    Route::post('/admin/add-new-subject-details',[App\Http\Controllers\AdminController::class, 'addNewSubjectDetails']);
     //enroll new offered subject in registration
     Route::post('/admin/enroll-new-offered-subject-details',[App\Http\Controllers\AdminController::class, 'enrollNewOfferedSubjects']);
     //add new qualification
@@ -216,18 +227,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //verify the password when edit
     Route::post('/admin/verify_the_password',[App\Http\Controllers\AdminController::class, 'verifyThePassword']);
     //add new trainer nttc
-    Route::post('/admin/add-new-trainers-nttc-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerNTTCDetails']);  
-    
+    Route::post('/admin/add-new-trainers-nttc-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerNTTCDetails']);
+
      //add new trainer qualification
-    Route::post('/admin/add-new-trainers-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerQualificationDetails']);  
-    //add new assessor qualification 
-    Route::post('/admin/add-new-trainers-TMC-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerTMCQualificationDetails']);  
-    //add new assessor qualification 
-    Route::post('/admin/add-new-assessor-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewAssessorQualificationDetails']);  
+    Route::post('/admin/add-new-trainers-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerQualificationDetails']);
+    //add new assessor qualification
+    Route::post('/admin/add-new-trainers-TMC-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerTMCQualificationDetails']);
+    //add new assessor qualification
+    Route::post('/admin/add-new-assessor-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewAssessorQualificationDetails']);
     //add new trainer qualification schedule
-    Route::post('/admin/add-new-trainers-qualification-schedule-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerQualScheduleDetails']);  
+    Route::post('/admin/add-new-trainers-qualification-schedule-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerQualScheduleDetails']);
     //edit student details
-    Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']); 
+    Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']);
     //save changes diploma
     Route::post('/admin/save-changes-diploma',[App\Http\Controllers\AdminController::class, 'saveChangesDiplomaDetails']);
     //save changes diploma curriculum
@@ -239,102 +250,102 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //save changes subject
     Route::post('/admin/save-changes-subject',[App\Http\Controllers\AdminController::class, 'saveChangesSubjectDetails']);
     //save changes qualification
-    Route::post('/admin/save-changes-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesQualificationDetails']); 
+    Route::post('/admin/save-changes-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesQualificationDetails']);
     //save changes qualification competency
-    Route::post('/admin/save-changes-qualification-competency',[App\Http\Controllers\AdminController::class, 'saveChangesQualificationCompetencyDetails']); 
-   
+    Route::post('/admin/save-changes-qualification-competency',[App\Http\Controllers\AdminController::class, 'saveChangesQualificationCompetencyDetails']);
+
     //save changes enrollee
-    Route::post('/admin/save-changes-enrollee',[App\Http\Controllers\AdminController::class, 'saveChangesEnrollee']); 
-    
+    Route::post('/admin/save-changes-enrollee',[App\Http\Controllers\AdminController::class, 'saveChangesEnrollee']);
+
     //save changes trainer
-    Route::post('/admin/save-changes-trainer',[App\Http\Controllers\AdminController::class, 'saveChangesTrainerDetails']); 
-    
+    Route::post('/admin/save-changes-trainer',[App\Http\Controllers\AdminController::class, 'saveChangesTrainerDetails']);
+
     //save changes TMC trainer
     Route::post('/admin/save-changes-tmc-trainer',[App\Http\Controllers\AdminController::class, 'saveChangesTMCTrainerDetails']);
-    
+
     //save changes TMC assessor
-    Route::post('/admin/save-changes-tmc-assessor',[App\Http\Controllers\AdminController::class, 'saveChangesTMCAssessorDetails']); 
+    Route::post('/admin/save-changes-tmc-assessor',[App\Http\Controllers\AdminController::class, 'saveChangesTMCAssessorDetails']);
 
     //save changes nttc trainer
-    Route::post('/admin/save-changes-nttc-trainer',[App\Http\Controllers\AdminController::class, 'saveChangesNTTCTrainerDetails']); 
+    Route::post('/admin/save-changes-nttc-trainer',[App\Http\Controllers\AdminController::class, 'saveChangesNTTCTrainerDetails']);
 
     //save changes assessor
-    Route::post('/admin/save-changes-assessor',[App\Http\Controllers\AdminController::class, 'saveChangesAssessorDetails']); 
-   
+    Route::post('/admin/save-changes-assessor',[App\Http\Controllers\AdminController::class, 'saveChangesAssessorDetails']);
+
     //save changes trainer qualification
     Route::post('/admin/save-changes-trainer-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesTrainerQualificationDetails']);
-    
-    //save changes assessor qualification
-    Route::post('/admin/save-changes-assessor-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesAssessorQualificationDetails']);    
 
-    Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']); 
-     
-    //activate deactivate 
-    Route::post('/admin/activate_deactivate_trainer',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainer']); 
-    
+    //save changes assessor qualification
+    Route::post('/admin/save-changes-assessor-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesAssessorQualificationDetails']);
+
+    Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']);
+
+    //activate deactivate
+    Route::post('/admin/activate_deactivate_trainer',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainer']);
+
     //activate deactivate TMC
     Route::post('/admin/activate_deactivate_tmc',[App\Http\Controllers\AdminController::class, 'activateDeactivateTMC']);
-    
+
     //activate deactivate NTTC
-    Route::post('/admin/activate_deactivate_nttc',[App\Http\Controllers\AdminController::class, 'activateDeactivateNTTC']); 
+    Route::post('/admin/activate_deactivate_nttc',[App\Http\Controllers\AdminController::class, 'activateDeactivateNTTC']);
 
     //activate deactivate trainer
-    Route::post('/admin/activate_deactivate_assessor',[App\Http\Controllers\AdminController::class, 'activateDeactivateAssessor']); 
+    Route::post('/admin/activate_deactivate_assessor',[App\Http\Controllers\AdminController::class, 'activateDeactivateAssessor']);
 
     //activate deactivate diploma
     Route::post('/admin/activate_deactivate_diploma',[App\Http\Controllers\AdminController::class, 'activateDeactivateDiploma']);
-    
+
     //remove curriculum subjects
     Route::post('/admin/remove_curriculum_subjects',[App\Http\Controllers\AdminController::class, 'removeCurriculumSubjects']);
-    
+
     //remove curriculum subjects offering
-    Route::post('/admin/remove_curriculum_subjects_offering',[App\Http\Controllers\AdminController::class, 'removeCurriculumSubjectsOffering']); 
+    Route::post('/admin/remove_curriculum_subjects_offering',[App\Http\Controllers\AdminController::class, 'removeCurriculumSubjectsOffering']);
 
     //activate deactivate diploma
     Route::post('/admin/activate_deactivate_diploma_curriculum',[App\Http\Controllers\AdminController::class, 'activateDeactivateDiplomaCurriculum']);
-    
+
     //remove enrolled subjects in registration
     Route::post('/admin/remove_Enrolled_Subject',[App\Http\Controllers\AdminController::class, 'removeEnrolledSubject']);
 
     //activate deactivate subject
-    Route::post('/admin/activate_deactivate_subject',[App\Http\Controllers\AdminController::class, 'activateDeactivateSubject']); 
+    Route::post('/admin/activate_deactivate_subject',[App\Http\Controllers\AdminController::class, 'activateDeactivateSubject']);
 
     //approve student requested documents
     Route::post('/admin/approve_student_requested_docs',[App\Http\Controllers\AdminController::class, 'approveStudRequestedDocs']);
-    
+
     //disapprove student requested documents
-    Route::post('/admin/disapprove_student_requested_docs',[App\Http\Controllers\AdminController::class, 'disapproveStudRequestedDocs']); 
+    Route::post('/admin/disapprove_student_requested_docs',[App\Http\Controllers\AdminController::class, 'disapproveStudRequestedDocs']);
 
     //mark as claimed
-    Route::post('/admin/markas_claimed',[App\Http\Controllers\AdminController::class, 'markas_claimed']); 
+    Route::post('/admin/markas_claimed',[App\Http\Controllers\AdminController::class, 'markas_claimed']);
 
 
     //activate deactivate subject
-    Route::post('/admin/activate_deactivate_qualification',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualification']); 
+    Route::post('/admin/activate_deactivate_qualification',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualification']);
 
     //update offered subject grade
-    Route::post('/admin/update_enrolled_subOffering_grade',[App\Http\Controllers\AdminController::class, 'updateEnrolledSubOffering_grade']); 
+    Route::post('/admin/update_enrolled_subOffering_grade',[App\Http\Controllers\AdminController::class, 'updateEnrolledSubOffering_grade']);
 
     //activate deactivate trainer qualification
-    Route::post('/admin/activate_deactivate_trainerqual',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainerQual']); 
-    
+    Route::post('/admin/activate_deactivate_trainerqual',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainerQual']);
+
     //activate deactivate assessor qualification
-    Route::post('/admin/activate_deactivate_assessorqual',[App\Http\Controllers\AdminController::class, 'activateDeactivateAssessorQual']); 
-    
+    Route::post('/admin/activate_deactivate_assessorqual',[App\Http\Controllers\AdminController::class, 'activateDeactivateAssessorQual']);
+
     //activate deactivate qualification competency
-    Route::post('/admin/activate_deactivate_qual_competency',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualCompetency']); 
-    
+    Route::post('/admin/activate_deactivate_qual_competency',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualCompetency']);
+
     //activate deactivate qualification competency
-    Route::post('/admin/approve_disapprove_request_edit_q',[App\Http\Controllers\AdminController::class, 'approveDisapproveRequestEdit']); 
+    Route::post('/admin/approve_disapprove_request_edit_q',[App\Http\Controllers\AdminController::class, 'approveDisapproveRequestEdit']);
 
     //activate deactivate enrollee
-    Route::post('/admin/activate_deactivate_qual_sched_enrollee',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualSchedEnrollee']); 
+    Route::post('/admin/activate_deactivate_qual_sched_enrollee',[App\Http\Controllers\AdminController::class, 'activateDeactivateQualSchedEnrollee']);
 
     //save changes individual grade
-    Route::post('/admin/save_changes_grade',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGrade']); 
- 
+    Route::post('/admin/save_changes_grade',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGrade']);
+
     //save changes individual grade assessor
-    Route::post('/admin/save_changes_grade_assessor',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGradeAssessor']); 
+    Route::post('/admin/save_changes_grade_assessor',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGradeAssessor']);
 });
 
 Route::middleware(['auth', 'role:student'])->group(function () {
@@ -343,24 +354,36 @@ Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/transcript', [App\Http\Controllers\StudentController::class, 'transcript'])->name('student.transcript');
     Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled'])->name('student.enrolled');
     Route::get('/student/viewgrades/{id}', [App\Http\Controllers\StudentController::class, 'viewgrades_list']);
-    Route::post('/student/request_document',[App\Http\Controllers\StudentController::class, 'request_document']); 
+    Route::post('/student/request_document',[App\Http\Controllers\StudentController::class, 'request_document']);
     Route::get('/requested-docs-datatables/{id}', [App\Http\Controllers\StudentController::class, 'datatable_requested_docs_list']);
-    
+
     //save changes qualification competency
-    Route::post('/student/save-changes-requested-documents',[App\Http\Controllers\StudentController::class, 'saveChangesRequestedDocumentsDetails']); 
-   
+    Route::post('/student/save-changes-requested-documents',[App\Http\Controllers\StudentController::class, 'saveChangesRequestedDocumentsDetails']);
+
     Route::get('/student/enrolled-subjects-schs/{id}', [App\Http\Controllers\StudentController::class, 'datatable_studentenrolledsubjects_list']);
+});
+Route::middleware(['auth', 'role:trainer'])->group(function () {
+    Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
+    Route::get('/trainer/qualification', [App\Http\Controllers\TrainerController::class, 'qualification'])->name('trainer.qualification');
+    Route::get('/trainer/trainertmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainertmc_list']);
+    Route::get('/trainer/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
+    Route::get('/trainer/trainerqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualification_list']);
+    Route::get('/trainer/trainernttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainernttc_list']);
+});
+Route::middleware(['auth', 'role:assessor'])->group(function () {
+    Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
+    Route::get('/assessor/qualification', [App\Http\Controllers\AssessorController::class, 'qualification'])->name('assessor.qualification');
+    Route::get('/assessor/assessornttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessornttc_list']);
+    Route::get('/assessor/assessorqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorqualification_list']);
+    Route::get('/assessor/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
     Route::get('/student/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
-   
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
-
     Route::post('/profile/update-profile-password', [App\Http\Controllers\ProfileController::class, 'updateProfilePassword']);
-  
 });
 Route::get('/reset-password/{id}', [App\Http\Controllers\ProfileController::class, 'resetPassword']);
 Route::post('/profile/update-password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);

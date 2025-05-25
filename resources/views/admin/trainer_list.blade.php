@@ -18,14 +18,18 @@
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
+<<<<<<< HEAD
                                 data-placement="left">
+=======
+                                data-placement="left" data-original-title="">
+>>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
                                     data-target="#addTrainerModal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Trainer
                                 </a>
-                                <x-pages.trainer.add-trainer-modal /> 
+                                <x-pages.trainer.add-trainer-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -40,7 +44,7 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="trainer-table">
                         </table>
-                         
+
                     </div>
                     <x-pages.trainer.edit-trainer-modal />
                     <!--end::Body-->
@@ -54,4 +58,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

@@ -14,8 +14,8 @@ class AuthController extends BaseController
 {
     public function index()
     {
-        $users = User::limit(10)->get();
-        return $this->sendResponse($users, 'Displayen all users data');
+        $users = User::limit(20)->get();
+        return $this->sendResponse($users, 'Displayen all users data sadsa');
     }
     public function register(Request $request)
     {
