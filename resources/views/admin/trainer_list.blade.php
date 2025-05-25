@@ -18,15 +18,9 @@
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-<<<<<<< HEAD
-<<<<<<< HEAD
+
                                 data-placement="left">
-=======
-                                data-placement="left" data-original-title="">
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
-=======
-                                data-placement="left" data-original-title="">
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
+
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
@@ -37,7 +31,7 @@
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                           
+
                         </div>
                     </div>
                     <!--end::Header-->
