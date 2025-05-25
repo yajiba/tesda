@@ -222,7 +222,6 @@ $(function() {
         // Start processing the first semester
         processNext();
     }
-<<<<<<< HEAD
 
     //count pending requests
     $.ajax({
@@ -244,13 +243,6 @@ $(function() {
     }); 
     //count pending requests
     
-=======
-
-
-
-
-
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
     //get sem and sy of user logged
     $.ajax({
         type:'post',
@@ -1355,7 +1347,6 @@ $(function() {
                 if(data.comp_status ==1){
                     status = "Deactivate"
                 }
-<<<<<<< HEAD
 
                 if(data.comp_status == 1){
                     return `
@@ -1414,35 +1405,6 @@ $(function() {
                         </div>
                     `;
                 }
-=======
-                return `
-                    <div id="table-action" class="d-flex align-items-center gap-2">
-                        <!-- Edit Button (Small with space) -->
-                        <button
-                            class="editQualificationCompModalButton btn btn-xs btn-primary d-flex align-items-center px-2 py-1"
-                            data-id="${data.id}"
-                            data-category="${data.comp_category}"
-                            data-description="${data.comp_desc}"
-                            data-status="${data.comp_status}"
-                            data-toggle="tooltip"
-                            title="Edit Competency"
-                            aria-haspopup="true"
-                            aria-expanded="false">
-                            <i class="la la-edit"></i>
-                        </button>
-
-                        <!-- Delete Button (Small with space) -->
-                        <button
-                            class="deact_qual_competency btn btn-xs btn-danger d-flex align-items-center px-2 py-1"
-                            id="${data.id}"
-                            status="${row.comp_status}"
-                            data-toggle="tooltip"
-                            title="Delete Qualification Schedule">
-                            <i class="la la-trash"></i>
-                        </button>
-                    </div>
-                `;
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
             }
         }
         // Add more columns as needed
@@ -2683,17 +2645,10 @@ $(function() {
                 }
             }
         },
-<<<<<<< HEAD
         { data: 'remarks', name: 'remarks', title: 'Remarks' },        
         { 
             data: 'assessor_name', 
             name: 'assessor_name', 
-=======
-        { data: 'remarks', name: 'remarks', title: 'Remarkssss' },
-        {
-            data: 'assessor_name',
-            name: 'assessor_name',
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
             title: 'Assessor',
             render: function(data, type, row) {
                 if(row.assessor_name!=null){
@@ -6141,13 +6096,8 @@ $("#editTrainersTMCForm").submit(function (e) {
         saveChangesTrainersTMC();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $('#saveChangesTrainersTMC').prop('disabled', false).html('<i class="fas fa-save"></i> Save Changes');
-=======
-
-        $("#saveChangesTrainersTMC").html("Save").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#editTrainersTMCForm input").removeClass('invalid-input');
         }, 2000);
@@ -6189,13 +6139,8 @@ function saveChangesTrainersTMC(){
             if( res.status == "success" ){
                 toastr.success(res.message);
                 setTimeout(function(){
-<<<<<<< HEAD
                     reload_table2('#tmc-table', userType+'/'+id, trainertmcQual_colDefs, trainertmcQual_cols, table_trainertmc,2,"DESC");  
                     $('#editTrainerQualificationTMCModal').modal('hide');
-=======
-                    reload_table2('#tmc-table', userType+'/'+id, trainertmcQual_colDefs, trainertmcQual_cols, table_trainertmc,2,"DESC");
-                    $('.modal-header .close').trigger('click');
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
                 }, 2000)
             }
 
@@ -6236,13 +6181,8 @@ $("#editTrainersNTTCForm").submit(function (e) {
         saveChangesTrainersNTTC();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $('#saveChangesTrainersNTTC').prop('disabled', false).html('<i class="fas fa-save"></i> Save Changes');
-=======
-
-        $("#saveChangesTrainersNTTC").html("Save").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#editTrainersNTTCForm input").removeClass('invalid-input');
         }, 2000);
@@ -6395,22 +6335,14 @@ $("#editTrainerQualificationForm").submit(function (e) {
         saveChangesTrainerQualification();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $('#saveChangesTrainerQualification').prop('disabled', false).html('<i class="fas fa-save"></i> Save Changes');
-=======
-
-        $("#saveChangesTrainerQualification").html("Save").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#editTrainerQualificationForm input").removeClass('invalid-input');
           $('#editTrainerQualificationModal').modal('hide');
         }, 2000);
 
-<<<<<<< HEAD
     
-=======
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
     }
 });
 
@@ -6560,13 +6492,8 @@ $("#addQualScheduleEnrolleeForm").submit(function (e) {
         addNewQualScheduleEnrollee();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $("#addNewQualScheduleEnrollee").html('<i class="fas fa-user-plus"></i> Enroll').fadeIn("slow");
-=======
-
-        $("#addNewQualScheduleEnrollee").html("Enroll").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#addQualScheduleEnrolleeForm input").removeClass('invalid-input');
         }, 2000);
@@ -6780,13 +6707,8 @@ $("#addTrainerForm").submit(function (e) {
         addNewTrainer();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $("#addNewTrainer").html('<i class="fas fa-user-check"></i> Add').fadeIn("slow");
-=======
-
-        $("#addNewTrainer").html("Submit").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#addTrainerForm input").removeClass('invalid-input');
         }, 2000);
@@ -6860,13 +6782,8 @@ $("#addAssessorForm").submit(function (e) {
         addNewAssessor();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $("#addNewAssessor").html('<i class="fas fa-user-check"></i> Add').fadeIn("slow");
-=======
-
-        $("#addNewAssessor").html("Submit").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#addAssessorForm input").removeClass('invalid-input');
         }, 2000);
@@ -8630,15 +8547,6 @@ $("#addNewQualification").click(function(){
 });
 //Add New Qualification
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-// Add New Trainers Qualification 
-=======
-//Add New Trainers Qualification
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
-=======
-//Add New Trainers Qualification
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
 $("#addTrainersQualificationForm").submit(function (e) {
     e.preventDefault();
 
@@ -8647,54 +8555,30 @@ $("#addTrainersQualificationForm").submit(function (e) {
     //$('#addNewTrainersQualification').html("Processing...");
     var form = $(this)[0];
 
-<<<<<<< HEAD
-<<<<<<< HEAD
+
     if (form.checkValidity()) {
         addNewTrainersQualification();
     } else {
         form.reportValidity();
         $("#addNewTrainersQualification").html("Add Qualification").fadeIn("slow");
-=======
-=======
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
-    if (form.checkValidity() ) {
-        addNewTrainersQualification();
-    } else {
-        form.reportValidity();
 
-        $("#addNewTrainersQualification").html("Submit").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
             $("#addTrainersQualificationForm input").removeClass('invalid-input');
         }, 2000);
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
-=======
-
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
     }
     return false; // Prevent accidental re-trigger
 });
 
-<<<<<<< HEAD
-function addNewTrainersQualification() {
-   
-    var tqid = window.location.href.split('/').pop();
-    var row="";
-=======
+
+
 function addNewTrainersQualification(){
     var row="";
     var url = window.location.href;
     var parts = url.split('/');
     var tqid = parts.pop();
 
-<<<<<<< HEAD
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
-=======
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
+
     $.ajax({
         type: 'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -8702,16 +8586,8 @@ function addNewTrainersQualification(){
         data: {
             trainerID: tqid,
             qualificationID: $('#qualid_').val(),
-<<<<<<< HEAD
-<<<<<<< HEAD
-            tq_status: 1,
-            tq_type: 2, // 1 = taught | 2 = took
-=======
-=======
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
             tq_status : 1,
             tq_type: 2, //1=taugh ("Handled Subjects") | 2=took ("Educ Background")
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
             date_started: $('#date_started_').val(),
             date_finished: $('#date_finished_').val(),
             date_assessment: $('#date_assessment_').val(),
@@ -8772,13 +8648,8 @@ $("#addTrainersNTTCForm").submit(function (e) {
         addNewTrainersNTTC();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $('#addNewTrainersNTTC').prop('disabled', false).html('<i class="fas fa-plus"></i> Add NTTC');
-=======
-
-        $("#addNewTrainersNTTC").html("Submit").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#addTrainersNTTCForm input").removeClass('invalid-input');
         }, 2000);
@@ -8865,13 +8736,8 @@ $("#addTrainersTMCQualificationForm").submit(function (e) {
         addNewTrainersTMCQualification();
     } else {
         form.reportValidity();
-<<<<<<< HEAD
     
         $('#addNewTrainersTMCQualification').prop('disabled', false).html('<i class="fas fa-plus"></i> Add TMC');
-=======
-
-        $("#addNewTrainersTMCQualification").html("Submit").fadeIn("slow");
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         setTimeout(function () {
           $("#addTrainersTMCQualificationForm input").removeClass('invalid-input');
         }, 2000);
