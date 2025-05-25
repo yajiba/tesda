@@ -1,53 +1,53 @@
-<!--begin::Modal Content-->
-<div class="modal fade" id="editTrainerModal" tabindex="-1" role="dialog" aria-labelledby="staticBackdrop"
-    aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
+<!-- Begin::Modal -->
+<div class="modal fade" id="editTrainerModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-md">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Edit Trainer Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <i aria-hidden="true" class="ki ki-close"></i>
+            <!-- Modal Header -->
+            <div class="modal-header bg-primary text-white py-2">
+                <h6 class="modal-title d-flex align-items-center">
+                    <i class="fas fa-user-edit me-2"></i>&nbsp;Edit Trainer Details
+                </h6>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body p-3">
+                <form id="editTrainerForm">
+                    <input type="hidden" id="trainerid" />
+
+                    <!-- First Name -->
+                    <div class="mb-2">
+                        <label for="efname" class="form-label fw-semibold">First Name</label>
+                        <input type="text" class="form-control form-control-sm" id="efname" placeholder="Enter first name" required>
+                    </div>
+
+                    <!-- Middle Name -->
+                    <div class="mb-2">
+                        <label for="emname" class="form-label fw-semibold">Middle Name</label>
+                        <input type="text" class="form-control form-control-sm" id="emname" placeholder="Enter middle name">
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="mb-2">
+                        <label for="elname" class="form-label fw-semibold">Last Name</label>
+                        <input type="text" class="form-control form-control-sm" id="elname" placeholder="Enter last name" required>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div class="mb-2">
+                        <label for="eemail" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control form-control-sm" id="eemail" placeholder="Enter email" required>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Close
                 </button>
-            </div>
-            <div class="modal-body">
-                <div data-scroll="true" data-height="600">
-                    <form class="form pt-9" id="editTrainerForm">
-                        <input type="hidden" id="trainerid" />
-                        <div class="form-group mb-8 alert-area-display"> </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">First Name</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="efname" placeholder="" />
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Middle Name</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="emname" placeholder="" />
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Last Name</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="elname" placeholder="" />
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Email Address</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="email" id="eemail" placeholder="" />
-                            </div>
-                        </div>
-                       
-                        <div class="separator separator-dashed my-10"></div>
-                        <div class="form-group  alert-area-display"></div>
-                    </form>
-                </div>     
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light-primary font-weight-bold"
-                    data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary font-weight-bold" id="saveChangesTrainer">Save</button>
+                <button type="submit" form="editTrainerForm" class="btn btn-success btn-sm" id="saveChangesTrainer">
+                    <i class="fas fa-save"></i> Save
+                </button>
             </div>
         </div>
     </div>

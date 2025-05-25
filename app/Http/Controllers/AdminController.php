@@ -9,6 +9,7 @@ use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Style\Table;
 use Illuminate\Support\Facades\Auth;
 use PhpOffice\PhpWord\Style\Image;
+use PhpOffice\PhpWord\SimpleType\Jc;
 
 use Illuminate\Validation\Rule;
 
@@ -51,6 +52,77 @@ use Barryvdh\DomPDF\Facade as PDF;
 
 class AdminController extends Controller
 {
+    public function exportTrainerSubjectScheduleToWord($id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if (!$selectedSemSy) {
+            return redirect()->back()->with('error', 'No semester/school year selected.');
+        }
+
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status', 1)
+            ->where('b.adv_sy', $w_sy)
+            ->where('b.adv_semester', $w_semester)
+            ->select(
+                'a.id as aesID',
+                'a.*',
+                'b.*',
+                'd.*',
+                DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
+            )
+            ->get();
+        
+        $subjectID = optional($trainerqualificationschedule->first())->subjectID;
+
+
+         $quer2 = DB::table('subjects as a')
+            ->where('a.id', $subjectID)
+            ->first();
+
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+
+        $centerStyle = ['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER];
+
+        $section->addText("Report of Grades", ['bold' => true, 'size' => 16], $centerStyle);
+        $section->addText($quer2->subj_code.' - '.$quer2->subj_description, ['bold' => true, 'size' => 16], $centerStyle);
+
+        // Table header
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000']);
+        $table->addRow();
+        $centerTextStyle = ['alignment' => Jc::CENTER];
+        $table->addCell(700)->addText("#", [], $centerTextStyle);
+        $table->addCell(4500)->addText("Name");
+        $table->addCell(1500)->addText("Year Level", [], $centerTextStyle);
+        $table->addCell(1000)->addText("Section", [], $centerTextStyle);
+        $table->addCell(1000)->addText("Grade", [], $centerTextStyle);
+
+        // Table data
+        $count=1;
+        foreach ($trainerqualificationschedule as $row) {
+            $table->addRow();
+            $table->addCell(700)->addText($count, [], $centerTextStyle);
+            $table->addCell(4500)->addText($row->fullname);
+            $table->addCell(1500)->addText($row->adv_year_level, [], $centerTextStyle);
+            $table->addCell(1000)->addText($row->section, [], $centerTextStyle);
+            $table->addCell(1000)->addText($row->grade, [], $centerTextStyle);
+            $count++;
+        }
+
+        $filename = $quer2->subj_code.' - '.$quer2->subj_description.'.docx';
+        $tempFile = storage_path($filename);
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        return response()->download($tempFile)->deleteFileAfterSend(true);
+    }
     public function createWordDocument(Request $request)
     {
         // Create a new Word document
@@ -1253,8 +1325,18 @@ class AdminController extends Controller
             )
             ->get();
 
+        $trainertmc = DB::table('trainer_assessor_tmc')
+            ->where('trainer_assessor_tmcID', $id)
+            ->get();
+
+        $trainernttc = DB::table('trainer_assessor_nttc')
+            ->where('trainer_assessor_ID', $id)
+            ->get();
+
         return view('admin.trainerqualification_list', [
             'trainerqualification' =>  $trainerqualification,
+            'trainertmc' =>  $trainertmc,
+            'trainernttc' =>  $trainernttc,
             'page_title' => $this->show_trainer_name($id)
         ]);
     }
@@ -1516,6 +1598,36 @@ class AdminController extends Controller
                 'page_title' => $this->show_trainer_name($trainerId)
             ]);
         }
+    }
+   
+
+    public function downloadgradestoword($id)
+    {
+        $w_sy = '2024-2025'; // adjust as needed
+        $w_semester = '1st Semester'; // adjust as needed
+
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status', 1)
+            ->where('b.adv_sy', $w_sy)
+            ->where('b.adv_semester', $w_semester)
+            ->select(
+                'a.*',
+                'b.*',
+                'c.fname',
+                'c.mname',
+                'c.lname',
+                'd.subject_code',
+                'd.subject_title'
+            )
+            ->get();
+
+        $pdf = Pdf::loadView('pdf.trainer_qualification_schedule', ['data' => $trainerqualificationschedule]);
+
+        return $pdf->download('trainer_qualification_schedule.pdf');
     }
 
     public function view_trainerSubjectSchedulesEnrollee(Request $request, $id)
@@ -3048,18 +3160,19 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerQualificationDetails(Request $request){
-
+        
         $quer = DB::table('trainer_qualifications')
+
             ->where('trainerID', $request->input('trainerID'))
             ->where('qualificationID', $request->input('qualificationID'))
             ->where('tq_type', $request->input('tq_type'))
             ->where('tq_status', 1)
-            ->get();
-
-        if( $quer->count() > 0 ){
+            ->first();
+       
+        if($exists){
             return response()->json([
                 'status' => 'failed',
-                'message' => 'Trainer Qualification already exist!'
+                'message' => 'Trainer Qualification already exist! '.$exists->id
             ],422);
         }else {
             try {
@@ -3095,8 +3208,8 @@ class AdminController extends Controller
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Qualification Successfully Added!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             }
         }
     }
@@ -3172,13 +3285,16 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
+
                 $validatedTrainerTMCQualification = $request->validate([
                     'trainer_assessor_tmcID' => 'required',
                     'owner_type' => 'required',
                     'issued_on' => 'required|date',
+                    'valid_until' => 'required|date',
                     'certificate_no' => 'required',
-                    'level' => 'required',
+                    'level' => 'required', 
                     'ta_status' => 'required'
+
                 ], [
                     'owner_type.required' => 'The owner type is required.',
                     'issued_on.required' => 'The issued on date is required.',
@@ -3186,8 +3302,9 @@ class AdminController extends Controller
                     'valid_until.required' => 'The valid until date is required.',
                     'valid_until.date' => 'The valid until field must be a valid date.',
                     'certificate_no.required' => 'The certificate number is required.',
-                    'level.required' => 'The level is required.'
+                    'level.required' => 'The level is required.',
                 ]);
+
 
                 if( $quer2->count() > 0 ){
                     return response()->json(['status' => 'failed','message' => 'TM Level '.$request->input('level').' already exist on this trainer'],430);
@@ -4732,7 +4849,7 @@ class AdminController extends Controller
                     ->get();
         return $quer2;
     }
-    public function getSemSyUserlogged2(){
+    public function getSemSyUserlogged2(){ 
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
                     ->where('a.user_id', $currentUser)
