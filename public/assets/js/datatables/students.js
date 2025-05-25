@@ -391,6 +391,9 @@ $(function() {
             title: 'ACTIONS',
             sortable:false,
             render: function(data, type, row) {
+                if (data.roles === "assessor") {
+                    return ''; // No action buttons for "assessor"
+                }else{
                 var status = "Activate";
                 if(data.status ==1){
                     status = "Deactivate"
@@ -465,7 +468,7 @@ $(function() {
                     ` : ''}
                 </div>
                 `;
-
+            }
 
             }
         }
@@ -474,7 +477,7 @@ $(function() {
     ];
 
 
-    var student_list = $('#student-table').DataTable({
+    var table = $('#student-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
@@ -1237,9 +1240,12 @@ $(function() {
 
     //reload table after add/updates
     function reload_table(tableid, url) {
+          table.destroy();
         $(tableid).hide();
-        table.destroy();
-        table = $(tableid).DataTable({
+
+
+        setTimeout(function(){
+            table = $(tableid).DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
@@ -1248,9 +1254,8 @@ $(function() {
             order: [[1, 'asc']],
             columns: student_cols
         });
-        setTimeout(function(){
             $(tableid).fadeIn('slow');
-        },300);
+        },500);
     }
 
     function reload_table2(tableid, url, colDefs, cols, table, sortedColumn, arrangement) {

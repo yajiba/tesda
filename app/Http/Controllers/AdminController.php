@@ -1578,7 +1578,7 @@ class AdminController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
             ->get();
@@ -1652,10 +1652,13 @@ class AdminController extends Controller
     }
     public function view_assessor()
     {
-        $trainer = DB::table('assessor')->get();
+       /*  $trainer = DB::table('assessor')->get(); */
+        $assessor = User::whereHas('roles', function ($query) {
+            $query->where('id', 6);
+        })->get();
 
         return view('admin.assessor_list', [
-            'assessor' =>  $trainer,
+            'assessor' =>  $assessor,
             'page_title' => 'Assessor'
         ]);
     }
@@ -1798,7 +1801,7 @@ class AdminController extends Controller
     public function datatable_assessor_list($status = null)
     {
         $assessor = User::whereHas('roles', function ($query) {
-            $query->where('id', 2);
+            $query->where('id', 6);
             })->orderBy('id', 'desc')->get();
             return DataTables::of($assessor)->make(true);
 
@@ -2214,7 +2217,7 @@ class AdminController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', t_mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
             ->get();

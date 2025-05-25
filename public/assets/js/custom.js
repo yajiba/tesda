@@ -1744,7 +1744,7 @@ $(function() {
         id= $('#auth-user-id').val();
         qassessorUrl = baseUrlAction()+'/assessor/assessorqualification/'+id
     }
-    console.log(qassessorUrl)
+
 
     var table_assessorQual = $('#assessorqualifications-table').DataTable({
         responsive: true,
@@ -3013,7 +3013,6 @@ $(function() {
     });
 
     function updateProfileForm() {
-
         var row="";
         var $element = $('#photo');
         var backgroundImage = $element.css('background-image');
@@ -3048,10 +3047,11 @@ $(function() {
                 }
                 setTimeout(function(){
                     $(".alert-area-display").fadeOut('slow');
-                }, 3000)
-            }, error:function(err){
+                }, 3000);
+            },
+            error: function(err) {
                 console.log(err);
-                ERR="";
+                var ERR="";
                 if(err.responseJSON.errors) {
                     var error = err.responseJSON.errors;
                     var error_array = Object.keys(error).map((key) => [key, error[key]]);
@@ -3066,10 +3066,22 @@ $(function() {
                 row += error_alert(ERR,"warning");
                 $(".alert-area-display").html(row).fadeIn('slow');
                 $("#updateProfile").html("Save Changes").fadeIn("slow");
-            },
+            }
         });
-
     }
+
+    // Add form submission handler
+    $("#update-profile").submit(function (e) {
+        e.preventDefault();
+        $('#updateProfile').html("Saving...");
+        if ($(this)[0].checkValidity()) {
+            updateProfileForm();
+        } else {
+            $(this)[0].reportValidity();
+            $('#updateProfile').html("Save Changes");
+        }
+    });
+
     //save Enrollee Grades
     $('.modal-footer').on('click', '#saveEnrolleeGrades', function() {
         var arrayIDs = $('#allID').val().split(",");
@@ -6742,7 +6754,7 @@ function addNewAssessor(){
             email: $('#email').val(),
             password: $('#lname').val()+$('#fname').val()+currentYear,
             status: 1,
-            roles_id: 2
+            roles_id: 6
         },
         success:function(res){
             $("#addNewAssessor").html("Submit").fadeIn("slow");

@@ -26,8 +26,8 @@
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New TMC
                                 </a>
-                                <x-pages.trainer.add-tmc-qualification-modal /> 
-                               
+                                <x-pages.trainer.add-tmc-qualification-modal />
+
                                 <!--views compoment-->
                             </div>
                             <div class="dropdown dropdown-inline">
@@ -87,9 +87,9 @@
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="tmc-table">
                         </table>
-                        
+
                     </div>
-                    
+
                     <x-pages.trainer.edit-tmc-qualification-modal />
                     <!--end::Body-->
                 </div>
@@ -113,7 +113,7 @@
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New Qualification
                                 </a>
-                                <x-pages.assessorqualification.add-assessor-qualification-modal /> 
+                                <x-pages.assessorqualification.add-assessor-qualification-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -196,10 +196,10 @@
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessorqualifications-table">
                         </table>
-                         
+
                     </div>
 
-                    <x-pages.assessorqualification.edit-assessor-qualification-modal /> 
+                    <x-pages.assessorqualification.edit-assessor-qualification-modal />
                     <!--end::Body-->
                 </div>
                 </br>
@@ -222,7 +222,7 @@
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
                                     New NTTC
                                 </a>
-                                <x-pages.trainer.add-nttc-modal /> 
+                                <x-pages.trainer.add-nttc-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -302,18 +302,18 @@
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="nttc-table">
                         </table>
-                         
+
                     </div>
                     <x-pages.trainer.edit-nttc-modal />
                     {{-- <x-pages.trainerqualification.edit-trainer-nttc-qualification-modal /> --}}
                     <!--end::Body-->
                 </div>
-               
+
 
             </div>
-            <!--end::Container--> 
+            <!--end::Container-->
         </div>
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+
