@@ -47,7 +47,7 @@
                 </div>
                 <!--end::Toggle-->
 
-
+               
             </div>
             <!--end::Notifications-->
             <!--begin::User-->
@@ -83,7 +83,7 @@
                                 <span id="setSemSY" class="navi-text">Sem|SY</span>
                             </a>
                         </li>
-
+                        @endif
                         <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
