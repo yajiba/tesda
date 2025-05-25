@@ -18,7 +18,7 @@
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" data-original-title="Add New Trainer">
+                                data-placement="left">
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
@@ -30,8 +30,6 @@
                                 <!--views compoment-->
                             </div>
                            
-
-
                         </div>
                     </div>
                     <!--end::Header-->
@@ -39,7 +37,7 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <x-pages.student.datatable-filter/>
+                        {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="trainer-table">
                         </table>
                          

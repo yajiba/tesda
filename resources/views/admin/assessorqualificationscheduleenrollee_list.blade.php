@@ -104,7 +104,7 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <x-pages.student.datatable-filter/>
+                        {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessorqualificationsscheduleEnrollee-table">
                         </table>                 
                     </div>

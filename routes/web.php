@@ -120,6 +120,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
     
     Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']); 
+
+    Route::get('/admin/downloadgradestoword/{id}',[App\Http\Controllers\AdminController::class, 'exportTrainerSubjectScheduleToWord']); 
     
     Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']); 
     
@@ -171,6 +173,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     //get sem and sy of userlogged
     Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']); 
+
+    //count pending requests
+    Route::post('/count-pending-requests',[App\Http\Controllers\AdminController::class, 'countPendingRequests']); 
 
     //add new competency
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']); 
