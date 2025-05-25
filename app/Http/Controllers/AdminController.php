@@ -3159,7 +3159,7 @@ class AdminController extends Controller
     public function addNewTrainerQualificationDetails(Request $request){
         
         $quer = DB::table('trainer_qualifications')
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
+
             ->where('trainerID', $request->input('trainerID'))
             ->where('qualificationID', $request->input('qualificationID'))
             ->where('tq_type', $request->input('tq_type'))
@@ -3291,7 +3291,7 @@ class AdminController extends Controller
                     'certificate_no' => 'required',
                     'level' => 'required', 
                     'ta_status' => 'required'
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
+
                 ], [
                     'owner_type.required' => 'The owner type is required.',
                     'issued_on.required' => 'The issued on date is required.',
