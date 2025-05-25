@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
         <div class="modal-content">
             <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
+            <div class="modal-header text-white">
                 <h5 class="modal-title d-flex align-items-center">
                     <i class="fas fa-graduation-cap me-2"></i> Grades
                 </h5>

@@ -74,7 +74,7 @@
                                             </a>
                                         </li>
                                         <li class="navi-item">
-                                            <a href="/{{ Auth::user()->roles->name }}/export-word_2/{{$id}}" class="navi-link">
+                                            <a href="/{{ Auth::user()->roles->name }}/downloadgradestoword/{{$id}}" class="navi-link">
                                                 <span class="navi-icon"><i class="la la-print"></i></span>
                                                 <span class="navi-text">Download</span>
                                             </a>
@@ -95,7 +95,7 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <x-pages.student.datatable-filter/>
+                       {{--  <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="trainerSubjectScheduleEnrollee-table">
                         </table>
                          

@@ -173,7 +173,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);
 
     //get sem and sy of userlogged
-
+    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
 
     //add new competency
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']);

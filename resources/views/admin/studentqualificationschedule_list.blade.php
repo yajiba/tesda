@@ -13,7 +13,7 @@
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark"> Qualifications of {{ $page_title }}</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
-                                {{ number_format(count($trainerqualificationschedule)) }} Student Qualifications Schedules</span>
+                                {{ number_format(count($trainerqualificationschedule)) }} Student Qualification Schedule(s)</span>
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
@@ -27,7 +27,7 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <x-pages.student.datatable-filter/>
+                        {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="studentqualificationsschedule-table">
                         </table>
                          
