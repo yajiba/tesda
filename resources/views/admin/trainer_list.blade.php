@@ -19,7 +19,11 @@
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
 <<<<<<< HEAD
+<<<<<<< HEAD
                                 data-placement="left">
+=======
+                                data-placement="left" data-original-title="">
+>>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
 =======
                                 data-placement="left" data-original-title="">
 >>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb

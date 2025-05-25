@@ -3157,11 +3157,7 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerQualificationDetails(Request $request){
-<<<<<<< HEAD
         
-        $exists = DB::table('trainer_qualifications')
-=======
-
         $quer = DB::table('trainer_qualifications')
 >>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
             ->where('trainerID', $request->input('trainerID'))
@@ -3293,10 +3289,7 @@ class AdminController extends Controller
                     'issued_on' => 'required|date',
                     'valid_until' => 'required|date',
                     'certificate_no' => 'required',
-                    'level' => 'required',
-<<<<<<< HEAD
-                    'ta_status' => 'required',
-=======
+                    'level' => 'required', 
                     'ta_status' => 'required'
 >>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
                 ], [
@@ -4853,18 +4846,7 @@ class AdminController extends Controller
                     ->get();
         return $quer2;
     }
-<<<<<<< HEAD
-    public function countPendingRequests(){ 
-        
-        $quer2 = DB::table('dop_request as a')
-                ->where('a.status', 1)
-                ->count();
-        return $quer2;
-    }
     public function getSemSyUserlogged2(){ 
-=======
-    public function getSemSyUserlogged2(){
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
                     ->where('a.user_id', $currentUser)

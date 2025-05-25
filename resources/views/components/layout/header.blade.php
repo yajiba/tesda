@@ -707,12 +707,7 @@
                                 <span id="setSemSY" class="navi-text">Sem|SY</span>
                             </a>
                         </li>
-<<<<<<< HEAD
-                        @endif
                         
-=======
-
->>>>>>> 7459c4c935c13bc3a12842b1396f0ad7a2f8adcb
                         <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
