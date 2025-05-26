@@ -3,16 +3,7 @@ function baseUrlAction(){
 }
  //datatable for trainer qualification schedule================================================
  var trainerQualSched_colDefs = [
-    { width: '10px', targets: [0] },
-    { width: '80px', targets: [1] },
-    { width: '20px', targets: [2] },
-    { width: '30px', targets: [3] },
-    { width: '30px', targets: [4] },
-    { width: '20px', targets: [5] },
-    { width: '20px', targets: [6] },
-    { width: '10px', targets: [7] },
-    { width: '10px', targets: [8] },
-    { width: '30px', targets: [9] },
+
 
 ];
 var trainerQualSched_cols = [
@@ -63,14 +54,15 @@ var trainerQualSched_cols = [
         sortable:false,
         render: function(data, type, row) {
 
-
                 return `
                 <div id="table-action">
                     <div data-toggle="tooltip" title="" >
-                        <a href="/admin/trainer/subject-schedules/offering-enrolled-students/${data.subOfferingID}" class=""  title="View Enrolled Students" status="" >
-                            <i class="fa fa-user text-success mr-1"></i>
+                        <a href="/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
+                            <i class="fa fa-list text-success icon-lg"></i>
                         </a>
                     </div>
+
+
                 </div>
                 `;
 

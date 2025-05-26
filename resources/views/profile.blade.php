@@ -133,6 +133,7 @@
                                                     <h3 class="font-size-h5 mb-5">Personal Information:</h3>
                                                 </div>
                                             </div>
+                                            @if($user->roles->name =='student')
                                             <!--end::Heading-->
                                             <div class="form-group row">
                                                 <label class="col-xl-1 col-md-2 text-right col-form-label">ULI</label>
@@ -141,6 +142,8 @@
                                                         id="uli" placeholder="Enter ULI" value="{{  $profile->uli != NULL ? $profile->uli : '' }}" disabled/>
                                                 </div>
                                             </div>
+
+                                            @endif
                                             <div class="form-group row">
                                                 <label class="col-xl-1 col-md-2 text-right col-form-label">First Name</label>
                                                 <div class="col-xl-2 col-md-4">

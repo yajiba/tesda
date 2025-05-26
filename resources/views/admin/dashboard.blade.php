@@ -127,6 +127,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card card-custom card-stretch gutter-b">
@@ -167,26 +168,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="card card-custom card-stretch gutter-b">
-                            <!--begin::Header-->
-                            <div class="card-header align-items-center border-0 mt-4">
-                                <h3 class="card-title align-items-start flex-column">
-                                    <span class="font-weight-bolder text-dark">Pending User Requests</span>
-                                </h3>
-                            </div>
-                            <!--end::Header-->
-
-                            <!--begin::Body-->
-                            <div class="card-body pt-4">
-                                <table class="table datatable  datatable-bordered table-hover datatable-head-custom"
-                                    id="assessment-table">
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                
             </div>
             <!--end::Container-->{{--  --}}
         </div>

@@ -24,9 +24,9 @@
                                         <div class="info">
                                             <h2 class="text-center OTR">OFFICIAL TRANSCRIPT OF RECORDS</h2>
                                             <p><strong>Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_name }}</p>
-                                            <p><strong>Address&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->province }}</p>
+                                            <p><strong>Address&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->full_address }}</p>
                                             <p><strong>Date of Birth&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->birthdate }}</p>
-                                            <p><strong>Place of Birth&nbsp;&nbsp;:</strong> {{ $stud_info->birth_province }}</p>
+                                            <p><strong>Place of Birth&nbsp;&nbsp;:</strong> {{ $stud_info->full_address }}</p>
                                             <p><strong>Elementary&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->elementary }}</p>
                                             <p><strong>Year Graduated&nbsp;&nbsp;:</strong> {{ $stud_info->elem_year_graduated }}</p>
                                             <p><strong>High School&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> {{ $stud_info->highschool }}</p>
