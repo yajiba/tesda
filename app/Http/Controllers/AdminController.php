@@ -78,7 +78,7 @@ class AdminController extends Controller
                 DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
             )
             ->get();
-        
+
         $subjectID = optional($trainerqualificationschedule->first())->subjectID;
 
 
@@ -1618,7 +1618,7 @@ class AdminController extends Controller
 
             $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
                 ->join('subjects as b', 'b.id', '=', 'a.subjectID')
-                ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+                ->join('users as c', 'c.id', '=', 'a.trainerID')
                 ->where('c.id', $trainerId)
                 ->where('a.status',1)
                 ->where('a.sy',$w_sy)
@@ -1636,7 +1636,7 @@ class AdminController extends Controller
             ]);
         }
     }
-   
+
 
     public function downloadgradestoword($id)
     {
@@ -1984,8 +1984,13 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('assessor')->where('a_status',1)->get();
+        $data = DB::table('users')
+            ->where('roles_id', 6)
+            ->where('status', 1)
+            ->get();
+
         return $data;
+;
     }
     public function dropdown_diploma_list(Request $request)
     {
@@ -1998,7 +2003,12 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('users')->where('status',1)->where('roles_id',5)->get();
+        $data = DB::table('users')
+        ->where('roles_id', 5)
+        ->where('status', 1)
+        ->get();
+
+    return $data;
         return $data;
     }
     public function dropdown_subject_list(Request $request)
@@ -2388,7 +2398,7 @@ class AdminController extends Controller
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
                     DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE
@@ -3197,7 +3207,7 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerQualificationDetails(Request $request){
-        
+
         $quer = DB::table('trainer_qualifications')
 
             ->where('trainerID', $request->input('trainerID'))
@@ -3205,7 +3215,7 @@ class AdminController extends Controller
             ->where('tq_type', $request->input('tq_type'))
             ->where('tq_status', 1)
             ->first();
-       
+
         if($exists){
             return response()->json([
                 'status' => 'failed',
@@ -3329,7 +3339,7 @@ class AdminController extends Controller
                     'issued_on' => 'required|date',
                     'valid_until' => 'required|date',
                     'certificate_no' => 'required',
-                    'level' => 'required', 
+                    'level' => 'required',
                     'ta_status' => 'required'
 
                 ], [
@@ -4886,7 +4896,7 @@ class AdminController extends Controller
                     ->get();
         return $quer2;
     }
-    public function getSemSyUserlogged2(){ 
+    public function getSemSyUserlogged2(){
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
                     ->where('a.user_id', $currentUser)
