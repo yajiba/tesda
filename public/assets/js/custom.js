@@ -6956,9 +6956,9 @@ $('#diploma-curriculum-subject-offering-table').on('click', '.editDiplomaCurricu
                 selectElementT.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.t_lname+", "+value.t_fname;
-                   if(value.t_mname != null) {
-                       name+=" "+value.t_mname
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
                    }
                    selectElementT.append($('<option>', { value: value.id, text: name }));
                });
@@ -7052,9 +7052,9 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.addQualification
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.a_lname+", "+value.a_fname;
-                   if(value.a_mname != null) {
-                       name+=" "+value.a_mname
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
                    }
                    selectElement.append($('<option>', { value: value.id, text: name }));
                });
@@ -7090,9 +7090,9 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.editQualificatio
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.a_lname+", "+value.a_fname;
-                   if(value.a_mname != null) {
-                       name+=" "+value.a_mname
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
                    }
                    selectElement.append($('<option>', { value: value.id, text: name }));
                });
@@ -7755,9 +7755,9 @@ $('#addCurriculumSubjectOffering').on('click',  function() {
                 selectElementT.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.t_lname+", "+value.t_fname;
-                   if(value.t_mname != null) {
-                       name+=" "+value.t_mname
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
                    }
                    selectElementT.append($('<option>', { value: value.id, text: name }));
                });
@@ -7889,7 +7889,7 @@ var studentStudentEnrolledSubjects_cols = [
         data: null,
         title: 'Trainer',
         render: function(data, type, row) {
-            return data.t_fname + ' ' + (data.t_mname ? data.t_mname + ' ' : '') + data.t_lname;
+            return data.fname + ' ' + (data.mname ? data.mname + ' ' : '') + data.lname;
         }
     },
     {
