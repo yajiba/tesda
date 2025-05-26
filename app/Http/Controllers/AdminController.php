@@ -404,6 +404,18 @@ class AdminController extends Controller
         );
 
 
+        // Add table with 4 columns and 10 rows
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'alignment' => 'center']);
+        $table->setWidth(3000);
+
+        $row = $table->addRow();
+
+        $cell = $row->addCell()->addText('#', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $cell = $row->addCell()->addText('ULI ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $cell = $row->addCell()->addText('Name ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+        $cell = $row->addCell()->addText('Grade ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+       
+
         // Add a footer with the page counter
         $footer = $section->addFooter();
         $footerTextRun = $footer->addTextRun(['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]); // Center align the footer text
@@ -464,8 +476,33 @@ class AdminController extends Controller
         $selectedSemSy = $this->getSemSyUserlogged2();
         $w_semester = optional($selectedSemSy)->w_semester;
         $w_sy = optional($selectedSemSy)->w_sy;
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status',1)
+            ->where('b.adv_sy',$w_sy)
+            ->where('b.adv_semester',$w_semester)
+            ->select(
+                'a.id as aesID',
+                'a.*',
+                'b.*',
+                'd.*',
+                DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
+            )
+            ->orderBy('c.lname', 'ASC')
+            ->get();
 
 
+                $row = $table->addRow();
+                $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+            }
+
+        
         //Table for Information
         $table1 = $section->addTable(
             ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
@@ -1778,12 +1815,13 @@ class AdminController extends Controller
     }
     public function view_assessor()
     {
-        $trainer = User::whereHas('roles', function ($query) {
+       /*  $trainer = DB::table('assessor')->get(); */
+        $assessor = User::whereHas('roles', function ($query) {
             $query->where('id', 6);
         })->get();
 
         return view('admin.assessor_list', [
-            'assessor' =>  $trainer,
+            'assessor' =>  $assessor,
             'page_title' => 'Assessor'
         ]);
     }
@@ -2352,7 +2390,7 @@ class AdminController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', t_mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
             ->get();

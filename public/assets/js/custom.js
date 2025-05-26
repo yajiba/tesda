@@ -134,6 +134,8 @@ $(function() {
     }
     //used in registratin and advising
 
+
+    
     $.ajax({
         type: 'get',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -489,7 +491,39 @@ $(function() {
         { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },
         { data: 'grade', name: 'grade', title: 'Grade' },
-
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.tq_status ==1){
+                    status = "Deactivate";
+                }
+                return `
+                &nbsp;
+                `;
+            }
+        }
+       
         // Add more columns as needed
     ];
     // Get the URL and extract the value after the last slash
@@ -1875,7 +1909,7 @@ $(function() {
         id= $('#auth-user-id').val();
         qassessorUrl = baseUrlAction()+'/assessor/assessorqualification/'+id
     }
-    console.log(qassessorUrl)
+
 
     var table_assessorQual = $('#assessorqualifications-table').DataTable({
         responsive: true,
@@ -3145,7 +3179,6 @@ $(function() {
     });
 
     function updateProfileForm() {
-
         var row="";
         var $element = $('#photo');
         var backgroundImage = $element.css('background-image');
@@ -3180,10 +3213,11 @@ $(function() {
                 }
                 setTimeout(function(){
                     $(".alert-area-display").fadeOut('slow');
-                }, 3000)
-            }, error:function(err){
+                }, 3000);
+            },
+            error: function(err) {
                 console.log(err);
-                ERR="";
+                var ERR="";
                 if(err.responseJSON.errors) {
                     var error = err.responseJSON.errors;
                     var error_array = Object.keys(error).map((key) => [key, error[key]]);
@@ -3198,10 +3232,22 @@ $(function() {
                 row += error_alert(ERR,"warning");
                 $(".alert-area-display").html(row).fadeIn('slow');
                 $("#updateProfile").html("Save Changes").fadeIn("slow");
-            },
+            }
         });
-
     }
+
+    // Add form submission handler
+    $("#update-profile").submit(function (e) {
+        e.preventDefault();
+        $('#updateProfile').html("Saving...");
+        if ($(this)[0].checkValidity()) {
+            updateProfileForm();
+        } else {
+            $(this)[0].reportValidity();
+            $('#updateProfile').html("Save Changes");
+        }
+    });
+
     //save Enrollee Grades
     $('.modal-footer').on('click', '#saveEnrolleeGrades', function() {
         var arrayIDs = $('#allID').val().split(",");
@@ -6889,7 +6935,7 @@ function addNewAssessor(){
             email: $('#email').val(),
             password: $('#lname').val()+$('#fname').val()+currentYear,
             status: 1,
-            roles_id: 2
+            roles_id: 6
         },
         success:function(res){
             $("#addNewAssessor").html('<i class="fas fa-user-check"></i> Add').fadeIn("slow");
@@ -9163,14 +9209,60 @@ $("#addNewTrainersQualSchedule").click(function(){
             confirmButtonText: "Yes, proceed to downloading !"
         }).then(function(result) {
             if (result.value) {
+
+                //var $printableDiv = $('.pageTOR').clone();
+
+                $('.card-title').hide();
+                $('.subheader').hide();
+                $('.dropdown-inline').hide();
+                $('#kt_subheader').hide();
+                $('.topbar').hide();
+
+                var $pprintableDiv2 = $('.pageTORR').clone();
+
+                $('body').css({"margin-top":"-40px", "padding-left": "10px", "padding-right": "20px","margin-left": "-10px","font-size":"12pt"});
+                // Trigger the print window
+                $('.info').css({"font-size":"12pt"});
+                $('.table-responsive').css({"font-size":"12pt"});
+                $('table thead tr th').css({"border":"1px solid black"});
+
+                var printStyle = $('<style>@media print {td {background-color: #032596 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;}}</style>');
+
+                // Append the style to the head
+                $('body').append(printStyle);
+
+                // Apply styles using jQuery to ensure immediate visual feedback
+                $('.semYearLevel').css('background-color', '#032596');
+
+
+                //window.setTimeout(function() {
+                    window.print();
+                 // }, 100);
+
+                // Remove the cloned div after printing
+                $pprintableDiv2.remove();
+                $('.card-title').show();
+                $('.subheader').show();
+                $('.dropdown-inline').show();
+                $('#kt_subheader').show();
+                $('.topbar').show();
+                $('body').css({"margin-top":"0px", "padding-left": "0px", "padding-right": "0px","margin-left": "0px","font-size":"10pt"});
+                $('.info').css({"font-size":"10pt"});
+                $('.table-responsive').css({"font-size":"10pt"});
+                $('#masker').html($pprintableDiv2);
+
+            }
+        
+
+
                 var url = window.location.href;
                 var parts = url.split('/');
                 var tqid = parts.pop();
 
                 window.location.href =  baseUrlAction()+'/admin/export-word_2/'+tqid;
-            }
         });
     });
+
     $("#downloadHD").click(function () {
         Swal.fire({
             title: "Are you sure want to download this HD ?",
@@ -9186,5 +9278,6 @@ $("#addNewTrainersQualSchedule").click(function(){
                 window.location.href =  baseUrlAction()+'/admin/export-word_HD/'+tqid;
             }
         });
+        
     });
-});
+    });

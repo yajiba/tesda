@@ -64,22 +64,22 @@ class StudentController extends Controller
     }
     public function datatable_list($status = null)
     {
-        if($status == null) {
-            $users = User::with('profile')  // Eager load user_profile data
-                ->whereHas('roles', function ($query) {
-                    $query->where('id', 4);
-                })
-                ->get();
-        } else {
-            $users = User::with('profile')  // Eager load user_profile data
-                ->whereHas('roles', function ($query) {
-                    $query->where('id', 4);
-                })
-                ->where('status', $status)
-                ->get();
+         $users = User::with('profile')
+            ->whereHas('roles', function ($query) {
+                $query->where('id', 4);
+            });
+
+        if ($status !== null) {
+            $users->where('status', $status);
         }
 
+        $users = $users->get()->map(function ($user) {
+            $user->roles = Auth::user()->roles->name; // Add custom field
+            return $user;
+        });
+
         return DataTables::of($users)->make(true);
+
 
     }
     public function enrolled()

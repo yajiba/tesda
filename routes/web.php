@@ -25,13 +25,17 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('login');
 });
-
+//select semester school year
+Route::post('/admin/set-sem-sy',[App\Http\Controllers\AdminController::class, 'setSemesterSy']);
+Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
 Route::get('dashboard', function () {
     $user = Auth::user();
     return redirect()->route(''.$user->roles->name.'.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
+    Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
+    Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    //Route::get('/download-word', [AdminController::class, 'exportWord_2']);
 
     Route::get('/admin/dashboard_assessment', [App\Http\Controllers\DashboardController::class, 'get_assestment']);
     Route::get('/admin/export-word/{id}/{assessor}', [App\Http\Controllers\AdminController::class, 'exportWord']);
@@ -45,8 +49,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');
 
     //Datatables
-    Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
-    Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
+
 
     Route::get('admin/diploma', [App\Http\Controllers\AdminController::class, 'view_diploma']);
     Route::get('/diploma', [App\Http\Controllers\AdminController::class, 'datatable_diploma_list']);
@@ -120,6 +123,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/trainer/subject-schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedules']);
     Route::get('/trainerqualification/subject-schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationSubjectschedule_list']);
 
+    Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']);
+
+    Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']);
+
+    Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']);
+
+    Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']);
     Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
     
     Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']);
@@ -178,7 +188,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);
 
     //get sem and sy of userlogged
-    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']); 
+    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
 
     //add new competency
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']);
@@ -198,8 +208,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-diploma-curriculum-subject',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculumSubject']);
     //add new diploma curriculum subject
     Route::post('/admin/add-new-diploma-curriculum-subject-offering',[App\Http\Controllers\AdminController::class, 'addNewDiplomaCurriculumSubjectOffering']);
-    //select semester school year
-    Route::post('/admin/set-sem-sy',[App\Http\Controllers\AdminController::class, 'setSemesterSy']);
+
     //add new subject
     Route::post('/admin/add-new-subject-details',[App\Http\Controllers\AdminController::class, 'addNewSubjectDetails']);
     //enroll new offered subject in registration
@@ -364,6 +373,10 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
+    Route::get('/assessor/students', [App\Http\Controllers\AssessorController::class, 'students']);
+    Route::get('/assessor/schedules',[App\Http\Controllers\AssessorController::class, 'schedules']);
+    Route::get('/assessorassessment/schedules', [App\Http\Controllers\AssessorController::class, 'datatable_schedule_list']);
+
     Route::get('/assessor/qualification', [App\Http\Controllers\AssessorController::class, 'qualification'])->name('assessor.qualification');
     Route::get('/assessor/assessornttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessornttc_list']);
     Route::get('/assessor/assessorqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorqualification_list']);
