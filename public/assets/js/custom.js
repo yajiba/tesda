@@ -230,7 +230,7 @@ $(function() {
         url: baseUrlAction()+'/count-pending-requests',
         data:{ },
         success:function(data){
-       
+            
             if (data > 0) {
                     $("#counterRequestPending").html(data);
             } else {
@@ -1081,6 +1081,90 @@ $(function() {
         columns: qualification_cols
     });
     //datatable for qualification================================================================
+
+    //datatable for active qualification===============================================================
+    var active_qualification_colDefs = [
+        { width: '220px', targets: [0] },
+        { width: '100px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '20px', targets: [6] }
+    ];
+    var active_qualification_cols = [
+        { data: 'qual_description', name: 'qual_description', title: 'Description' },
+        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'nominal_hours', name: 'nominal_hours', title: 'Nominal Hours'},
+        { data: 'actual_hours', name: 'actual_hours', title: 'Actual Hours'},
+        {
+            data: 'qual_status',
+            name: 'qual_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },{
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.qual_status ==1){
+                    status = "Deactivate"
+                }
+                return `
+                <div id="table-action">
+
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                        <a href="/admin/qualification/competencies/${data.id}" class="table-action"  title="View Competencies" >
+                            <i class="la la-eye text-primary icon-lg"></i>
+                        </a>
+                    </div>
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Subject">
+                        <button
+                        data-id = "${data.id}"
+                        data-code = "${data.qual_code}"
+                        data-description = "${data.qual_description}"
+                        data-status = "${data.qual_status}"
+                        data-nc = "${data.nc_type}"
+                        data-nominal_hours = "${data.nominal_hours}"
+                        data-actual_hours = "${data.actual_hours}"
+                        style="border:none" class="editQualificationModal table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
+                            <i class="la la-edit text-warning icon-lg"></i>
+                        </button>
+                    </div>
+                    <div data-toggle="tooltip" title="" >
+                        <a href="javascript:void(0)" class="deact_qualification" title="${status} Qualification" id="${data.id}" status="${data.qual_status}" >
+                            <i class="la la-trash text-danger icon-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                `;
+            }
+        }
+        // Add more columns as needed
+    ];
+    var table_qualification = $('#active-qualification-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/active-qualification',
+        columnDefs: active_qualification_colDefs,
+        order: [[1, 'asc']],
+        columns: active_qualification_cols
+    });
+    //datatable for active qualification================================================================
 
      //datatable for user request================================================================
     var user_request_colDefs = [
@@ -2339,10 +2423,10 @@ $(function() {
             { data: 'subj_code', name: 'subj_code', title: 'Subject' },
             {
                 data: null,
-                name: 't_fname',
+                name: 'fname',
                 title: 'Trainer',
                 render: function (data, type, full, meta) {
-                    var fullName = full.t_fname + ' ' + full.t_mname + ' ' + full.t_lname;
+                    var fullName = full.fname + ' ' + full.mname + ' ' + full.lname;
                     return fullName.trim();
                 }
             },
@@ -6944,9 +7028,9 @@ $('#diploma-curriculum-subject-offering-table').on('click', '.editDiplomaCurricu
                 selectElementT.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.t_lname+", "+value.t_fname;
+                   var name = value.lname+", "+value.fname;
                    if(value.t_mname != null) {
-                       name+=" "+value.t_mname
+                       name+=" "+value.mname
                    }
                    selectElementT.append($('<option>', { value: value.id, text: name }));
                });
@@ -7036,13 +7120,14 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.addQualification
        url: baseUrlAction()+'/list-assessor',
        data:{},
        success:function(data){
+       
            if(jQuery.isEmptyObject(data)){
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.a_lname+", "+value.a_fname;
-                   if(value.a_mname != null) {
-                       name+=" "+value.a_mname
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
                    }
                    selectElement.append($('<option>', { value: value.id, text: name }));
                });
@@ -7073,14 +7158,15 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.editQualificatio
        type:'get',
        url: baseUrlAction()+'/list-assessor',
        data:{},
-       success:function(data){
+       success:function(data){ 
+        console.log(data);
            if(jQuery.isEmptyObject(data)){
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.a_lname+", "+value.a_fname;
-                   if(value.a_mname != null) {
-                       name+=" "+value.a_mname
+                   var name = value.lname+", "+value.fname;
+                   if(value.mname != null) {
+                       name+=" "+value.mname
                    }
                    selectElement.append($('<option>', { value: value.id, text: name }));
                });
@@ -7743,9 +7829,9 @@ $('#addCurriculumSubjectOffering').on('click',  function() {
                 selectElementT.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
                $.each(data, function(key,value){
-                   var name = value.t_lname+", "+value.t_fname;
+                   var name = value.lname+", "+value.fname;
                    if(value.t_mname != null) {
-                       name+=" "+value.t_mname
+                       name+=" "+value.mname
                    }
                    selectElementT.append($('<option>', { value: value.id, text: name }));
                });
@@ -7877,7 +7963,7 @@ var studentStudentEnrolledSubjects_cols = [
         data: null,
         title: 'Trainer',
         render: function(data, type, row) {
-            return data.t_fname + ' ' + (data.t_mname ? data.t_mname + ' ' : '') + data.t_lname;
+            return data.fname + ' ' + (data.mname ? data.mname + ' ' : '') + data.lname;
         }
     },
     {
@@ -8605,9 +8691,10 @@ function addNewTrainersQualification(){
 
                 setTimeout(function () {
                     reload_table('#trainerqualifications-table', 'trainerqualification/' + tqid, trainerQual_colDefs, trainerQual_cols, tableQual_trainer);
-                    $('#addTrainerQualificationModal').modal('hide'); // Use .modal('hide') instead of .trigger('click')
+                    
                 }, 2000);
                 $('#addNewTrainersQualification').prop('disabled', false).html("Add Qualification");
+                $('#addTrainerQualificationModal').modal('hide'); // Use .modal('hide') instead of .trigger('click')
             }
         },
         error: function (err) {

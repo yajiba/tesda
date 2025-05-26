@@ -418,6 +418,7 @@ class AdminController extends Controller
         // Download the document
         return response()->download(storage_path('app/public/HD_'.$studentNameInTOR.'.docx'))->deleteFileAfterSend(true);
     }
+    
     public function exportWord_2(Request $request, $id)
     {
         $phpWord = new PhpWord();
@@ -928,6 +929,19 @@ class AdminController extends Controller
         // Download the document
         return response()->download(storage_path('app/public/data.docx'))->deleteFileAfterSend(true);
     }
+    public function count_pending_request(){
+        $pendingCount = DB::table('dop_request')
+            ->where('status', 1)
+            ->count();
+        return $pendingCount;
+    }
+    /* public function getSemSyUserlogged(){
+        $currentUser = auth()->user()->id;
+        $quer2 = DB::table('working_sem_sy as a')
+                    ->where('a.user_id', $currentUser)
+                    ->get();
+        return $quer2;
+    } */
     public function show_tainer_qualification_duration_Hours($id)
     {
         $quer = DB::table('trainer_qualifications as a')
@@ -1359,7 +1373,7 @@ class AdminController extends Controller
         $studentqualificationschedule = DB::table('qualification_enrollee')
             ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
             ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-            ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+            ->join('users', 'users.id', '=', 'trainer_qualifications.trainerID')
             ->where('qualification_enrollee.user_id', $id)
             ->where('trainer_qualifications.tq_type', 1)
             ->select(
@@ -1396,7 +1410,7 @@ class AdminController extends Controller
 
                 'qualification_enrollee.*',
                 'qualification_enrollee.id as enrollID',
-                DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+                DB::raw('CONCAT(fname, " ", mname, " ", lname) as fullname'),
                 'qualification.*',
                 'trainer_qualifications.*',
                 'trainer_qualifications.id as trainqualID'
@@ -1690,7 +1704,7 @@ class AdminController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
             ->get();
@@ -1764,7 +1778,9 @@ class AdminController extends Controller
     }
     public function view_assessor()
     {
-        $trainer = DB::table('assessor')->get();
+        $trainer = User::whereHas('roles', function ($query) {
+            $query->where('id', 6);
+        })->get();
 
         return view('admin.assessor_list', [
             'assessor' =>  $trainer,
@@ -1866,6 +1882,16 @@ class AdminController extends Controller
         return DataTables::of($qualification)->make(true);
 
     }
+    public function datatable_active_qualification_list($status = null)
+    {
+        $qualification = DB::table('qualification')
+            ->where('qual_status', 1)
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return DataTables::of($qualification)->make(true);
+
+    }
     public function datatable_view_user_list($status = null)
     {
         $qualification = DB::table('dop_request as a')
@@ -1910,7 +1936,7 @@ class AdminController extends Controller
     public function datatable_assessor_list($status = null)
     {
         $assessor = User::whereHas('roles', function ($query) {
-            $query->where('id', 2);
+            $query->where('id', 6);
             })->orderBy('id', 'desc')->get();
             return DataTables::of($assessor)->make(true);
 
@@ -1944,7 +1970,7 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('assessor')->where('a_status',1)->get();
+        $data = DB::table('users')->where('status',1)->where('roles_id',6)->get();
         return $data;
     }
     public function dropdown_diploma_list(Request $request)
@@ -2960,7 +2986,7 @@ class AdminController extends Controller
 
     public function addNewAssessorDetails(Request $request){
 
-        $trainer_exist = $this->if_exist('assessor','a_fname',$request->input('fname'));
+        $trainer_exist = $this->if_exist('users','fname',$request->input('fname'));
 
         if($trainer_exist){
             return response()->json([
@@ -2972,8 +2998,8 @@ class AdminController extends Controller
                 DB::beginTransaction();
                 $validatedAssessor = $request->validate([
                     'fname' => 'required|string',
-                    'mname' => 'required|string',
                     'lname' => 'required|string',
+                    'mname' => 'string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
@@ -2981,7 +3007,6 @@ class AdminController extends Controller
                 [
                     'fname.required' => 'The first name is required.',
                     'fname.string' => 'The first name must be a string.',
-                    'mname.required' => 'The middle name is required.',
                     'mname.string' => 'The middle name must be a string.',
                     'lname.required' => 'The last name is required.',
                     'lname.string' => 'The last name must be a string.',
@@ -2993,6 +3018,7 @@ class AdminController extends Controller
                 ]
                 );
                 $validatedAssessor['password'] = Hash::make($validatedAssessor['password']);
+                $validatedAssessor['roles_id'] = 6;
                 $assessor = User::create($validatedAssessor);
 
                 if($assessor){
@@ -3166,7 +3192,7 @@ class AdminController extends Controller
             ->where('tq_status', 1)
             ->first();
        
-        if($exists){
+        if($quer){
             return response()->json([
                 'status' => 'failed',
                 'message' => 'Trainer Qualification already exist! '.$exists->id
