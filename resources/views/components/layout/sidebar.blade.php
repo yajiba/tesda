@@ -104,11 +104,7 @@
                         class="fas fa-user"></i></span>
                 <span class="menu-text">Requests</span></a>
             </li>
-            <li class="menu-item {{ $page[4] == 'transcript' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
-                href="/{{ Auth::user()->roles->name }}/transcript" class="menu-link "><span class="svg-icon menu-icon"><i
-                        class="fas fa-user"></i></span>
-                <span class="menu-text">Blank</span></a>
-            </li>
+
             @endif
 
         </ul>

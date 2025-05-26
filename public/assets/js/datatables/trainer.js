@@ -57,7 +57,25 @@ var trainerQualSched_cols = [
             //var modifiedUserCount = sumpayan(row.userCount);
             return `<span class="text-danger mr-5"><b>${row.userCount}</b></span>`;
         }
-    },
+    },{
+        data: null,
+        title: 'ACTIONS',
+        sortable:false,
+        render: function(data, type, row) {
+
+
+                return `
+                <div id="table-action">
+                    <div data-toggle="tooltip" title="" >
+                        <a href="/admin/trainer/subject-schedules/offering-enrolled-students/${data.subOfferingID}" class=""  title="View Enrolled Students" status="" >
+                            <i class="fa fa-user text-success mr-1"></i>
+                        </a>
+                    </div>
+                </div>
+                `;
+
+        }
+    }
 
     // Add more columns as needed
 ];

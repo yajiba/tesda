@@ -414,7 +414,7 @@ class AdminController extends Controller
         $cell = $row->addCell()->addText('ULI ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $cell = $row->addCell()->addText('Name ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $cell = $row->addCell()->addText('Grade ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-       
+
 
         // Add a footer with the page counter
         $footer = $section->addFooter();
@@ -430,7 +430,7 @@ class AdminController extends Controller
         // Download the document
         return response()->download(storage_path('app/public/HD_'.$studentNameInTOR.'.docx'))->deleteFileAfterSend(true);
     }
-    
+
     public function exportWord_2(Request $request, $id)
     {
         $phpWord = new PhpWord();
@@ -500,9 +500,9 @@ class AdminController extends Controller
                 $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-            
 
-        
+
+
         //Table for Information
         $table1 = $section->addTable(
             ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
@@ -2521,7 +2521,8 @@ class AdminController extends Controller
                     'status' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
                 ]);
-                $validatedUser['password'] = Hash::make(Hash::make($request->input('lname')));
+                $validatedUser['password'] = Hash::make($request->input('lname'));
+                $validatedUser['status'] = 1;
                  $user = User::create($validatedUser);
 
 
@@ -2998,27 +2999,26 @@ class AdminController extends Controller
                 DB::beginTransaction();
                 $validatedTrainer = $request->validate([
                     'fname' => ['required', 'string'],
-                    'mname' => 'required|string',
+                    'mname' => 'string',
                     'lname' => 'required|string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
                 ],
                 [
-                    'fname.required' => 'The first name is required.',
-                    'fname.string' => 'The first name must be a string.',
-                    'mname.required' => 'The middle name is required.',
-                    'mname.string' => 'The middle name must be a string.',
-                    'lname.required' => 'The last name is required.',
-                    'lname.string' => 'The last name must be a string.',
-                    'password.required' => 'The password is required.',
-                    'password.string' => 'The password must be a string.',
-                    'email.required' => 'The email is required.',
-                    'email.email' => 'Invalid email format.',
-                    'email.unique' => 'This email is already taken.',
+                    'fname.required' => "First name is required.",
+                    'fname.string' => "The first name must be a string.",
+                    'mname.string' => "The middle name must be a string.",
+                    'lname.required' => "Last name is required.",
+                    'lname.string' => "The last name must be a string.",
+                    'password.required' => "The password is required.",
+                    'password.string' => "The password must be a string.",
+                    'email.required' => "The email is required.",
+                    'email.email' => "Invalid email format.",
+                    'email.unique' => "This email is already taken.",
                 ]
                 );
-                $validatedTrainer['password'] = Hash::make($validatedTrainer['password']);
+                $validatedTrainer['password'] = Hash::make($validatedTrainer['lname']);
                 $trainer = User::create($validatedTrainer);
 
                 if($trainer){
@@ -3047,7 +3047,6 @@ class AdminController extends Controller
                 $validatedAssessor = $request->validate([
                     'fname' => 'required|string',
                     'lname' => 'required|string',
-                    'mname' => 'string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
@@ -3055,7 +3054,6 @@ class AdminController extends Controller
                 [
                     'fname.required' => 'The first name is required.',
                     'fname.string' => 'The first name must be a string.',
-                    'mname.string' => 'The middle name must be a string.',
                     'lname.required' => 'The last name is required.',
                     'lname.string' => 'The last name must be a string.',
                     'password.required' => 'The password is required.',
@@ -3065,8 +3063,9 @@ class AdminController extends Controller
                     'email.unique' => 'This email is already taken.',
                 ]
                 );
-                $validatedAssessor['password'] = Hash::make($validatedAssessor['password']);
+                $validatedAssessor['password'] = Hash::make($validatedAssessor['lname']);
                 $validatedAssessor['roles_id'] = 6;
+                $validatedAssessor['mname'] = $request->input('mname');
                 $assessor = User::create($validatedAssessor);
 
                 if($assessor){
@@ -3239,7 +3238,7 @@ class AdminController extends Controller
             ->where('tq_type', $request->input('tq_type'))
             ->where('tq_status', 1)
             ->first();
-       
+
         if($quer){
             return response()->json([
                 'status' => 'failed',
@@ -4760,7 +4759,7 @@ class AdminController extends Controller
 
                 $validatedTrainer = $request->validate([
                     'fname' => 'required|string',
-                    'mname' => 'required|string',
+
                     'lname' => 'required|string',
                    'email' => ['required','email',Rule::unique('users', 'email')->ignore($trainer->id)],
                 ], [
@@ -4769,6 +4768,7 @@ class AdminController extends Controller
                     'lname.required' => "Last name is required.",
                     'email.required' => "Email address is required.",
                 ]);
+                $validatedTrainer['mname'] = $request->input('mname');
                 $trainer_update = $trainer->update($validatedTrainer);
 
                 if($trainer_update){
@@ -4796,15 +4796,17 @@ class AdminController extends Controller
 
                 $validatedAssessor = $request->validate([
                     'fname' => 'required|string',
-                    'mname' => 'required|string',
                     'lname' => 'required|string',
                     'email' => ['required','email',Rule::unique('users', 'email')->ignore($assessor->id)],
                 ], [
                     'fname.required' => "First name is required.",
-                    'mname.required' => "Middle name is required.",
+                    'fname.string' => "The first name must be a string.",
+
                     'lname.required' => "Last name is required.",
+                    'lname.string' => "The last name must be a string.",
                     'email.required' => "Email address is required.",
                 ]);
+                $validatedAssessor['mname'] = $request->input('mname');
                 $assessor_update = $assessor->update($validatedAssessor);
 
                 if($assessor_update){
