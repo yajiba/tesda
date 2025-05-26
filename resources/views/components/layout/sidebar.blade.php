@@ -34,6 +34,12 @@
                     <span class="menu-text">Schedules</span></a>
                 </li>
                 @endif
+                @if (Auth::user()->roles->name == 'trainer')
+                <li class="menu-item {{ $page[4] == 'qualification_schedules' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/qualification_schedules" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
+                    <span class="menu-text">Qualification Schedules</span></a>
+                </li>
+                @endif
                 @if (Auth::user()->roles->name == 'admin')
                 <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                     href="/{{ Auth::user()->roles->name }}/students" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
@@ -73,12 +79,12 @@
                 </li>
                 <li class="menu-item {{ $page[4] == 'user-request' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/user-request" class="menu-link d-flex align-items-center justify-content-between">
-                     
+
                             <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span>
                             <span class="menu-text">User Request</span> <span class="badge badge-danger ml-2" id="counterRequestPending">{{-- {{ $userRequestCount }} --}}</span>
                     </a>
                 </li>
-                
+
                 <li class="menu-item {{ $page[4] == 'requested-documents' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Requested Documents</span>

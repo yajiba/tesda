@@ -25,9 +25,30 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('login');
 });
-//select semester school year
-Route::post('/admin/set-sem-sy',[App\Http\Controllers\AdminController::class, 'setSemesterSy']);
-Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
+Route::middleware(['auth', 'role:admin,assessor,trainer'])->group(function () {
+    //get qualification info to TOR
+    Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']);
+
+    //TOR Student Info
+    Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);
+
+    //get sem and sy of userlogged
+    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
+   //select semester school year
+    Route::post('/admin/set-sem-sy',[App\Http\Controllers\AdminController::class, 'setSemesterSy']);
+    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
+    Route::get('/trainer/schedules/qualification/viewgrades2/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list2']);
+    //get qualification info to TOR display-subjects-enrolled
+    Route::get('/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']);
+
+    //get qualification info to TOR display-subjects-enrolled
+    Route::get('/display-subjects-enrolled-perSem',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSONPerSem']);
+    Route::get('/trainer/schedules/qualification/viewgrades_assessor/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list_assessor']);
+    ////input grade assessor
+    Route::post('/admin/trainer/schedules/qualification/input-grade-assessor',[App\Http\Controllers\AdminController::class, 'inputGradeAssessor']);
+
+});
+
 Route::get('dashboard', function () {
     $user = Auth::user();
     return redirect()->route(''.$user->roles->name.'.dashboard');
@@ -130,9 +151,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
 
-    Route::get('/trainer/schedules/qualification/viewgrades_assessor/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list_assessor']);
 
-    Route::get('/trainer/schedules/qualification/viewgrades2/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list2']);
 
    Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']);
 
@@ -160,8 +179,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //list-subjects-advised',
     Route::get('/list-subjects-offered', [App\Http\Controllers\AdminController::class, 'dropdown_subject_offered_list']);
 
-    //get qualification info to TOR
-    Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']);
 
     //get qualification info to TOR display-subjects-enrolled
     Route::get('/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']);
@@ -179,8 +196,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']);
     //input grade
     Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']);
-    ////input grade assessor
-    Route::post('/admin/trainer/schedules/qualification/input-grade-assessor',[App\Http\Controllers\AdminController::class, 'inputGradeAssessor']);
+
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']);
     //add new diploma
@@ -355,12 +371,16 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
     Route::get('/trainer/trainerqualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualification_list']);
     Route::get('/trainer/trainernttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainernttc_list']);
+    Route::get('/trainer/qualification_schedules', [App\Http\Controllers\TrainerController::class, 'qualification_schedules'])->name('trainer.qualification_schedules');
+    Route::get('/trainer/qualification/schedules', [App\Http\Controllers\TrainerController::class, 'datatable_qualificationschedule_list']);
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
     Route::get('/assessor/students', [App\Http\Controllers\AssessorController::class, 'students']);
     Route::get('/assessor/schedules',[App\Http\Controllers\AssessorController::class, 'schedules']);
     Route::get('/assessorassessment/schedules', [App\Http\Controllers\AssessorController::class, 'datatable_schedule_list']);
+    Route::get('/assessor/schedules/assessment/{id}', [App\Http\Controllers\AssessorController::class, 'assessment']);
+    Route::get('/assessor/qualification/schedules/enrollees/{id}', [App\Http\Controllers\AssessorController::class, 'datatable_qualificationscheduleenrollee_list']);
 
     Route::get('/assessor/qualification', [App\Http\Controllers\AssessorController::class, 'qualification'])->name('assessor.qualification');
     Route::get('/assessor/assessornttc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessornttc_list']);
