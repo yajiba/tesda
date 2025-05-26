@@ -500,7 +500,7 @@ class AdminController extends Controller
                 $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-            }
+            
 
         
         //Table for Information
