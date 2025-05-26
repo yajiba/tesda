@@ -17,10 +17,7 @@
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-
-                                data-placement="left">
-
+                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title="" data-placement="left">
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"

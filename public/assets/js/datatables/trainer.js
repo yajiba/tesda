@@ -3,16 +3,7 @@ function baseUrlAction(){
 }
  //datatable for trainer qualification schedule================================================
  var trainerQualSched_colDefs = [
-    { width: '10px', targets: [0] },
-    { width: '80px', targets: [1] },
-    { width: '20px', targets: [2] },
-    { width: '30px', targets: [3] },
-    { width: '30px', targets: [4] },
-    { width: '20px', targets: [5] },
-    { width: '20px', targets: [6] },
-    { width: '10px', targets: [7] },
-    { width: '10px', targets: [8] },
-    { width: '30px', targets: [9] },
+    
 
 ];
 var trainerQualSched_cols = [
@@ -57,7 +48,26 @@ var trainerQualSched_cols = [
             //var modifiedUserCount = sumpayan(row.userCount);
             return `<span class="text-danger mr-5"><b>${row.userCount}</b></span>`;
         }
-    },
+    },{
+        data: null,
+        title: 'ACTIONS',
+        sortable:false,
+        render: function(data, type, row) {
+           
+                return `
+                <div id="table-action">
+                    <div data-toggle="tooltip" title="" >
+                        <a href="/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
+                            <i class="fa fa-list text-success icon-lg"></i>
+                        </a>
+                    </div>
+                    
+                  
+                </div>
+                `;
+            
+        }
+    }
 
     // Add more columns as needed
 ];

@@ -198,14 +198,41 @@ $(function() {
                 success: function(subjects) {
                     let subjectRows = "";
                     $.each(subjects, function(_, subject) {
-                        const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
+                        //const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
+
+                        const numericGrade = parseFloat(subject.grade);
+
+                        // Grade conversion logic
+                        let gradePoint = '-';
+                        let indication = '-';
+
+                        if (numericGrade >= 95 && numericGrade <= 100) {
+                            gradePoint = 1.0;
+                            indication = 'Excellent';
+                        } else if (numericGrade >= 90 && numericGrade <= 94) {
+                            gradePoint = 1.1;
+                            indication = 'Very Good';
+                        } else if (numericGrade >= 85 && numericGrade <= 89) {
+                            gradePoint = 1.6;
+                            indication = 'Good';
+                        } else if (numericGrade >= 80 && numericGrade <= 84) {
+                            gradePoint = 2.1;
+                            indication = 'Fair';
+                        } else if (numericGrade >= 75 && numericGrade <= 79) {
+                            gradePoint = 2.6;
+                            indication = 'Passed';
+                        } else if (numericGrade < 75 && numericGrade != 0) {
+                            gradePoint = 5.0;
+                            indication = 'Failed';
+                        }
+                        
                         subjectRows += `
                             <tr>
                                 <td>${subject.subj_code}</td>
                                 <td>${subject.subj_description}</td>
-                                <td>${subject.grade || 0}</td>
+                                <td>${gradePoint || 0}</td>
                                 <td>${subject.units || 0}</td>
-                                <td>${remarks}</td>
+                                <td>${indication}</td>
                             </tr>
                         `;
                     });
@@ -232,7 +259,7 @@ $(function() {
         url: baseUrlAction()+'/count-pending-requests',
         data:{ },
         success:function(data){
-
+            
             if (data > 0) {
                     $("#counterRequestPending").html(data);
             } else {
@@ -1116,6 +1143,51 @@ $(function() {
     });
     //datatable for qualification================================================================
 
+    //datatable for active qualification===============================================================
+    var active_qualification_colDefs = [
+        { width: '220px', targets: [0] },
+        { width: '100px', targets: [1] },
+        { width: '20px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '20px', targets: [4] },
+        { width: '20px', targets: [5] }
+    ];
+    var active_qualification_cols = [
+        { data: 'qual_description', name: 'qual_description', title: 'Description' },
+        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'nominal_hours', name: 'nominal_hours', title: 'Nominal Hours'},
+        { data: 'actual_hours', name: 'actual_hours', title: 'Actual Hours'},
+        {
+            data: 'qual_status',
+            name: 'qual_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        }
+        // Add more columns as needed
+    ];
+    var table_qualification = $('#active-qualification-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/active-qualification',
+        columnDefs: active_qualification_colDefs,
+        order: [[1, 'asc']],
+        columns: active_qualification_cols
+    });
+    //datatable for active qualification================================================================
+
      //datatable for user request================================================================
     var user_request_colDefs = [
         { width: '80px', targets: [0] },
@@ -1202,6 +1274,8 @@ $(function() {
         columns: user_request_cols
     });
     //datatable for user request================================================================
+
+    
 
     //datatable for requested documents=====================================================================
     var requested_docs_colDefs = [
@@ -7082,6 +7156,7 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.addQualification
        url: baseUrlAction()+'/list-assessor',
        data:{},
        success:function(data){
+       
            if(jQuery.isEmptyObject(data)){
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
@@ -7119,7 +7194,8 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.editQualificatio
        type:'get',
        url: baseUrlAction()+'/list-assessor',
        data:{},
-       success:function(data){
+       success:function(data){ 
+        console.log(data);
            if(jQuery.isEmptyObject(data)){
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
            }else{
@@ -8651,9 +8727,10 @@ function addNewTrainersQualification(){
 
                 setTimeout(function () {
                     reload_table('#trainerqualifications-table', 'trainerqualification/' + tqid, trainerQual_colDefs, trainerQual_cols, tableQual_trainer);
-                    $('#addTrainerQualificationModal').modal('hide'); // Use .modal('hide') instead of .trigger('click')
+                    
                 }, 2000);
                 $('#addNewTrainersQualification').prop('disabled', false).html("Add Qualification");
+                $('#addTrainerQualificationModal').modal('hide'); // Use .modal('hide') instead of .trigger('click')
             }
         },
         error: function (err) {
@@ -9121,7 +9198,7 @@ $("#addNewTrainersQualSchedule").click(function(){
             showCancelButton: true,
             confirmButtonText: "Yes, proceed to downloading !"
         }).then(function(result) {
-            if (result.value) {
+            /* if (result.value) {
 
                 //var $printableDiv = $('.pageTOR').clone();
 
@@ -9164,7 +9241,7 @@ $("#addNewTrainersQualSchedule").click(function(){
                 $('.table-responsive').css({"font-size":"10pt"});
                 $('#masker').html($pprintableDiv2);
 
-            }
+            } */
         
 
 
