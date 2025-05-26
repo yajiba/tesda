@@ -220,7 +220,7 @@ class AdminController extends Controller
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
                 ->where('a.advisingID', '=', $advisingID)
                 ->where('a.status', '=', 1)
-                ->select('c.*')
+                ->select('c.*','a.*')
                 ->get();
         return $quer2;
     }
@@ -434,7 +434,7 @@ class AdminController extends Controller
     public function exportWord_2(Request $request, $id)
     {
         $phpWord = new PhpWord();
-
+        
         // Add a section
         $section = $phpWord->addSection([
             'orientation' => 'portrait',
@@ -445,7 +445,6 @@ class AdminController extends Controller
             'pageSizeW' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(8.5),
             'pageSizeH' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(13),
         ]);
-
 
         // Add a header and insert the image there
         $header = $section->addHeader();
@@ -466,8 +465,6 @@ class AdminController extends Controller
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
         $section->addText("");
-
-
 
         // Retrieve the necessary data from the database
         $studentNameInTOR = $this->getStudentNameInTOR($id);
@@ -494,14 +491,13 @@ class AdminController extends Controller
             ->orderBy('c.lname', 'ASC')
             ->get();
 
-
+               /*  $count=0;
                 $row = $table->addRow();
                 $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]); */
             
-
         
         //Table for Information
         $table1 = $section->addTable(
@@ -520,7 +516,7 @@ class AdminController extends Controller
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("Address", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $row->addCell(2100)->addText(": ".$studentInformationInTOR->province, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell(2100)->addText(": ".$studentInformationInTOR->full_address, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
 
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
@@ -530,7 +526,7 @@ class AdminController extends Controller
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("Place of Birth", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $row->addCell()->addText(": ".$studentInformationInTOR->province, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentInformationInTOR->full_address, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
 
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
@@ -641,12 +637,39 @@ class AdminController extends Controller
                         'borderBottomColor' => 'FFFFFF',
                         'borderRightColor' => 'FFFFFF'
                     ];
+
+                    // Convert numeric grade to grade point and indication
+                    $numericGrade = floatval($item2->grade); // assuming grade is numeric
+
+                    if ($numericGrade >= 95 && $numericGrade <= 100) {
+                        $gradePoint = 1.0;
+                        $indication = 'Excellent';
+                    } elseif ($numericGrade >= 90 && $numericGrade <= 94) {
+                        $gradePoint = 1.1;
+                        $indication = 'Very Good';
+                    } elseif ($numericGrade >= 85 && $numericGrade <= 89) {
+                        $gradePoint = 1.6;
+                        $indication = 'Good';
+                    } elseif ($numericGrade >= 80 && $numericGrade <= 84) {
+                        $gradePoint = 2.1;
+                        $indication = 'Fair';
+                    } elseif ($numericGrade >= 75 && $numericGrade <= 79) {
+                        $gradePoint = 2.6;
+                        $indication = 'Passed';
+                    } elseif ($numericGrade < 75 && $numericGrade !=0 ) {
+                        $gradePoint = 5.0;
+                        $indication = 'Failed';
+                    } else {
+                        $gradePoint = '-';
+                        $indication = '-';
+                    }
+                    
                     $row2->addCell(370, $cellStyle)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(1350, $cellStyle)->addText($item2->subj_code, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(5690, $cellStyle)->addText($item2->subj_description, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-                    $row2->addCell(1200, $cellStyle)->addText("1.5", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(1200, $cellStyle)->addText($gradePoint, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(900, $cellStyle)->addText($item2->units, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-                    $row2->addCell(2300, $cellStyle)->addText("Competent", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
+                    $row2->addCell(2300, $cellStyle)->addText($indication, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                 }
         }
 
@@ -2521,7 +2544,8 @@ class AdminController extends Controller
                     'status' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
                 ]);
-                $validatedUser['password'] = Hash::make(Hash::make($request->input('lname')));
+                $validatedUser['password'] = Hash::make($request->input('lname'));
+                $validatedUser['status'] = 1;
                  $user = User::create($validatedUser);
 
 
@@ -3018,7 +3042,7 @@ class AdminController extends Controller
                     'email.unique' => 'This email is already taken.',
                 ]
                 );
-                $validatedTrainer['password'] = Hash::make($validatedTrainer['password']);
+                $validatedTrainer['password'] = Hash::make($validatedTrainer['lname']);
                 $trainer = User::create($validatedTrainer);
 
                 if($trainer){
@@ -3065,7 +3089,7 @@ class AdminController extends Controller
                     'email.unique' => 'This email is already taken.',
                 ]
                 );
-                $validatedAssessor['password'] = Hash::make($validatedAssessor['password']);
+                $validatedAssessor['password'] = Hash::make($validatedAssessor['lname']);
                 $validatedAssessor['roles_id'] = 6;
                 $assessor = User::create($validatedAssessor);
 

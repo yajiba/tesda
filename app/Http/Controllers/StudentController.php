@@ -44,12 +44,12 @@ class StudentController extends Controller
                 ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
                 ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
                 ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-                ->join('trainer as e', 'e.id', '=', 'c.trainerID')
+                ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.user_id', $id)
                 ->where('b.status',1)
                 ->select(
                     'a.*','b.*','c.*','d.*',
-                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname'),
+                    DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname'),
                     DB::raw('(SELECT y.name
                             FROM diploma_curriculum x
                             JOIN diploma y ON x.diplomaID = y.id

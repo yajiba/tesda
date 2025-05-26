@@ -198,14 +198,41 @@ $(function() {
                 success: function(subjects) {
                     let subjectRows = "";
                     $.each(subjects, function(_, subject) {
-                        const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
+                        //const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
+
+                        const numericGrade = parseFloat(subject.grade);
+
+                        // Grade conversion logic
+                        let gradePoint = '-';
+                        let indication = '-';
+
+                        if (numericGrade >= 95 && numericGrade <= 100) {
+                            gradePoint = 1.0;
+                            indication = 'Excellent';
+                        } else if (numericGrade >= 90 && numericGrade <= 94) {
+                            gradePoint = 1.1;
+                            indication = 'Very Good';
+                        } else if (numericGrade >= 85 && numericGrade <= 89) {
+                            gradePoint = 1.6;
+                            indication = 'Good';
+                        } else if (numericGrade >= 80 && numericGrade <= 84) {
+                            gradePoint = 2.1;
+                            indication = 'Fair';
+                        } else if (numericGrade >= 75 && numericGrade <= 79) {
+                            gradePoint = 2.6;
+                            indication = 'Passed';
+                        } else if (numericGrade < 75 && numericGrade != 0) {
+                            gradePoint = 5.0;
+                            indication = 'Failed';
+                        }
+                        
                         subjectRows += `
                             <tr>
                                 <td>${subject.subj_code}</td>
                                 <td>${subject.subj_description}</td>
-                                <td>${subject.grade || 0}</td>
+                                <td>${gradePoint || 0}</td>
                                 <td>${subject.units || 0}</td>
-                                <td>${remarks}</td>
+                                <td>${indication}</td>
                             </tr>
                         `;
                     });
@@ -1123,8 +1150,7 @@ $(function() {
         { width: '20px', targets: [2] },
         { width: '30px', targets: [3] },
         { width: '20px', targets: [4] },
-        { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] }
+        { width: '20px', targets: [5] }
     ];
     var active_qualification_cols = [
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
@@ -1147,44 +1173,6 @@ $(function() {
                     }
                 }
                 return data;
-            }
-        },{
-            data: null,
-            title: 'ACTIONS',
-            sortable:false,
-            render: function(data, type, row) {
-                var status = "Activate";
-                if(data.qual_status ==1){
-                    status = "Deactivate"
-                }
-                return `
-                <div id="table-action">
-
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
-                        <a href="/admin/qualification/competencies/${data.id}" class="table-action"  title="View Competencies" >
-                            <i class="la la-eye text-primary icon-lg"></i>
-                        </a>
-                    </div>
-                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Subject">
-                        <button
-                        data-id = "${data.id}"
-                        data-code = "${data.qual_code}"
-                        data-description = "${data.qual_description}"
-                        data-status = "${data.qual_status}"
-                        data-nc = "${data.nc_type}"
-                        data-nominal_hours = "${data.nominal_hours}"
-                        data-actual_hours = "${data.actual_hours}"
-                        style="border:none" class="editQualificationModal table-action" title="Edit Qualification" aria-haspopup="true" aria-expanded="false" >
-                            <i class="la la-edit text-warning icon-lg"></i>
-                        </button>
-                    </div>
-                    <div data-toggle="tooltip" title="" >
-                        <a href="javascript:void(0)" class="deact_qualification" title="${status} Qualification" id="${data.id}" status="${data.qual_status}" >
-                            <i class="la la-trash text-danger icon-lg"></i>
-                        </a>
-                    </div>
-                </div>
-                `;
             }
         }
         // Add more columns as needed
@@ -1286,6 +1274,8 @@ $(function() {
         columns: user_request_cols
     });
     //datatable for user request================================================================
+
+    
 
     //datatable for requested documents=====================================================================
     var requested_docs_colDefs = [
@@ -9208,7 +9198,7 @@ $("#addNewTrainersQualSchedule").click(function(){
             showCancelButton: true,
             confirmButtonText: "Yes, proceed to downloading !"
         }).then(function(result) {
-            if (result.value) {
+            /* if (result.value) {
 
                 //var $printableDiv = $('.pageTOR').clone();
 
@@ -9251,7 +9241,7 @@ $("#addNewTrainersQualSchedule").click(function(){
                 $('.table-responsive').css({"font-size":"10pt"});
                 $('#masker').html($pprintableDiv2);
 
-            }
+            } */
         
 
 
