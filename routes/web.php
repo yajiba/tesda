@@ -56,6 +56,7 @@ Route::get('dashboard', function () {
     Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
     Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    //Route::get('/download-word', [AdminController::class, 'exportWord_2']);
 
     Route::get('/admin/dashboard_assessment', [App\Http\Controllers\DashboardController::class, 'get_assestment']);
     Route::get('/admin/export-word/{id}/{assessor}', [App\Http\Controllers\AdminController::class, 'exportWord']);
@@ -148,6 +149,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']);
 
     Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']);
+    Route::get('/admin/student/schedules/enrolled/{id}',[App\Http\Controllers\AdminController::class, 'view_student_gradesfor_qualification']); 
+    
+    Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']); 
+    
+    Route::get('/admin/student/schedules/hd/{id}',[App\Http\Controllers\AdminController::class, 'student_H_dismissal']); 
+    
+    Route::get('/admin/student/schedules/goodmoral/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_goodmoral']); 
 
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
 
