@@ -28,11 +28,17 @@
                     </span><span class="menu-text">Dashboard</span></a>
             </li>
             @if (Auth::user()->roles->name != 'student')
-                <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
-                        href="{{ route('student.list') }}" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
-                        <span class="menu-text">Students</span></a>
+                 @if (Auth::user()->roles->name == 'assessor')
+                <li class="menu-item {{ $page[4] == 'schedules' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/schedules" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
+                    <span class="menu-text">Schedules</span></a>
                 </li>
+                @endif
                 @if (Auth::user()->roles->name == 'admin')
+                <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/students" class="menu-link "><span class="svg-icon menu-icon"><i class="fas fa-users"></i></span>
+                    <span class="menu-text">Students</span></a>
+                </li>
                 <li class="menu-item {{ $page[4] == 'trainer' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/trainer" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-users"></i></span> <span class="menu-text">Trainer</span>
@@ -43,7 +49,7 @@
                         <span class="svg-icon menu-icon"><i class="fas fa-users"></i></span> <span class="menu-text">Assessor</span>
                     </a>
                 </li>
-                @endif
+
                 <li class="menu-item {{ $page[4] == 'diploma' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/diploma" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="far fa-file-alt"></i></span> <span class="menu-text">Diploma Program</span>
@@ -66,15 +72,19 @@
                     </a>
                 </li>
                 <li class="menu-item {{ $page[4] == 'user-request' ? ' menu-item-active' : '' }}" aria-haspopup="true">
-                    <a href="/{{ Auth::user()->roles->name }}/user-request" class="menu-link">
-                        <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">User Request</span>
+                    <a href="/{{ Auth::user()->roles->name }}/user-request" class="menu-link d-flex align-items-center justify-content-between">
+                     
+                            <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span>
+                            <span class="menu-text">User Request</span> <span class="badge badge-danger ml-2" id="counterRequestPending">{{-- {{ $userRequestCount }} --}}</span>
                     </a>
                 </li>
+                
                 <li class="menu-item {{ $page[4] == 'requested-documents' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-ankh"></i></span> <span class="menu-text">Requested Documents</span>
                     </a>
                 </li>
+                 @endif
             @endif
 
             @if (Auth::user()->roles->name == 'student')

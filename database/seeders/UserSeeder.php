@@ -48,9 +48,9 @@ class UserSeeder extends Seeder
                 'gender' => $gender,
                 'civil_status' => $faker->randomElement(['Single', 'Married', 'Divorced', 'Widowed']),
                 'nationality' => 'Filipino',
-                'photo' => null, // Set the generated photo data
+                'photo' => "/assets/media/svg/avatars/048-boy-21.svg", // Set the generated photo data
                 'birthdate' => $faker->date('Y-m-d', '-15 years'),
-                'birth_region' => "11", // Use the regionName method
+                'birth_region' => "110000000", // Use the regionName method
                 'birth_province' =>  $faker->randomElement(['1182','1123','1124','1186','1125']),
                 'birth_city' =>  $faker->randomElement(['112501','112502','112503','112504','112505','112509','112506','112507','112508','112510','112511']),
                 'birth_postal' => $faker->numberBetween(8200 , 8210),
@@ -58,7 +58,11 @@ class UserSeeder extends Seeder
                 'barangay' => $faker->randomElement(['112507001','112507003','112507006','112507008','112507009','112507010','112507011','112507013','112507014','112507015','112507016','112507017','112507019','112507021','112507022','112507024','112507028','112507029','112507030','112507032','112507033']),
                 'postal' => $faker->numberBetween(8200 , 8210),
                 'full_address' => $faker->address,
-                'region' => '11', // Use the regionName method
+                'add_region' => "Davao Region",
+                'add_province' => "Davao Oriental",
+                'add_city' => "Lupon",
+                'add_barangay' => "Poblacion",
+                'region' => '110000000', // Use the regionName method
                 'province' => $faker->randomElement(['1182','1123','1124','1186','1125']),
                 'city' =>  $faker->randomElement(['112501','112502','112503','112504','112505','112509','112506','112507','112508','112510','112511']),
                 'guardian_name' => $faker->name,

@@ -32,12 +32,11 @@ return new class extends Migration
             $table->string('province');
             $table->string('city');
             $table->string('barangay');
-            $table->string('postal');/*
+            $table->string('postal');
             $table->string('add_region');
             $table->string('add_province');
             $table->string('add_city');
             $table->string('add_barangay');
-            $table->string('address'); */
             $table->string('full_address');
             $table->string('guardian_name');
             $table->string('guardian_address');

@@ -9,6 +9,7 @@ use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Style\Table;
 use Illuminate\Support\Facades\Auth;
 use PhpOffice\PhpWord\Style\Image;
+use PhpOffice\PhpWord\SimpleType\Jc;
 
 use Illuminate\Validation\Rule;
 
@@ -51,6 +52,77 @@ use Barryvdh\DomPDF\Facade as PDF;
 
 class AdminController extends Controller
 {
+    public function exportTrainerSubjectScheduleToWord($id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if (!$selectedSemSy) {
+            return redirect()->back()->with('error', 'No semester/school year selected.');
+        }
+
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status', 1)
+            ->where('b.adv_sy', $w_sy)
+            ->where('b.adv_semester', $w_semester)
+            ->select(
+                'a.id as aesID',
+                'a.*',
+                'b.*',
+                'd.*',
+                DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
+            )
+            ->get();
+        
+        $subjectID = optional($trainerqualificationschedule->first())->subjectID;
+
+
+         $quer2 = DB::table('subjects as a')
+            ->where('a.id', $subjectID)
+            ->first();
+
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+
+        $centerStyle = ['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER];
+
+        $section->addText("Report of Grades", ['bold' => true, 'size' => 16], $centerStyle);
+        $section->addText($quer2->subj_code.' - '.$quer2->subj_description, ['bold' => true, 'size' => 16], $centerStyle);
+
+        // Table header
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000']);
+        $table->addRow();
+        $centerTextStyle = ['alignment' => Jc::CENTER];
+        $table->addCell(700)->addText("#", [], $centerTextStyle);
+        $table->addCell(4500)->addText("Name");
+        $table->addCell(1500)->addText("Year Level", [], $centerTextStyle);
+        $table->addCell(1000)->addText("Section", [], $centerTextStyle);
+        $table->addCell(1000)->addText("Grade", [], $centerTextStyle);
+
+        // Table data
+        $count=1;
+        foreach ($trainerqualificationschedule as $row) {
+            $table->addRow();
+            $table->addCell(700)->addText($count, [], $centerTextStyle);
+            $table->addCell(4500)->addText($row->fullname);
+            $table->addCell(1500)->addText($row->adv_year_level, [], $centerTextStyle);
+            $table->addCell(1000)->addText($row->section, [], $centerTextStyle);
+            $table->addCell(1000)->addText($row->grade, [], $centerTextStyle);
+            $count++;
+        }
+
+        $filename = $quer2->subj_code.' - '.$quer2->subj_description.'.docx';
+        $tempFile = storage_path($filename);
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        return response()->download($tempFile)->deleteFileAfterSend(true);
+    }
     public function createWordDocument(Request $request)
     {
         // Create a new Word document
@@ -166,7 +238,7 @@ class AdminController extends Controller
             'pageSizeW' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(8.5),
             'pageSizeH' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(13),
         ]);
-        
+
          // Retrieve the necessary data from the database
          $studentNameInTOR = $this->getStudentNameInTOR($id);
          $studentInformationInTOR = $this->getStudentInformationInTOR($id);
@@ -187,147 +259,147 @@ class AdminController extends Controller
         $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0 ]);
 
         $section->addText(
-            "Date: " . date('F d, Y'), 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            "Date: " . date('F d, Y'),
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
         );
-        $section->addText(""); 
+        $section->addText("");
 
-        $section->addText(" ",['name' => 'Courier New', 'size' => 6, 'lineHeight' => 0.2]); 
+        $section->addText(" ",['name' => 'Courier New', 'size' => 6, 'lineHeight' => 0.2]);
         // Add text to the section
         $section->addText(
-            "CERTIFICATE OF HONORABLE DISMISSAL", 
-            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true], 
+            "CERTIFICATE OF HONORABLE DISMISSAL",
+            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true],
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
         $section->addText(
-            "TRANSFER CREDENTIAL", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true], 
+            "TRANSFER CREDENTIAL",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true],
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
-        $section->addText(""); 
+        $section->addText("");
 
         $section->addText(
-            "TO WHOM IT MAY CONCERN:", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ], 
+            "TO WHOM IT MAY CONCERN:",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600]]
         );
-        $section->addText(""); 
+        $section->addText("");
         $section->addText(
-            "         THIS IS TO CERTIFY that Mr/Ms. ".$studentNameInTOR." who was officially enrolled in ".strtoupper($studentDiplomaInTOR->name)." during SY ".$studentDiplomaInTOR->adv_sy." of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
-            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
-        );
-        $section->addText(""); 
-        $section->addText(
-            "         A certified copy of his OFFICIAL TRANSCRIPT OF RECORDS will be forwarded only upon the receipt of the RETURN SLIP below.", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
-            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
-        );
-        $section->addText(""); 
-        $section->addText(
-            "NIMFA M. LIM", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
-            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
-        );
-        $section->addText(
-            "Registrar II", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
-            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
-        );
-        $section->addText(""); 
-        $section->addText(
-            "Not Valid", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true ], 
-            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
-        ); 
-        $section->addText(
-            "Without", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true  ], 
-            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
-        );
-        $section->addText(
-            "School Seal/", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true  ], 
+            "         THIS IS TO CERTIFY that Mr/Ms. ".$studentNameInTOR." who was officially enrolled in ".strtoupper($studentDiplomaInTOR->name)." during SY ".$studentDiplomaInTOR->adv_sy." of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText("");
         $section->addText(
-            "============================================================================", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ], 
+            "         A certified copy of his OFFICIAL TRANSCRIPT OF RECORDS will be forwarded only upon the receipt of the RETURN SLIP below.",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "NIMFA M. LIM",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true],
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText(
+            "Registrar II",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true],
+            ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "Not Valid",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText(
-            "TRANSCRIPT REQUEST", 
-            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true], 
+            "Without",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true  ],
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(
+            "School Seal/",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'italic' => true  ],
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "============================================================================",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ],
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText(
+            "TRANSCRIPT REQUEST",
+            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true],
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
         $section->addText("");
         $section->addText(
-            "Date: " . date('F d, Y'), 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            "Date: " . date('F d, Y'),
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
         );
-        $section->addText(""); 
+        $section->addText("");
         $section->addText(
-            "The Registrar", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ], 
+            "The Registrar",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText(
-            "DAVAO ORIENTAL POLYTECHNIC INSTITUTE", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ], 
+            "DAVAO ORIENTAL POLYTECHNIC INSTITUTE",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText(
-            "Lupon, Davao Oriental", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ], 
-            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
-        );
-        $section->addText(""); 
-        $section->addText(
-            "Sir/Madam:", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ], 
-            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
-        );
-        $section->addText(""); 
-        $section->addText(
-            "      Please furnish us a copy of the Official Transcript of Records of Mr/Ms. ".$studentNameInTOR." who was a _______________________ student in the Department of __________________________ in your school during the school year ".$studentDiplomaInTOR->adv_sy.".", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            "Lupon, Davao Oriental",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText("");
         $section->addText(
-            "      He is temporarily enrolled in ".strtoupper($studentDiplomaInTOR->name)." upon presenting his Honorable Dismissal granted by your school.", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            "Sir/Madam:",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText("");
         $section->addText(
-            "      A certified copy of his OFFICIAL TRANSCRIPT OF RECORDS will be forwarded only upon the receipt of the RETURN SLIP below.", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ], 
+            "      Please furnish us a copy of the Official Transcript of Records of Mr/Ms. ".$studentNameInTOR." who was a _______________________ student in the Department of __________________________ in your school during the school year ".$studentDiplomaInTOR->adv_sy.".",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText("");
         $section->addText(
-            "NIMFA M. LIM", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            "      He is temporarily enrolled in ".strtoupper($studentDiplomaInTOR->name)." upon presenting his Honorable Dismissal granted by your school.",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "      A certified copy of his OFFICIAL TRANSCRIPT OF RECORDS will be forwarded only upon the receipt of the RETURN SLIP below.",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
+            ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
+        );
+        $section->addText("");
+        $section->addText(
+            "NIMFA M. LIM",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 1200]]
         );
         $section->addText(
-            "Registering Officer", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true], 
+            "Registering Officer",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
         );
         $section->addText("");
         $section->addText(
-            "________________________", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8], 
+            "________________________",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
         );
         $section->addText(
-            "________________________", 
-            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8], 
+            "________________________",
+            ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 0.8],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 600]]
         );
 
@@ -372,7 +444,7 @@ class AdminController extends Controller
             'pageSizeW' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(8.5),
             'pageSizeH' => \PhpOffice\PhpWord\Shared\Converter::inchToTwip(13),
         ]);
-        
+
 
         // Add a header and insert the image there
         $header = $section->addHeader();
@@ -385,15 +457,15 @@ class AdminController extends Controller
         // Set margins to zero for the section
         $section->setMargin(['top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0 ]);
 
-        $section->addText(" ",['name' => 'Courier New', 'size' => 6, 'lineHeight' => 0.2]); 
+        $section->addText(" ",['name' => 'Courier New', 'size' => 6, 'lineHeight' => 0.2]);
         // Add text to the section
         $section->addText(
-            "OFFICIAL TRANSCRIPT OF RECORDS", 
-            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true], 
+            "OFFICIAL TRANSCRIPT OF RECORDS",
+            ['name' => 'Courier New', 'size' => 18, 'lineHeight' => 0.8, 'color' => '0000FF', 'bold' => true],
             ['alignment' => 'center', 'spaceAfter' => 0]
         );
-        $section->addText(""); 
-        
+        $section->addText("");
+
 
 
         // Retrieve the necessary data from the database
@@ -421,9 +493,6 @@ class AdminController extends Controller
             ->orderBy('c.lname', 'ASC')
             ->get();
 
-            $count=0;
-            foreach ($trainerqualificationschedule as $enrollee) {
-                $count++;
 
                 $row = $table->addRow();
                 $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
@@ -438,20 +507,20 @@ class AdminController extends Controller
             ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
         );
         $table1->setWidth(4200);
-      
-        $style = ['indentation' => ['left' => 200]]; 
-        $section->addText('', null, $style); 
-      
+
+        $style = ['indentation' => ['left' => 200]];
+        $section->addText('', null, $style);
+
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(2000)->addText("Name", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(2000)->addText(": ".$studentNameInTOR ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
- 
+
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("Address", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell(2100)->addText(": ".$studentInformationInTOR->province, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-       
+
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("Date of Birth",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
@@ -497,55 +566,55 @@ class AdminController extends Controller
         $row->addCell()->addText("Last Attended", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
 
-       
+
         // Ensure the ULI text is added directly after the table without extra space.
         $section->addText(
-            "ULI: ".substr($studentInformationInTOR->uli, 0, 15), 
-            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true], 
+            "ULI: ".substr($studentInformationInTOR->uli, 0, 15),
+            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 400]]
         );
 
 
-        $section->addText(""); 
+        $section->addText("");
 
         //table for grades
         $table2 = $section->addTable(
             ['borderSize' => 0, 'borderColor' => 'black', 'alignment' => 'left']
         );
         $table2->setWidth(11500);
-      
-        $style2 = ['indentation' => ['left' => 200]]; 
-        $section->addText('', null, $style2); 
-      
+
+        $style2 = ['indentation' => ['left' => 200]];
+        $section->addText('', null, $style2);
+
         $row2 = $table2->addRow();
-        $row2->addCell(370, 
+        $row2->addCell(370,
             [
-                'borderTopColor' => 'FFFFFF', 
-                'borderLeftColor' => 'FFFFFF', 
-                'borderBottomColor' => 'FFFFFF', 
-                'borderTopSize' => 0, 
-                'borderLeftSize' => 0, 
-                'borderBottomSize' => 0 
+                'borderTopColor' => 'FFFFFF',
+                'borderLeftColor' => 'FFFFFF',
+                'borderBottomColor' => 'FFFFFF',
+                'borderTopSize' => 0,
+                'borderLeftSize' => 0,
+                'borderBottomSize' => 0
             ]
         )->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        
+
         $row2->addCell(1350)->addText("Course No.", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row2->addCell(5690)->addText("Descriptive Title", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row2->addCell(1200)->addText("Final Grade", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row2->addCell(900)->addText("Credit Units", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row2->addCell(2300)->addText("Remarks", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-        
+
         $result = $this->getYearLevelsDiplomaInTOR($id);
 
         $result = $result->sortBy(function ($item) {
             $year = (int) filter_var($item->adv_year_level, FILTER_SANITIZE_NUMBER_INT);
             $semester = $item->adv_semester === '1st' ? 1 : 2;
             $acadYear = $item->adv_sy;
-        
+
             // Combine into a sortable string (e.g., "2023-2024_1_1")
             return sprintf('%s_%d_%d', $acadYear, $year, $semester);
         });
-        
+
         // Convert back to an array if needed for further use
         $result = $result->values(); // Retain reindexed keys
 
@@ -554,7 +623,7 @@ class AdminController extends Controller
                 //semester label
                 $row2 = $table2->addRow();
                 $row2->addCell(370, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-                $cell = $row2->addCell(11300, ['bgColor' => '00008B']); 
+                $cell = $row2->addCell(11300, ['bgColor' => '00008B']);
                 $cell->getStyle()->setGridSpan(5);
                 $cell->addText($item->adv_year_level." (".$item->adv_semester.") ".$item->adv_sy, ['name' => 'Courier New', 'size' => 11, 'bold' => true], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
@@ -579,50 +648,50 @@ class AdminController extends Controller
                     $row2->addCell(2300, $cellStyle)->addText("Competent", ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                 }
         }
-        
+
         $row2 = $table2->addRow();
         $row2->addCell(370,$cellStyle, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $cell = $row2->addCell(11300,$cellStyle, ['bgColor' => 'FFFFFF']); 
+        $cell = $row2->addCell(11300,$cellStyle, ['bgColor' => 'FFFFFF']);
         $cell->getStyle()->setGridSpan(5);
         $cell->addText(" ", ['name' => 'Courier New', 'size' => 11, 'bold' => true], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
         $row2 = $table2->addRow();
         $row2->addCell(370,$cellStyle, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $cell = $row2->addCell(11300, $cellStyle, ['bgColor' => 'FFFFFF']); 
+        $cell = $row2->addCell(11300, $cellStyle, ['bgColor' => 'FFFFFF']);
         $cell->getStyle()->setGridSpan(5);
         $cell->addText("************************* Transcript Closed *************************", ['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
         $row2 = $table2->addRow();
         $row2->addCell(370,$cellStyle, ['borderTopColor' => 'FFFFFF', 'borderLeftColor' => 'FFFFFF', 'borderBottomColor' => 'FFFFFF', 'borderTopSize' => 0, 'borderLeftSize' => 0, 'borderBottomSize' => 0 ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $cell = $row2->addCell(11300, $cellStyle, ['bgColor' => 'FFFFFF']); 
+        $cell = $row2->addCell(11300, $cellStyle, ['bgColor' => 'FFFFFF']);
         $cell->getStyle()->setGridSpan(5);
         $cell->addText("Anything below this line is INVALID", ['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
 
-        $section->addText(""); 
-        $section->addText("Grading System:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1500]]); 
-        $section->addText(""); 
+        $section->addText("");
+        $section->addText("Grading System:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1500]]);
+        $section->addText("");
 
         //Grading System
         $table1 = $section->addTable(
             ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
         );
         $table1->setWidth(6030);
-      
-        $style = ['indentation' => ['left' => 200]]; 
-        $section->addText('', null, $style); 
-      
+
+        $style = ['indentation' => ['left' => 200]];
+        $section->addText('', null, $style);
+
         $row = $table1->addRow();
         $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(1500)->addText("GRADE", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(2000)->addText("EQUIVALENT" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(2000)->addText("INDICATION" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
- 
+
         $row = $table1->addRow();
         $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(1500)->addText("1.0", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(2000)->addText("100-95" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(2000)->addText("Excellent" ,  ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
- 
+
         $row = $table1->addRow();
         $row->addCell(530)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $row->addCell(1500)->addText("1.1-1.5", ['name' => 'Courier New', 'size' => 10], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
@@ -659,61 +728,61 @@ class AdminController extends Controller
             ['borderSize' => 0, 'borderColor' => 'black', 'alignment' => 'left']
         );
         $table3->setWidth(11500);
-      
-        $style3 = ['indentation' => ['left' => 200]]; 
-        $section->addText('', null, $style2); 
-      
+
+        $style3 = ['indentation' => ['left' => 200]];
+        $section->addText('', null, $style2);
+
         $row3 = $table3->addRow();
         $row3->addCell(370, $cellStyle, [
-            'borderTopColor' => 'FFFFFF', 
-            'borderLeftColor' => 'FFFFFF', 
-            'borderBottomColor' => 'FFFFFF', 
-            'borderTopSize' => 0, 
-            'borderLeftSize' => 0, 
+            'borderTopColor' => 'FFFFFF',
+            'borderLeftColor' => 'FFFFFF',
+            'borderBottomColor' => 'FFFFFF',
+            'borderTopSize' => 0,
+            'borderLeftSize' => 0,
             'borderBottomSize' => 0
         ])->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
 
         $cell3 = $row3->addCell(11300, [
-            'bgColor' => 'FFFFFF', 
-            'borderTopColor' => '000000', 
+            'bgColor' => 'FFFFFF',
+            'borderTopColor' => '000000',
             'borderTopSize' => 12, // Adjust size for the top border
-            'borderBottomColor' => '000000', 
+            'borderBottomColor' => '000000',
             'borderBottomSize' => 12, // Adjust size for the bottom border
-            'borderLeftColor' => 'FFFFFF', 
+            'borderLeftColor' => 'FFFFFF',
             'borderLeftSize' => 0, // Remove left border
-            'borderRightColor' => 'FFFFFF', 
+            'borderRightColor' => 'FFFFFF',
             'borderRightSize' => 0 // Remove right border
         ]);
         $cell3->getStyle()->setGridSpan(5);
 
         $cell3->addText(
-            "Official Transcript of Records Good for DORSU, Mati City", 
-            ['name' => 'Courier New', 'size' => 11, 'bold' => true], 
+            "Official Transcript of Records Good for DORSU, Mati City",
+            ['name' => 'Courier New', 'size' => 11, 'bold' => true],
             ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]
         );
 
-        $section->addText("Prepared by:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 700]]); 
+        $section->addText("Prepared by:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 700]]);
         $section->addText();
-        $section->addText(" ",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
-        $section->addText("AILYN A. ALINSUB",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
-        $section->addText("School Registrar",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+        $section->addText(" ",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]);
+        $section->addText("AILYN A. ALINSUB",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]);
+        $section->addText("School Registrar",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]);
 
         $section->addText(
-            "Not Valid", 
-            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true], 
+            "Not Valid",
+            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 2050]]
         );
         $section->addText(
-            "without School Seal", 
-            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true], 
+            "without School Seal",
+            ['name' => 'Courier New', 'size' => 10, 'lineHeight' => 0.8, 'bold' => true],
             ['alignment' => 'right', 'spaceAfter' => 0, 'indentation' => ['right' => 1400]]
         );
 
-        $section->addText("Certified Correct:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 700]]); 
+        $section->addText("Certified Correct:",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 700]]);
         $section->addText();
-        $section->addText(" ",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
-        $section->addText("MARIA MAGDALENA P. POMAR, LPT, MVE",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
-        $section->addText("Vocational School Administrator III",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]); 
+        $section->addText(" ",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]);
+        $section->addText("MARIA MAGDALENA P. POMAR, LPT, MVE",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]);
+        $section->addText("Vocational School Administrator III",['name' => 'Courier New', 'size' => 11, 'bold' => false], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0,  'indentation' => ['left' => 1000]]);
 
         // Add a footer with the page counter
         $footer = $section->addFooter();
@@ -794,10 +863,10 @@ class AdminController extends Controller
                 'qualification_enrollee_assessor.id as qualEnrollAsID',
                 'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                 'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
                 DB::raw("(SELECT uli FROM user_profile WHERE user_id = users.id) as ULI"),
-                DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                 DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                 DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                 DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
@@ -903,7 +972,9 @@ class AdminController extends Controller
             ->where('a.id', $id)
             ->select('b.actual_hours')
             ->get();
-
+        //Select b.actual_hours from trainer_qualifications a
+        // join qualification b on b.id = a.qualificationID
+        //where a.id = $id
         if ($quer->isNotEmpty()) {
             return $quer->first()->actual_hours; // or $quer[0]->qual_description;
         } else {
@@ -1065,7 +1136,7 @@ class AdminController extends Controller
             'students' => $users,
             'classifications' => $classifications,
             'documents' => $documents,
-            'page_title' => 'Students'
+            'page_title' => 'Students',
         ]);
 
     }
@@ -1291,8 +1362,18 @@ class AdminController extends Controller
             )
             ->get();
 
+        $trainertmc = DB::table('trainer_assessor_tmc')
+            ->where('trainer_assessor_tmcID', $id)
+            ->get();
+
+        $trainernttc = DB::table('trainer_assessor_nttc')
+            ->where('trainer_assessor_ID', $id)
+            ->get();
+
         return view('admin.trainerqualification_list', [
             'trainerqualification' =>  $trainerqualification,
+            'trainertmc' =>  $trainertmc,
+            'trainernttc' =>  $trainernttc,
             'page_title' => $this->show_trainer_name($id)
         ]);
     }
@@ -1313,20 +1394,51 @@ class AdminController extends Controller
     public function datatable_studentqualificationschedule_list($id)
     {
         $studentqualificationschedule = DB::table('qualification_enrollee')
-        ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
-        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-        ->join('users', 'user.id', '=', 'trainer_qualifications.trainerID')
-        ->where('qualification_enrollee.user_id', $id)
-        ->where('trainer_qualifications.tq_type',1)
-        ->select(
-            'qualification_enrollee.*',
-            'qualification_enrollee.id as enrollID',
-             DB::raw('CONCAT(fname, " ", mname, " ", lname) as fullname'),
-            'qualification.*',
-            'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
-            'trainer_qualifications.id as trainqualID' // Select the 'name' column from 'qualification' table with an alias
-        )
-        ->get();
+            ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->join('trainer', 'trainer.id', '=', 'trainer_qualifications.trainerID')
+            ->where('qualification_enrollee.user_id', $id)
+            ->where('trainer_qualifications.tq_type', 1)
+            ->select(
+                // Compute Trainor & Assessor Grades
+                DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as trainor_grade'),
+                DB::raw('(SELECT AVG(a.grades)
+                        FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b
+                        ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id) as assessor_grade'),
+
+                // Remarks based on Trainor & Assessor Grades
+                DB::raw('CASE
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
+                            THEN ""
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
+                            THEN "Competent" ELSE "Not Competent"
+                        END AS remarks'),
+
+                DB::raw('CASE
+                            WHEN COALESCE((SELECT AVG(a.grades)
+                                        FROM qualification_enrollee_assessor_grades a
+                                        JOIN qualification_enrollee_assessor b
+                                        ON a.qual_enrollee_assessor_id = b.id
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id), 0) = 0.00
+                            THEN ""
+                            WHEN (SELECT AVG(a.grades)
+                                FROM qualification_enrollee_assessor_grades a
+                                JOIN qualification_enrollee_assessor b
+                                ON a.qual_enrollee_assessor_id = b.id
+                                WHERE b.qual_enrollee_id = qualification_enrollee.id) < 4
+                            THEN "Competent" ELSE "Not Competent"
+                        END AS remarks2'),
+
+                'qualification_enrollee.*',
+                'qualification_enrollee.id as enrollID',
+                DB::raw('CONCAT(t_fname, " ", t_mname, " ", t_lname) as fullname'),
+                'qualification.*',
+                'trainer_qualifications.*',
+                'trainer_qualifications.id as trainqualID'
+            )
+            ->get();
 
         return DataTables::of($studentqualificationschedule)->make(true);
     }
@@ -1347,7 +1459,7 @@ class AdminController extends Controller
         ->where('qualification_enrollee.id', $enroll)
         ->first();
 
-        $qualification = $trainerqualification->qual_description; 
+        $qualification = $trainerqualification->qual_description;
         $sy = $trainerqualification->sy;*/
 
         return view('admin.student_h_dismissal', [
@@ -1355,7 +1467,7 @@ class AdminController extends Controller
             'page_title' => $this->show_student_name($id),
             'gender' => $this->show_student_gender($id),
             'stud_id' => $id
-        ]);  
+        ]);
     }
     public function student_hd(Request $request, $id, $enroll)
     {
@@ -1425,14 +1537,14 @@ class AdminController extends Controller
         $trainerId = $id;
 
         $trainerqualificationschedule = DB::table('advising as a')
-        ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
-        ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
-        ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-        ->where('a.user_id', $id)
-        ->where('b.status',1)
-        ->get();
+            ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+            ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+            ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+            ->where('a.user_id', $id)
+            ->where('b.status',1)
+            ->get();
 
-       
+
         $studentInformationInTOR = $this->getStudentInformationInTOR($id);
         $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
         $selectedSemSy = $this->getSemSyUserlogged2();
@@ -1505,24 +1617,54 @@ class AdminController extends Controller
             $trainerId = $id;
 
             $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
-            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
-            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
-            ->where('c.id', $trainerId)
-            ->where('a.status',1)
-            ->where('a.sy',$w_sy)
-            ->where('a.semester',$w_semester)
-            ->select(
-                'a.*',
-                'b.*',
-                'c.*'
-            )
-            ->get();
+                ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+                ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+                ->where('c.id', $trainerId)
+                ->where('a.status',1)
+                ->where('a.sy',$w_sy)
+                ->where('a.semester',$w_semester)
+                ->select(
+                    'a.*',
+                    'b.*',
+                    'c.*'
+                )
+                ->get();
 
             return view('admin.trainerqualificationSubjectschedule_list', [
                 'trainerqualificationschedule' =>  $trainerqualificationschedule,
                 'page_title' => $this->show_trainer_name($trainerId)
             ]);
         }
+    }
+   
+
+    public function downloadgradestoword($id)
+    {
+        $w_sy = '2024-2025'; // adjust as needed
+        $w_semester = '1st Semester'; // adjust as needed
+
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status', 1)
+            ->where('b.adv_sy', $w_sy)
+            ->where('b.adv_semester', $w_semester)
+            ->select(
+                'a.*',
+                'b.*',
+                'c.fname',
+                'c.mname',
+                'c.lname',
+                'd.subject_code',
+                'd.subject_title'
+            )
+            ->get();
+
+        $pdf = Pdf::loadView('pdf.trainer_qualification_schedule', ['data' => $trainerqualificationschedule]);
+
+        return $pdf->download('trainer_qualification_schedule.pdf');
     }
 
     public function view_trainerSubjectSchedulesEnrollee(Request $request, $id)
@@ -1562,16 +1704,39 @@ class AdminController extends Controller
 
         $assessorId = $id; // Replace with the desired assessor_id
 
-        $qualifications = DB::table('qualification_enrollee_assessor as a')
+        /* $qualifications = DB::table('qualification_enrollee_assessor as a')
             ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
             ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
             ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
             ->select('c.id as TrainerQualID', 'c.qualificationID', 'a.qual_enrollee_id')
             ->where('a.assessor_id', $assessorId)
+            ->get(); */
+        $qualifications = DB::table('qualification_enrollee_assessor as a')
+            ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
+            ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
+            ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
+            ->select(
+                'c.id as TrainerQualID',
+                'c.date_finished',
+                'c.date_assessment',
+                'e.qual_description',
+                'e.nc_type',
+                'c.sy',
+                'c.tq_status',
+                'c.qualificationID',
+                'a.qual_enrollee_id',
+                'b.trainer_qualID',
+                'a.assessor_id',
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
+            )
+            ->where('a.assessor_id', $id)
             ->get();
 
+        // Use Laravel collection to filter unique TrainerQualID
+        $uniqueQualifications = $qualifications->unique('TrainerQualID');
+
         return view('admin.assessorqualificationschedule_list', [
-            'trainerqualificationschedule' =>  $qualifications,
+            'trainerqualificationschedule' =>  $uniqueQualifications,
             'page_title' => $this->show_assess_name($assessorId)
         ]);
     }
@@ -1636,10 +1801,13 @@ class AdminController extends Controller
     }
     public function view_assessor()
     {
-        $trainer = DB::table('assessor')->get();
+       /*  $trainer = DB::table('assessor')->get(); */
+        $assessor = User::whereHas('roles', function ($query) {
+            $query->where('id', 6);
+        })->get();
 
         return view('admin.assessor_list', [
-            'assessor' =>  $trainer,
+            'assessor' =>  $assessor,
             'page_title' => 'Assessor'
         ]);
     }
@@ -1714,7 +1882,7 @@ class AdminController extends Controller
                     'c.subj_code',
                     'c.subj_description',
                     'a.*',
-                    DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = a.trainerID ) as trainer_name"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = a.trainerID ) as trainer_name"),
                 )
                 ->orderBy('a.id', 'asc')
                 ->get();
@@ -1782,7 +1950,7 @@ class AdminController extends Controller
     public function datatable_assessor_list($status = null)
     {
         $assessor = User::whereHas('roles', function ($query) {
-            $query->where('id', 2);
+            $query->where('id', 6);
             })->orderBy('id', 'desc')->get();
             return DataTables::of($assessor)->make(true);
 
@@ -2064,12 +2232,12 @@ class AdminController extends Controller
                 ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
                 ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
                 ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-                ->join('trainer as e', 'e.id', '=', 'c.trainerID')
+                ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.user_id', $id)
                 ->where('b.status',1)
                 ->select(
                     'a.*','b.*','c.*','d.*',
-                    DB::raw('CONCAT(e.t_fname, " ", e.t_mname, " ", e.t_lname) as fullname')
+                    DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname')
                     )
                 ->get();
         } catch (\Exception $e) {
@@ -2084,7 +2252,7 @@ class AdminController extends Controller
         $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
-                ->join('trainer as d', 'd.id', '=', 'b.trainerID')
+                ->join('users as d', 'd.id', '=', 'b.trainerID')
                 ->where('a.advisingID', $id)
                 ->where('a.status',1)
                 ->select('a.*','b.*','c.*','d.*','a.id as aesID','a.status as aes_status')
@@ -2130,7 +2298,7 @@ class AdminController extends Controller
 
             $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
             ->join('subjects as b', 'b.id', '=', 'a.subjectID')
-            ->join('trainer as c', 'c.id', '=', 'a.trainerID')
+            ->join('users as c', 'c.id', '=', 'a.trainerID')
             ->where('c.id', $trainerId)
             ->where('a.status',1)
             ->where('a.semester',$w_semester)
@@ -2182,7 +2350,7 @@ class AdminController extends Controller
     public function datatable_assessorassessmentschedule_list($id)
     {
 
-        $qualifications = DB::table('qualification_enrollee_assessor as a')
+         $qualifications = DB::table('qualification_enrollee_assessor as a')
             ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
             ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
             ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
@@ -2198,7 +2366,7 @@ class AdminController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(t_lname, ', ', COALESCE(t_fname, ''), ' ', t_mname) FROM trainer f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', $id)
             ->get();
@@ -2218,9 +2386,9 @@ class AdminController extends Controller
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE
@@ -2244,9 +2412,9 @@ class AdminController extends Controller
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(a_lname, ', ', COALESCE(a_fname, ''), ' ', a_mname) FROM qualification_enrollee_assessor a, assessor b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
@@ -3029,18 +3197,19 @@ class AdminController extends Controller
     }
 
     public function addNewTrainerQualificationDetails(Request $request){
-
+        
         $quer = DB::table('trainer_qualifications')
+
             ->where('trainerID', $request->input('trainerID'))
             ->where('qualificationID', $request->input('qualificationID'))
             ->where('tq_type', $request->input('tq_type'))
             ->where('tq_status', 1)
-            ->get();
-
-        if( $quer->count() > 0 ){
+            ->first();
+       
+        if($exists){
             return response()->json([
                 'status' => 'failed',
-                'message' => 'Trainer Qualification already exist!'
+                'message' => 'Trainer Qualification already exist! '.$exists->id
             ],422);
         }else {
             try {
@@ -3076,8 +3245,8 @@ class AdminController extends Controller
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Qualification Successfully Added!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             }
         }
     }
@@ -3153,25 +3322,26 @@ class AdminController extends Controller
         }else {
             try {
                 DB::beginTransaction();
+
                 $validatedTrainerTMCQualification = $request->validate([
                     'trainer_assessor_tmcID' => 'required',
                     'owner_type' => 'required',
                     'issued_on' => 'required|date',
-                    'valid_until' => 'required|date|after_or_equal:issued_on|date|before_or_equal:+' . now()->subDays(30)->format('Y-m-d'),
+                    'valid_until' => 'required|date',
                     'certificate_no' => 'required',
-                    'level' => 'required',
+                    'level' => 'required', 
                     'ta_status' => 'required'
+
                 ], [
                     'owner_type.required' => 'The owner type is required.',
                     'issued_on.required' => 'The issued on date is required.',
                     'issued_on.date' => 'The issued on field must be a valid date.',
                     'valid_until.required' => 'The valid until date is required.',
                     'valid_until.date' => 'The valid until field must be a valid date.',
-                    'valid_until.after_or_equal' => 'The valid until date must be after or equal to the issued on date.',
-                    'valid_until.before_or_equal' => 'The valid until date must be before or equal to ' . now()->subDays(30)->format('Y-m-d'),
                     'certificate_no.required' => 'The certificate number is required.',
-                    'level.required' => 'The level is required.'
+                    'level.required' => 'The level is required.',
                 ]);
+
 
                 if( $quer2->count() > 0 ){
                     return response()->json(['status' => 'failed','message' => 'TM Level '.$request->input('level').' already exist on this trainer'],430);
@@ -3851,7 +4021,7 @@ class AdminController extends Controller
             $lookupData = DB::table('advising_enrolled_subjects as a')
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
-                ->join('trainer as d', 'd.id', '=', 'b.trainerID')
+                ->join('users as d', 'd.id', '=', 'b.trainerID')
                 ->where('a.id', $id)
                 ->where('a.status', 1)
                 ->first();
@@ -3859,7 +4029,7 @@ class AdminController extends Controller
             $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
             //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
 
-            $reqDescription = $lookupData->t_lname.','.$lookupData->t_fname.' '.$lookupData->t_mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
+            $reqDescription = $lookupData->lname.','.$lookupData->fname.' '.$lookupData->mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
 
             $lookupData2 = DB::table('dop_request as a')
                 ->where('a.request', $reqDescription)
@@ -4716,7 +4886,7 @@ class AdminController extends Controller
                     ->get();
         return $quer2;
     }
-    public function getSemSyUserlogged2(){
+    public function getSemSyUserlogged2(){ 
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
                     ->where('a.user_id', $currentUser)

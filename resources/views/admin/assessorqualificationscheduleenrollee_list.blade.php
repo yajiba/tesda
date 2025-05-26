@@ -17,7 +17,7 @@
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
+                            {{-- <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
                                 data-placement="left" >
                                 <!--begin::Trigger Modal--> 
                                 <a href="JavaScript:void(0);" id="addNewrQualScheduleEnrollee_" class="btn btn-success font-weight-bolder font-size-sm"
@@ -25,10 +25,10 @@
                                     Add New Enrollee
                                 </a>
                                 <x-pages.schedule.add-schedule-enrollee-modal /> 
-                                {{-- <x-pages.student.add-student-modal-neil /> --}}
+                                <x-pages.student.add-student-modal-neil /> 
                                 <!--views compoment-->
-                            </div>
-                            <div class="dropdown dropdown-inline">
+                            </div> --}}
+                            {{-- <div class="dropdown dropdown-inline">
                                 <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="svg-icon svg-icon-md">
@@ -95,7 +95,7 @@
                                     <!--end::Navigation-->
                                 </div>
                                 <!--end::Dropdown Menu-->
-                            </div>
+                            </div> --}}
                             <!--end::Dropdown-->
                         </div>
                     </div>
@@ -104,7 +104,7 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <x-pages.student.datatable-filter/>
+                        {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessorqualificationsscheduleEnrollee-table">
                         </table>                 
                     </div>

@@ -93,11 +93,11 @@
                                                     <div class="image-input image-input-outline image-input-circle"
                                                         id="kt_user_avatar"
                                                         style="background-image: url(/assets/media/users/blank.png)">
-
-
+                                                        @if(isset($profile) && $profile->photo != NULL)
                                                         <div class="image-input-wrapper" id="photo"
                                                             style="background-image: url({{ $profile->photo }})">
                                                         </div>
+                                                        @endif
 
 
                                                         <label
@@ -138,7 +138,7 @@
                                                 <label class="col-xl-1 col-md-2 text-right col-form-label">ULI</label>
                                                 <div class="col-xl-3 col-md-4">
                                                     <input class="form-control form-control-lg " type="text"
-                                                        id="uli" placeholder="Enter ULI" value="{{ $profile->uli }}" disabled/>
+                                                        id="uli" placeholder="Enter ULI" value="{{  $profile->uli != NULL ? $profile->uli : '' }}" disabled/>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
@@ -219,7 +219,7 @@
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-
+                                               <h3>{{$profile->full_address}}</h3>
                                             </div>
 
                                             <!--end::Heading-->

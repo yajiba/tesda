@@ -64,22 +64,22 @@ class StudentController extends Controller
     }
     public function datatable_list($status = null)
     {
-        if($status == null) {
-            $users = User::with('profile')  // Eager load user_profile data
-                ->whereHas('roles', function ($query) {
-                    $query->where('id', 4);
-                })
-                ->get();
-        } else {
-            $users = User::with('profile')  // Eager load user_profile data
-                ->whereHas('roles', function ($query) {
-                    $query->where('id', 4);
-                })
-                ->where('status', $status)
-                ->get();
+         $users = User::with('profile')
+            ->whereHas('roles', function ($query) {
+                $query->where('id', 4);
+            });
+
+        if ($status !== null) {
+            $users->where('status', $status);
         }
 
+        $users = $users->get()->map(function ($user) {
+            $user->roles = Auth::user()->roles->name; // Add custom field
+            return $user;
+        });
+
         return DataTables::of($users)->make(true);
+
 
     }
     public function enrolled()
@@ -87,23 +87,64 @@ class StudentController extends Controller
         $schoolYear = SchoolYearHelper::getSchoolYear();
         $currentUserId = Auth::id();
         $result = DB::table('qualification_enrollee as qe')
-        ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
-        ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
-        ->where('qe.user_id', '=',$currentUserId)
-        ->select(
-            'q.qual_description',
-            'tq.date_started',
-            'tq.date_finished',
-            'qe.id',
-            'tq.sy',
-             DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qe.id ) as remarks'),
-             DB::raw('(SELECT CASE WHEN AVG(x.grades) > 0 AND AVG(x.grades) < 4 THEN "Competent" ELSE "Not Yet Competent"  END AS remarks1 FROM enrollee_grade x WHERE x.qual_enrollee_id = qe.id) as remarks2'),
-             DB::raw('(SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) as average'),
-             DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qe.id) as average_ass'),
-             )
-        ->get();
-        return DataTables::of($result)->make(true);
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->where('qe.user_id', '=', $currentUserId)
+            ->select(
+                'q.qual_description',
+                'tq.date_started',
+                'tq.date_finished',
+                'qe.id',
+                'tq.sy',
 
+                // Compute average trainor grade
+                DB::raw('(SELECT ROUND(AVG(y.grades), 2) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) AS average'),
+
+                // Compute average assessor grade
+                DB::raw('(SELECT ROUND(AVG(a.grades), 2)
+                        FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b
+                        ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qe.id) AS average_ass'),
+
+                // Remarks: Blank if average is 0.00, otherwise Competent or Not Yet Competent
+                DB::raw('(SELECT
+                            CASE
+                                WHEN (SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) = 0.00
+                                THEN ""
+                                WHEN (SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) >= 4.0
+                                THEN "Not Yet Competent"
+                                ELSE "Competent"
+                            END
+                        FROM enrollee_grade y
+                        WHERE y.qual_enrollee_id = qe.id
+                        LIMIT 1) AS remarks'),
+
+                // Remarks2: Blank if average_ass is 0.00, otherwise Competent or Not Yet Competent
+                DB::raw('(SELECT
+                            CASE
+                                WHEN (SELECT AVG(a.grades)
+                                    FROM qualification_enrollee_assessor_grades a
+                                    JOIN qualification_enrollee_assessor b
+                                    ON a.qual_enrollee_assessor_id = b.id
+                                    WHERE b.qual_enrollee_id = qe.id) = 0.00
+                                THEN ""
+                                WHEN (SELECT AVG(a.grades)
+                                    FROM qualification_enrollee_assessor_grades a
+                                    JOIN qualification_enrollee_assessor b
+                                    ON a.qual_enrollee_assessor_id = b.id
+                                    WHERE b.qual_enrollee_id = qe.id) >= 4.0
+                                THEN "Not Yet Competent"
+                                ELSE "Competent"
+                            END
+                        FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b
+                        ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qe.id
+                        LIMIT 1) AS remarks2')
+            )
+            ->get();
+        return DataTables::of($result)->make(true);
     }
 
     public function list($status = null)
@@ -133,7 +174,6 @@ class StudentController extends Controller
                 'data' =>  'No records found'
             ],404);
         }
-
 
     }
     public function viewgrades_list($id)

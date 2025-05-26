@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -205,20 +205,20 @@
     </script>
     <!--end::Global Config-->
     <?php
-        $page = explode('/', request()->url()); 
+        $page = explode('/', request()->url());
     ?>
-    
+
     <!--begin::Global Theme Bundle(used by all pages)-->
     <script src="{{ asset('/assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('/assets/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
     <script src="{{ asset('/assets/js/scripts.bundle.js') }}"></script>
     <!--end::Global Theme Bundle-->
     <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
-    
+
      <!--begin::Page Scripts(used by this page)-->
      <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
      <!--end::Page Scripts-->
-     
+
      {{-- <script src="{{ asset('/assets/plugins/custom/datatables/datatables.bundle.js') }}"></script> --}}
      <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 
@@ -230,15 +230,16 @@
     @if($page[4] === 'dashboard' && Auth::user()->roles->name ==='student')
         <script src="{{asset('/assets/js/pages/widgets.js')}}"></script>
     @endif
-    
-  
+
+
     <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
-   
-    
+
+    <script src="{{ asset('/assets/js/datatables/assessor.js') }}"></script>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ asset('/assets/js/address.js') }}"></script>
     <script src="{{ asset('/assets/js/custom.js') }}"></script>
-   
+
     <script>
          var head = document.head || document.getElementsByTagName('head')[0];
 
@@ -258,7 +259,7 @@
                 margin-top:0px;
             }
             #table_TOR .two{
-                width: 30%; 
+                width: 30%;
                 margin-top:0px;
             }
             #table_TOR .three{
@@ -276,13 +277,13 @@
                 width: 0%;
                 border-top: 1px solid gray;
                 padding-top: 10px;
-                font-weight: bold; 
+                font-weight: bold;
             }
             #table_TOR .two1{
                 width: 35%;
                 border-top: 1px solid gray;
                 padding-top: 10px;
-                font-weight: bold;  
+                font-weight: bold;
             }
             #table_TOR .three1{
                 width: 15%;
@@ -300,10 +301,10 @@
                 text-align: center;
             }
             #table_TOR .one2{
-                width: 0%;  
+                width: 0%;
             }
             #table_TOR .two2{
-                width: 45%;  
+                width: 45%;
                 line-height: 1em;
             }
             #table_TOR .three2{
@@ -314,17 +315,17 @@
                 width: 40%;
                 text-align: center;
             }
-           
+
             .torGrades p{
                 height:0px;
             }
-          
+
             #seal{
                 max-width: 100%;
                 height: auto;
                 background-image: url('assets/js/Header2.png');
             }
-           
+
             `;
 
         // Append the CSS text to the <style> element

@@ -57,72 +57,8 @@ function error_alert(message, type){
     return row;
 }
 
-
-/* function reset_address(){
-    $('#birth_region').ph_locations('fetch_list');
-    $('#region').ph_locations('fetch_list');
-
-    $('#birth_province').ph_locations('fetch_list', [{"region_code": 15}]);
-    $('#province').ph_locations('fetch_list', [{"region_code": 15}]);
-
-    $('#birth_city').ph_locations('fetch_list', [{"province_code": 1507}]);
-    $('#city').ph_locations('fetch_list', [{"province_code": 1507}]);
-
-    $('#barangay').ph_locations('fetch_list', [{"city_code": 150708}]);
-} */
-
 $(function() {
 
-
-
-    /* $('.region').ph_locations({'location_type': 'regions'});
-    $('.province').ph_locations({'location_type': 'provinces'});
-    $('.city').ph_locations({'location_type': 'cities'});
-    $('.barangay').ph_locations({'location_type': 'barangays'});
-
-    $('#ebirth_region').ph_locations('fetch_list');
-    $('#eregion').ph_locations('fetch_list');
-
-    $('#ebirth_region').on('change', function(){
-        var region_code = $(this).val();
-        $('#ebirth_province').removeAttr('disabled');
-        $('#ebirth_province').ph_locations('fetch_list', [{"region_code": region_code}]);
-    });
-
-    $('#ebirth_province').on('change', function(){
-        var province_code = $(this).val();
-        $('#ebirth_city').removeAttr('disabled');
-        $('#ebirth_city').ph_locations( 'fetch_list', [{"province_code": province_code}]);
-    });
-
-
-    $('#eregion').on('change', function(){
-        var region_code = $(this).val();
-        var selectedOptionHtml = $(this).find('option:selected').html();
-        $('#add_region').val(selectedOptionHtml);
-        $('#eprovince').removeAttr('disabled');
-        $('#eprovince').ph_locations('fetch_list', [{"region_code": region_code}]);
-    });
-
-    $('#eprovince').on('change', function(){
-        var province_code = $(this).val();var selectedOptionHtml = $(this).find('option:selected').html();
-        $('#add_province').val(selectedOptionHtml);
-        $('#ecity').removeAttr('disabled');
-        $('#ecity').ph_locations( 'fetch_list', [{"province_code": province_code}]);
-    });
-    $('#ecity').on('change', function(){
-        var city_code = $(this).val(); var selectedOptionHtml = $(this).find('option:selected').html();
-        $('#add_city').val(selectedOptionHtml);
-        $('#ebarangay').removeAttr('disabled');
-        $('#ebarangay').ph_locations( 'fetch_list', [{"city_code": city_code}]);
-    });
-    $('#ebarangay').on('change', function(){
-        var barangay_code = $(this).val();
-        var selectedOptionHtml = $(this).find('option:selected').html();
-        $('#add_barangay').val(selectedOptionHtml);
-
-    });
-        */
     $('.eclassification #eclassification-24').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
@@ -284,45 +220,21 @@ $(function() {
             name: 'average',
             title: 'Trainer (Grade)',
             render: function(data, type, row) {
-                var avg = parseFloat(row.average).toFixed(2);
-                if(avg>0){
-                    if(row.resultss==1){
-                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }else{
-                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }
-
-                }else{
-                    return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                }
+                return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
             }
         },
-        { data: 'remarks2', name: 'remarks2', title: 'Trainer (Remarks)', width: '100px', },
+        { data: 'remarks', name: 'remarks', title: 'Trainer (Remarks)', width: '100px', },
         {
             data: 'average_ass',
             name: 'average_ass',
             title: 'Assessor (Grade)',
             render: function(data, type, row) {
-                var avg = parseFloat(row.average_ass).toFixed(2);
-                if (!isNaN(avg)) {
-                    if(avg>0){
-                        if(row.resultss==1){
-                            return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                        }else{
-                            return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                        }
-
-                    }else{
-                        return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }
-                }else{
-                    return 'No Assessor';
-                }
+                return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
             }
         },
         {
-            data: 'remarks',
-            name: 'remarks',
+            data: 'remarks2',
+            name: 'remarks2',
             title: 'Assessor (Remarks)',
             width: '100px',
             render: function(data, type, row) {
@@ -479,6 +391,9 @@ $(function() {
             title: 'ACTIONS',
             sortable:false,
             render: function(data, type, row) {
+                if (data.roles === "assessor") {
+                    return ''; // No action buttons for "assessor"
+                }else{
                 var status = "Activate";
                 if(data.status ==1){
                     status = "Deactivate"
@@ -553,7 +468,7 @@ $(function() {
                     ` : ''}
                 </div>
                 `;
-
+            }
 
             }
         }
@@ -562,7 +477,7 @@ $(function() {
     ];
 
 
-    var student_list = $('#student-table').DataTable({
+    var table = $('#student-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
@@ -1325,9 +1240,12 @@ $(function() {
 
     //reload table after add/updates
     function reload_table(tableid, url) {
+          table.destroy();
         $(tableid).hide();
-        table.destroy();
-        table = $(tableid).DataTable({
+
+
+        setTimeout(function(){
+            table = $(tableid).DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
@@ -1336,9 +1254,8 @@ $(function() {
             order: [[1, 'asc']],
             columns: student_cols
         });
-        setTimeout(function(){
             $(tableid).fadeIn('slow');
-        },300);
+        },500);
     }
 
     function reload_table2(tableid, url, colDefs, cols, table, sortedColumn, arrangement) {

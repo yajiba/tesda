@@ -25,7 +25,7 @@
                                                 fill="#000000" fill-rule="nonzero"></path>
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
-                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">8,600</div>
+                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">{{$total_users}}</div>
 
                                 <a href="#"
                                     class="text-muted text-hover-primary font-weight-bold font-size-lg mt-1">Total Students</a>
@@ -49,7 +49,7 @@
                                                 fill="#000000" fill-rule="nonzero"></path>
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
-                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">8,600</div>
+                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">{{$active_trainers}}</div>
 
                                 <a href="#"
                                     class="text-muted text-hover-primary font-weight-bold font-size-lg mt-1">Active Trainers</a>
@@ -73,10 +73,10 @@
                                                 fill="#000000" fill-rule="nonzero"></path>
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
-                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">8,600</div>
+                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">{{$active_assessors}}</div>
 
                                 <a href="#"
-                                    class="text-muted text-hover-primary font-weight-bold font-size-lg mt-1">Issued Certifications </a>
+                                    class="text-muted text-hover-primary font-weight-bold font-size-lg mt-1">Active Assessor </a>
                             </div>
                         </div>
                     </div>
@@ -98,7 +98,7 @@
                                                 fill="#000000" fill-rule="nonzero"></path>
                                         </g>
                                     </svg><!--end::Svg Icon--></span>
-                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">8,600</div>
+                                <div class="text-dark font-weight-bolder font-size-h2 mt-3">{{$course_offered}}</div>
 
                                 <a href="#"
                                     class="text-muted text-hover-primary font-weight-bold font-size-lg mt-1">Total Courses Offered</a>
@@ -133,7 +133,27 @@
                             <!--begin::Header-->
                             <div class="card-header align-items-center border-0 mt-4">
                                 <h3 class="card-title align-items-start flex-column">
-                                    <span class="font-weight-bolder text-dark">Recent Student Registered</span>
+                                    <span class="font-weight-bolder text-dark">Training and Certification</span>
+                                </h3>
+                            </div>
+                            <!--end::Header-->
+
+                            <!--begin::Body-->
+                            <div class="card-body pt-4">
+                                <table class="table datatable  datatable-bordered table-hover datatable-head-custom"
+                                    id="assessment-table">
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card card-custom card-stretch gutter-b">
+                            <!--begin::Header-->
+                            <div class="card-header align-items-center border-0 mt-4">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="font-weight-bolder text-dark">Data Analytics and Visualizations</span>
                                 </h3>
                             </div>
                             <!--end::Header-->
