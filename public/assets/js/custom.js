@@ -237,14 +237,14 @@ $(function() {
                     $("#counterRequestPending").html(data);
             } else {
                 $("#counterRequestPending").hide();
-            } 
-   
+            }
+
         }, error:function(err){
             console.log(err);
         }
-    }); 
+    });
     //count pending requests
-    
+
     //get sem and sy of user logged
     $.ajax({
         type:'post',
@@ -1470,20 +1470,20 @@ $(function() {
                     return `
                         <div id="table-action" class="d-flex align-items-center gap-2">
                             <!-- Edit Button (Small with space) -->
-                            <button 
+                            <button
                                 data-id="${data.id}"
                                 data-category="${data.comp_category}"
                                 data-description="${data.comp_desc}"
                                 data-status="${data.comp_status}"
-                                style="background: none; border: none;" 
-                                class="editQualificationCompModalButton table-action" 
-                                title="Edit Competency" 
-                                aria-haspopup="true" 
+                                style="background: none; border: none;"
+                                class="editQualificationCompModalButton table-action"
+                                title="Edit Competency"
+                                aria-haspopup="true"
                                 aria-expanded="false">
                                 <i class="la la-edit icon-lg"></i>
                             </button>
 
-                            <button 
+                            <button
                                 class="deact_qual_competency table-action"
                                 id="${data.id}"
                                 status="${row.comp_status}"
@@ -1498,20 +1498,20 @@ $(function() {
                     return `
                         <div id="table-action" class="d-flex align-items-center gap-2">
                             <!-- Edit Button (Small with space) -->
-                            <button 
+                            <button
                                 data-id="${data.id}"
                                 data-category="${data.comp_category}"
                                 data-description="${data.comp_desc}"
                                 data-status="${data.comp_status}"
-                                style="background: none; border: none;" 
-                                class="editQualificationCompModalButton table-action" 
-                                title="Edit Competency" 
-                                aria-haspopup="true" 
+                                style="background: none; border: none;"
+                                class="editQualificationCompModalButton table-action"
+                                title="Edit Competency"
+                                aria-haspopup="true"
                                 aria-expanded="false">
                                 <i class="la la-edit icon-lg"></i>
                             </button>
 
-                            <button 
+                            <button
                                 class="deact_qual_competency table-action"
                                 id="${data.id}"
                                 status="${row.comp_status}"
@@ -2763,10 +2763,10 @@ $(function() {
                 }
             }
         },
-        { data: 'remarks', name: 'remarks', title: 'Remarks' },        
-        { 
-            data: 'assessor_name', 
-            name: 'assessor_name', 
+        { data: 'remarks', name: 'remarks', title: 'Remarks' },
+        {
+            data: 'assessor_name',
+            name: 'assessor_name',
             title: 'Assessor',
             render: function(data, type, row) {
                 if(row.assessor_name!=null){
@@ -3785,7 +3785,7 @@ $(function() {
         $('#edit_grade_subject_offering').fadeIn();
         $('#save_grade_subject_offering').hide();
     });
- 
+
     $('#save_grade_subject_offering').on('click', function() {
         var url = window.location.href;
         var parts = url.split('/');
@@ -3805,7 +3805,7 @@ $(function() {
                 tableSubjectSchedEnrollee_trainer.rows().every(function() {
                     var data = this.data();
                     var newGrade = $('#inputSubjGrade-'+data.aesID).val();
-                  
+
                     count++;
                     $.ajax({
                         type:'POST',
@@ -6226,7 +6226,7 @@ $("#editTrainersTMCForm").submit(function (e) {
         saveChangesTrainersTMC();
     } else {
         form.reportValidity();
-    
+
         $('#saveChangesTrainersTMC').prop('disabled', false).html('<i class="fas fa-save"></i> Save Changes');
         setTimeout(function () {
           $("#editTrainersTMCForm input").removeClass('invalid-input');
@@ -6269,7 +6269,7 @@ function saveChangesTrainersTMC(){
             if( res.status == "success" ){
                 toastr.success(res.message);
                 setTimeout(function(){
-                    reload_table2('#tmc-table', userType+'/'+id, trainertmcQual_colDefs, trainertmcQual_cols, table_trainertmc,2,"DESC");  
+                    reload_table2('#tmc-table', userType+'/'+id, trainertmcQual_colDefs, trainertmcQual_cols, table_trainertmc,2,"DESC");
                     $('#editTrainerQualificationTMCModal').modal('hide');
                 }, 2000)
             }
@@ -6311,7 +6311,7 @@ $("#editTrainersNTTCForm").submit(function (e) {
         saveChangesTrainersNTTC();
     } else {
         form.reportValidity();
-    
+
         $('#saveChangesTrainersNTTC').prop('disabled', false).html('<i class="fas fa-save"></i> Save Changes');
         setTimeout(function () {
           $("#editTrainersNTTCForm input").removeClass('invalid-input');
@@ -6465,14 +6465,14 @@ $("#editTrainerQualificationForm").submit(function (e) {
         saveChangesTrainerQualification();
     } else {
         form.reportValidity();
-    
+
         $('#saveChangesTrainerQualification').prop('disabled', false).html('<i class="fas fa-save"></i> Save Changes');
         setTimeout(function () {
           $("#editTrainerQualificationForm input").removeClass('invalid-input');
           $('#editTrainerQualificationModal').modal('hide');
         }, 2000);
 
-    
+
     }
 });
 
@@ -6622,7 +6622,7 @@ $("#addQualScheduleEnrolleeForm").submit(function (e) {
         addNewQualScheduleEnrollee();
     } else {
         form.reportValidity();
-    
+
         $("#addNewQualScheduleEnrollee").html('<i class="fas fa-user-plus"></i> Enroll').fadeIn("slow");
         setTimeout(function () {
           $("#addQualScheduleEnrolleeForm input").removeClass('invalid-input');
@@ -6837,7 +6837,7 @@ $("#addTrainerForm").submit(function (e) {
         addNewTrainer();
     } else {
         form.reportValidity();
-    
+
         $("#addNewTrainer").html('<i class="fas fa-user-check"></i> Add').fadeIn("slow");
         setTimeout(function () {
           $("#addTrainerForm input").removeClass('invalid-input');
@@ -6912,7 +6912,7 @@ $("#addAssessorForm").submit(function (e) {
         addNewAssessor();
     } else {
         form.reportValidity();
-    
+
         $("#addNewAssessor").html('<i class="fas fa-user-check"></i> Add').fadeIn("slow");
         setTimeout(function () {
           $("#addAssessorForm input").removeClass('invalid-input');
@@ -8745,7 +8745,7 @@ function addNewTrainersQualification(){
         },
         error: function (err) {
             console.log(err);
-            
+
             ERR="";
             if(err.responseJSON.errors) {
                 var error = err.responseJSON.errors;
@@ -8781,7 +8781,7 @@ $("#addTrainersNTTCForm").submit(function (e) {
         addNewTrainersNTTC();
     } else {
         form.reportValidity();
-    
+
         $('#addNewTrainersNTTC').prop('disabled', false).html('<i class="fas fa-plus"></i> Add NTTC');
         setTimeout(function () {
           $("#addTrainersNTTCForm input").removeClass('invalid-input');
@@ -8869,7 +8869,7 @@ $("#addTrainersTMCQualificationForm").submit(function (e) {
         addNewTrainersTMCQualification();
     } else {
         form.reportValidity();
-    
+
         $('#addNewTrainersTMCQualification').prop('disabled', false).html('<i class="fas fa-plus"></i> Add TMC');
         setTimeout(function () {
           $("#addTrainersTMCQualificationForm input").removeClass('invalid-input');
@@ -8908,7 +8908,7 @@ function addNewTrainersTMCQualification(){
             ta_status: 1
         },
         success:function(res){
-           
+
             if( res.status == "success" ){
                 $("#addTrainersTMCQualificationForm input[type='text']").val("");
                 $('#trainerqualification-table').hide();
@@ -8938,7 +8938,7 @@ function addNewTrainersTMCQualification(){
             $('#addNewTrainersTMCQualification').prop('disabled', false).html('<i class="fas fa-plus"></i> Add TMC');
             $('#addTrainerQualificationTMCModal').modal('hide');
         }
-        
+
     });
 }
 $("#addNewTrainersTMCQualification").click(function(){

@@ -28,7 +28,7 @@
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                           
+
                         </div>
                     </div>
                     <!--end::Header-->
