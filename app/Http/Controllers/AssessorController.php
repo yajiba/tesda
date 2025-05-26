@@ -142,4 +142,52 @@ class AssessorController extends Controller
 
         return DataTables::of($uniqueQualifications)->make(true);
     }
+    public function assessment($id)
+    {
+        $trainerSchedId = $id;
+        $trainerqualificationscheduleEnrollee = DB::table('qualification_enrollee as a')
+        ->join('qualification_enrollee_assessor as b', 'b.qual_enrollee_id', '=', 'a.id')
+        ->where('b.assessor_id', Auth::id())
+        ->where('a.trainer_qualID', $trainerSchedId)
+        ->get();
+
+        return view('assessor.assessment', [
+            'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
+            'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+        ]);
+    }
+    public function show_qualificationfromschedule_name($id)
+    {
+        $trainerqualification = DB::table('trainer_qualifications')
+        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+        ->where('trainer_qualifications.id', $id)
+        ->first();
+
+        return $trainerqualification->qual_code;
+    }
+    public function datatable_qualificationscheduleenrollee_list($id) {
+        $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
+                ->join('qualification_enrollee_assessor', 'qualification_enrollee_assessor.qual_enrollee_id', '=', 'qualification_enrollee.id')
+                ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+                ->where('qualification_enrollee.trainer_qualID', $id)
+                ->where('qualification_enrollee_assessor.assessor_id', Auth::id())
+                ->orderBy('qualification_enrollee.id', 'desc')
+                ->select(
+                    'users.*',
+                    'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
+                    'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                    DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
+                    DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
+                    //if the composition of the average contains grades above or equal to 4 or less than 0
+                    DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN TRUE ELSE FALSE END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
+                    )
+                ->get();
+        return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
+    }
+
+
 }

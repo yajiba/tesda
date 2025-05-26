@@ -7075,7 +7075,7 @@ $('#diploma-curriculum-subject-offering-table').on('click', '.editDiplomaCurricu
            }else{
                $.each(data, function(key,value){
                    var name = value.lname+", "+value.fname;
-                   if(value.t_mname != null) {
+                   if(value.mname != null) {
                        name+=" "+value.mname
                    }
                    selectElementT.append($('<option>', { value: value.id, text: name }));
@@ -7876,7 +7876,7 @@ $('#addCurriculumSubjectOffering').on('click',  function() {
            }else{
                $.each(data, function(key,value){
                    var name = value.lname+", "+value.fname;
-                   if(value.t_mname != null) {
+                   if(value.mname != null) {
                        name+=" "+value.mname
                    }
                    selectElementT.append($('<option>', { value: value.id, text: name }));

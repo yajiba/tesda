@@ -2008,8 +2008,13 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('users')->where('status',1)->where('roles_id',6)->get();
+        $data = DB::table('users')
+            ->where('roles_id', 6)
+            ->where('status', 1)
+            ->get();
+
         return $data;
+;
     }
     public function dropdown_diploma_list(Request $request)
     {
@@ -2022,7 +2027,12 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('users')->where('status',1)->where('roles_id',5)->get();
+        $data = DB::table('users')
+        ->where('roles_id', 5)
+        ->where('status', 1)
+        ->get();
+
+    return $data;
         return $data;
     }
     public function dropdown_subject_list(Request $request)
@@ -2412,7 +2422,7 @@ class AdminController extends Controller
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
                     DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE
