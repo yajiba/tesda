@@ -23,13 +23,13 @@
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
                                     data-target="#addDiplomaModal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Diploma
+                                    Add Diploma
                                 </a>
-                                <x-pages.diploma.add-diploma-modal /> 
+                                <x-pages.diploma.add-diploma-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                            
+
                             <!--end::Dropdown-->
 
 
@@ -43,10 +43,10 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="diploma-table">
                         </table>
-                         
+
                     </div>
                      <x-pages.diploma.edit-diploma-modal />
-                     
+
                     <!--end::Body-->
                 </div>
             </div>
@@ -58,4 +58,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

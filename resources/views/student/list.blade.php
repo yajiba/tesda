@@ -25,7 +25,7 @@
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
                                     data-target="#addStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Student
+                                    Add Student
                                 </a>
                                 <x-pages.student.add-student-modal :classifications="$classifications" :documents="$documents" />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}

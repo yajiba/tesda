@@ -5,7 +5,7 @@
 
             <div class="modal-header">
                 <h5 class="modal-title" id="modalTitle">
-                    <i class="fas fa-chalkboard-teacher mr-2"></i> New Trainer Details
+                    <i class="fas fa-chalkboard-teacher mr-2"></i> Add Trainer Details
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>

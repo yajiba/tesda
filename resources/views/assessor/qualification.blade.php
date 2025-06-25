@@ -24,7 +24,7 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewtrainerTMCQualification_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New TMC
+                                    Add TMC
                                 </a>
                                 <x-pages.trainer.add-tmc-qualification-modal />
 
@@ -132,7 +132,7 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewAssessorQualification_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Qualification
+                                    Add Qualification
                                 </a>
                                 <x-pages.assessorqualification.add-assessor-qualification-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
@@ -241,7 +241,7 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewtrainerNTTC_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New NTTC
+                                    Add NTTC
                                 </a>
                                 <x-pages.trainer.add-nttc-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}

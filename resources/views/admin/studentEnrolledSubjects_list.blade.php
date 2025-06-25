@@ -22,10 +22,10 @@
                                 <!--begin::Trigger Modal-->
                                  <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal">
-                                    New Qualification Schedule
+                                    Add Qualification Schedule
                                 </a>
-                                <x-pages.schedule.add-trainer-qual-schedule-modal /> 
-                                <x-pages.student.add-student-modal-neil /> 
+                                <x-pages.schedule.add-trainer-qual-schedule-modal />
+                                <x-pages.student.add-student-modal-neil />
                                 <!--views compoment-->
                             </div> --}}
                             <div class="dropdown dropdown-inline">
@@ -50,7 +50,7 @@
                                         <!--end::Svg Icon-->
                                     </span> Actions
                                 </button>
-                                
+
                                 <!--begin::Dropdown Menu-->
                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
                                     <!--begin::Navigation-->
@@ -71,12 +71,12 @@
                                                 <span class="navi-text">TOR</span>
                                             </a>
                                         </li>
-                                        
+
                                     </ul>
                                     <!--end::Navigation-->
                                 </div>
                                 <!--end::Dropdown Menu-->
-                            </div> 
+                            </div>
                             <!--end::Dropdown-->
 
 
@@ -90,16 +90,16 @@
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="studentEnrolledSubjects-table">
                         </table>
-                         
+
                     </div>
-                    <x-pages.schedule.edit-trainer-qual-schedule-modal /> 
+                    <x-pages.schedule.edit-trainer-qual-schedule-modal />
                     <!--end::Body-->
                 </div>
             </div>
-            <!--end::Container--> 
+            <!--end::Container-->
         </div>
 
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

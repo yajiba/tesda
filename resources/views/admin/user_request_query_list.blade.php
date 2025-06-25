@@ -18,9 +18,9 @@
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" data-original-title="Add New Qualification">
+                                data-placement="left" data-original-title="Add Qualification">
                                 <!--begin::Trigger Modal-->
-                                
+
                                 <!--views compoment-->
                             </div>
                             <div class="dropdown dropdown-inline">
@@ -102,7 +102,7 @@
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="user-request-query-table">
                         </table>
-                         
+
                     </div>
                     <x-pages.qualification.edit-qualification-modal />
                     <!--end::Body-->
@@ -116,4 +116,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

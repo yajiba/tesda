@@ -23,9 +23,9 @@
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
                                     data-target="#addAssessorModal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Assessor
+                                    Add Assessor
                                 </a>
-                                <x-pages.assessor.add-assessor-modal /> 
+                                <x-pages.assessor.add-assessor-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -87,7 +87,7 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessor-table">
                         </table>
-                         
+
                     </div>
                     <x-pages.assessor.edit-assessor-modal />
                     <!--end::Body-->
@@ -101,4 +101,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

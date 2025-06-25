@@ -4,7 +4,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">New Subject Offering</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Add Subject Offering</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
@@ -13,7 +13,7 @@
                 <div data-scroll="true" data-height="600">
                     <form class="form pt-9" id="addDiplomaCurriculumSubjectOfferingForm">
                         <div class="form-group mb-8 alert-area-display"> </div>
-            
+
                         <div class="row">
                             <!-- First Column -->
                             <div class="col-lg-6">
@@ -47,7 +47,7 @@
                                     </div>
                                 </div>
                             </div>
-            
+
                             <!-- Second Column -->
                             <div class="col-lg-6">
                                 <div class="form-group row">
@@ -68,13 +68,13 @@
                                 </div>
                             </div>
                         </div>
-            
+
                         <div class="separator separator-dashed my-10"></div>
                         <div class="form-group  alert-area-display"></div>
                     </form>
                 </div>
             </div>
-            
+
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"
                     data-dismiss="modal">Cancel</button>

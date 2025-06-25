@@ -23,13 +23,13 @@
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
                                     data-target="#addSubjectModal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Subject
+                                    Add Subject
                                 </a>
-                                <x-pages.subject.add-subject-modal /> 
+                                <x-pages.subject.add-subject-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                            
+
                             <!--end::Dropdown-->
 
 
@@ -43,7 +43,7 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="subject-table">
                         </table>
-                         
+
                     </div>
                     <x-pages.subject.edit-subject-modal />
                     <!--end::Body-->
@@ -57,4 +57,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

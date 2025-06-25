@@ -22,13 +22,13 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" id="addQualificationCompetencyModal" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Qualifications Competency
+                                    Add Qualifications Competency
                                 </a>
-                                <x-pages.qualification.add-qualification-competency-modal /> 
+                                <x-pages.qualification.add-qualification-competency-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                         
+
                             <!--end::Dropdown-->
 
 
@@ -42,9 +42,9 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="qualification-competencies-table">
                         </table>
-                         
+
                     </div>
-                    <x-pages.qualification.edit-qualification-competency-modal /> 
+                    <x-pages.qualification.edit-qualification-competency-modal />
                     <!--end::Body-->
                 </div>
             </div>
@@ -56,4 +56,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+
