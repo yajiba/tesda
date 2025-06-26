@@ -31,7 +31,7 @@
                         </div>
 
                         <div class="form-group row">
-                            <label for="nc_type_" class="col-xl-3 col-lg-3 text-right col-form-label">NC Type</label>
+                            <label for="nc_type_" class="col-xl-3 col-lg-3 text-right col-form-label">NC Level</label>
                             <div class="col-lg-9 col-xl-6">
                                 <select class="form-control form-control-lg form-control-solid" id="nc_type_" disabled>
                                     <option value="NC I">NC I</option>

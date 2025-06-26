@@ -12,6 +12,7 @@ use App\Models\Classification;
 use App\Models\Document;
 use App\Models\User;
 use App\SchoolYearHelper;
+use Illuminate\Support\Facades\Hash;
 
 
 class TrainerController extends Controller
@@ -949,6 +950,35 @@ class TrainerController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Update the trainer's password.
+     */
+    public function update_password(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'min:8', 'confirmed'],
+        ]);
+
+        try {
+            $user = User::find(auth()->user()->id);
+            $user->update([
+                'password' => Hash::make($request->password)
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Password updated successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error updating password',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 

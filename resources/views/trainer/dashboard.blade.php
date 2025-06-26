@@ -253,7 +253,7 @@
                                                     <th class="pl-0 border-0 font-weight-bold text-muted text-uppercase">Code</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Description</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Area</th>
-                                                    <th class="border-0 font-weight-bold text-muted text-uppercase">NC Type</th>
+                                                    <th class="border-0 font-weight-bold text-muted text-uppercase">NC Level</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Date Started</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Date Finished</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">School Year</th>
@@ -324,7 +324,7 @@
                                                 <tr class="text-left">
                                                     <th class="pl-0 border-0 font-weight-bold text-muted text-uppercase">Code</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Description</th>
-                                                    <th class="border-0 font-weight-bold text-muted text-uppercase">NC Type</th>
+                                                    <th class="border-0 font-weight-bold text-muted text-uppercase">NC Level</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Certificate No.</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Issued On</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Valid Until</th>

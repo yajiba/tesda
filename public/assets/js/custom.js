@@ -1086,8 +1086,8 @@ $(function() {
     ];
     var qualification_cols = [
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
-        { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR Number' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Level'},
         { data: 'nominal_hours', name: 'nominal_hours', title: 'Nominal Hours'},
         { data: 'actual_hours', name: 'actual_hours', title: 'Actual Hours'},
         {
@@ -1169,8 +1169,8 @@ $(function() {
     ];
     var active_qualification_cols = [
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
-        { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR Number' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Level'},
         { data: 'nominal_hours', name: 'nominal_hours', title: 'Nominal Hours'},
         { data: 'actual_hours', name: 'actual_hours', title: 'Actual Hours'},
         {
@@ -1432,7 +1432,6 @@ $(function() {
                     `;
                 }else if(row.status == 3){
                     return `
-
                     `;
                 }
             }
@@ -1728,9 +1727,9 @@ $(function() {
             }
         },
         { data: 'trainer_full_name', name: 'lname', title: 'Trainer' },
-        { data: 'qual_code', name: 'qual_code', title: 'Qualification Code' },
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR Number' },
         { data: 'qual_description', name: 'qual_description', title: 'Qualification Description' },
-        { data: 'nc_type', name: 'nc_type', title: 'NC Type' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Level' },
         /* { data: 'trainer_qualID', name: 'trainer_qualID', title: 'TrainerQual ID' }, */
         {
             data: null,
@@ -1885,7 +1884,7 @@ $(function() {
         { width: '20px', targets: [6] }
     ];
     var assessorQual_cols = [
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR number' },
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'accreditation_number', name: 'accreditation_number', title: 'Accreditation #' },
         { data: 'date_accreditation', name: 'date_accreditation', title: 'Date Accreditation' },
@@ -2252,7 +2251,7 @@ $(function() {
         { width: '20px', targets: [9] }
     ];
     var trainerQual_cols = [
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR number' },
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'area_conducted', name: 'area_conducted', title: 'Area' },
         { data: 'nc_type', name: 'nc_type', title: 'NC' },
@@ -2616,7 +2615,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/admin/trainer/subject-schedules/offering-enrolled-students/'+id,
+        ajax: baseUrlAction()+'/admin/trainer/subject-schedules/offering-enrolled-students/data/'+id,
         columnDefs: trainerSubjectSchedEnrollee_colDefs,
         order: [[1, 'asc']],
         columns: trainerSubjectSchedEnrollee_cols,
@@ -3902,8 +3901,8 @@ $(function() {
                     });
                 });
             }
-            setTimeout(function(){
-                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
+                            setTimeout(function(){
+                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/data/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
             }, 80)
         });
         $('.edit-grade').hide();

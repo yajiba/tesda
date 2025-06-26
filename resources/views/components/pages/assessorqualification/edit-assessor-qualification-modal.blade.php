@@ -23,7 +23,7 @@
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Code</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <select class="form-control" id="equal_code_">
-                                            
+
                                         </select>
                                     </div>
                                 </div>
@@ -34,7 +34,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Type</label>
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Level</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <select disabled="true" class="form-control" id="enc_type_">
                                             <option value="NC I">NC I</option>
@@ -56,7 +56,7 @@
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Date Expiry</label>
                                     <div class="col-lg-9 col-xl-6">
                                         <input class="form-control form-control-lg " type="text" value="2015-08-19" id="edate_finished_" readonly required/>
-                                    </div>   
+                                    </div>
                                 </div>
                                 <div class="form-group row">
                                     <label class="col-xl-3 col-lg-3 text-right col-form-label">Accreditation #</label>
@@ -64,13 +64,13 @@
                                         <input class="form-control form-control-lg form-control-solid" type="text" id="eaccreditation_num_" />
                                     </div>
                                 </div>
-                                
+
                                 <div class="separator separator-dashed my-10"></div>
                                 <div class="form-group  alert-area-display"></div>
                             </div>
                         </div>
                     </form>
-                </div>     
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"

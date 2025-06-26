@@ -19,17 +19,6 @@
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" >
-                                <!--begin::Trigger Modal-->
-                                <a href="JavaScript:void(0);" id="addNewtrainerTMCQualification_" class="btn btn-success font-weight-bolder font-size-sm"
-                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    Add TMC
-                                </a>
-                                <x-pages.trainer.add-tmc-qualification-modal />
-
-                                <!--views compoment-->
-                            </div>
                             <div class="dropdown dropdown-inline">
                                 <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -106,12 +95,11 @@
                     <div class="card-body">
                         <!--begin: Datatable-->
                         <x-pages.student.datatable-filter/>
-                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="tmc-table">
+                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessor-tmc-table">
                         </table>
 
                     </div>
 
-                    <x-pages.trainer.edit-tmc-qualification-modal />
                     <!--end::Body-->
                 </div>
                 </br>
@@ -127,17 +115,6 @@
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" >
-                                <!--begin::Trigger Modal-->
-                                <a href="JavaScript:void(0);" id="addNewAssessorQualification_" class="btn btn-success font-weight-bolder font-size-sm"
-                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    Add Qualification
-                                </a>
-                                <x-pages.assessorqualification.add-assessor-qualification-modal />
-                                {{-- <x-pages.student.add-student-modal-neil /> --}}
-                                <!--views compoment-->
-                            </div>
                             <div class="dropdown dropdown-inline">
                                 <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -215,12 +192,11 @@
                     <div class="card-body">
                         <!--begin: Datatable-->
                         <x-pages.student.datatable-filter/>
-                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessorqualifications-table">
+                                                    <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessor-qualifications-table">
                         </table>
 
                     </div>
 
-                    <x-pages.assessorqualification.edit-assessor-qualification-modal />
                     <!--end::Body-->
                 </div>
                 </br>
@@ -236,17 +212,6 @@
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
-                                data-placement="left" >
-                                <!--begin::Trigger Modal-->
-                                <a href="JavaScript:void(0);" id="addNewtrainerNTTC_" class="btn btn-success font-weight-bolder font-size-sm"
-                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    Add NTTC
-                                </a>
-                                <x-pages.trainer.add-nttc-modal />
-                                {{-- <x-pages.student.add-student-modal-neil /> --}}
-                                <!--views compoment-->
-                            </div>
                             <div class="dropdown dropdown-inline">
                                 <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -321,12 +286,10 @@
                     <div class="card-body">
                         <!--begin: Datatable-->
                         <x-pages.student.datatable-filter/>
-                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="nttc-table">
+                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessor-nttc-table">
                         </table>
 
                     </div>
-                    <x-pages.trainer.edit-nttc-modal />
-                    {{-- <x-pages.trainerqualification.edit-trainer-nttc-qualification-modal /> --}}
                     <!--end::Body-->
                 </div>
 

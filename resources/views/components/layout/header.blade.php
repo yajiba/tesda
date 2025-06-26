@@ -47,7 +47,7 @@
                 </div>
                 <!--end::Toggle-->
 
-               
+
             </div>
             <!--end::Notifications-->
             <!--begin::User-->
@@ -60,10 +60,12 @@
                         </div>
 
                         <div class="symbol symbol-success ml-2">
-                            @if(optional(Auth::user()->profile)->photo != null)
+                            @if(Auth::user()->roles->name === 'assessor')
+                                <img alt="Pic" src="{{ route('assessor.profile.photo') }}"/>
+                            @elseif(optional(Auth::user()->profile)->photo != null)
                                 <img alt="Pic" src="{{Auth::user()->profile->photo}}"/>
                             @else
-                            <span class="symbol-label">{{mb_substr(Auth::user()->fname, 0, 1)}}</span>
+                                <span class="symbol-label">{{mb_substr(Auth::user()->fname, 0, 1)}}</span>
                             @endif
                         </div>
                         <i class="fa fa-angle-down ml-3" id="profile-arrow"></i>

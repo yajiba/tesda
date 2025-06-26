@@ -32,6 +32,9 @@
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+
+    <!-- Add ApexCharts CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts/dist/apexcharts.css">
 </head>
 
 <body id="kt_body"
@@ -83,6 +86,8 @@
     <div class="d-flex flex-column flex-root">
         <!--begin::Page-->
         <div class="d-flex flex-row flex-column-fluid page">
+            <!-- Add hidden input for user role -->
+            <input type="hidden" id="auth-user-role" value="{{ Auth::user()->roles->name }}">
 
             <!--begin::Aside-->
             <div class="aside aside-left  aside-fixed  d-flex flex-column flex-row-auto" id="kt_aside">
@@ -209,6 +214,8 @@
     ?>
 
     <!--begin::Global Theme Bundle(used by all pages)-->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script src="{{ asset('/assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('/assets/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
     <script src="{{ asset('/assets/js/scripts.bundle.js') }}"></script>
@@ -241,100 +248,22 @@
     <script src="{{ asset('/assets/js/custom.js') }}"></script>
 
     <script>
+        // Set up CSRF token for AJAX requests
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+    </script>
+
+    @stack('scripts')
+
+    <script>
          var head = document.head || document.getElementsByTagName('head')[0];
-
-        // Create a <style> element
-        var style = document.createElement('style');
-        style.type = 'text/css';
-
-        // Define your internal CSS styles
-        var cssText = `
-            #table_TOR {
-                width: 100%;
-                color: rgb(3, 0, 0)
-            }
-
-            #table_TOR .one{
-                width: 0%;
-                margin-top:0px;
-            }
-            #table_TOR .two{
-                width: 30%;
-                margin-top:0px;
-            }
-            #table_TOR .three{
-                width: 15%;
-                margin-top:0px;
-            }
-            #table_TOR .four{
-                width: 45%;
-                margin-top:0px;
-            }
-            .remarks{
-                text-align: center;
-            }
-            #table_TOR .one1{
-                width: 0%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                font-weight: bold;
-            }
-            #table_TOR .two1{
-                width: 35%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                font-weight: bold;
-            }
-            #table_TOR .three1{
-                width: 15%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                padding-bottom: 10px;
-                font-weight: bold;
-                text-align: center;
-            }
-            #table_TOR .four1{
-                width: 40%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                font-weight: bold;
-                text-align: center;
-            }
-            #table_TOR .one2{
-                width: 0%;
-            }
-            #table_TOR .two2{
-                width: 45%;
-                line-height: 1em;
-            }
-            #table_TOR .three2{
-                width: 15%;
-                text-align: center;
-            }
-            #table_TOR .four2{
-                width: 40%;
-                text-align: center;
-            }
-
-            .torGrades p{
-                height:0px;
-            }
-
-            #seal{
-                max-width: 100%;
-                height: auto;
-                background-image: url('assets/js/Header2.png');
-            }
-
-            `;
-
-        // Append the CSS text to the <style> element
-        style.appendChild(document.createTextNode(cssText));
-
-        // Append the <style> element to the <head>
-        head.appendChild(style);
     </script>
 </body>
 <!--end::Body-->
+
+</html>
 
 </html>

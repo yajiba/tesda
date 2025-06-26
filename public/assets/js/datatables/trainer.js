@@ -866,6 +866,51 @@ function initGradeFormHandler() {
     }
 }
 
+// Handle password form submission
+$('#trainer_password_form').on('submit', function(e) {
+    e.preventDefault();
+
+    // Show loading state
+    $('#trainer_password_submit').html('<i class="fas fa-spinner fa-spin"></i> Updating...');
+
+    // Get form data
+    var formData = $(this).serialize();
+
+    // Send AJAX request
+    $.ajax({
+        url: '/trainer/password/update',
+        type: 'PUT',
+        data: formData,
+        headers: {
+            'X-CSRF-TOKEN': window.trainerProfileData.csrfToken
+        },
+        success: function(response) {
+            // Show success message
+            toastr.success('Password updated successfully');
+
+            // Reset form
+            $('#trainer_password_form')[0].reset();
+
+            // Reset button state
+            $('#trainer_password_submit').html('<i class="fas fa-key"></i> Update Password');
+        },
+        error: function(xhr) {
+            // Show error message
+            var errors = xhr.responseJSON.errors;
+            if (errors) {
+                Object.keys(errors).forEach(function(key) {
+                    toastr.error(errors[key][0]);
+                });
+            } else {
+                toastr.error('Error updating password');
+            }
+
+            // Reset button state
+            $('#trainer_password_submit').html('<i class="fas fa-key"></i> Update Password');
+        }
+    });
+});
+
 // Initialize all trainer functions when document is ready
 $(document).ready(function() {
     // Initialize DataTables

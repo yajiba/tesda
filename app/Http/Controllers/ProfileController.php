@@ -122,74 +122,101 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(Request $request)
+        public function update(Request $request)
     {
-        $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'));
-        if($user_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'User already existed'
-            ],422);
-        }else {
-            try {
-                DB::beginTransaction();
+        try {
+            // Log the request details for debugging
+            \Log::info('Profile update request', [
+                'has_file' => $request->hasFile('profile_image'),
+                'all_files' => $request->allFiles(),
+                'content_type' => $request->header('Content-Type')
+            ]);
 
-                /* $validatedData = $request->validate([
-                    'fname' => 'required|string|max:255',
-                    'mname' => 'nullable|string|max:255',
-                    'lname' => 'required|string|max:255',
-                ]); */
+            DB::beginTransaction();
 
-                $user = User::find(auth()->user()->id);
+            $validatedData = $request->validate([
+                'fname' => 'required|string|max:255',
+                'mname' => 'nullable|string|max:255',
+                'lname' => 'required|string|max:255',
+                'email' => 'required|email|max:255',
+                'profile_image' => 'nullable|image|max:2048', // Max 2MB
+            ]);
 
-                /* if (!$user) {
-                    DB::rollBack();
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'User not found',
-                    ], 404);
-                }
+            $user = User::find(auth()->user()->id);
 
-                $user_update = $user->update($validatedData); */
+            if (!$user) {
+                DB::rollBack();
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'User not found',
+                ], 404);
+            }
 
-                $validatedProfile = $request->validate([
-                    /* 'mobile' => 'required|numeric|min:10',
-                    'gender' => 'required|string',
-                    'civil_status' => 'required|string', */
-                    'photo' => 'nullable|string',
-                    /* 'birthdate' => 'required|string', */
+            // Check if email is already taken by another user
+            $emailExists = User::where('email', $request->email)
+                ->where('id', '!=', $user->id)
+                ->exists();
+
+            if ($emailExists) {
+                DB::rollBack();
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Email is already taken by another user',
+                ], 422);
+            }
+
+            // Update user data
+            $user->update([
+                'fname' => $request->fname,
+                'mname' => $request->mname,
+                'lname' => $request->lname,
+                'email' => $request->email,
+            ]);
+
+            $profile = $user->profile;
+
+            if ($profile) {
+                $profileData = $request->only([
+                    'mobile',
+                    'birthdate',
+                    'full_address',
+                    // Add other profile fields as needed
                 ]);
 
-                $profile = $user->profile;
-
-                if ($profile) {
-                    $profile->update($validatedProfile);
-
-
-                    if ($profile) {
-                        DB::commit();
-                        return response()->json([
-                            'status' => 'success',
-                            'message' => 'Profile updated successfully',
-                        ], 200);
-                    } else {
-                        DB::rollBack();
-                        return response()->json([
-                            'status' => 'error',
-                            'message' => 'Failed to update user data',
-                        ], 500);
+                // Handle profile image upload
+                if ($request->hasFile('profile_image')) {
+                    $image = $request->file('profile_image');
+                    if ($image->isValid()) {
+                        $profileData['photo'] = file_get_contents($image->getRealPath());
+                    }
+                } else if ($request->hasFile('profile_photo')) {
+                    $image = $request->file('profile_photo');
+                    if ($image->isValid()) {
+                        $profileData['photo'] = file_get_contents($image->getRealPath());
                     }
                 }
 
-            } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-                DB::rollback();
+                $profile->update($profileData);
 
+                DB::commit();
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Profile updated successfully',
+                ], 200);
+            } else {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Profile not found',
+                ], 404);
             }
 
-
-
-
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating profile: ' . $e->getMessage()
+            ], 422);
         }
     }
 
@@ -227,31 +254,36 @@ class ProfileController extends Controller
     }
 
     public function updateProfilePassword(Request $request) {
-        $updated = Carbon::now();
         $user = auth()->user();
-
         $currentPassword = $request->input('current_password');
-        if (Hash::check($currentPassword, $user->password)) {
-            $validatedData = $request->validate([
-                'password' => 'required|string|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/',
-            ]);
-            $validatedData['password'] = Hash::make($validatedData['password']);
-            if($user->update($validatedData)){
-                return response()->json(['status'=> 'success', 'message' => 'Password updated successfully'],200);
 
-            }else {
+        if (Hash::check($currentPassword, $user->password)) {
+            // Validate passwords
+            $request->validate([
+                'new_password' => 'required|string|min:8',
+                'confirm_password' => 'required|same:new_password',
+            ]);
+
+            // Update password
+            $user->password = Hash::make($request->input('new_password'));
+
+            if ($user->save()) {
                 return response()->json([
-                    'status' => 'failed',
+                    'success' => true,
+                    'message' => 'Password updated successfully'
+                ], 200);
+            } else {
+                return response()->json([
+                    'success' => false,
                     'message' => 'Error while updating password'
-                ],422);
+                ], 422);
             }
         } else {
             return response()->json([
-                'status' => 'failed',
-                'message' => 'Current Password is incorrent!'
-            ],422);
+                'success' => false,
+                'message' => 'Current password is incorrect'
+            ], 422);
         }
-
     }
 
     public function checkUserExistence($fname, $lname,$mname)

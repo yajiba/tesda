@@ -17,12 +17,32 @@
             </li>
 
             @if (Auth::user()->roles->name != 'student')
-                 @if (Auth::user()->roles->name == 'assessor')
+                @if (Auth::user()->roles->name == 'assessor')
                 <!-- Assessor Menu Items -->
                 <li class="menu-item {{ $page[4] == 'schedules' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                     href="/{{ Auth::user()->roles->name }}/schedules" class="menu-link "><span class="svg-icon menu-icon">
                     <i class="fas fa-calendar-check text-info"></i></span>
                     <span class="menu-text">Schedules</span></a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/students" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-user-graduate text-primary"></i></span>
+                    <span class="menu-text">My Students</span></a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'qualification' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/qualification" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-certificate text-success"></i></span>
+                    <span class="menu-text">My Qualifications</span></a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'analytics' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/analytics" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-chart-line text-warning"></i></span>
+                    <span class="menu-text">Analytics & Reports</span></a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'profile' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/profile" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-user-edit text-secondary"></i></span>
+                    <span class="menu-text">Profile</span></a>
                 </li>
                 @endif
 
@@ -121,7 +141,7 @@
                         <span class="menu-text">Requested Documents</span>
                     </a>
                 </li>
-                 @endif
+                @endif
             @endif
 
             @if (Auth::user()->roles->name == 'student')
@@ -136,11 +156,9 @@
                 <i class="fas fa-file-alt text-info"></i></span>
                 <span class="menu-text">Requests</span></a>
             </li>
-
             @endif
-
         </ul>
         <!--end::Menu Nav-->
     </div>
     <!--end::Menu Container-->
-</div>{{--  --}}
+</div>
