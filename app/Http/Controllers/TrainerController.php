@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Auth;
+
 use Yajra\DataTables\DataTables;
 use App\Models\Classification;
 use App\Models\Document;
 use App\Models\User;
 use App\SchoolYearHelper;
+use App\Models\TrainerQualification;
 
 
 class TrainerController extends Controller
@@ -107,6 +109,27 @@ class TrainerController extends Controller
     {
         $trainer = User::find($id);
         return $trainer->fname." ".$trainer->lname;
+    }
+    public function view_trainerSchedules_enrollee(Request $request, $id)
+    {
+        $trainerSchedId = $id;
+        $trainerqualificationscheduleEnrollee = DB::table('qualification_enrollee')
+        ->where('trainer_qualID', $trainerSchedId)
+        ->get();
+
+        return view('admin.trainerqualificationscheduleenrollee_list', [
+            'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
+            'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+        ]);
+    }
+    public function show_qualificationfromschedule_name($id)
+    {
+        $trainerqualification = DB::table('trainer_qualifications')
+        ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+        ->where('trainer_qualifications.id', $id)
+        ->first();
+
+        return $trainerqualification->qual_code;
     }
 
 }
