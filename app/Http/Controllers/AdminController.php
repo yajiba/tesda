@@ -48,7 +48,7 @@ use App\Models\Document;
 use App\Rules\CheckAge;
 use Illuminate\Support\Facades\Mail;
 use Yajra\DataTables\DataTables;
-use Barryvdh\DomPDF\Facade as PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdminController extends Controller
 {

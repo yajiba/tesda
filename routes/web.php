@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\AssessorController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
 
 /*
@@ -424,6 +425,13 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/profile', [App\Http\Controllers\TrainerController::class, 'trainer_profile']);
     Route::post('/trainer/profile/update', [App\Http\Controllers\TrainerController::class, 'update_trainer_profile']);
     Route::put('/trainer/password/update', [App\Http\Controllers\TrainerController::class, 'update_password'])->name('trainer.password.update');
+    Route::get('/trainer/schedules/qualification/{id}',[App\Http\Controllers\TrainerController::class, 'view_trainerSchedules_enrollee']);
+   /* // Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
+    Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
+    //input grade
+    Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']);
+   //save changes individual grade
+   Route::post('/admin/save_changes_grade',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGrade']); */
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
