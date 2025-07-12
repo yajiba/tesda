@@ -32,6 +32,9 @@
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+
+    <!-- Add ApexCharts CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts/dist/apexcharts.css">
 </head>
 
 <body id="kt_body"
@@ -83,6 +86,8 @@
     <div class="d-flex flex-column flex-root">
         <!--begin::Page-->
         <div class="d-flex flex-row flex-column-fluid page">
+            <!-- Add hidden input for user role -->
+            <input type="hidden" id="auth-user-role" value="{{ Auth::user()->roles->name }}">
 
             <!--begin::Aside-->
             <div class="aside aside-left  aside-fixed  d-flex flex-column flex-row-auto" id="kt_aside">
@@ -209,130 +214,41 @@
     ?>
 
     <!--begin::Global Theme Bundle(used by all pages)-->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ asset('/assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('/assets/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
     <script src="{{ asset('/assets/js/scripts.bundle.js') }}"></script>
     <!--end::Global Theme Bundle-->
+
+    <!-- DataTables -->
+    <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
+
+    <!-- Custom Scripts -->
     <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
-
-     <!--begin::Page Scripts(used by this page)-->
-     <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
-     <!--end::Page Scripts-->
-
-     {{-- <script src="{{ asset('/assets/plugins/custom/datatables/datatables.bundle.js') }}"></script> --}}
-     <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
-
-
-    @if($page[4] === 'profile')
-      <script src="{{ asset('/assets/js/pages/custom/education/student/profile.js')}}"></script>
-    @endif
-
-    @if($page[4] === 'dashboard' && Auth::user()->roles->name ==='student')
-        <script src="{{asset('/assets/js/pages/widgets.js')}}"></script>
-    @endif
-
-
+    <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
+    <script src="{{ asset('/assets/js/datatables/admin.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
-    <script src="{{ asset('/assets/js/datatables/assessor.js') }}"></script>
+    <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/trainer.js') }}"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ asset('/assets/js/address.js') }}"></script>
     <script src="{{ asset('/assets/js/custom.js') }}"></script>
 
+    <!-- PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- CSRF Token Setup -->
+    <script>
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+    </script>
+
+    @stack('scripts')
+
     <script>
          var head = document.head || document.getElementsByTagName('head')[0];
-
-        // Create a <style> element
-        var style = document.createElement('style');
-        style.type = 'text/css';
-
-        // Define your internal CSS styles
-        var cssText = `
-            #table_TOR {
-                width: 100%;
-                color: rgb(3, 0, 0)
-            }
-
-            #table_TOR .one{
-                width: 0%;
-                margin-top:0px;
-            }
-            #table_TOR .two{
-                width: 30%;
-                margin-top:0px;
-            }
-            #table_TOR .three{
-                width: 15%;
-                margin-top:0px;
-            }
-            #table_TOR .four{
-                width: 45%;
-                margin-top:0px;
-            }
-            .remarks{
-                text-align: center;
-            }
-            #table_TOR .one1{
-                width: 0%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                font-weight: bold;
-            }
-            #table_TOR .two1{
-                width: 35%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                font-weight: bold;
-            }
-            #table_TOR .three1{
-                width: 15%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                padding-bottom: 10px;
-                font-weight: bold;
-                text-align: center;
-            }
-            #table_TOR .four1{
-                width: 40%;
-                border-top: 1px solid gray;
-                padding-top: 10px;
-                font-weight: bold;
-                text-align: center;
-            }
-            #table_TOR .one2{
-                width: 0%;
-            }
-            #table_TOR .two2{
-                width: 45%;
-                line-height: 1em;
-            }
-            #table_TOR .three2{
-                width: 15%;
-                text-align: center;
-            }
-            #table_TOR .four2{
-                width: 40%;
-                text-align: center;
-            }
-
-            .torGrades p{
-                height:0px;
-            }
-
-            #seal{
-                max-width: 100%;
-                height: auto;
-                background-image: url('assets/js/Header2.png');
-            }
-
-            `;
-
-        // Append the CSS text to the <style> element
-        style.appendChild(document.createTextNode(cssText));
-
-        // Append the <style> element to the <head>
-        head.appendChild(style);
     </script>
 </body>
 <!--end::Body-->

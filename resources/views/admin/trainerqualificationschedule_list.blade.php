@@ -22,13 +22,13 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal">
-                                    New Qualification Schedule
+                                    Add Qualification Schedule
                                 </a>
-                                <x-pages.schedule.add-trainer-qual-schedule-modal /> 
+                                <x-pages.schedule.add-trainer-qual-schedule-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                          
+
                             <!--end::Dropdown-->
 
 
@@ -42,16 +42,16 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="trainerqualificationsschedule-table">
                         </table>
-                         
+
                     </div>
-                    <x-pages.schedule.edit-trainer-qual-schedule-modal /> 
+                    <x-pages.schedule.edit-trainer-qual-schedule-modal />
                     <!--end::Body-->
                 </div>
             </div>
-            <!--end::Container--> 
+            <!--end::Container-->
         </div>
 
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

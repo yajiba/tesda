@@ -12,7 +12,7 @@
                     <div class="card-header flex-wrap border-0 pt-6 pb-0">
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark"> Assessment Schedule of {{ $page_title }}</span>
-                            <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over 
+                            <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
                                 {{ number_format(count($trainerqualificationschedule)) }} Assessment Schedules</span>
                         </h3>
                         <div class="card-toolbar">
@@ -22,9 +22,9 @@
                                 <!--begin::Trigger Modal-->
                                 {{-- <a href="JavaScript:void(0);" id="addNewtrainerQualSchedule_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal">
-                                    New Qualification Schedule
+                                    Add Qualification Schedule
                                 </a>
-                                <x-pages.schedule.add-trainer-qual-schedule-modal /> --}} 
+                                <x-pages.schedule.add-trainer-qual-schedule-modal /> --}}
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -107,18 +107,18 @@
                         <x-pages.student.datatable-filter/>
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="assessorassessmentschedule-table">
                         </table>
-                         
+
                     </div>
-                    <x-pages.schedule.edit-trainer-qual-schedule-modal /> 
+                    <x-pages.schedule.edit-trainer-qual-schedule-modal />
                     <!--end::Body-->
                 </div>
             </div>
-            <!--end::Container--> 
+            <!--end::Container-->
         </div>
 
-     
+
 
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

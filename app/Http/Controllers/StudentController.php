@@ -13,13 +13,197 @@ use App\SchoolYearHelper;
 class StudentController extends Controller
 {
     public function index() {
-        $schoolYear = SchoolYearHelper::getSchoolYear();
+        $studentId = Auth::id();
+        $selectedSemSy = DB::table('working_sem_sy')->where('user_id', $studentId)->first();
+        $schoolYear = $selectedSemSy ? $selectedSemSy->w_sy : SchoolYearHelper::getSchoolYear();
+        $semester = $selectedSemSy ? $selectedSemSy->w_semester : null;
+
+        // Calculate student statistics
+        $stats = $this->calculateStudentStats($studentId, $schoolYear);
+
+        // Get enrolled qualifications
+        $enrolledQualifications = $this->getEnrolledQualifications($studentId, $schoolYear);
+
+        // Get recent grades
+        $recentGrades = $this->getRecentGrades($studentId, $schoolYear);
+
+        // Get upcoming assessments
+        $upcomingAssessments = $this->getUpcomingAssessments($studentId, $schoolYear);
+
+        // Get academic progress
+        $academicProgress = $this->getAcademicProgress($studentId, $schoolYear);
+
         return view('student.dashboard', [
             'page_title' => 'Dashboard',
             'sy' => $schoolYear,
-            'user' => Auth::id()
+            'semester' => $semester,
+            'user' => $studentId,
+            'stats' => $stats,
+            'enrolledQualifications' => $enrolledQualifications,
+            'recentGrades' => $recentGrades,
+            'upcomingAssessments' => $upcomingAssessments,
+            'academicProgress' => $academicProgress
         ]);
     }
+
+    private function calculateStudentStats($studentId, $schoolYear)
+    {
+        // Total enrolled qualifications
+        $totalEnrolled = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->count();
+
+        // Completed qualifications
+        $completedQualifications = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->where('tq.tq_status', 0) // Completed
+            ->count();
+
+        // Average grade
+        $avgGrade = DB::table('enrollee_grade as eg')
+            ->join('qualification_enrollee as qe', 'eg.qual_enrollee_id', '=', 'qe.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->avg('eg.grades') ?? 0;
+
+        // Competent qualifications (grade < 4.0)
+        $competentQualifications = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->whereRaw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) < 4.0 AND (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) > 0')
+            ->count();
+
+        // Pass rate
+        $passRate = $totalEnrolled > 0 ? ($competentQualifications / $totalEnrolled) * 100 : 0;
+
+        return [
+            'totalEnrolled' => $totalEnrolled,
+            'completedQualifications' => $completedQualifications,
+            'avgGrade' => round($avgGrade, 2),
+            'competentQualifications' => $competentQualifications,
+            'passRate' => round($passRate, 1)
+        ];
+    }
+
+    private function getEnrolledQualifications($studentId, $schoolYear)
+    {
+        return DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->select(
+                'q.qual_code',
+                'q.qual_description',
+                'tq.date_started',
+                'tq.date_assessment',
+                'tq.tq_status',
+                'qe.id as enrollment_id',
+                DB::raw('(SELECT ROUND(AVG(grades), 2) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) as average_grade'),
+                DB::raw('(SELECT COUNT(*) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) as total_grades')
+            )
+            ->orderBy('tq.date_assessment', 'desc')
+            ->take(5)
+            ->get();
+    }
+
+    private function getRecentGrades($studentId, $schoolYear)
+    {
+        return DB::table('enrollee_grade as eg')
+            ->join('qualification_enrollee as qe', 'eg.qual_enrollee_id', '=', 'qe.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification_competencies as qc', 'eg.qual_comp_id', '=', 'qc.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->select(
+                'eg.grades',
+                'eg.updated_at',
+                'qc.comp_desc',
+                'q.qual_code',
+                'q.qual_description'
+            )
+            ->orderBy('eg.updated_at', 'desc')
+            ->take(10)
+            ->get();
+    }
+
+    private function getUpcomingAssessments($studentId, $schoolYear)
+    {
+        return DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->where('tq.tq_status', 1) // Active
+            ->where('tq.date_assessment', '>=', now())
+            ->select(
+                'q.qual_code',
+                'q.qual_description',
+                'tq.date_assessment',
+                'tq.date_started',
+                'tq.date_finished'
+            )
+            ->orderBy('tq.date_assessment', 'asc')
+            ->take(5)
+            ->get();
+    }
+
+    private function getAcademicProgress($studentId, $schoolYear)
+    {
+        // Get progress by qualification
+        $progress = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->where('qe.user_id', $studentId)
+            ->where('tq.sy', $schoolYear)
+            ->select(
+                'q.qual_code',
+                'q.qual_description',
+                DB::raw('(SELECT ROUND(AVG(grades), 2) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) as average_grade'),
+                DB::raw('(SELECT COUNT(*) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) as completed_competencies'),
+                DB::raw('(SELECT COUNT(*) FROM qualification_competencies WHERE qualificationID = q.id) as total_competencies')
+            )
+            ->get()
+            ->map(function ($item) {
+                $item->progress_percentage = $item->total_competencies > 0
+                    ? round(($item->completed_competencies / $item->total_competencies) * 100, 1)
+                    : 0;
+                return $item;
+            });
+
+        return $progress;
+    }
+
+    public function profile() {
+        $schoolYear = SchoolYearHelper::getSchoolYear();
+        $studentId = Auth::id();
+        $student = User::with('profile')->find($studentId);
+
+        // If student doesn't have a profile, create a basic one
+        if (!$student->profile) {
+            $student->profile = new \App\Models\Profile([
+                'user_id' => $studentId,
+                'mobile' => null,
+                'full_address' => null,
+                'photo' => null
+            ]);
+        }
+
+        return view('student.profile', [
+            'page_title' => 'My Profile',
+            'sy' => $schoolYear,
+            'user' => Auth::id(),
+            'student' => $student
+        ]);
+    }
+
     public function requested_docs() {
         $schoolYear = SchoolYearHelper::getSchoolYear();
         return view('student.requested-docs', [
@@ -84,12 +268,14 @@ class StudentController extends Controller
     }
     public function enrolled()
     {
-        $schoolYear = SchoolYearHelper::getSchoolYear();
         $currentUserId = Auth::id();
+        $selectedSemSy = DB::table('working_sem_sy')->where('user_id', $currentUserId)->first();
+        $schoolYear = $selectedSemSy ? $selectedSemSy->w_sy : SchoolYearHelper::getSchoolYear();
         $result = DB::table('qualification_enrollee as qe')
             ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
             ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
             ->where('qe.user_id', '=', $currentUserId)
+            ->where('tq.sy', $schoolYear)
             ->select(
                 'q.qual_description',
                 'tq.date_started',
@@ -246,6 +432,177 @@ class StudentController extends Controller
 
                 DB::rollback();
             }
+        }
+    }
+
+    public function updateProfile(Request $request) {
+        try {
+            $studentId = Auth::id();
+
+            $request->validate([
+                'fname' => 'required|string|max:255',
+                'lname' => 'required|string|max:255',
+                'email' => 'required|email|max:255|unique:users,email,' . $studentId,
+                'contact_no' => 'nullable|string|max:20',
+                'address' => 'nullable|string|max:500',
+                'photo' => 'nullable|string'
+            ]);
+
+            DB::beginTransaction();
+
+            // Update user basic information (only columns that exist in users table)
+            DB::table('users')
+                ->where('id', $studentId)
+                ->update([
+                    'fname' => $request->fname,
+                    'mname' => $request->mname,
+                    'lname' => $request->lname,
+                    'email' => $request->email,
+                    'updated_at' => now()
+                ]);
+
+            // Handle profile creation/update for contact, address, and photo
+            $user = User::find($studentId);
+            $profile = $user->profile;
+
+            if (!$profile) {
+                // Create new profile if it doesn't exist
+                $profile = new \App\Models\Profile([
+                    'user_id' => $studentId,
+                    'mobile' => $request->contact_no, // contact_no maps to mobile in profile
+                    'full_address' => $request->address, // address maps to full_address in profile
+                    'photo' => $request->photo
+                ]);
+                $profile->save();
+            } else {
+                // Update existing profile
+                $profile->update([
+                    'mobile' => $request->contact_no,
+                    'full_address' => $request->address,
+                    'photo' => $request->photo
+                ]);
+            }
+
+            DB::commit();
+            return response()->json(['status' => 'success', 'message' => 'Profile updated successfully!']);
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function updatePassword(Request $request) {
+        try {
+            $request->validate([
+                'current_password' => 'required|current_password',
+                'password' => 'required|min:8|confirmed',
+            ]);
+
+            $user = Auth::user();
+            $user->password = bcrypt($request->input('password'));
+            $user->save();
+
+            return response()->json(['status' => 'success', 'message' => 'Password updated successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['status' => 'failed', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function datatable_enrolled_subjects(Request $request)
+    {
+        $user_id = Auth::id();
+
+        $query = DB::table('advising_enrolled_subjects as aes')
+            ->join('subjects as s', 'aes.subject_id', '=', 's.id')
+            ->join('advising as a', 'aes.advising_id', '=', 'a.id')
+            ->where('a.user_id', $user_id)
+            ->select(
+                's.id',
+                's.subj_code',
+                's.subj_description',
+                's.units',
+                'a.semester',
+                'a.school_year',
+                'aes.status',
+                'aes.grade'
+            );
+
+        return DataTables::of($query)
+            ->addColumn('status_label', function($row) {
+                if ($row->status == 1) {
+                    return '<span class="label label-lg font-weight-bold label-light-success label-inline">Enrolled</span>';
+                } else {
+                    return '<span class="label label-lg font-weight-bold label-light-danger label-inline">Dropped</span>';
+                }
+            })
+            ->addColumn('grade_label', function($row) {
+                if ($row->grade) {
+                    if ($row->grade < 4.0) {
+                        return '<span class="label label-lg font-weight-bold label-light-success label-inline">' . $row->grade . '</span>';
+                    } else {
+                        return '<span class="label label-lg font-weight-bold label-light-danger label-inline">' . $row->grade . '</span>';
+                    }
+                } else {
+                    return '<span class="label label-lg font-weight-bold label-light-warning label-inline">No Grade</span>';
+                }
+            })
+            ->rawColumns(['status_label', 'grade_label'])
+            ->make(true);
+    }
+
+    public function getSemSyUserlogged(){
+        $currentUser = auth()->user()->id;
+        $quer2 = DB::table('working_sem_sy as a')
+                    ->where('a.user_id', $currentUser)
+                    ->get();
+        return $quer2;
+    }
+
+    public function setSemesterSy(Request $request){
+        try {
+            $currentUser = Auth::id();
+
+            $quer = DB::table("working_sem_sy")
+                ->where("user_id", $currentUser)
+                ->get();
+
+            if($quer->count() > 0){
+                DB::beginTransaction();
+
+                $validatedWorkingSem = $request->validate([
+                    'w_semester' => 'required|string',
+                    'w_sy' => 'required|string',
+                    'status' => 'required|string',
+                ]);
+
+                $setSemSy_update = DB::table('working_sem_sy')
+                                    ->where('user_id', $currentUser)
+                                    ->update($validatedWorkingSem);
+
+                if($setSemSy_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
+                }
+            } else {
+                DB::beginTransaction();
+                $request['user_id'] = $currentUser;
+                $validatedWorkingSem = $request->validate([
+                    'w_semester' => 'required|string',
+                    'w_sy' => 'required|string',
+                    'status' => 'required|string',
+                    'user_id' => 'required|numeric'
+                ]);
+
+                $semesterSY = DB::table('working_sem_sy')->insert($validatedWorkingSem);
+
+                if($semesterSY){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
+                }
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
         }
     }
 }

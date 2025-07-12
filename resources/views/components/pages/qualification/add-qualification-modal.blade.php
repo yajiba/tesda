@@ -4,7 +4,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">New Qualification Details</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Add Qualification Details</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
@@ -15,7 +15,7 @@
                         <input type="hidden" id="qualid" />
                         <div class="form-group mb-8 alert-area-display"> </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Code</label>
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">CTPR Number</label>
                             <div class="col-lg-9 col-xl-6">
                                 <input class="form-control form-control-lg form-control-solid" type="text" id="qual_code" placeholder="TLRAF0003" />
                             </div>
@@ -39,7 +39,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Type</label>
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Level</label>
                             <div class="col-lg-9 col-xl-6">
                                 <select class="form-control" id="nc_type">
                                     <option value="NC I">NC I</option>
@@ -52,7 +52,7 @@
                         <div class="separator separator-dashed my-10"></div>
                         <div class="form-group  alert-area-display"></div>
                     </form>
-                </div>     
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"

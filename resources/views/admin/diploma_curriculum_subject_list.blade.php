@@ -15,19 +15,19 @@
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
                                 {{ number_format(count($diploma)) }} Diploma Curriculum Subjects </span>
                         </h3>
-                       
+
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div id="addCurriculumSubject" diploma-id="{{ $diploma_id }}" diploma-name="{{ $diploma_name }}" class="dropdown dropdown-inline mr-2" title=""  >
                                 <!--begin::Trigger Modal-->
                                 <a href="javascript:void(0);" class="btn btn-success font-weight-bolder font-size-sm"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Subject
+                                    Add Subject
                                 </a>
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                            <x-pages.diploma.add-diploma-curriculum-subject-modal /> 
-                           
+                            <x-pages.diploma.add-diploma-curriculum-subject-modal />
+
                             <!--end::Dropdown-->
 
 
@@ -41,13 +41,13 @@
                         <input type="hidden" value="{{ $pqf_level }}" id="diplomaLevel" />
                         <!--begin: Datatable-->
                         {{-- <x-pages.student.datatable-filter/> --}}
-                        
+
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="diploma-curriculum-subject-table">
                         </table>
-                         
+
                     </div>
-                    <x-pages.diploma.edit-diploma-curriculum-subject-modal /> 
-                     
+                    <x-pages.diploma.edit-diploma-curriculum-subject-modal />
+
                     <!--end::Body-->
                 </div>
             </div>
@@ -59,4 +59,4 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

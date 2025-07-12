@@ -39,7 +39,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Type</label>
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">NC Level</label>
                             <div class="col-lg-9 col-xl-6">
                             <select class="form-control" id="enc_type">
                                     <option value="NC I">NC I</option>
@@ -52,7 +52,7 @@
                         <div class="separator separator-dashed my-10"></div>
                         <div class="form-group  alert-area-display"></div>
                     </form>
-                </div>     
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"

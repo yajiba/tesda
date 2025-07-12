@@ -22,7 +22,7 @@
                                 <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"
                                     data-target="#addTrainerModal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Trainer
+                                    Add Trainer
                                 </a>
                                 <x-pages.trainer.add-trainer-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}

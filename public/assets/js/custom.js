@@ -122,6 +122,9 @@ $(function() {
         $('#add_barangay').val(selectedOptionHtml);
     });
 
+    // Get user role from header
+    var userRole = $('#auth-user-role').val();
+
     //display TOR details =========================
     //used in registratin and advising
     var url = window.location.href;
@@ -134,40 +137,41 @@ $(function() {
     }
     //used in registratin and advising
 
+    // Only load enrolled subjects for non-trainers
+    if (userRole !== 'trainer') {
+        $.ajax({
+            type: 'get',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: baseUrlAction() + '/display-subjects-enrolled',
+            data: { id: urlid },
+            success: function(data) {
+                // Sort data by school year, semester, and year level
+                data.sort((a, b) => {
+                    // Sort by school year
+                    const syA = parseInt(a.adv_sy.split('-')[0], 10);
+                    const syB = parseInt(b.adv_sy.split('-')[0], 10);
+                    if (syA !== syB) return syA - syB;
 
-    
-    $.ajax({
-        type: 'get',
-        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction() + '/display-subjects-enrolled',
-        data: { id: urlid },
-        success: function(data) {
-            // Sort data by school year, semester, and year level
-            data.sort((a, b) => {
-                // Sort by school year
-                const syA = parseInt(a.adv_sy.split('-')[0], 10);
-                const syB = parseInt(b.adv_sy.split('-')[0], 10);
-                if (syA !== syB) return syA - syB;
+                    // Sort by semester
+                    const semesterOrder = { "1st": 1, "2nd": 2 };
+                    const semesterA = semesterOrder[a.adv_semester];
+                    const semesterB = semesterOrder[b.adv_semester];
+                    if (semesterA !== semesterB) return semesterA - semesterB;
 
-                // Sort by semester
-                const semesterOrder = { "1st": 1, "2nd": 2 };
-                const semesterA = semesterOrder[a.adv_semester];
-                const semesterB = semesterOrder[b.adv_semester];
-                if (semesterA !== semesterB) return semesterA - semesterB;
+                    // Sort by year level
+                    const yearLevelA = parseInt(a.adv_year_level.match(/\d+/)[0], 10);
+                    const yearLevelB = parseInt(b.adv_year_level.match(/\d+/)[0], 10);
+                    return yearLevelA - yearLevelB;
+                });
 
-                // Sort by year level
-                const yearLevelA = parseInt(a.adv_year_level.match(/\d+/)[0], 10);
-                const yearLevelB = parseInt(b.adv_year_level.match(/\d+/)[0], 10);
-                return yearLevelA - yearLevelB;
-            });
-
-            $("#tableTOR").empty(); // Clear the table
-            processSemesterData(data);
-        },
-        error: function(err) {
-            console.error("Error fetching enrolled subjects:", err);
-        }
-    });
+                $("#tableTOR").empty(); // Clear the table
+                processSemesterData(data);
+            },
+            error: function(err) {
+                console.error("Error fetching enrolled subjects:", err);
+            }
+        });
+    }
 
     // Function to process and append semesters with subjects
     function processSemesterData(data) {
@@ -225,7 +229,7 @@ $(function() {
                             gradePoint = 5.0;
                             indication = 'Failed';
                         }
-                        
+
                         subjectRows += `
                             <tr>
                                 <td>${subject.subj_code}</td>
@@ -252,14 +256,19 @@ $(function() {
         processNext();
     }
 
-    //count pending requests
+    //count pending requests (role-specific)
+    var countPendingUrl = baseUrlAction() + '/count-pending-requests';
+    if (userRole === 'trainer') {
+        countPendingUrl = baseUrlAction() + '/trainer/count-pending-requests';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/count-pending-requests',
+        url: countPendingUrl,
         data:{ },
         success:function(data){
-            
+
             if (data > 0) {
                     $("#counterRequestPending").html(data);
             } else {
@@ -272,11 +281,20 @@ $(function() {
     });
     //count pending requests
 
-    //get sem and sy of user logged
+    //get sem and sy of user logged (role-specific)
+    var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+    if (userRole === 'trainer') {
+        semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+    } else if (userRole === 'assessor') {
+        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+    } else if (userRole === 'student') {
+        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        url: semSyUrl,
         data:{ },
         success:function(data){
             if (data.length > 0) {
@@ -295,148 +313,149 @@ $(function() {
     });
     //get sem and sy of user logged
 
-    //display TOR details =========================
-/*     var url = window.location.href;
-    var parts = url.split('/');
-    var urlid = parts.pop();
- */
-    $.ajax({
-        type:'post',
-        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/student-info-tor',
-        data:{
-            id:urlid
-        },
-        success:function(data){
-            $.each(data, function(key,value){
-                $("#tor_name").html(value.fname+" "+value.mname+" "+value.lname);
-                $("#tor_address").html(value.street);
-                $("#tor_guardian").html(value.guardian_name);
-                $("#tor_elementary").html(value.elementary);
-                $("#tor_highschool").html(value.highschool);
-                $("#tor_birthdate").html(value.birthdate);
-                $("#tor_highschool_year").html(value.high_year_graduated);
-                $("#tor_elementary_year").html(value.elem_year_graduated);
-            });
+    //display TOR details ========================= (skip for trainers)
+    if (userRole !== 'trainer') {
+        /*     var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+     */
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: baseUrlAction()+'/student-info-tor',
+            data:{
+                id:urlid
+            },
+            success:function(data){
+                $.each(data, function(key,value){
+                    $("#tor_name").html(value.fname+" "+value.mname+" "+value.lname);
+                    $("#tor_address").html(value.street);
+                    $("#tor_guardian").html(value.guardian_name);
+                    $("#tor_elementary").html(value.elementary);
+                    $("#tor_highschool").html(value.highschool);
+                    $("#tor_birthdate").html(value.birthdate);
+                    $("#tor_highschool_year").html(value.high_year_graduated);
+                    $("#tor_elementary_year").html(value.elem_year_graduated);
+                });
 
-        }, error:function(err){
-            console.log(err);
-           /// alert("Naay Error!");
-        }
-    });
+            }, error:function(err){
+                console.log(err);
+               /// alert("Naay Error!");
+            }
+        });
 
+        $.ajax({
+            type:'get',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: baseUrlAction()+'/admin/trainer/schedules/qualification/viewgrades2/'+urlid,
+            data:{
+                id:urlid
+            },
+            success:function(data){
 
-    $.ajax({
-        type:'get',
-        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/trainer/schedules/qualification/viewgrades2/'+urlid,
-        data:{
-            id:urlid
-        },
-        success:function(data){
+                var count=0;
+                var allCategory = [];
+                var rowCount=0;
+                $.each(data, function(key,value){
+                    rowCount++;
+                });
 
-            var count=0;
-            var allCategory = [];
-            var rowCount=0;
-            $.each(data, function(key,value){
-                rowCount++;
-            });
-
-            $.each(data, function(key,value){
-                var row="";
-                row +='<tr class="torGrades" style="margin-top: 20px; margin-bottom: 20px; padding-left: 10px">';
-                    if(count==0){
-                        row += '<td rowspan="'+rowCount+'" class="one" style="border-right: 1px solid black;border-left: 1px solid black; vertical-align: top; padding-left: 10px; border-top: 1px solid black; background; yellow" scope="row"><span id="qualificationame1"></span></td>';
-                    }
-
-                        if(!allCategory.includes(value.comp_category)){
-                            row += '<td class="two2" style="border-right: 1px solid black;height: auto;border-top: 1px solid black; padding-top: 3px; margin-top: 10px">';
-                            row += '<b>'+value.comp_category+'</b><p></p>';
-                        }else{
-                            row += '<td class="two2" style="height:auto; border-right: 1px solid black; margin-top: -1px; " >';
-                        }
-                        row += '<div style="margin-left: 20px"><span>'+value.comp_desc+'</span></div>';
-                        row += '</td>';
-
-                        if(!allCategory.includes(value.comp_category)){
-                            row += '<td class="three2" style="border-right: 1px solid black;border-top: 1px solid black; padding-top: 15px; margin-top: 10px" ><p style="color: white; "><b>&nbsp;&nbsp;</b></p>'+value.grades;
-                        }else{
-                            row += '<td class="three2" style="border-right: 1px solid black " ><p>'+value.grades+'</p>';
-                        }
-                        row += '</td>';
-
-                        if(!allCategory.includes(value.comp_category)){
-                            row += ( value.grades >= 5 )? '<td class="four2 remarks" style="border-right: 1px solid black;border-top: 1px solid black;padding-top: 10px; margin-top: 5px"><p ></p>Not Yet Competent</td>': '<td class="four2 remarks" style="border-right: 1px solid black;border-top: 1px solid black;padding-top: 10px; margin-top: 10px"><p></p>Competent</td>';
-                        }else{
-                            row += ( value.grades >= 5 )? '<td class="four2 remarks" style="border-right: 1px solid black;padding-top: 0px; margin-top: 5px">Not Yet Competent</td>': '<td class="four2 remarks" style="border-right: 1px solid black;">Competent</td>';
+                $.each(data, function(key,value){
+                    var row="";
+                    row +='<tr class="torGrades" style="margin-top: 20px; margin-bottom: 20px; padding-left: 10px">';
+                        if(count==0){
+                            row += '<td rowspan="'+rowCount+'" class="one" style="border-right: 1px solid black;border-left: 1px solid black; vertical-align: top; padding-left: 10px; border-top: 1px solid black; background; yellow" scope="row"><span id="qualificationame1"></span></td>';
                         }
 
-                        allCategory.push(value.comp_category);
+                            if(!allCategory.includes(value.comp_category)){
+                                row += '<td class="two2" style="border-right: 1px solid black;height: auto;border-top: 1px solid black; padding-top: 3px; margin-top: 10px">';
+                                row += '<b>'+value.comp_category+'</b><p></p>';
+                            }else{
+                                row += '<td class="two2" style="height:auto; border-right: 1px solid black; margin-top: -1px; " >';
+                            }
+                            row += '<div style="margin-left: 20px"><span>'+value.comp_desc+'</span></div>';
+                            row += '</td>';
 
-                row +='</tr>';
-                count++;
-                $("#table_TOR").append(row);
-            });
-            var row2="";
-            row2 +='<tr>';
-                row2 +='<td style="font-weight: bold;text-align:center; border-top: 1px solid black;border-left: 1px solid black;border-right: 1px solid black;" colspan="4" >GRADUATED: Conferred the Certificate of Training in <span id="qualificationName2"></span> on <input type="text" style="text-align: center;font-weight: bold;border: none; width: 150px"/> during the <input type="text" style="text-align: center;font-weight: bold;border: none; width: 40px"/> Commencement Exercises at Lupon School of Fisheries, Lupon, Davao Oriental  </td>';
-            row2 +='</tr>';
-            row2 +='<tr>';
-                row2 +='<td style="text-align:center; border: 1px solid black;" colspan="4" >XXXXXXXXXXXXXXXXXXXXXXXXXXXXX <span style="color:red; font-weight:bold">Transcript Closed</span> XXXXXXXXXXXXXXXXXXXXXXXXXXXXX<br/> Anything below this line is not VALID</td>';
-            row2 +='</tr>';
-            row2 +='<tr>';
-                row2 +='<td style="text-align:center; " colspan="4" >&nbsp;&nbsp;</td>';
-            row2 +='</tr>';
-            row2 +='<tr>';
-                row2 +='<td style="text-align:center; " colspan="4" >&nbsp;&nbsp;</td>';
-            row2 +='</tr>';
-            row2 +='<tr>';
-                row2 +='<td style="text-align:left;border:none; color: black" colspan="4" ><b>Remarks:</b>  <input type="text" style="width: 300px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;"/></td>';
-            row2 +='</tr>';
-            row2 +='<tr>';
-                row2 +='<td colspan="4" id="seal" >';
-                    row2 +='<img src="/assets/js/seal.png" style="max-width: 100%; height: auto;" />';
-                row2 +='</td>';
-            row2 +='</tr>';
-            $("#table_TOR").append(row2);
+                            if(!allCategory.includes(value.comp_category)){
+                                row += '<td class="three2" style="border-right: 1px solid black;border-top: 1px solid black; padding-top: 15px; margin-top: 10px" ><p style="color: white; "><b>&nbsp;&nbsp;</b></p>'+value.grades;
+                            }else{
+                                row += '<td class="three2" style="border-right: 1px solid black " ><p>'+value.grades+'</p>';
+                            }
+                            row += '</td>';
 
-        }, error:function(err){
-            console.log(err);
-          //  alert("Naay Error!");
+                            if(!allCategory.includes(value.comp_category)){
+                                row += ( value.grades >= 5 )? '<td class="four2 remarks" style="border-right: 1px solid black;border-top: 1px solid black;padding-top: 10px; margin-top: 5px"><p ></p>Not Yet Competent</td>': '<td class="four2 remarks" style="border-right: 1px solid black;border-top: 1px solid black;padding-top: 10px; margin-top: 10px"><p></p>Competent</td>';
+                            }else{
+                                row += ( value.grades >= 5 )? '<td class="four2 remarks" style="border-right: 1px solid black;padding-top: 0px; margin-top: 5px">Not Yet Competent</td>': '<td class="four2 remarks" style="border-right: 1px solid black;">Competent</td>';
+                            }
 
-        }
-    });
+                            allCategory.push(value.comp_category);
 
-    $.ajax({
-        type:'post',
-        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/qualification-info-tor',
-        data:{
-            id:urlid
-        },
-        success:function(data){
-            val="";
-            val2="";
-            $.each(data, function(key,value){
-                val = value.qual_description+" "+value.nc_type+" ("+value.hours+") SY-"+value.sy;
-                val2 = value.qual_description+" "+value.nc_type;
+                    row +='</tr>';
+                    count++;
+                    $("#table_TOR").append(row);
+                });
+                var row2="";
+                row2 +='<tr>';
+                    row2 +='<td style="font-weight: bold;text-align:center; border-top: 1px solid black;border-left: 1px solid black;border-right: 1px solid black;" colspan="4" >GRADUATED: Conferred the Certificate of Training in <span id="qualificationName2"></span> on <input type="text" style="text-align: center;font-weight: bold;border: none; width: 150px"/> during the <input type="text" style="text-align: center;font-weight: bold;border: none; width: 40px"/> Commencement Exercises at Lupon School of Fisheries, Lupon, Davao Oriental  </td>';
+                row2 +='</tr>';
+                row2 +='<tr>';
+                    row2 +='<td style="text-align:center; border: 1px solid black;" colspan="4" >XXXXXXXXXXXXXXXXXXXXXXXXXXXXX <span style="color:red; font-weight:bold">Transcript Closed</span> XXXXXXXXXXXXXXXXXXXXXXXXXXXXX<br/> Anything below this line is not VALID</td>';
+                row2 +='</tr>';
+                row2 +='<tr>';
+                    row2 +='<td style="text-align:center; " colspan="4" >&nbsp;&nbsp;</td>';
+                row2 +='</tr>';
+                row2 +='<tr>';
+                    row2 +='<td style="text-align:center; " colspan="4" >&nbsp;&nbsp;</td>';
+                row2 +='</tr>';
+                row2 +='<tr>';
+                    row2 +='<td style="text-align:left;border:none; color: black" colspan="4" ><b>Remarks:</b>  <input type="text" style="width: 300px; border-bottom: 1px solid black; border-top: none;border-left: none;border-right: none;"/></td>';
+                row2 +='</tr>';
+                row2 +='<tr>';
+                    row2 +='<td colspan="4" id="seal" >';
+                        row2 +='<img src="/assets/js/seal.png" style="max-width: 100%; height: auto;" />';
+                    row2 +='</td>';
+                row2 +='</tr>';
+                $("#table_TOR").append(row2);
 
-                setTimeout(function(){
-                    $("#qualificationame1").html(val);
-                    $("#qualificationName2").html(val2);
-                    $("#qualification3").html(val2);
+            }, error:function(err){
+                console.log(err);
+              //  alert("Naay Error!");
 
-                }, 1000)
+            }
+        });
 
-            });
-            $("#table_TOR").attr('style','color:black;font-weight: 400;');
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: baseUrlAction()+'/qualification-info-tor',
+            data:{
+                id:urlid
+            },
+            success:function(data){
+                val="";
+                val2="";
+                $.each(data, function(key,value){
+                    val = value.qual_description+" "+value.nc_type+" ("+value.hours+") SY-"+value.sy;
+                    val2 = value.qual_description+" "+value.nc_type;
 
-        }, error:function(err){
-            console.log(err);
-           // alert("Naay Error!");
-        }
-    });
-    $("#seal").attr('src', 'assets/js/Header2.png');
+                    setTimeout(function(){
+                        $("#qualificationame1").html(val);
+                        $("#qualificationName2").html(val2);
+                        $("#qualification3").html(val2);
+
+                    }, 1000)
+
+                });
+                $("#table_TOR").attr('style','color:black;font-weight: 400;');
+
+            }, error:function(err){
+                console.log(err);
+               // alert("Naay Error!");
+            }
+        });
+        $("#seal").attr('src', 'assets/js/Header2.png');
+    } // Close the if condition for non-trainer roles
     //display TOR details =========================
 
     //datatable for student qualification schedule================================================
@@ -550,7 +569,7 @@ $(function() {
                 `;
             }
         }
-       
+
         // Add more columns as needed
     ];
     // Get the URL and extract the value after the last slash
@@ -1071,8 +1090,8 @@ $(function() {
     ];
     var qualification_cols = [
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
-        { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR Number' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Level'},
         { data: 'nominal_hours', name: 'nominal_hours', title: 'Nominal Hours'},
         { data: 'actual_hours', name: 'actual_hours', title: 'Actual Hours'},
         {
@@ -1136,7 +1155,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/qualification',
+        ajax: baseUrlAction()+'/admin/qualification_list',
         columnDefs:qualification_colDefs,
         order: [[1, 'asc']],
         columns: qualification_cols
@@ -1154,8 +1173,8 @@ $(function() {
     ];
     var active_qualification_cols = [
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
-        { data: 'nc_type', name: 'nc_type', title: 'NC Type'},
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR Number' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Level'},
         { data: 'nominal_hours', name: 'nominal_hours', title: 'Nominal Hours'},
         { data: 'actual_hours', name: 'actual_hours', title: 'Actual Hours'},
         {
@@ -1187,6 +1206,56 @@ $(function() {
         columns: active_qualification_cols
     });
     //datatable for active qualification================================================================
+
+    //datatable for diploma courses================================================================
+    var diploma_courses_colDefs = [
+        { width: '30%', targets: [0] },
+        { width: '35%', targets: [1] },
+        { width: '10%', targets: [2] },
+        { width: '10%', targets: [3] },
+        { width: '15%', targets: [4] }
+    ];
+    var diploma_courses_cols = [
+        { data: 'name', name: 'name', title: 'Course Name' },
+        { data: 'description', name: 'description', title: 'Description' },
+        { data: 'pqf_level', name: 'pqf_level', title: 'PQF Level' },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    if (data == 1) {
+                        return '<span class="label label-lg font-weight-bold label-inline label-light-success">Active</span>';
+                    } else if (data == 0) {
+                        return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Inactive</span>';
+                    }
+                }
+                return data;
+            }
+        },
+        {
+            data: 'created_at',
+            name: 'created_at',
+            title: 'Date Added',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    return new Date(data).toLocaleDateString();
+                }
+                return data;
+            }
+        }
+    ];
+    var table_diploma_courses = $('#diploma-courses-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/admin/dashboard_diploma_courses',
+        columnDefs: diploma_courses_colDefs,
+        order: [[0, 'asc']],
+        columns: diploma_courses_cols
+    });
+    //datatable for diploma courses================================================================
 
      //datatable for user request================================================================
     var user_request_colDefs = [
@@ -1275,7 +1344,7 @@ $(function() {
     });
     //datatable for user request================================================================
 
-    
+
 
     //datatable for requested documents=====================================================================
     var requested_docs_colDefs = [
@@ -1367,7 +1436,6 @@ $(function() {
                     `;
                 }else if(row.status == 3){
                     return `
-
                     `;
                 }
             }
@@ -1640,7 +1708,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/trainer',
+        ajax: baseUrlAction()+'/admin/trainer_list',
         columnDefs: trainer_colDefs,
         order: [[0, 'asc']],
         columns: trainer_cols
@@ -1663,9 +1731,9 @@ $(function() {
             }
         },
         { data: 'trainer_full_name', name: 'lname', title: 'Trainer' },
-        { data: 'qual_code', name: 'qual_code', title: 'Qualification Code' },
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR Number' },
         { data: 'qual_description', name: 'qual_description', title: 'Qualification Description' },
-        { data: 'nc_type', name: 'nc_type', title: 'NC Type' },
+        { data: 'nc_type', name: 'nc_type', title: 'NC Level' },
         /* { data: 'trainer_qualID', name: 'trainer_qualID', title: 'TrainerQual ID' }, */
         {
             data: null,
@@ -1802,7 +1870,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/assessor',
+        ajax: baseUrlAction()+'/admin/assessor_list',
         columnDefs: assessor_colDefs,
         order: [[0, 'asc']],
         columns: assessor_cols
@@ -1820,7 +1888,7 @@ $(function() {
         { width: '20px', targets: [6] }
     ];
     var assessorQual_cols = [
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR number' },
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'accreditation_number', name: 'accreditation_number', title: 'Accreditation #' },
         { data: 'date_accreditation', name: 'date_accreditation', title: 'Date Accreditation' },
@@ -2187,7 +2255,7 @@ $(function() {
         { width: '20px', targets: [9] }
     ];
     var trainerQual_cols = [
-        { data: 'qual_code', name: 'qual_code', title: 'Code' },
+        { data: 'qual_code', name: 'qual_code', title: 'CTPR number' },
         { data: 'qual_description', name: 'qual_description', title: 'Description' },
         { data: 'area_conducted', name: 'area_conducted', title: 'Area' },
         { data: 'nc_type', name: 'nc_type', title: 'NC' },
@@ -2551,7 +2619,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/trainer/subject-schedules/offering-enrolled-students/'+id,
+        ajax: baseUrlAction()+'/admin/trainer/subject-schedules/offering-enrolled-students/data/'+id,
         columnDefs: trainerSubjectSchedEnrollee_colDefs,
         order: [[1, 'asc']],
         columns: trainerSubjectSchedEnrollee_cols,
@@ -2735,6 +2803,27 @@ $(function() {
         { data: 'fname', name: 'fname', title: 'Fisrt Name' },
         { data: 'mname', name: 'mname', title: 'Middle Name' },
         { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
+        {
+            data: 'average',
+            name: 'average',
+            title: 'Grade (Trainer)',
+            render: function(data, type, row) {
+                var avg = parseFloat(row.average).toFixed(2);
+                if (isNaN(avg)) {
+                    avg="0.00";
+                }
+                if(avg>0){
+                    if(row.resultss==1){
+                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }else{
+                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                    }
+
+                }else{
+                    return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
+                }
+            }
+        },
         
         { data: 'remarks', name: 'remarks', title: 'Remarks' },
         {
@@ -3453,7 +3542,7 @@ $(function() {
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: baseUrlAction()+'/trainer/schedules/qualification/viewgrades/'+enrollID,
+            ajax: baseUrlAction()+'/admin/trainer/schedules/qualification/viewgrades/'+enrollID,
             columnDefs: enrolleegrade_colDefs,
             order: [[1, 'asc']],
             columns: enrolleegrade_cols,
@@ -3550,7 +3639,7 @@ $(function() {
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: baseUrlAction()+'/trainer/schedules/qualification/viewgrades_assessor/'+enrollID,
+            ajax: baseUrlAction()+'/admin/trainer/schedules/qualification/viewgrades_assessor/'+enrollID,
             columnDefs: enrolleegrade_colDefs,
             order: [[1, 'asc']],
             columns: enrolleegrade_cols,
@@ -3828,8 +3917,8 @@ $(function() {
                     });
                 });
             }
-            setTimeout(function(){
-                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
+                            setTimeout(function(){
+                reload_table2('#trainerSubjectScheduleEnrollee-table','trainer/subject-schedules/offering-enrolled-students/data/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
             }, 80)
         });
         $('.edit-grade').hide();
@@ -5036,6 +5125,15 @@ function getCurrentTime() {
 function baseUrlAction(){
     return location.protocol + "//" + location.host + "";
 }
+
+// Coming Soon function for trainer menu items
+function showComingSoon(featureName) {
+    toastr.info(`${featureName} feature is coming soon! This will be available in a future update.`, 'Coming Soon', {
+        timeOut: 5000,
+        closeButton: true,
+        progressBar: true
+    });
+}
 function error_alert(message, type){
     var row="";
     row += '<div class="alert alert-custom alert-notice alert-light-'+type+' fade show mb-5" role="alert">';
@@ -5589,10 +5687,20 @@ function selectSemSy(){
     var parts = url.split('/');
     var urlid = parts.pop();
 
+    // Determine the correct endpoint based on user role
+    var setSemSyUrl = baseUrlAction() + '/admin/set-sem-sy';
+    if (userRole === 'trainer') {
+        setSemSyUrl = baseUrlAction() + '/trainer/set-sem-sy';
+    } else if (userRole === 'assessor') {
+        setSemSyUrl = baseUrlAction() + '/assessor/set-sem-sy';
+    } else if (userRole === 'student') {
+        setSemSyUrl = baseUrlAction() + '/student/set-sem-sy';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url:  baseUrlAction()+'/admin/set-sem-sy',
+        url: setSemSyUrl,
         data:{
             w_semester: $('#setsem').val(),
             w_sy: $('#setsy').val(),
@@ -7150,7 +7258,7 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.addQualification
        url: baseUrlAction()+'/list-assessor',
        data:{},
        success:function(data){
-       
+
            if(jQuery.isEmptyObject(data)){
                selectElement.append( $('<option>',{ value: '', text: 'No suggestions available' }));
            }else{
@@ -7188,7 +7296,7 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.editQualificatio
        type:'get',
        url: baseUrlAction()+'/list-assessor',
        data:{},
-       success:function(data){ 
+       success:function(data){
         console.log(data);
            if(jQuery.isEmptyObject(data)){
                selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
@@ -7323,10 +7431,19 @@ $(document).on('click', '.editTrainerQualificationModal', function(event) {
     syDropDown("esy_");
 
     //get sem and sy of user logged
+    var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+    if (userRole === 'trainer') {
+        semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+    } else if (userRole === 'assessor') {
+        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+    } else if (userRole === 'student') {
+        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        url: semSyUrl,
         data:{ },
         success:function(data){
             if (data.length > 0) {
@@ -7873,10 +7990,19 @@ $('#addCurriculumSubjectOffering').on('click',  function() {
    });
 
    //get sem and sy of user logged
+   var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+   if (userRole === 'trainer') {
+       semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+   } else if (userRole === 'assessor') {
+       semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+   } else if (userRole === 'student') {
+       semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+   }
+
    $.ajax({
     type:'post',
     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-    url: baseUrlAction()+'/get-sem-sy-userlogged',
+    url: semSyUrl,
     data:{ },
     success:function(data){
         if (data.length > 0) {
@@ -7947,10 +8073,19 @@ $('#addNewtrainerQualSchedule_').on('click',  function() {
     syDropDown("sy_");
 
     //get sem and sy of user logged
+    var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+    if (userRole === 'trainer') {
+        semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+    } else if (userRole === 'assessor') {
+        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+    } else if (userRole === 'student') {
+        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        url: semSyUrl,
         data:{ },
         success:function(data){
             if (data.length > 0) {
@@ -8721,7 +8856,7 @@ function addNewTrainersQualification(){
 
                 setTimeout(function () {
                     reload_table('#trainerqualifications-table', 'trainerqualification/' + tqid, trainerQual_colDefs, trainerQual_cols, tableQual_trainer);
-                    
+
                 }, 2000);
                 $('#addNewTrainersQualification').prop('disabled', false).html("Add Qualification");
                 $('#addTrainerQualificationModal').modal('hide'); // Use .modal('hide') instead of .trigger('click')
@@ -9236,7 +9371,7 @@ $("#addNewTrainersQualSchedule").click(function(){
                 $('#masker').html($pprintableDiv2);
 
             } */
-        
+
 
 
                 var url = window.location.href;
@@ -9262,6 +9397,6 @@ $("#addNewTrainersQualSchedule").click(function(){
                 window.location.href =  baseUrlAction()+'/admin/export-word_HD/'+tqid;
             }
         });
-        
+
     });
     });

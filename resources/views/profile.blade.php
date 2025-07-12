@@ -93,11 +93,11 @@
                                                     <div class="image-input image-input-outline image-input-circle"
                                                         id="kt_user_avatar"
                                                         style="background-image: url(/assets/media/users/blank.png)">
-                                                        @if(isset($profile) && $profile->photo != NULL)
+
                                                         <div class="image-input-wrapper" id="photo"
                                                             style="background-image: url({{ $profile->photo }})">
                                                         </div>
-                                                        @endif
+
 
 
                                                         <label

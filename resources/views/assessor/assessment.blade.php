@@ -1,17 +1,17 @@
 <x-app-layout>
     <!--begin::Content-->
-    <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
+    <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->
         <x-pages.sub-header :pagetitle="'Enrollee of ' .$page_title" />
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
-            <div class="container-fluid ">
+            <div class="container-fluid">
                 <div class="card card-custom">
                     <!--begin::Header-->
                     <div class="card-header flex-wrap border-0 pt-6 pb-0">
                         <h3 class="card-title align-items-start flex-column">
-                            <span class="card-label font-weight-bolder text-dark"> Enrollees of {{ $page_title }}</span>
+                            <span class="card-label font-weight-bolder text-dark">Enrollees of {{ $page_title }}</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
                                 {{ number_format(count($trainerqualificationscheduleEnrollee)) }} Enrollee(s)</span>
                         </h3>
@@ -104,9 +104,21 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        {{-- <x-pages.student.datatable-filter/> --}}
-                        <table class="table datatable  datatable-bordered  datatable-head-custom" id="qualificationsscheduleEnrollee-table">
+                        <div class="table-responsive">
+                            <table class="table datatable datatable-bordered datatable-head-custom" id="qualificationsscheduleEnrollee-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Qualification</th>
+                                        <th>Assessment Date</th>
+                                        <th>Average</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
                         </table>
+                        </div>
+                        <!--end: Datatable-->
                     </div>
                     <x-pages.schedule.edit-schedule-enrollee-modal />
                     <x-pages.schedule.add-schedule-enrollee-assessor-modal />
@@ -125,4 +137,26 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    // Destroy existing instance if it exists
+    if ($.fn.DataTable.isDataTable('#qualificationsscheduleEnrollee-table')) {
+        $('#qualificationsscheduleEnrollee-table').DataTable().destroy();
+    }
+
+    // Initialize the main DataTable
+    var table_assessorQualSchedEnrollee = $('#qualificationsscheduleEnrollee-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: window.location.href,
+        columnDefs: assessorQualSchedEnrollee_colDefs,
+        order: [[0, 'asc']],
+        columns: assessorQualSchedEnrollee_cols
+    });
+});
+</script>
+@endpush
 

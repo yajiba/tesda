@@ -23,10 +23,10 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewtrainerTMCQualification_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New TMC
+                                    Add TMC
                                 </a>
-                                <x-pages.trainer.add-tmc-qualification-modal /> 
-                               
+                                <x-pages.trainer.add-tmc-qualification-modal />
+
                                 <!--views compoment-->
                             </div>
 
@@ -40,9 +40,9 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="tmc-table">
                         </table>
-                        
+
                     </div>
-                    
+
                     <x-pages.trainer.edit-tmc-qualification-modal />
                     <!--end::Body-->
                 </div>
@@ -64,13 +64,13 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewtrainerQualification_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New Qualification
+                                    Add Qualification
                                 </a>
-                                <x-pages.trainerqualification.add-trainer-qualification-modal /> 
+                                <x-pages.trainerqualification.add-trainer-qualification-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                        
+
                         </div>
                     </div>
                     <!--end::Header-->
@@ -81,9 +81,9 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="trainerqualifications-table">
                         </table>
-                         
+
                     </div>
-                    
+
                     <x-pages.trainerqualification.edit-trainer-qualification-modal />
                     <!--end::Body-->
                 </div>
@@ -105,9 +105,9 @@
                                 <!--begin::Trigger Modal-->
                                 <a href="JavaScript:void(0);" id="addNewtrainerNTTC_" class="btn btn-success font-weight-bolder font-size-sm"
                                     aria-haspopup="true" aria-expanded="false" data-toggle="modal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    New NTTC
+                                    Add NTTC
                                 </a>
-                                <x-pages.trainer.add-nttc-modal /> 
+                                <x-pages.trainer.add-nttc-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
@@ -121,20 +121,20 @@
                         {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="nttc-table">
                         </table>
-                         
+
                     </div>
                     <x-pages.trainer.edit-nttc-modal />
                     {{-- <x-pages.trainerqualification.edit-trainer-nttc-qualification-modal /> --}}
                     <!--end::Body-->
                 </div>
-               
 
-                
+
+
             </div>
-            <!--end::Container--> 
+            <!--end::Container-->
         </div>
 
     </div>
     <!--end::Content-->
 </x-app-layout>
-      
+

@@ -177,33 +177,7 @@ class AdminController extends Controller
                     ->first();
         return $quer2;
     }
-    public function getStudentDiplomaInTOR($student) {
-        $quer2 = DB::table('advising as a')
-                ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
-                ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
-                ->join('diploma_curriculum as d', 'd.id', '=', 'c.diplomaCurriculumID')
-                ->join('diploma as e', 'e.id', '=', 'd.diplomaID')
-                ->where('a.user_id', '=', $student)
-                ->select(
-                    'e.*','a.adv_sy'
-                    )
-                ->first();
-        return $quer2;
-    }
-    public function getYearLevelsDiplomaInTOR($student) {
-        $quer2 = DB::table('advising as a')
-                ->where('a.user_id', '=', $student)
-                ->select('a.*')
-                ->get();
-        return $quer2;
-    }
-    public function getYearLevelsDiplomaInTORJSON(Request $request) {
-        $quer2 = DB::table('advising as a')
-                ->where('a.user_id', '=', $request->id)
-                ->select('a.*')
-                ->get();
-        return $quer2;
-    }
+
     public function getYearLevelsDiplomaInTORJSONPerSem(Request $request) {
         $quer2 = DB::table('advising_enrolled_subjects as a')
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
@@ -242,7 +216,6 @@ class AdminController extends Controller
          // Retrieve the necessary data from the database
          $studentNameInTOR = $this->getStudentNameInTOR($id);
          $studentInformationInTOR = $this->getStudentInformationInTOR($id);
-         $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
          $selectedSemSy = $this->getSemSyUserlogged2();
          $w_semester = optional($selectedSemSy)->w_semester;
          $w_sy = optional($selectedSemSy)->w_sy;
@@ -286,7 +259,7 @@ class AdminController extends Controller
         );
         $section->addText("");
         $section->addText(
-            "         THIS IS TO CERTIFY that Mr/Ms. ".$studentNameInTOR." who was officially enrolled in ".strtoupper($studentDiplomaInTOR->name)." during SY ".$studentDiplomaInTOR->adv_sy." of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.",
+            "         THIS IS TO CERTIFY that Mr/Ms. ".$studentNameInTOR." who was officially enrolled in ".strtoupper($studentInformationInTOR->name)." during SY ".$studentInformationInTOR->adv_sy." of DAVAO ORIENTAL POLYTECHNIC INSTITUTE (Formerly LUPON SCHOOL OF FISHERIES) is hereby granted transfer/honorable dismissal this date.",
             ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
@@ -364,13 +337,13 @@ class AdminController extends Controller
         );
         $section->addText("");
         $section->addText(
-            "      Please furnish us a copy of the Official Transcript of Records of Mr/Ms. ".$studentNameInTOR." who was a _______________________ student in the Department of __________________________ in your school during the school year ".$studentDiplomaInTOR->adv_sy.".",
+            "      Please furnish us a copy of the Official Transcript of Records of Mr/Ms. ".$studentNameInTOR." who was a _______________________ student in the Department of __________________________ in your school during the school year ".$studentInformationInTOR->adv_sy.".",
             ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
         $section->addText("");
         $section->addText(
-            "      He is temporarily enrolled in ".strtoupper($studentDiplomaInTOR->name)." upon presenting his Honorable Dismissal granted by your school.",
+            "      He is temporarily enrolled in ".strtoupper($studentInformationInTOR->name)." upon presenting his Honorable Dismissal granted by your school.",
             ['name' => 'Courier New', 'size' => 12, 'lineHeight' => 1 ],
             ['alignment' => 'left', 'spaceAfter' => 0, 'indentation' => ['left' => 600, 'right' => 600]]
         );
@@ -414,7 +387,7 @@ class AdminController extends Controller
         $cell = $row->addCell()->addText('ULI ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $cell = $row->addCell()->addText('Name ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
         $cell = $row->addCell()->addText('Grade ', null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
-       
+
 
         // Add a footer with the page counter
         $footer = $section->addFooter();
@@ -430,11 +403,11 @@ class AdminController extends Controller
         // Download the document
         return response()->download(storage_path('app/public/HD_'.$studentNameInTOR.'.docx'))->deleteFileAfterSend(true);
     }
-    
+
     public function exportWord_2(Request $request, $id)
     {
         $phpWord = new PhpWord();
-        
+
         // Add a section
         $section = $phpWord->addSection([
             'orientation' => 'portrait',
@@ -469,7 +442,6 @@ class AdminController extends Controller
         // Retrieve the necessary data from the database
         $studentNameInTOR = $this->getStudentNameInTOR($id);
         $studentInformationInTOR = $this->getStudentInformationInTOR($id);
-        $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
         $selectedSemSy = $this->getSemSyUserlogged2();
         $w_semester = optional($selectedSemSy)->w_semester;
         $w_sy = optional($selectedSemSy)->w_sy;
@@ -496,9 +468,13 @@ class AdminController extends Controller
                 $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
                 $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
+                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
+
+
+
                 $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]); */
-            
-        
+
+
         //Table for Information
         $table1 = $section->addTable(
             ['borderSize' => 0, 'borderColor' => 'ffffff', 'alignment' => 'left']
@@ -551,7 +527,7 @@ class AdminController extends Controller
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("Course",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $row->addCell()->addText(": ".strtoupper($studentDiplomaInTOR->name), ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".strtoupper($studentInformationInTOR->name), ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
 
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
@@ -663,7 +639,7 @@ class AdminController extends Controller
                         $gradePoint = '-';
                         $indication = '-';
                     }
-                    
+
                     $row2->addCell(370, $cellStyle)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(1350, $cellStyle)->addText($item2->subj_code, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(5690, $cellStyle)->addText($item2->subj_description, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
@@ -1572,6 +1548,9 @@ class AdminController extends Controller
     public function view_studentDiplomaTOR(Request $request, $id)
     {
         $trainerId = $id;
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
 
         $trainerqualificationschedule = DB::table('advising as a')
             ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
@@ -1579,15 +1558,12 @@ class AdminController extends Controller
             ->join('subjects as d', 'd.id', '=', 'c.subjectID')
             ->where('a.user_id', $id)
             ->where('b.status',1)
+            ->where('a.adv_sy', $w_sy)
+            ->where('a.adv_semester', $w_semester)
             ->get();
 
-
-        $studentInformationInTOR = $this->getStudentInformationInTOR($id);
-        $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id);
-        $selectedSemSy = $this->getSemSyUserlogged2();
-        $w_semester = optional($selectedSemSy)->w_semester;
-        $w_sy = optional($selectedSemSy)->w_sy;
-
+        $studentInformationInTOR = $this->getStudentInformationInTOR($id, $w_sy, $w_semester);
+        $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id, $w_sy, $w_semester);
         $studentNameInTOR = $this->getStudentNameInTOR($id);
         return view('admin.diploma_TOR', [
             'stud_name' => $studentNameInTOR,
@@ -1601,14 +1577,19 @@ class AdminController extends Controller
     public function view_studentEnrolledSubjects(Request $request, $id)
     {
         $trainerId = $id;
-
-        $trainerqualificationschedule = DB::table('advising as a')
-        ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
-        ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
-        ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-        ->where('a.user_id', $id)
-        ->where('b.status',1)
-        ->get();
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $query = DB::table('advising as a')
+            ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+            ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+            ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+            ->where('a.user_id', $id)
+            ->where('b.status',1);
+        if ($selectedSemSy) {
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $query = $query->where('a.adv_sy', $w_sy)->where('a.adv_semester', $w_semester);
+        }
+        $trainerqualificationschedule = $query->get();
 
         return view('admin.studentEnrolledSubjects_list', [
             'trainerqualificationschedule' =>  $trainerqualificationschedule,
@@ -2285,6 +2266,9 @@ class AdminController extends Controller
     public function datatable_studentenrolledsubjects_list($id)
     {
         try {
+            $selectedSemSy = $this->getSemSyUserlogged2();
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
             $trainerqualificationschedule = DB::table('advising as a')
                 ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
                 ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
@@ -2292,6 +2276,8 @@ class AdminController extends Controller
                 ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.user_id', $id)
                 ->where('b.status',1)
+                ->where('a.adv_sy', $w_sy)
+                ->where('a.adv_semester', $w_semester)
                 ->select(
                     'a.*','b.*','c.*','d.*',
                     DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname')
@@ -2306,13 +2292,19 @@ class AdminController extends Controller
     public function datatable_studentenrolledsubjects_registration_list($id)
     {
         try {
-        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
-                ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
-                ->join('subjects as c', 'c.id', '=', 'b.subjectID')
-                ->join('users as d', 'd.id', '=', 'b.trainerID')
+            $selectedSemSy = $this->getSemSyUserlogged2();
+            $w_semester = optional($selectedSemSy)->w_semester;
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+                ->join('advising as b', 'b.id', '=', 'a.advisingID')
+                ->join('curriculum_subject_offering as c', 'c.id', '=', 'a.subjectOfferingID')
+                ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+                ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.advisingID', $id)
                 ->where('a.status',1)
-                ->select('a.*','b.*','c.*','d.*','a.id as aesID','a.status as aes_status')
+                ->where('b.adv_sy', $w_sy)
+                ->where('b.adv_semester', $w_semester)
+                ->select('a.*','b.*','c.*','d.*','e.*','a.id as aesID','a.status as aes_status')
                 ->get();
         } catch (\Exception $e) {
             dd($e->getMessage());
@@ -2443,9 +2435,9 @@ class AdminController extends Controller
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id) AS assessor_name"),
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE
@@ -2469,9 +2461,9 @@ class AdminController extends Controller
                     'users.*',
                     'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
                     'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id) as assessor_name"),
+                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as enroll_assessor_id"),
+                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
+                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                     DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
@@ -3022,24 +3014,23 @@ class AdminController extends Controller
                 DB::beginTransaction();
                 $validatedTrainer = $request->validate([
                     'fname' => ['required', 'string'],
-                    'mname' => 'required|string',
+                    'mname' => 'string',
                     'lname' => 'required|string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
                 ],
                 [
-                    'fname.required' => 'The first name is required.',
-                    'fname.string' => 'The first name must be a string.',
-                    'mname.required' => 'The middle name is required.',
-                    'mname.string' => 'The middle name must be a string.',
-                    'lname.required' => 'The last name is required.',
-                    'lname.string' => 'The last name must be a string.',
-                    'password.required' => 'The password is required.',
-                    'password.string' => 'The password must be a string.',
-                    'email.required' => 'The email is required.',
-                    'email.email' => 'Invalid email format.',
-                    'email.unique' => 'This email is already taken.',
+                    'fname.required' => "First name is required.",
+                    'fname.string' => "The first name must be a string.",
+                    'mname.string' => "The middle name must be a string.",
+                    'lname.required' => "Last name is required.",
+                    'lname.string' => "The last name must be a string.",
+                    'password.required' => "The password is required.",
+                    'password.string' => "The password must be a string.",
+                    'email.required' => "The email is required.",
+                    'email.email' => "Invalid email format.",
+                    'email.unique' => "This email is already taken.",
                 ]
                 );
                 $validatedTrainer['password'] = Hash::make($validatedTrainer['lname']);
@@ -3071,7 +3062,6 @@ class AdminController extends Controller
                 $validatedAssessor = $request->validate([
                     'fname' => 'required|string',
                     'lname' => 'required|string',
-                    'mname' => 'string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
                     'email' => 'required|email|unique:users,email',
@@ -3079,7 +3069,6 @@ class AdminController extends Controller
                 [
                     'fname.required' => 'The first name is required.',
                     'fname.string' => 'The first name must be a string.',
-                    'mname.string' => 'The middle name must be a string.',
                     'lname.required' => 'The last name is required.',
                     'lname.string' => 'The last name must be a string.',
                     'password.required' => 'The password is required.',
@@ -3091,6 +3080,7 @@ class AdminController extends Controller
                 );
                 $validatedAssessor['password'] = Hash::make($validatedAssessor['lname']);
                 $validatedAssessor['roles_id'] = 6;
+                $validatedAssessor['mname'] = $request->input('mname');
                 $assessor = User::create($validatedAssessor);
 
                 if($assessor){
@@ -3263,7 +3253,7 @@ class AdminController extends Controller
             ->where('tq_type', $request->input('tq_type'))
             ->where('tq_status', 1)
             ->first();
-       
+
         if($quer){
             return response()->json([
                 'status' => 'failed',
@@ -4784,7 +4774,7 @@ class AdminController extends Controller
 
                 $validatedTrainer = $request->validate([
                     'fname' => 'required|string',
-                    'mname' => 'required|string',
+
                     'lname' => 'required|string',
                    'email' => ['required','email',Rule::unique('users', 'email')->ignore($trainer->id)],
                 ], [
@@ -4793,6 +4783,7 @@ class AdminController extends Controller
                     'lname.required' => "Last name is required.",
                     'email.required' => "Email address is required.",
                 ]);
+                $validatedTrainer['mname'] = $request->input('mname');
                 $trainer_update = $trainer->update($validatedTrainer);
 
                 if($trainer_update){
@@ -4820,15 +4811,17 @@ class AdminController extends Controller
 
                 $validatedAssessor = $request->validate([
                     'fname' => 'required|string',
-                    'mname' => 'required|string',
                     'lname' => 'required|string',
                     'email' => ['required','email',Rule::unique('users', 'email')->ignore($assessor->id)],
                 ], [
                     'fname.required' => "First name is required.",
-                    'mname.required' => "Middle name is required.",
+                    'fname.string' => "The first name must be a string.",
+
                     'lname.required' => "Last name is required.",
+                    'lname.string' => "The last name must be a string.",
                     'email.required' => "Email address is required.",
                 ]);
+                $validatedAssessor['mname'] = $request->input('mname');
                 $assessor_update = $assessor->update($validatedAssessor);
 
                 if($assessor_update){
@@ -4960,6 +4953,40 @@ class AdminController extends Controller
                     ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
                     ->where('qualification_enrollee.id', $data['id'])
                     ->get();
+        return $quer2;
+    }
+
+    public function getStudentDiplomaInTOR($student, $w_sy = null, $w_semester = null) {
+        $query = DB::table('advising as a')
+                ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+                ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+                ->join('diploma_curriculum as d', 'd.id', '=', 'c.diplomaCurriculumID')
+                ->join('diploma as e', 'e.id', '=', 'd.diplomaID')
+                ->where('a.user_id', '=', $student);
+        if ($w_sy && $w_semester) {
+            $query = $query->where('a.adv_sy', $w_sy)->where('a.adv_semester', $w_semester);
+        }
+        $quer2 = $query->select('e.*','a.adv_sy')->first();
+        return $quer2;
+    }
+    public function getYearLevelsDiplomaInTOR($student, $w_sy = null, $w_semester = null) {
+        $query = DB::table('advising as a')
+                ->where('a.user_id', '=', $student);
+        if ($w_sy && $w_semester) {
+            $query = $query->where('a.adv_sy', $w_sy)->where('a.adv_semester', $w_semester);
+        }
+        $quer2 = $query->select('a.*')->get();
+        return $quer2;
+    }
+    public function getYearLevelsDiplomaInTORJSON(Request $request) {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $query = DB::table('advising as a')
+                ->where('a.user_id', '=', $request->id)
+                ->where('a.adv_sy', $w_sy)
+                ->where('a.adv_semester', $w_semester);
+        $quer2 = $query->select('a.*')->get();
         return $quer2;
     }
 
