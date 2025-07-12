@@ -390,12 +390,20 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/qualification_schedules', [App\Http\Controllers\TrainerController::class, 'qualification_schedules'])->name('trainer.qualification_schedules');
     Route::get('/trainer/qualification/schedules', [App\Http\Controllers\TrainerController::class, 'datatable_qualificationschedule_list']);
     Route::get('/trainer/schedules/qualification/{id}',[App\Http\Controllers\TrainerController::class, 'view_trainerSchedules_enrollee']);
-   /* // Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
-    Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
+    Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
+    Route::post('/count-pending-requests',[App\Http\Controllers\TrainerController::class, 'count_pending_request']);
+    //get sem and sy of userlogged
+    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
+    Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
+    /* // Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
     //input grade
-    Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']);
-   //save changes individual grade
-   Route::post('/admin/save_changes_grade',[App\Http\Controllers\AdminController::class, 'saveChangesIndividualGrade']); */
+ 
+   //save changes individual grade*/
+   //assign assessor
+
+   Route::post('/admin/assign-assessor',[App\Http\Controllers\TrainerController::class, 'assignAssessor']);
+   Route::post('/admin/save_changes_grade',[App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']); 
+   Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\TrainerController::class, 'inputGrade']);
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');
