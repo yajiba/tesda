@@ -256,7 +256,6 @@
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">NC Level</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Date Started</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Date Finished</th>
-                                                    <th class="border-0 font-weight-bold text-muted text-uppercase">School Year</th>
                                                     <th class="border-0 font-weight-bold text-muted text-uppercase">Status</th>
                                                 </tr>
                                             </thead>
@@ -280,9 +279,6 @@
                                                     </td>
                                                     <td class="py-3">
                                                         <span class="text-dark-75 font-weight-bold font-size-sm">{{ isset($qual->date_finished) ? date('M d, Y', strtotime($qual->date_finished)) : 'N/A' }}</span>
-                                                    </td>
-                                                    <td class="py-3">
-                                                        <span class="text-dark-75 font-weight-bold font-size-sm">{{ $qual->sy ?? 'N/A' }}</span>
                                                     </td>
                                                     <td class="py-3">
                                                         @if($qual->tq_status == '1')

@@ -128,6 +128,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/assessortmc/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessortmc_list']);
 
     Route::get('/admin/trainer/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules']);
+    Route::get('/admin/trainer/schedules/qualification/{id}/datatable',[App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
     Route::get('/admin/assessor/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_assessorSchedules']);
     Route::get('/admin/student/schedules/{id}',[App\Http\Controllers\AdminController::class, 'view_studentSchedules']);
     Route::get('/admin/student/enrolled-subjects/{id}',[App\Http\Controllers\AdminController::class, 'view_studentEnrolledSubjects']);
@@ -366,6 +367,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/dashboard', [App\Http\Controllers\StudentController::class, 'index'])->name('student.dashboard');
+    Route::get('/student/profile', [App\Http\Controllers\StudentController::class, 'profile'])->name('student.profile');
+    Route::post('/student/profile/update', [App\Http\Controllers\StudentController::class, 'updateProfile'])->name('student.profile.update');
+    Route::post('/student/password/update', [App\Http\Controllers\StudentController::class, 'updatePassword'])->name('student.password.update');
     Route::get('/student/requested-docs', [App\Http\Controllers\StudentController::class, 'requested_docs'])->name('student.requested-docs');
     Route::get('/student/transcript', [App\Http\Controllers\StudentController::class, 'transcript'])->name('student.transcript');
     Route::get('/student/enrolled', [App\Http\Controllers\StudentController::class, 'enrolled'])->name('student.enrolled');
@@ -373,10 +377,15 @@ Route::middleware(['auth', 'role:student'])->group(function () {
     Route::post('/student/request_document',[App\Http\Controllers\StudentController::class, 'request_document']);
     Route::get('/requested-docs-datatables/{id}', [App\Http\Controllers\StudentController::class, 'datatable_requested_docs_list']);
 
+    // Student-specific AJAX routes
+    Route::post('/student/get-sem-sy-userlogged', [App\Http\Controllers\StudentController::class, 'getSemSyUserlogged']);
+    Route::post('/student/set-sem-sy', [App\Http\Controllers\StudentController::class, 'setSemesterSy']);
+
     //save changes qualification competency
     Route::post('/student/save-changes-requested-documents',[App\Http\Controllers\StudentController::class, 'saveChangesRequestedDocumentsDetails']);
 
     Route::get('/student/enrolled-subjects-schs/{id}', [App\Http\Controllers\StudentController::class, 'datatable_studentenrolledsubjects_list']);
+    Route::get('/student/enrolled-subjects', [App\Http\Controllers\StudentController::class, 'datatable_enrolled_subjects']);
 });
 Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
@@ -391,7 +400,7 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
 
     // New trainer qualification schedule enrollee routes
     Route::get('/trainer/schedules/qualification/{id}', [App\Http\Controllers\TrainerController::class, 'view_trainerSchedules_enrollee']);
-    Route::get('/trainer-qualification/schedules/qualification/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
+    Route::get('/trainer/schedules/qualification/{id}/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\TrainerController::class, 'view_student_grades']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_modal']);
@@ -400,6 +409,7 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
 
     // Trainer-specific AJAX routes to avoid 403 errors
     Route::post('/trainer/get-sem-sy-userlogged', [App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
+    Route::post('/trainer/set-sem-sy', [App\Http\Controllers\TrainerController::class, 'setSemesterSy']);
     Route::post('/trainer/count-pending-requests', [App\Http\Controllers\TrainerController::class, 'countPendingRequests']);
     Route::get('/trainer/datatable/current-schedules', [App\Http\Controllers\TrainerController::class, 'datatable_current_schedules']);
 
@@ -454,7 +464,6 @@ Route::middleware(['auth', 'role:assessor'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
-    Route::get('/student/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/update-profile-password', [App\Http\Controllers\ProfileController::class, 'updateProfilePassword']);

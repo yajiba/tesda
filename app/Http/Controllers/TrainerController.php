@@ -285,26 +285,36 @@ class TrainerController extends Controller
     }
     public function datatable_qualificationschedule_list()
     {
+        $trainerId = Auth::id();
         $selectedSemSy = $this->getSemSyUserlogged2();
-        if ($selectedSemSy) {
-            $w_sy = optional($selectedSemSy)->w_sy;
-            $trainerqualificationschedule = DB::table('trainer_qualifications')
-                    ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
-                    //->join('qualification_enrollee', 'qualification_enrollee.trainer_qualID', '=', 'trainer_qualifications.id')
-                    ->where('trainer_qualifications.trainerID', Auth::id())
-                    ->where('trainer_qualifications.tq_type',1)
-                    ->where('trainer_qualifications.sy',$w_sy)
-                    ->select(
-                        'qualification.*',
-                        DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
-                        'trainer_qualifications.*', // Select all columns from 'trainer_qualifications' table
-                        'trainer_qualifications.id as trainqualID', // Select the 'name' column from 'qualification' table with an alias
-                        )
-                    ->get();
-            return DataTables::of($trainerqualificationschedule)->make(true);
-        } else {
-            return DataTables::of([])->make(true);
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        // If no semester/year is selected, use current school year as fallback
+        if (!$w_sy) {
+            $w_sy = SchoolYearHelper::getSchoolYear();
         }
+
+        $query = DB::table('trainer_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->where('trainer_qualifications.trainerID', $trainerId)
+            ->where('trainer_qualifications.tq_type', 1)
+            ->where('trainer_qualifications.sy', $w_sy)
+            ->select(
+                'qualification.qual_description',
+                'qualification.nc_type',
+                'trainer_qualifications.date_started',
+                'trainer_qualifications.date_finished',
+                'trainer_qualifications.date_assessment',
+                'trainer_qualifications.sy',
+                'trainer_qualifications.learning_delivery',
+                'trainer_qualifications.tq_status',
+                'trainer_qualifications.id as trainqualID',
+                DB::raw('(SELECT COUNT(id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount')
+            );
+
+        return DataTables::of($query)
+            ->addIndexColumn()
+            ->make(true);
     }
     public function getSemSyUserlogged2(){
         $currentUser = auth()->user()->id;
@@ -372,6 +382,7 @@ class TrainerController extends Controller
                     'users.*',
                     'qualification_enrollee.*',
                     'qualification_enrollee.id as enrollID',
+                    'qualification_enrollee.qe_status',
                     DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as enroll_assessor_id"),
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
                     DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
@@ -982,4 +993,51 @@ class TrainerController extends Controller
         }
     }
 
+    public function setSemesterSy(Request $request){
+        try {
+            $currentUser = Auth::id();
+
+            $quer = DB::table("working_sem_sy")
+                ->where("user_id", $currentUser)
+                ->get();
+
+            if($quer->count() > 0){
+                DB::beginTransaction();
+
+                $validatedWorkingSem = $request->validate([
+                    'w_semester' => 'required|string',
+                    'w_sy' => 'required|string',
+                    'status' => 'required|string',
+                ]);
+
+                $setSemSy_update = DB::table('working_sem_sy')
+                                    ->where('user_id', $currentUser)
+                                    ->update($validatedWorkingSem);
+
+                if($setSemSy_update){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
+                }
+            } else {
+                DB::beginTransaction();
+                $request['user_id'] = $currentUser;
+                $validatedWorkingSem = $request->validate([
+                    'w_semester' => 'required|string',
+                    'w_sy' => 'required|string',
+                    'status' => 'required|string',
+                    'user_id' => 'required|numeric'
+                ]);
+
+                $semesterSY = DB::table('working_sem_sy')->insert($validatedWorkingSem);
+
+                if($semesterSY){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Semester and SY Successfully Set!'], 200);
+                }
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+        }
+    }
 }

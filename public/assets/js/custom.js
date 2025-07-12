@@ -285,6 +285,10 @@ $(function() {
     var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
     if (userRole === 'trainer') {
         semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+    } else if (userRole === 'assessor') {
+        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+    } else if (userRole === 'student') {
+        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
     }
 
     $.ajax({
@@ -5671,10 +5675,20 @@ function selectSemSy(){
     var parts = url.split('/');
     var urlid = parts.pop();
 
+    // Determine the correct endpoint based on user role
+    var setSemSyUrl = baseUrlAction() + '/admin/set-sem-sy';
+    if (userRole === 'trainer') {
+        setSemSyUrl = baseUrlAction() + '/trainer/set-sem-sy';
+    } else if (userRole === 'assessor') {
+        setSemSyUrl = baseUrlAction() + '/assessor/set-sem-sy';
+    } else if (userRole === 'student') {
+        setSemSyUrl = baseUrlAction() + '/student/set-sem-sy';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url:  baseUrlAction()+'/admin/set-sem-sy',
+        url: setSemSyUrl,
         data:{
             w_semester: $('#setsem').val(),
             w_sy: $('#setsy').val(),
@@ -7405,10 +7419,19 @@ $(document).on('click', '.editTrainerQualificationModal', function(event) {
     syDropDown("esy_");
 
     //get sem and sy of user logged
+    var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+    if (userRole === 'trainer') {
+        semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+    } else if (userRole === 'assessor') {
+        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+    } else if (userRole === 'student') {
+        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        url: semSyUrl,
         data:{ },
         success:function(data){
             if (data.length > 0) {
@@ -7955,10 +7978,19 @@ $('#addCurriculumSubjectOffering').on('click',  function() {
    });
 
    //get sem and sy of user logged
+   var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+   if (userRole === 'trainer') {
+       semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+   } else if (userRole === 'assessor') {
+       semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+   } else if (userRole === 'student') {
+       semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+   }
+
    $.ajax({
     type:'post',
     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-    url: baseUrlAction()+'/get-sem-sy-userlogged',
+    url: semSyUrl,
     data:{ },
     success:function(data){
         if (data.length > 0) {
@@ -8029,10 +8061,19 @@ $('#addNewtrainerQualSchedule_').on('click',  function() {
     syDropDown("sy_");
 
     //get sem and sy of user logged
+    var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
+    if (userRole === 'trainer') {
+        semSyUrl = baseUrlAction() + '/trainer/get-sem-sy-userlogged';
+    } else if (userRole === 'assessor') {
+        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
+    } else if (userRole === 'student') {
+        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    }
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        url: baseUrlAction()+'/get-sem-sy-userlogged',
+        url: semSyUrl,
         data:{ },
         success:function(data){
             if (data.length > 0) {

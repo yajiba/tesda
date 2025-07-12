@@ -95,12 +95,6 @@ class TrainerDataSeeder extends Seeder
                 'gender' => rand(0, 1) ? 'Male' : 'Female',
                 'civil_status' => 'Single',
                 'nationality' => 'Filipino',
-                'specialization' => $trainerData['specialization'],
-                'teaching_experience' => $trainerData['teaching_exp'],
-                'industry_experience' => $trainerData['industry_exp'],
-                'professional_background' => $trainerData['background'],
-                'teaching_methodology' => 'Blended Learning, Project-Based Training',
-                'languages' => 'English, Filipino',
                 'birthdate' => Carbon::now()->subYears(rand(30, 50))->format('Y-m-d'),
                 'birth_region' => 'NCR',
                 'birth_province' => 'Metro Manila',
@@ -132,7 +126,7 @@ class TrainerDataSeeder extends Seeder
     {
         // Add certifications
         $certifications = [
-            'TESDA Trainer's Methodology Certificate Level I',
+            'TESDA Trainer\'s Methodology Certificate Level I',
             'CompTIA Security+ Certification',
             'Cisco Certified Network Associate (CCNA)',
             'Microsoft Certified Trainer',

@@ -1,5 +1,10 @@
 "use strict";
 
+// Base URL helper function
+function baseUrlAction() {
+    return location.protocol + "//" + location.host;
+}
+
 // Initialize DataTables for Assessor functionality
 jQuery(document).ready(function($) {
     console.log('Assessor.js loaded - jQuery version:', $.fn.jquery);
@@ -7,6 +12,11 @@ jQuery(document).ready(function($) {
 
     // Initialize students DataTable
     initStudentsTable();
+
+    // Initialize recent assessments table if it exists
+    if ($('#recent_assessments_table').length) {
+        initializeRecentAssessmentsTable();
+    }
 
     // Block problematic AJAX calls
     setupAjaxBlocking();
@@ -22,7 +32,7 @@ function initStudentsTable() {
             serverSide: true,
             order: [[0, 'asc']],
             ajax: {
-                url: window.location.origin + '/assessor/students/datatable',
+                url: baseUrlAction() + '/assessor/students/datatable',
                 type: 'GET',
                 error: function(xhr, error, thrown) {
                     console.error('DataTable error:', error, thrown);
@@ -80,148 +90,106 @@ function setupAjaxBlocking() {
     }
 }
 
-// ===== ASSESSOR-SPECIFIC INITIALIZATION - MUST RUN FIRST =====
-var AssessorModule = (function() {
-    // Base URL helper function
-    function baseUrlAction() {
-        return window.location.origin;
-    }
-
-    // Wait for both document ready and DataTables to be available
-    function initializeWhenReady() {
-        if (typeof $.fn.DataTable === 'undefined') {
-            console.log('⏳ Waiting for DataTables to load...');
-            setTimeout(initializeWhenReady, 100);
-            return;
-        }
-
-        $(document).ready(function() {
-            var userRole = $('#auth-user-role').val();
-
-            if (userRole === 'assessor') {
-                console.log('🛡️ Assessor-specific functionality enabled');
-
-                // Block old custom.js calls while providing new functionality
-                blockOldCalls();
-
-                // Initialize assessor-specific dashboard functions
-                initializeAssessorDashboard();
-
-                // Initialize recent assessments table if it exists
-                if ($('#recent_assessments_table').length) {
-                    console.log('📊 Initializing recent assessments table...');
-                    initializeRecentAssessmentsTable();
-                }
-            }
-        });
-    }
-
-    function blockOldCalls() {
-        // Override jQuery.ajax to block problematic old calls
-        if (!window.originalAjaxForAssessor) {
-            window.originalAjaxForAssessor = $.ajax;
-
-            $.ajax = function(settings) {
-                var options = typeof settings === 'string' ? arguments[1] || {} : settings || {};
-                var url = typeof settings === 'string' ? settings : options.url || '';
-
-                var blockedUrls = [
-                    '/count-pending-requests',
-                    '/display-subjects-enrolled',
-                    '/get-sem-sy-userlogged',
-                    '/student-info-tor',
-                    '/qualification-info-tor',
-                    '/admin/trainer/schedules/qualification/viewgrades2',
-                    '/admin/set-sem-sy'
-                ];
-
-                var shouldBlock = blockedUrls.some(function(blockedUrl) {
-                    // Don't block assessor-specific routes
-                    if (url.includes('/assessor/')) {
-                        return false;
-                    }
-                    return url.includes(blockedUrl);
-                });
-
-                if (shouldBlock) {
-                    console.log('🚫 Blocked old call for assessor:', url);
-
-                    // Special handling for set-sem-sy - call assessor function directly
-                    if (url.includes('/admin/set-sem-sy')) {
-                        window.selectSemSyAssessor();
-                        var deferred = $.Deferred();
-                        deferred.resolve([]);
-                        return deferred.promise();
-                    }
-
-                    var deferred = $.Deferred();
-                    setTimeout(function() {
-                        if (options.success) {
-                            options.success([]);
-                        }
-                        deferred.resolve([]);
-                    }, 10);
-                    return deferred.promise();
-                }
-
-                return window.originalAjaxForAssessor.apply(this, arguments);
-            };
-        }
-    }
-
-    function initializeAssessorDashboard() {
-        // Count pending assessments (assessor-specific)
-        $.ajax({
-            type: 'post',
-            url: baseUrlAction() + '/assessor/count-pending-assessments',
-            success: function(data) {
-                if (data > 0) {
-                    $("#counterRequestPending").html(data).show();
-                } else {
-                    $("#counterRequestPending").hide();
+function initializeRecentAssessmentsTable() {
+    try {
+        var table = $('#recent_assessments_table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: baseUrlAction() + '/assessor/recent-assessments',
+                type: 'GET',
+                error: function(xhr, error, thrown) {
+                    console.error('Error loading recent assessments:', error);
+                    $('#recent_assessments_table tbody').html(
+                        '<tr><td colspan="5" class="text-center text-danger">Error loading data. Please try again.</td></tr>'
+                    );
                 }
             },
-            error: function(err) {
-                console.log('Assessor pending count error:', err);
-                $("#counterRequestPending").hide();
-            }
-        });
-
-        // Get semester and school year for assessor
-        $.ajax({
-            type: 'post',
-            url: baseUrlAction() + '/assessor/get-sem-sy-userlogged',
-            success: function(data) {
-                console.log('📊 Assessor Sem/SY Data:', data);
-                if (data.length > 0) {
-                    $.each(data, function (key, value) {
-                        console.log('Setting sem/sy:', value.w_semester + " of " + value.w_sy);
-                        $("#w_sem_sy").html(value.w_semester + " of " + value.w_sy).css('color', 'green');
-                    });
-                } else {
-                    console.log('❌ No semester/SY data found for assessor');
-                    $("#w_sem_sy").html("No semester and SY selected").css('color', 'red');
-                }
+            columns: [
+                { data: 'student_name', name: 'student_name' },
+                { data: 'qualification', name: 'qualification' },
+                { data: 'status', name: 'status' },
+                { data: 'date', name: 'date' },
+                { data: 'actions', name: 'actions', orderable: false, searchable: false }
+            ],
+            order: [[3, 'desc']],
+            pageLength: 5,
+            lengthMenu: [5, 10, 25],
+            language: {
+                lengthMenu: "Show _MENU_",
+                search: "Search:",
+                searchPlaceholder: "Type here...",
+                processing: '<div class="spinner spinner-primary spinner-left mr-3">Loading...</div>',
+                emptyTable: "No recent assessments found"
             },
-            error: function(err) {
-                console.log('Assessor sem/sy error:', err);
-                $("#w_sem_sy").html("Assessment Mode").css('color', 'blue');
+            drawCallback: function(settings) {
+                $('[data-toggle="tooltip"]').tooltip();
             }
         });
-    }
 
-    function initializeRecentAssessmentsTable() {
-        try {
-            var table = $('#recent_assessments_table').DataTable({
+        console.log('Recent assessments table initialized');
+        return table;
+    } catch (error) {
+        console.error('Error initializing table:', error);
+        return null;
+    }
+}
+
+// Assessor assessment schedule configuration
+var assessorAssessmentSched_colDefs = [
+    { width: '10px', targets: [0] },
+    { width: '80px', targets: [1] },
+    { width: '20px', targets: [2] },
+    { width: '30px', targets: [3] },
+    { width: '30px', targets: [4] },
+    { width: '20px', targets: [5] },
+    { width: '20px', targets: [6] },
+    { width: '20px', targets: [7] }
+];
+
+var assessorAssessmentSched_cols = [
+    {
+        data: null,
+        title: '#',
+        render: function (data, type, row, meta) {
+            return meta.row + 1;
+        }
+    },
+    { data: 'qual_description', name: 'qual_description', title: 'Description' },
+    { data: 'trainer_name', name: 'trainer_name', title: 'Trainer' },
+    { data: 'nc_type', name: 'nc_type', title: 'NC' },
+    { data: 'date_assessment', name: 'date_assessment', title: 'Assessment' },
+    { data: 'sy', name: 'sy', title: 'SY' },
+    {
+        data: 'tq_status',
+        name: 'tq_status',
+        title: 'STATUS',
+        render: function(data, type, row) {
+            if (type === 'display' || type === 'filter') {
+                return row.tq_status == 1
+                    ? '<span class="label label-lg font-weight-bold label-inline label-light-success">Ongoing</span>'
+                    : '<span class="label label-lg font-weight-bold label-inline label-light-danger">Completed</span>';
+            }
+            return data;
+        }
+    }
+];
+
+// ===== ASSESSOR-SPECIFIC INITIALIZATION =====
+var AssessorModule = {
+    init: function() {
+        this.initRecentAssessmentsTable();
+    },
+
+    initRecentAssessmentsTable: function() {
+        var table = $('#recent_assessments_table');
+        if (table.length) {
+            table.DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
-                    url: baseUrlAction() + '/assessor/recent-assessments',
-                    type: 'GET',
-                    error: function(xhr, error, thrown) {
-                        console.error('❌ Error loading recent assessments:', error);
-                        $('#recent_assessments_table tbody').html('<tr><td colspan="5" class="text-center text-danger">Error loading data. Please try again.</td></tr>');
-                    }
+                    url: window.location.origin + '/assessor/recent-assessments',
+                    type: 'GET'
                 },
                 columns: [
                     { data: 'student_name', name: 'student_name' },
@@ -232,40 +200,17 @@ var AssessorModule = (function() {
                 ],
                 order: [[3, 'desc']],
                 pageLength: 5,
-                lengthMenu: [5, 10, 25],
-                language: {
-                    lengthMenu: "Show _MENU_",
-                    search: "Search:",
-                    searchPlaceholder: "Type here...",
-                    processing: '<div class="spinner spinner-primary spinner-left mr-3">Loading...</div>',
-                    emptyTable: "No recent assessments found"
-                },
-                drawCallback: function(settings) {
-                    $('[data-toggle="tooltip"]').tooltip();
-                }
+                lengthMenu: [5, 10, 25]
             });
-
-            console.log('✅ Recent assessments table initialized');
-            return table;
-        } catch (error) {
-            console.error('❌ Error initializing table:', error);
-            return null;
         }
     }
+};
 
-    // Start initialization process
-    initializeWhenReady();
+// Initialize when document is ready
+$(document).ready(function() {
+    AssessorModule.init();
+});
 
-    // Public API
-    return {
-        initializeRecentAssessmentsTable: initializeRecentAssessmentsTable,
-        baseUrlAction: baseUrlAction
-    };
-})();
-
-function baseUrlAction(){
-    return location.protocol + "//" + location.host + "";
-}
 //datatable for Assessor assessment schedule================================================
 var assessorAssessmentSched_colDefs = [
     { width: '10px', targets: [0] },

@@ -215,40 +215,29 @@
 
     <!--begin::Global Theme Bundle(used by all pages)-->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script src="{{ asset('/assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('/assets/plugins/custom/prismjs/prismjs.bundle.js') }}"></script>
     <script src="{{ asset('/assets/js/scripts.bundle.js') }}"></script>
     <!--end::Global Theme Bundle-->
+
+    <!-- DataTables -->
+    <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
+
+    <!-- Custom Scripts -->
     <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
-
-     <!--begin::Page Scripts(used by this page)-->
-     <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
-     <!--end::Page Scripts-->
-
-     {{-- <script src="{{ asset('/assets/plugins/custom/datatables/datatables.bundle.js') }}"></script> --}}
-     <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
-
-
-    @if($page[4] === 'profile')
-      <script src="{{ asset('/assets/js/pages/custom/education/student/profile.js')}}"></script>
-    @endif
-
-    @if($page[4] === 'dashboard' && Auth::user()->roles->name ==='student')
-        <script src="{{asset('/assets/js/pages/widgets.js')}}"></script>
-    @endif
-
-
+    <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
+    <script src="{{ asset('/assets/js/datatables/admin.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
-    <script src="{{ asset('/assets/js/datatables/assessor.js') }}"></script>
+    <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/trainer.js') }}"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ asset('/assets/js/address.js') }}"></script>
     <script src="{{ asset('/assets/js/custom.js') }}"></script>
 
+    <!-- PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- CSRF Token Setup -->
     <script>
-        // Set up CSRF token for AJAX requests
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -263,7 +252,5 @@
     </script>
 </body>
 <!--end::Body-->
-
-</html>
 
 </html>

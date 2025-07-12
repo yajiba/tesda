@@ -78,14 +78,12 @@
                                 <span class="navi-text">My Profile</span>
                             </a>
                         </li>
-                        @if (Auth::user()->roles->name != 'student')
                         <li class="navi-item">
                             <a href="javascript:void(0)" id="setSemSY" class="navi-link">
                                 <span class="navi-icon"><i class="la la-calendar"></i></span>
                                 <span id="setSemSY" class="navi-text">Sem|SY</span>
                             </a>
                         </li>
-                        @endif
                         <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

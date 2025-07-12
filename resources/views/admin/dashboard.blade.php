@@ -257,7 +257,7 @@
                                 <div class="d-flex align-items-center justify-content-between">
                                     <div class="text-muted font-size-xs">
                                         <span class="label label-dot label-{{$activity['color']}}"></span>
-                                        <strong>Grade {{$activity['grade']}}</strong> by {{$activity['trainer_name']}}
+                                        <strong>Grade {{$activity['grade']}}</strong>
                                     </div>
                                     <span class="label label-{{$activity['color']}} label-inline font-weight-bolder">
                                         {{$activity['status']}}
@@ -321,8 +321,32 @@
                                 </h3>
                             </div>
                             <div class="card-body pt-4">
+                                <!-- Registration Summary -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <div class="alert alert-info">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-info-circle text-info mr-3"></i>
+                                                <div>
+                                                    <strong>Registration Summary:</strong>
+                                                    Total of {{array_sum(array_column($monthly_registrations, 'count'))}} registrations in the last 6 months.
+                                                    @php
+                                                        $maxMonth = collect($monthly_registrations)->max('count');
+                                                        $maxMonthData = collect($monthly_registrations)->where('count', $maxMonth)->first();
+                                                    @endphp
+                                                    @if($maxMonthData)
+                                                        <br><small class="text-muted">Peak month: {{$maxMonthData['month']}} with {{$maxMonthData['count']}} registrations</small>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <!-- Registration Chart -->
                                 <div id="registration_chart" style="height: 250px;"></div>
+
+                                {{-- Remove the Monthly Breakdown table below the registration trend chart --}}
 
                                 <!-- Gender Distribution Section -->
                                 <div class="mt-6">
@@ -369,16 +393,6 @@
                             </div>
                             <div class="card-body pt-4">
                                 <div id="age_chart" style="height: 200px;"></div>
-                                <div class="mt-4">
-                                    @foreach($age_data as $age => $count)
-                                    @if($count > 0)
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="text-muted font-size-sm">{{$age}} years</span>
-                                        <span class="text-dark font-weight-bold">{{$count}}</span>
-                                    </div>
-                                    @endif
-                                    @endforeach
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -435,7 +449,6 @@
                                     </div>
                                     <div class="flex-grow-1">
                                         <div class="text-dark font-weight-bold font-size-sm">{{$qual->qual_description}}</div>
-                                        <div class="text-muted font-size-xs">{{$qual->qual_code}}</div>
                                     </div>
                                     <span class="label label-{{ $index == 0 ? 'success' : ($index == 1 ? 'primary' : 'warning') }} label-inline font-weight-bold">
                                         {{$qual->enrollment_count}}
@@ -514,7 +527,7 @@
                                         <span class="bullet bullet-dot bg-warning mr-3"></span>
                                         <span class="text-muted">Most popular qualification:</span>
                                         <span class="text-dark font-weight-bold ml-auto">
-                                            {{ $popular_qualifications->first()->qual_code ?? 'N/A' }}
+                                            {{ $popular_qualifications->first()->qual_description ?? 'N/A' }}
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center">
@@ -637,40 +650,63 @@
                         data: registrationData.map(item => item.count)
                     }],
                     chart: {
-                        type: 'area',
+                        type: 'bar',
                         height: 250,
                         toolbar: {
                             show: false
                         }
                     },
                     plotOptions: {
-                        area: {
-                            fillTo: 'origin'
+                        bar: {
+                            columnWidth: '70%',
+                            endingShape: 'rounded'
                         }
                     },
                     dataLabels: {
-                        enabled: false
+                        enabled: true,
+                        style: {
+                            fontSize: '12px',
+                            fontWeight: 'bold'
+                        },
+                        formatter: function(val) {
+                            return val > 0 ? val : '';
+                        }
                     },
                     stroke: {
-                        curve: 'smooth',
-                        width: 3
+                        width: 0
                     },
                     xaxis: {
-                        categories: registrationData.map(item => item.month)
+                        categories: registrationData.map(item => item.month),
+                        labels: {
+                            style: {
+                                fontSize: '12px'
+                            }
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: {
+                                fontSize: '12px'
+                            }
+                        },
+                        min: 0,
+                        tickAmount: 5
                     },
                     colors: ['#3699FF'],
                     fill: {
-                        type: 'gradient',
-                        gradient: {
-                            shadeIntensity: 1,
-                            opacityFrom: 0.4,
-                            opacityTo: 0.1,
-                            stops: [0, 90, 100]
-                        }
+                        type: 'solid',
+                        opacity: 0.8
                     },
                     grid: {
                         borderColor: '#e7eaed',
                         strokeDashArray: 5
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function(val) {
+                                return val + ' registrations';
+                            }
+                        }
                     }
                 };
 

@@ -76,7 +76,6 @@
                                                 <th>Description</th>
                                                 <th>Date Started</th>
                                                 <th>Date Finished</th>
-                                                <th>School Year</th>
                                                 <th>Status</th>
                                             </tr>
                                         </thead>
@@ -88,7 +87,6 @@
                                                     <td>{{ $qual->qual_description }}</td>
                                                     <td>{{ isset($qual->date_started) && $qual->date_started ? date('M d, Y', strtotime($qual->date_started)) : 'N/A' }}</td>
                                                     <td>{{ isset($qual->date_finished) && $qual->date_finished ? date('M d, Y', strtotime($qual->date_finished)) : 'N/A' }}</td>
-                                                    <td>{{ $qual->sy ?? 'N/A' }}</td>
                                                     <td>
                                                         @if($qual->tq_status == 1)
                                                             <span class="label label-lg font-weight-bold label-light-success label-inline">Active</span>
@@ -100,7 +98,7 @@
                                                 @endforeach
                                             @else
                                                 <tr>
-                                                    <td colspan="6" class="text-center text-muted">No educational qualifications found</td>
+                                                    <td colspan="5" class="text-center text-muted">No educational qualifications found</td>
                                                 </tr>
                                             @endif
                                         </tbody>

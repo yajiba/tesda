@@ -21,7 +21,20 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <table class="table datatable datatable-bordered datatable-head-custom" id="trainer-qualificationscheduleEnrollee-table">
+                        <table class="table table-bordered table-hover table-checkable" id="trainer-qualification-enrollees-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Last Name</th>
+                                    <th>First Name</th>
+                                    <th>Middle Name</th>
+                                    <th>Scholarship</th>
+                                    <th>Grade (Trainer)</th>
+                                    <th>Remarks</th>
+                                    <th>Assessor</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
                         </table>
                     </div>
                     <!--end::Body-->

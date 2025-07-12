@@ -32,5 +32,17 @@ class DatabaseSeeder extends Seeder
 
         // Test data for trainers with comprehensive information
         $this->call(TrainerDataSeeder::class);
+
+        // Additional data for trainer ID 2
+        $this->call(Trainer2DataSeeder::class);
+
+        // Fix missing grade entries for enrollee 4374
+        $this->call(FixEnrolleeGradesSeeder::class);
+
+        // Test data for student dashboard
+        $this->call(StudentDataSeeder::class);
+
+        // Create qualification competencies
+        $this->call(QualificationCompetenciesSeeder::class);
     }
 }
