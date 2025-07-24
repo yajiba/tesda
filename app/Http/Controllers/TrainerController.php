@@ -433,8 +433,20 @@ class TrainerController extends Controller
             'enrolleeId' => $id
         ]);
     }
-
     public function datatable_viewgrades_list($id)
+    {
+        $enrolleegrade = DB::table('enrollee_grade')
+                ->join('qualification_competencies', 'qualification_competencies.id', '=', 'enrollee_grade.qual_comp_id')
+                ->where('enrollee_grade.qual_enrollee_id', $id)
+                ->select(
+                    'enrollee_grade.*',
+                    'qualification_competencies.*',
+                    'enrollee_grade.id as enrollID'
+                )
+                ->get();
+        return DataTables::of($enrolleegrade)->make(true);
+    }
+    public function datatable_viewgrades_list_old($id)
     {
         // Check if the trainer owns the enrollee through the qualification schedule
         $enrolleeCheck = DB::table('qualification_enrollee')
@@ -1032,4 +1044,6 @@ class TrainerController extends Controller
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
         }
     }
+   
+   
 }

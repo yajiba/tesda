@@ -2786,8 +2786,7 @@ $(function() {
         { width: '30px', targets: [5] }, //Grade
         { width: '30px', targets: [6] },
         { width: '30px', targets: [7] },
-        { width: '30px', targets: [8] },
-        { width: '30px', targets: [9] }
+        { width: '30px', targets: [8] }
 
 
     ];
@@ -2898,44 +2897,44 @@ $(function() {
                         `;
                     }
                 }else{
-                    if(row.assessor_name==null){
+                    if(row.assessor_name==null && row.roles_id == 1){
                     return `
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Enrollee ">
                                 <a href="javascript:void(0)" class="addQualificationEnrolleeAssessorModal table-action"
                                 data-id = "${row.enrollID}"
 
-                                style="border:none" title="Assign Assessor" >
+                                style="border:none" title="Assign Assessor${row.roles_id}" >
                                     <i class="far fa-plus-square text-success mr-1"></i>
                                 </a>
                             </div>
                         </div>
                     `;
 
-                }else{
-                    if(parseFloat(row.average_ass) <=0){
-                    return `
-                        <div id="table-action">
-                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Assessor ">
-                                <a href="javascript:void(0)" class="editQualificationEnrolleeAssessorModal table-action"
-                                data-id = "${row.enrollID}"
-                                data-assessor-name = "${row.assessor_name}"
-                                data-assessor-id = "${row.assessor_id}"
-                                data-enroll-assessor-id = "${row.enroll_assessor_id}"
-                                style="border:none" title="Edit Assessor" >
-                                    <i class="fas fa-pen-alt text-success mr-1"></i>
-                                </a>
-                            </div>
-                        </div>
-                    `;
                     }else{
+                        if(parseFloat(row.average_ass) <=0 && row.roles_id == 1){
                         return `
                             <div id="table-action">
-
+                                <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Assessor ">
+                                    <a href="javascript:void(0)" class="editQualificationEnrolleeAssessorModal table-action"
+                                    data-id = "${row.enrollID}"
+                                    data-assessor-name = "${row.assessor_name}"
+                                    data-assessor-id = "${row.assessor_id}"
+                                    data-enroll-assessor-id = "${row.enroll_assessor_id}"
+                                    style="border:none" title="Edit Assessor" >
+                                        <i class="fas fa-pen-alt text-success mr-1"></i>
+                                    </a>
+                                </div>
                             </div>
                         `;
+                        }else{
+                            return `
+                                <div id="table-action">
+
+                                </div>
+                            `;
+                        }
                     }
-                }
 
                 }
             }
@@ -2946,8 +2945,9 @@ $(function() {
     var url = window.location.href;
     var parts = url.split('/');
     var id = parts.pop(); // This will give you the "1" in your example URL
-
+    
     var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
+    //var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
@@ -3499,7 +3499,7 @@ $(function() {
                                 </a>
                             </div>
                             <div style="display:none" id="save-${row.enrollID}"  data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
-                                <a href="javascript:void(0)" class="table-action saveIndividualGrade" data-id="${row.enrollID}"  title="View Schedules" >
+                                <a href="javascript:void(0)" class="table-action saveIndividualGrade" data-id="${row.enrollID}"  title="Save Grade" >
                                     <i class="la la-save"></i>
                                 </a>
                             </div>
@@ -3751,15 +3751,7 @@ $(function() {
                 $('.enable-edit[data-id="' + id + '"]').html('<i class="la la-close">');
                 $('.enable-edit[data-id="' + id + '"]').addClass("enable-close");
                 $('.enable-edit[data-id="' + id + '"]').removeClass("enable-edit");
-               /*  var oldhtml = $('#inactive-' + id).html();
-                var newhtml = '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-' + id + '" value="' + oldhtml + '" />';
-                $('#inactive-' + id).html(newhtml);
-                $('#save-' + id).fadeIn();
-                $('#inactive-' + id).removeClass("label label-lg font-weight-bold label-inline label-light-danger");
 
-                $('.enable-edit[data-id="' + id + '"]').html('<i class="la la-close">');
-                $('.enable-edit[data-id="' + id + '"]').addClass("enable-close");
-                $('.enable-edit[data-id="' + id + '"]').removeClass("enable-edit"); */
             }
         });
 
@@ -7247,7 +7239,7 @@ $('#trainerqualificationsscheduleEnrollee-table').on('click', '.addQualification
        success:function(data){
 
            if(jQuery.isEmptyObject(data)){
-               selectElement.append( $('<option>',{ value: '', text: 'No suggestion available' }));
+               selectElement.append( $('<option>',{ value: '', text: 'No suggestions available' }));
            }else{
                $.each(data, function(key,value){
                    var name = value.lname+", "+value.fname;
@@ -9386,4 +9378,5 @@ $("#addNewTrainersQualSchedule").click(function(){
         });
 
     });
-    });
+
+});

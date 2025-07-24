@@ -505,46 +505,55 @@ if (!window.isAdminView) {
 
         // Save individual grade for trainers
         $(document).on('click', '.trainerSaveIndividualGrade', function() {
-            var id = $(this).attr('data-id');
-            var newgrade = $('#trainer-input-'+id).val();
-
+            var id = $(this)[0].getAttribute('data-id');
+            var newgrade = $('#input-'+id).val();
+            
+            var row;
             $.ajax({
                 type:'POST',
                 headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-                url: baseUrlAction()+'/trainer/save_changes_grade',
+                url:  baseUrlAction()+'/trainer/save_changes_grade',
                 data:{
                     id: id,
                     grades: newgrade
                 },
                 success:function(res){
-                    $('#trainer-enrolleegrades-table').hide();
+                    console.log(res);
+                    $('#enrolleegrades-table').hide();
+                    
                     if(res.status == "success") {
+                        view_grades($('#enrollIDtext').val()); //reload table in modal
                         toastr.success(res.message);
-                        trainer_view_grades($('#enrollIDtext').val()); // reload table in modal
                     }
+                    $('#enrolleegrades-table').show(1000);
+                    //reload table in background
+                    var url = window.location.href;
+                    var parts = url.split('/');
+                    var urlid = parts.pop();
+                   //'+enrollID+'/modal
+                   reload_table2('#trainerqualificationsscheduleEnrollee-table','trainer/trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, "",1,"asc");
 
-                    // Reload main table in background
-                    if ($.fn.dataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
-                        $('#trainer-qualification-schedule-enrollee-table').DataTable().ajax.reload();
-                    }
-
-                    $('#trainer-enrolleegrades-table').show(200);
-
+                    
+                 
                     setTimeout(function(){
                         $(".alert-area-display").fadeOut('slow');
-                    }, 1500);
-                },
-                error:function(err){
-                    var ERR = "";
-                    if(err.responseJSON && err.responseJSON.message) {
-                        ERR = err.responseJSON.message;
-                    } else {
-                        ERR = 'An error occurred';
-                    }
+                    }, 1500)
+                }, error:function(err){
+                    console.log(err);
+                    ERR="";
+                    if(err.responseJSON.errors) {
+                        var error = err.responseJSON.errors;
+                        var error_array = Object.keys(error).map((key) => [key, error[key]]);
 
-                    var row = '<div class="alert alert-warning" role="alert">' + ERR + '</div>';
-                    $(".alert-area-display").html(row).fadeIn('slow');
-                }
+                        for(var a=0; a<error_array.length; a++ ){
+                            ERR +='<li>' + error_array[a][1] +'</li>';
+                        }
+                    }else {
+                        ERR +='<li>' + err.responseJSON.message +'</li>';
+                    }
+                    row += ERR;
+                    toastr.error(row);
+                },
             });
         });
 
@@ -942,4 +951,249 @@ if (!window.isAdminView) {
             console.log('DataTables loaded:', typeof $.fn.DataTable !== 'undefined');
         });
     }
+
+    //datatable for trainer qualification schedule enrollee================================================
+    var trainerQualSchedEnrollee_colDefs = [
+        { width: '5px', targets: [0] },  //row number
+        { width: '30px', targets: [1] }, //lastname
+        { width: '30px', targets: [2] }, //firstname
+        { width: '30px', targets: [3] }, //middlename
+        { width: '30px', targets: [4] }, //scholarship
+        { width: '30px', targets: [5] }, //Grade
+        { width: '30px', targets: [6] },
+        { width: '30px', targets: [7] },
+        { width: '30px', targets: [8] }
+
+
+    ];
+    var trainerQualSchedEnrollee_cols = [
+        {
+            data: null,
+            title: '#', // Column header for the row count
+            render: function (data, type, row, meta) {
+                return meta.row + 1;
+            }
+        },
+        { data: 'lname', name: 'lname', title: 'Last Name' },
+        { data: 'fname', name: 'fname', title: 'Fisrt Name' },
+        { data: 'mname', name: 'mname', title: 'Middle Name' },
+        { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
+        {
+            data: 'average',
+            name: 'average',
+            title: 'Grade (Trainer)',
+            render: function(data, type, row) {
+                var avg = parseFloat(row.average).toFixed(2);
+                if(avg>0){
+                    if(row.resultss==1){
+                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
+                    }else{
+                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
+                    }
+
+                }else{
+                    return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
+                }
+            }
+        },
+        
+        { data: 'remarks', name: 'remarks', title: 'Remarks' },
+        {
+            data: 'assessor_name',
+            name: 'assessor_name',
+            title: 'Assessor',
+            render: function(data, type, row) {
+                if(row.assessor_name!=null){
+                    return row.assessor_name;
+                }else{
+                    return 'No Assessor';
+                }
+            }
+        },
+        {
+            data: 'qe_status',
+            name: 'qe_status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                var idstat = row.qe_status;
+                if (type === 'display' || type === 'filter') {
+                    // Check the status value and render the appropriate button
+                    var id = row.id;
+                    if (idstat == 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (idstat == 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },
+        
+        
+        // Add more columns as needed
+    ];
+    // Get the URL and extract the value after the last slash
+    var url = window.location.href;
+    var parts = url.split('/');
+    var id = parts.pop(); // This will give you the "1" in your example URL
+    
+    var tableQual_trainer = $('#trainer-qualification-enrollees-table').DataTable({
+    //var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        ajax: baseUrlAction()+'/trainer/trainerqualification/schedules/qualification/'+id,
+        columnDefs: trainerQualSchedEnrollee_colDefs,
+        order: [[1, 'asc']],
+        columns: trainerQualSchedEnrollee_cols
+    });
+
+    //datatable for trainer qualification schedule enrollee===================================================
+
+
+    $('#trainer-qualification-enrollees-table').on('click', '.view_add_grade', function() {
+
+        var enrollID = $(this)[0].getAttribute('data-id');
+        $('#enrollIDtext').val(enrollID);
+        //datatable for viewgrades================================================================
+        view_grades(enrollID);
+        //datatable for viewgrades================================================================
+
+        setTimeout(function(){
+            $('#inputViewCompGrades').modal('show');
+        }, 100)
+    });
+
+    //view_add_grade
+    function view_grades(enrollID){
+        var average;
+        var idenroll=[];
+        $('#allID').val("");
+
+        var enrolleegrade_colDefs = [
+            { width: '10px', targets: [0] },
+            { width: '50px', targets: [1] },
+            { width: '50px', targets: [2] },
+            { width: '30px', targets: [3] },
+            { width: '20px', targets: [4] },
+        ];
+
+        var enrolleegrade_cols = [
+            {
+                data: null,
+                title: '#',
+                render: function (data, type, row, meta) {
+                    return meta.row + 1;
+                },
+                width: '30px'
+            },
+            { data: 'comp_category', name: 'comp_category', title: 'Category', width: '150px', },
+            { data: 'comp_desc', name: 'comp_desc', title: 'Description', width: '190px', },
+            {
+                data: 'grades',
+                name: 'grades',
+                title: 'Grade',
+                width: '40px',
+                render: function(data, type, row) {
+                    // Check the status value and render the appropriate button
+                    average = row.grades;
+
+                    if (!idenroll.includes(row.enrollID)) {
+                        idenroll.push(row.enrollID);
+                        $('#allID').val($('#allID').val()+row.enrollID+",");
+                    }
+
+                    if (average <= 0) {
+                        $('#saveEnrolleeGrades').show();
+                        return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-'+row.enrollID+'" value="'+average+'" />';
+                    } else {
+                        $('#saveEnrolleeGrades').hide();
+                        return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="input-'+row.enrollID+'" value="'+average+'" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+row.enrollID+'">'+average+'</span>';
+                    }
+                }
+            },{
+                data: null,
+                title: 'ACTIONS',
+                sortable:false,
+                render: function(data, type, row) {
+                    var status = "Activate";
+                    if(data.status ==1){
+                        status = "Deactivate"
+                    }
+                    average = row.grades;
+
+                    if (average > 0) {
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                                <a href="javascript:void(0)" class="table-action enable-edit" data-id="${row.enrollID}"  title="Edit Grade" >
+                                    <i class="la la-edit"></i>
+                                </a>
+                            </div>
+                            <div style="display:none" id="save-${row.enrollID}"  data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
+                                <a href="javascript:void(0)" class="table-action trainerSaveIndividualGrade" data-id="${row.enrollID}"  title="Save Gradesssss" >
+                                    <i class="la la-save"></i>
+                                </a>
+                            </div>
+                        </div>
+                        `;
+                    }else{
+                        return `No Actions Available`;
+                    }
+                }
+            }
+            // Add more columns as needed
+        ];
+
+        if ($.fn.dataTable.isDataTable('#enrolleegrades-table')) {
+            $('#enrolleegrades-table').DataTable().destroy(); // destroy if table was already initialized
+        }
+
+        var enrolleegrades = $('#enrolleegrades-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/trainer/schedules/qualification/viewgrades/'+enrollID+'/datatable',
+            columnDefs: enrolleegrade_colDefs,
+            order: [[1, 'asc']],
+            columns: enrolleegrade_cols,
+            pageLength:20
+        });
+
+    }
+
+    function reload_table2(tableid, url, colDefs, cols, table, sortedColumn, arrangement) {
+        var newTable;
+        var currentTable = $(tableid).DataTable();
+        var currentPage = currentTable.page();
+        var currentSearch = currentTable.search();
+
+        // Check if DataTable already exists
+        if ($.fn.DataTable.isDataTable(tableid)) {
+            // If the DataTable already exists, destroy it
+            $(tableid).DataTable().destroy();
+        }
+
+        // Initialize the DataTable
+        newTable = $(tableid).DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: baseUrlAction() + '/' + url,
+                type: 'GET', // You may need to specify the HTTP method (GET or POST) based on your server-side script.
+            },
+            columnDefs: colDefs,
+            order: [[sortedColumn, arrangement]],
+            columns: cols,
+            initComplete: function(settings, json) {
+                $(tableid).fadeIn('slow');
+            }
+        });
+
+        newTable.page(currentPage).search(currentSearch).draw(false);
+
+        return newTable;
+    }
+    
 }

@@ -66,6 +66,7 @@
                 </div>
             </div>
             <!--end::Container-->
+            <x-pages.schedule.input-view-comp-grade-modal /> <!--Trainer -->
         </div>
     </div>
     <!--end::Content-->
