@@ -3608,8 +3608,8 @@ class AdminController extends Controller
     public function inputGrade(Request $request){
         $jsonData = $request->getContent();
         $data = json_decode($jsonData, true);
-        $allEnrollmentID;
-        $allGrades;
+        $allEnrollmentID =[];
+        $allGrades = [];
 
         if (isset($data['allEnrollmentID'])) {
             $allEnrollmentID = $data['allEnrollmentID'];
@@ -3653,8 +3653,8 @@ class AdminController extends Controller
     public function inputGradeAssessor(Request $request){
         $jsonData = $request->getContent();
         $data = json_decode($jsonData, true);
-        $allEnrollmentID;
-        $allGrades;
+        $allEnrollmentID = [];
+        $allGrades =[];
 
         if (isset($data['allEnrollmentID'])) {
             $allEnrollmentID = $data['allEnrollmentID'];
