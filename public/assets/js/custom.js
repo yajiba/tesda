@@ -2786,8 +2786,7 @@ $(function() {
         { width: '30px', targets: [5] }, //Grade
         { width: '30px', targets: [6] },
         { width: '30px', targets: [7] },
-        { width: '30px', targets: [8] },
-        { width: '30px', targets: [9] }
+        { width: '30px', targets: [8] }
 
 
     ];
@@ -2803,28 +2802,7 @@ $(function() {
         { data: 'fname', name: 'fname', title: 'Fisrt Name' },
         { data: 'mname', name: 'mname', title: 'Middle Name' },
         { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
-        {
-            data: 'average',
-            name: 'average',
-            title: 'Grade (Trainer)',
-            render: function(data, type, row) {
-                var avg = parseFloat(row.average).toFixed(2);
-                if (isNaN(avg)) {
-                    avg="0.00";
-                }
-                if(avg>0){
-                    if(row.resultss==1){
-                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }else{
-                        return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }
-
-                }else{
-                    return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >'+avg+'</span></a>';
-                }
-            }
-        },
-        
+       
         { data: 'remarks', name: 'remarks', title: 'Remarks' },
         {
             data: 'assessor_name',
@@ -2967,8 +2945,9 @@ $(function() {
     var url = window.location.href;
     var parts = url.split('/');
     var id = parts.pop(); // This will give you the "1" in your example URL
-
+    
     var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
+    //var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
@@ -9399,4 +9378,5 @@ $("#addNewTrainersQualSchedule").click(function(){
         });
 
     });
-    });
+
+});

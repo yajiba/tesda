@@ -167,9 +167,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
 
-
-
-   Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']);
+    Route::get('/admin/trainer/schedules/qualification/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSchedules_enrollee']);
 
     Route::get('/admin/trainer/trainer-qualification-enrollee/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerQualification_enrollee']);
 
@@ -206,7 +204,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);
 
     //get sem and sy of userlogged
-    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
+    //Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
 
     //add new competency
     Route::post('/admin/add-new-competency-details',[App\Http\Controllers\AdminController::class, 'addNewCompetencyDetails']);
@@ -407,9 +405,10 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_modal']);
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'inputGrade']);
     Route::post('/trainer/save_changes_grade', [App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']);
+    
 
     // Trainer-specific AJAX routes to avoid 403 errors
-    Route::post('/trainer/get-sem-sy-userlogged', [App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
+    //Route::post('/trainer/get-sem-sy-userlogged', [App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
     Route::post('/trainer/set-sem-sy', [App\Http\Controllers\TrainerController::class, 'setSemesterSy']);
     Route::post('/trainer/count-pending-requests', [App\Http\Controllers\TrainerController::class, 'countPendingRequests']);
     Route::get('/trainer/datatable/current-schedules', [App\Http\Controllers\TrainerController::class, 'datatable_current_schedules']);
@@ -426,11 +425,11 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::post('/trainer/profile/update', [App\Http\Controllers\TrainerController::class, 'update_trainer_profile']);
     Route::put('/trainer/password/update', [App\Http\Controllers\TrainerController::class, 'update_password'])->name('trainer.password.update');
     Route::get('/trainer/schedules/qualification/{id}',[App\Http\Controllers\TrainerController::class, 'view_trainerSchedules_enrollee']);
-    Route::get('/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
-    Route::post('/count-pending-requests',[App\Http\Controllers\TrainerController::class, 'count_pending_request']);
+    Route::get('/trainer/trainerqualification/schedules/qualification/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_trainerqualificationscheduleenrollee_list']);
+    //Route::post('/count-pending-requests',[App\Http\Controllers\TrainerController::class, 'count_pending_request']);
     //get sem and sy of userlogged
-    Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
-    Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
+    Route::post('/trainer/get-sem-sy-userlogged',[App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
+    //Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
     /* // Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
     //input grade
  
@@ -438,7 +437,7 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
    //assign assessor
 
    Route::post('/admin/assign-assessor',[App\Http\Controllers\TrainerController::class, 'assignAssessor']);
-   Route::post('/admin/save_changes_grade',[App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']); 
+   //Route::post('/trainer/save_changes_grade',[App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']); 
    Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\TrainerController::class, 'inputGrade']);
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
