@@ -331,9 +331,19 @@ class TrainerController extends Controller
         $trainer = User::find($id);
         return $trainer->fname." ".$trainer->lname;
     }
-    
 
-   
+
+    public function show_qualificationfromschedule_name($id)
+    {
+        $trainerqualification = DB::table('trainer_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->where('trainer_qualifications.id', $id)
+            ->first();
+
+        return $trainerqualification ? $trainerqualification->qual_code : '';
+    }
+
+
 
     public function view_trainerSchedules_enrollee(Request $request, $id)
     {
@@ -668,7 +678,7 @@ class TrainerController extends Controller
         $selectedSemSy = $this->getSemSyUserlogged2();
         $w_sy = optional($selectedSemSy)->w_sy;
 
-        
+
 
         $students = DB::table('qualification_enrollee')
             ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
@@ -1044,6 +1054,6 @@ class TrainerController extends Controller
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
         }
     }
-   
-   
+
+
 }
