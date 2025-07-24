@@ -21,7 +21,7 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <table class="table table-bordered table-hover table-checkable" id="trainer-qualification-enrollees-table">
+                        <table class="table table-bordered table-hover table-checkable" id="trainer-qualification-schedule-enrollee-table">
                             <thead>
                                 <tr>
                                     <th>#</th>
@@ -70,3 +70,7 @@
     </div>
     <!--end::Content-->
 </x-app-layout>
+
+@push('scripts')
+<script src="{{ asset('public/assets/js/datatables/trainer.js') }}"></script>
+@endpush

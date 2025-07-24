@@ -259,7 +259,7 @@ if (!window.isAdminView) {
         }
 
         // Trainer Qualification Schedule Enrollee DataTable
-        if ($('#trainerqualificationsscheduleEnrollee-table').length) {
+        if ($('#trainer-qualification-schedule-enrollee-table').length) {
             var trainerQualSchedEnrollee_colDefs = [
                 { width: '30px', targets: [0] },
                 { width: '100px', targets: [1] },
@@ -314,8 +314,13 @@ if (!window.isAdminView) {
                 }
             ];
 
-            if ($('#trainerqualificationsscheduleEnrollee-table').length) {
-                var table_trainerQualSchedEnrollee = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
+            if ($('#trainer-qualification-schedule-enrollee-table').length) {
+                // Destroy existing DataTable if it exists
+                if ($.fn.dataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
+                    $('#trainer-qualification-schedule-enrollee-table').DataTable().destroy();
+                }
+
+                var table_trainerQualSchedEnrollee = $('#trainer-qualification-schedule-enrollee-table').DataTable({
                     responsive: true,
                     processing: true,
                     serverSide: true,
@@ -369,8 +374,8 @@ if (!window.isAdminView) {
                         trainer_view_grades($('#enrollIDtext').val()); // reload table in modal
 
                         // Reload main table
-                        if ($.fn.dataTable.isDataTable('#trainerqualificationsscheduleEnrollee-table')) {
-                            $('#trainerqualificationsscheduleEnrollee-table').DataTable().ajax.reload();
+                        if ($.fn.dataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
+                            $('#trainer-qualification-schedule-enrollee-table').DataTable().ajax.reload();
                         }
                     }
                     setTimeout(function(){
@@ -519,8 +524,8 @@ if (!window.isAdminView) {
                     }
 
                     // Reload main table in background
-                    if ($.fn.dataTable.isDataTable('#trainerqualificationsscheduleEnrollee-table')) {
-                        $('#trainerqualificationsscheduleEnrollee-table').DataTable().ajax.reload();
+                    if ($.fn.dataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
+                        $('#trainer-qualification-schedule-enrollee-table').DataTable().ajax.reload();
                     }
 
                     $('#trainer-enrolleegrades-table').show(200);
@@ -545,8 +550,8 @@ if (!window.isAdminView) {
 
         // Reload function for trainer qualification schedule enrollee table
         function reloadTrainerQualificationScheduleEnrolleeTable() {
-            if ($.fn.dataTable.isDataTable('#trainerqualificationsscheduleEnrollee-table')) {
-                $('#trainerqualificationsscheduleEnrollee-table').DataTable().ajax.reload();
+            if ($.fn.dataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
+                $('#trainer-qualification-schedule-enrollee-table').DataTable().ajax.reload();
             }
         }
 
