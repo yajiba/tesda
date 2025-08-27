@@ -984,7 +984,7 @@ if (!window.isAdminView) {
             title: 'Grade (Trainer)',
             render: function(data, type, row) {
                 var avg = parseFloat(row.average).toFixed(2);
-                if(avg>0){
+               /*  if(avg>0){
                     if(row.resultss==1){
                         return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
                     }else{
@@ -992,11 +992,23 @@ if (!window.isAdminView) {
                     }
 
                 }else{
-                    return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
+                    
+                } */
+                var color = "";
+                var label = "";
+                if(row.remarks == "Not Yet Graded" ){
+                    color = "warning";
+                    label = "Not Yet Graded";
+                }else if(row.remarks == "Not Yet Competent" ){
+                    color = "danger";
+                    label = "Not Yet Competent";
+                }else{
+                    color = "success";
+                    label = "Competent";
                 }
+                return '<a title="'+label+'!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-'+color+' view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
             }
         },
-        
         { data: 'remarks', name: 'remarks', title: 'Remarks' },
         {
             data: 'assessor_name',
