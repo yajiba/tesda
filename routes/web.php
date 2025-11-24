@@ -390,6 +390,9 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
     Route::get('/trainer/qualification', [App\Http\Controllers\TrainerController::class, 'qualification'])->name('trainer.qualification');
     Route::get('/trainer/qualification_schedules', [App\Http\Controllers\TrainerController::class, 'qualification_schedules'])->name('trainer.qualification_schedules');
+    Route::get('/trainer/schedules/qualification/viewgrades/{id}/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
+    Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'saveEnrolleeGrades']);
+    Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'getEnrolleeGrades']);
     Route::get('/trainer/qualification/schedules', [App\Http\Controllers\TrainerController::class, 'datatable_qualificationschedule_list']);
 
     // Trainer-specific datatable routes
@@ -436,9 +439,9 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
    //save changes individual grade*/
    //assign assessor
 
-   Route::post('/admin/assign-assessor',[App\Http\Controllers\TrainerController::class, 'assignAssessor']);
+   //Route::post('/admin/assign-assessor',[App\Http\Controllers\TrainerController::class, 'assignAssessor']);
    //Route::post('/trainer/save_changes_grade',[App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']); 
-   Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\TrainerController::class, 'inputGrade']);
+   Route::post('/trainer/trainer/schedules/qualification/input-grade',[App\Http\Controllers\TrainerController::class, 'inputGrade']);
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/dashboard', [App\Http\Controllers\AssessorController::class, 'index'])->name('assessor.dashboard');

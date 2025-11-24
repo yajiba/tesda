@@ -259,7 +259,7 @@ if (!window.isAdminView) {
         }
 
         // Trainer Qualification Schedule Enrollee DataTable
-        if ($('#trainerqualificationsscheduleEnrollee-table').length) {
+        if ($('#trainer-qualification-enrollees-table').length) {
             var trainerQualSchedEnrollee_colDefs = [
                 { width: '30px', targets: [0] },
                 { width: '100px', targets: [1] },
@@ -335,6 +335,67 @@ if (!window.isAdminView) {
                 });
             }
         }
+        //save Enrollee Grades
+    $('.modal-footer').on('click', '#saveEnrolleeGrades_Trainer', function() {
+        var arrayIDs = $('#allID').val().split(",");
+        $('#enrolleegrades-table').hide();
+        var allgrades = [];
+        for(var a=0; a< (arrayIDs.length-1); a++){
+            var grade = $('#input-'+arrayIDs[a]).val();
+            allgrades.push(grade);
+        }
+        var row="";
+             
+        $.ajax({
+            type:'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url:  baseUrlAction()+'/trainer/trainer/schedules/qualification/input-grade',
+            data: JSON.stringify({
+                allEnrollmentID: arrayIDs,
+                allGrades: allgrades
+            }),
+            contentType: 'application/json',
+            success:function(resp){
+                console.log(resp);
+                
+                if(resp.status == "success") {
+                    $("#saveEnrolleeGrades").html("Save").fadeIn("slow");
+                    toastr.success(resp.message);
+                }
+                setTimeout(function(){
+                    $(".alert-area-display").fadeOut('slow');
+                }, 3000)
+
+                view_grades($('#enrollIDtext').val()); //reload table in modal
+
+                var url = window.location.href;
+                var parts = url.split('/');
+                var urlid = parts.pop();
+                reload_table2('#trainer-qualification-enrollees-table','trainer/trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, "",2,"ASC");
+                $('#enrolleegrades-table').show(3000);
+
+            }, error:function(err){
+                console.log(err);
+                ERR="";
+                if(err.responseJSON.errors) {
+                    var error = err.responseJSON.errors;
+                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
+
+                    for(var a=0; a<error_array.length; a++ ){
+                        ERR +='<li>' + error_array[a][1] +'</li>';
+                    }
+                }else {
+                    ERR +='<li>' + err.responseJSON.message +'</li>';
+                }
+
+                row += error_alert(ERR,"warning");
+                $(".alert-area-display").html(row).fadeIn('slow');
+                $("#saveEnrolleeGrades").html("Save").fadeIn("slow");
+            },
+        });
+
+    });
+    //save Enrollee Grades
 
         // Grade viewing functionality for trainers
         $(document).on('click', '.trainer_view_add_grade', function() {
@@ -1067,7 +1128,9 @@ if (!window.isAdminView) {
         //datatable for viewgrades================================================================
 
         setTimeout(function(){
-            $('#inputViewCompGrades').modal('show');
+            //alert(enrollID);
+           // $('#inputViewCompGrades').modal('show');
+           $('#inputViewCompGrades').modal('show');
         }, 100)
     });
 

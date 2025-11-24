@@ -4,7 +4,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Edit Trainer Qualifications</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Edit Trainer Qualificationsss</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <i aria-hidden="true" class="ki ki-close"></i>
                 </button>
@@ -50,6 +50,15 @@
                                             <option value="Face to Face">Face to Face</option>
                                             <option value="Online">Online</option>
                                             <option value="Blended">Blended</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Category</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <select class="form-control" id="ecategory_">
+                                            <option value="Mobile Training Program">Mobile Training Program</option>
+                                            <option value="Institution-based Training">Institution-based Training</option>
                                         </select>
                                     </div>
                                 </div>

@@ -24,6 +24,7 @@ class TrainerQualification extends Authenticatable
         'qualificationID',
         'tq_status',
         'tq_type',
+        'category',
         'date_started',
         'date_finished',
         'date_assessment',

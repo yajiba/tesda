@@ -1269,6 +1269,105 @@ class TrainerController extends Controller
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
         }
     }
+
+    public function getEnrolleeGrades($id)
+    {
+        try {
+            // Get the enrollee's grades with competency information
+            $grades = DB::table('enrollee_grades as eg')
+                ->join('enrollees as e', 'e.id', '=', 'eg.enrolleeID')
+                ->join('qualification_competencies as qc', 'qc.id', '=', 'eg.competencyID')
+                ->where('eg.enrolleeID', $id)
+                ->select(
+                    'eg.*',
+                    'qc.comp_category',
+                    'qc.comp_desc',
+                    'qc.comp_code'
+                )
+                ->get();
+
+            return response()->json([
+                'data' => $grades,
+                'draw' => 1,
+                'recordsTotal' => count($grades),
+                'recordsFiltered' => count($grades)
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => true,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function saveEnrolleeGrades(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $enrollmentIDs = $request->input('allEnrollmentID');
+            $grades = $request->input('allGrades');
+
+            foreach ($enrollmentIDs as $key => $enrollID) {
+                if (isset($grades[$key])) {
+                    $grade = floatval($grades[$key]);
+                    
+                    // Validate grade
+                    if ($grade < 0 || $grade > 100) {
+                        throw new \Exception("Grade must be between 0 and 100");
+                    }
+
+                    // Update or create the grade
+                    Enrollee_Grade::updateOrCreate(
+                        ['enrolleeID' => $enrollID],
+                        [
+                            'grade' => $grade,
+                            'updated_at' => now()
+                        ]
+                    );
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Grades saved successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /* public function datatable_viewgrades_list($id)
+    {
+        try {
+            $grades = DB::table('enrollee_grades as eg')
+                ->join('qualification_competencies as qc', 'qc.id', '=', 'eg.competencyID')
+                ->where('eg.enrolleeID', $id)
+                ->select(
+                    'eg.*',
+                    'qc.comp_category',
+                    'qc.comp_desc',
+                    'qc.comp_code'
+                )
+                ->get();
+
+            return DataTables::of($grades)->make(true);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => true,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    } */
    
    
 }

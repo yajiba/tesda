@@ -65,7 +65,7 @@ class DashboardController extends Controller
 
             return DataTables::of($results)->make(true);
         } catch (\Exception $e) {
-            \Log::error('Diploma courses DataTable error: ' . $e->getMessage());
+            //Log::error('Diploma courses DataTable error: ' . $e->getMessage());
             return response()->json(['error' => 'Unable to fetch diploma courses'], 500);
         }
     }

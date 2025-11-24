@@ -2,7 +2,7 @@
     <!--begin::Content-->
     <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->
-        <x-pages.sub-header :pagetitle="'Enrollee of ' .$page_title" />
+        <x-pages.sub-header :pagetitle="'Enrollees of ' .$page_title" />
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
@@ -40,6 +40,7 @@
                     <!--end::Body-->
 
                     <!-- Trainer Grade Input Modal -->
+                    
                     <div class="modal fade" id="trainerGradeModal" tabindex="-1" role="dialog" aria-labelledby="trainerGradeModalLabel" aria-hidden="true">
                         <div class="modal-dialog modal-xl" role="document">
                             <div class="modal-content">
@@ -62,11 +63,48 @@
                                 </div>
                             </div>
                         </div>
+                    </div> 
+
+                    <!-- Begin::Modal -->
+                    <!--Trainer in Trainer Account-->
+                    <div class="modal fade" id="inputViewCompGrades" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
+                            <div class="modal-content">
+                                <!-- Modal Header -->
+                                <div class="modal-header text-white">
+                                    <h5 class="modal-title d-flex align-items-center">
+                                        <i class="fas fa-graduation-cap me-2"></i> Grades 1
+                                    </h5>
+                                </div>
+
+                                <!-- Modal Body -->
+                                <div class="modal-body">
+                                    <br/>
+                                    <input type="hidden" id="enrollIDtext">
+                                    <input type="hidden" id="allID">
+
+                                    <!-- Table Container -->
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped" id="enrolleegrades-table"></table>
+                                    </div>
+                                </div>
+
+                                <!-- Modal Footer -->
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                                        <i class="fas fa-times"></i> Close
+                                    </button>
+                                    <button type="button" class="btn btn-success" id="saveEnrolleeGrades_Trainer">
+                                        <i class="fas fa-save"></i> Save
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
             <!--end::Container-->
-            <x-pages.schedule.input-view-comp-grade-modal /> <!--Trainer -->
+            <x-pages.schedule.input-view-comp-grade-modal /> <!--Trainer in Admin Account-->
         </div>
     </div>
     <!--end::Content-->
