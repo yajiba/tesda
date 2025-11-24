@@ -98,7 +98,7 @@
                 <label for="elearning_delivery_" class="col-xl-3 col-lg-3 text-right col-form-label">Learning Delivery</label>
                 <div class="col-lg-9 col-xl-6">
                   <select class="form-control form-control-lg form-control-solid" id="elearning_delivery_">
-                    <option value="Face to Face">Face to Face</option>
+                    <option value="Face to Face">Face to Facess</option>
                     <option value="Online">Online</option>
                     <option value="Blended">Blended</option>
                   </select>

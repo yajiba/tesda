@@ -51,6 +51,15 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Category</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <select class="form-control" id="category_">
+                                            <option value="Mobile Training Program">Mobile Training Program</option>
+                                            <option value="Institution-based Training">Institution-based Training</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                             <div class="col-lg-6 col-xl-6  col-md-6">
                                 <div class="form-group row">
@@ -85,7 +94,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="separator separator-dashed my-10"></div>
+                              {{--   <div class="separator separator-dashed my-10"></div> --}}
                                 <div class="form-group  alert-area-display"></div>
                             </div>
                         </div>

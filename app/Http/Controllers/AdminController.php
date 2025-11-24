@@ -2301,7 +2301,7 @@ class AdminController extends Controller
                 ->join('subjects as d', 'd.id', '=', 'c.subjectID')
                 ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.advisingID', $id)
-                ->where('a.status',1)
+               // ->where('a.status',1)
                 ->where('b.adv_sy', $w_sy)
                 ->where('b.adv_semester', $w_semester)
                 ->select('a.*','b.*','c.*','d.*','e.*','a.id as aesID','a.status as aes_status')
@@ -2378,7 +2378,7 @@ class AdminController extends Controller
                 ->join('users as c', 'c.id', '=', 'b.user_id')
                 ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
                 ->where('a.subjectOfferingID', $id)
-                ->where('a.status',1)
+                //->where('a.status',1)
                 ->where('b.adv_sy',$w_sy)
                 ->where('b.adv_semester',$w_semester)
                 ->select(
@@ -2427,6 +2427,9 @@ class AdminController extends Controller
     }
     public function datatable_trainerqualificationscheduleenrollee_list($id)
     {
+        $loggedUser = Auth::user();
+        $roleId = $loggedUser->roles_id; // get the logged-in user's role_id
+
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
                 ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
                 ->where('qualification_enrollee.trainer_qualID', $id)
@@ -2445,6 +2448,7 @@ class AdminController extends Controller
                                     ELSE "Not Yet Competent"
                                 END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
+                    DB::raw("'$roleId' as logged_role_id") // ➕ Include logged-in user roles_id as static value in dataset
                     )
                 ->get();
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
@@ -3459,6 +3463,7 @@ class AdminController extends Controller
                     'date_assessment' => 'required|date',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
+                    'category' => 'required|string',
                     'sy' => 'required'
                 ],
                 [
@@ -4071,61 +4076,71 @@ class AdminController extends Controller
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
                 ->join('users as d', 'd.id', '=', 'b.trainerID')
                 ->where('a.id', $id)
-                ->where('a.status', 1)
+                ->select('a.*', 'a.status as aes_status', 'b.*', 'c.*', 'd.*')
+            //    ->where('a.status', 1)
                 ->first();
 
-            $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
-            //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
+           
+                $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
+                //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
+            if( $lookupData->aes_status == "1"){
+                $reqDescription = $lookupData->lname.','.$lookupData->fname.' '.$lookupData->mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
 
-            $reqDescription = $lookupData->lname.','.$lookupData->fname.' '.$lookupData->mname.' request edit of grades for '.$lookupData->subj_code.' | '.$lookupData->section.' | '.$lookupData->sy. ' | '.$lookupData->semester;
-
-            $lookupData2 = DB::table('dop_request as a')
-                ->where('a.request', $reqDescription)
-                ->where('a.status', 1)
-                ->orderBy('a.id','DESC')
-                ->first();
+                $lookupData2 = DB::table('dop_request as a')
+                    ->where('a.request', $reqDescription)
+                    ->where('a.status', 1)
+                    ->orderBy('a.id','DESC')
+                    ->first();
 
 
-            if ( $request->input('count') > 1 ) {
-                $validatedInfo2 = [
-                    'dopRequestID' => $lookupData2->id,
-                    'query' => $query
-                ];
-                $qualification2 = DopRequestQuery::create($validatedInfo2);
-                if($qualification2){
-                    DB::commit();
-                    return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
-                }
-            }else{
-                    if($lookupData2){
-                        DB::table('dop_request')
-                            ->where('request', $reqDescription)
-                            ->update(['status' => 0]);
-                    }
-
-                    $validatedInfo = [
-                        'accountID' => $currentUser = auth()->user()->id,
-                        'account_type' => 'Trainer',
-                        'request' => $reqDescription,
-                        'status' => 1,
-                    ];
-                    $qualification = DopRequest::create($validatedInfo);
-                    $lastInsertedId = $qualification->id;
-
+                if ( $request->input('count') > 1 ) {
                     $validatedInfo2 = [
-                        'dopRequestID' => $lastInsertedId,
+                        'dopRequestID' => $lookupData2->id,
                         'query' => $query
                     ];
                     $qualification2 = DopRequestQuery::create($validatedInfo2);
-
-                    if($qualification && $qualification2){
+                    if($qualification2){
                         DB::commit();
                         return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
                     }
+                }else{
+                        if($lookupData2){
+                            DB::table('dop_request')
+                                ->where('request', $reqDescription)
+                                ->update(['status' => 0]);
+                        }
+
+                        $validatedInfo = [
+                            'accountID' => $currentUser = auth()->user()->id,
+                            'account_type' => 'Trainer',
+                            'request' => $reqDescription,
+                            'status' => 1,
+                        ];
+                        $qualification = DopRequest::create($validatedInfo);
+                        $lastInsertedId = $qualification->id;
+
+                        $validatedInfo2 = [
+                            'dopRequestID' => $lastInsertedId,
+                            'query' => $query
+                        ];
+                        $qualification2 = DopRequestQuery::create($validatedInfo2);
+
+                        if($qualification && $qualification2){
+                            DB::commit();
+                            return response()->json(['status'=> 'success', 'message' => 'Edit request successfully sent!'], 200);
+                        }
                 }
+             }else{
+                DB::update("UPDATE advising_enrolled_subjects 
+                            SET grade = ?, status = 1 
+                            WHERE id = ?", [
+                    $grade,
+                    $id
+                ]);
 
-
-
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Grade successfully updated!'], 200);
+            } 
 
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
@@ -4325,14 +4340,14 @@ class AdminController extends Controller
     }
     public function activateDeactivateAssessor(Request $request){
 
-        $assessor = Assessor::find($request->input('id'));
+        $assessor = User::find($request->input('id'));
 
         try {
             DB::beginTransaction();
 
             $validatedAssessor = $request->validate([
                 'id' => 'required',
-                'a_status' => 'required',
+                'status' => 'required',
             ]);
             $assessor_update = $assessor->update($validatedAssessor);
 
@@ -4855,6 +4870,7 @@ class AdminController extends Controller
                     'date_assessment' => 'required|string',
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
+                    'category' => 'required|string',
                     'sy' => 'required'
                 ], [
                     'date_started.required' => 'The start date is required.',
