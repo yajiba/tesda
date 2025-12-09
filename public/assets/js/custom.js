@@ -462,13 +462,11 @@ $(function() {
     var studentQualSched_colDefs = [
         { width: '80px', targets: [0] },
         { width: '50px', targets: [1] },
-        { width: '20px', targets: [2] },
+        { width: '40px', targets: [2] },
         { width: '30px', targets: [3] },
-        { width: '30px', targets: [4] },
+        { width: '150px', targets: [4] },
         { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] },
-        { width: '10px', targets: [7] },
-        { width: '30px', targets: [8] }
+        { width: '20px', targets: [6] }
     ];
     var studentQualSched_cols = [
 
@@ -485,16 +483,8 @@ $(function() {
                 return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
             }
         },
-        { data: 'remarks', name: 'remarks', title: 'Remarks' },
-        {
-            data: 'assessor_grade',
-            name: 'assessor_grade',
-            title: 'Assessor Grade',
-            render: function(data, type, row) {
-                return data ? parseFloat(data).toFixed(2) : '0.00'; // Ensures two decimal places
-            }
-        },
-        { data: 'remarks2', name: 'remarks2', title: 'Remarks' }
+        { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks (Trainor)' },
+        { data: 'assessor_grade_remarks', name: 'assessor_grade_remarks', title: 'Remarks (Assessor)' } 
     ];
     // Get the URL and extract the value after the last slash
     var url = window.location.href;
@@ -505,7 +495,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/studentqualification/schedules/'+id,
+        ajax: baseUrlAction()+'/admin/studentqualification/schedules/'+id,
         columnDefs: studentQualSched_colDefs,
         order: [[3, 'desc']],
         columns: studentQualSched_cols
@@ -792,17 +782,19 @@ $(function() {
     var diploma_cur_sub_colDefs = [
         { width: '40px', targets: [0] },
         { width: '200px', targets: [1] },
-        { width: '20px', targets: [2] },
+        { width: '200px', targets: [2] },
         { width: '20px', targets: [3] },
         { width: '20px', targets: [4] },
         { width: '20px', targets: [5] },
         { width: '20px', targets: [6] },
         { width: '20px', targets: [7] },
-        { width: '20px', targets: [8] }
+        { width: '20px', targets: [8] },
+        { width: '20px', targets: [9] }
     ];
     var diploma_cur_sub_cols = [
         { data: 'subj_code', name: 'subj_code', title: 'Course Code'},
         { data: 'subj_description', name: 'subj_description', title: 'Course Title' },
+        { data: 'sub_category', name: 'sub_category', title: 'Category' },
         { data: 'semester', name: 'semester', title: 'Semester' },
         { data: 'year_level', name: 'year_level', title: 'Year Level' },
         { data: 'lec_units', name: 'lec_units', title: 'Lec' },
@@ -843,6 +835,7 @@ $(function() {
                                 <button style="border:none"
                                     data-id = "${data.id}"
                                     data-subjec-id = "${data.subjectID}"
+                                    data-subjec-category = "${data.sub_category}"
                                     data-semester = "${data.semester}"
                                     data-year-level = "${data.year_level}"
                                     data-lec-units = "${data.lec_units}"
@@ -2804,9 +2797,9 @@ $(function() {
         { data: 'lname', name: 'lname', title: 'Last Name' },
         { data: 'fname', name: 'fname', title: 'Fisrt Name' },
         { data: 'mname', name: 'mname', title: 'Middle Name' },
-        { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
+       // { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
        
-        { data: 'remarks', name: 'remarks', title: 'Remarks' },
+        
         {
             data: 'assessor_name',
             name: 'assessor_name',
@@ -2849,12 +2842,12 @@ $(function() {
                     }else{
                         return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
                     }
-
                 }else{
                     return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
                 }
             }
         },
+        { data: 'remarks', name: 'remarks', title: 'Remarks (Trainer)' },
         {
             data: null,
             title: 'ACTIONS',
@@ -3000,26 +2993,30 @@ $(function() {
             }
         },
         {
-            data: 'average',
-            name: 'average',
+            data: 'assessor_remarks',
+            name: 'assessor_remarks',
             title: 'Grade (Assessor)',
             render: function(data, type, row) {
-                var avg = parseFloat(row.average_ass).toFixed(2);
-                if (isNaN(avg)) {
-                    avg="0.00";
-                }
-                if(avg>0){
-                    if(row.resultss==1){
-                        return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }else{
-                        return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >'+avg+'</span></a>';
-                    }
-                }else{
-                    return '<a title="No grades from Assessor Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >'+avg+'</span></a>';
-                }
+                var avg = row.assessor_remarks;
+                return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >View</span></a>';
             }
         },
-        { data: 'remarks', name: 'remarks', title: 'Remarks' },
+        { 
+            data: 'assessor_remarks', 
+            name: 'assessor_remarks', 
+            title: 'Remarks',
+            render: function(data, type, row) {
+                if(row.NoGradeCount>0 ){
+                    return 'No Grade';
+                }else{
+                    if(row.assessor_remarks == 0){
+                        return 'Competent';
+                    }else{
+                        return 'Not Yet Competent';
+                    }
+                }
+            } 
+        },
         {
             data: 'qe_status',
             name: 'qe_status',
@@ -3322,7 +3319,7 @@ $(function() {
             allgrades.push(grade);
         }
         var row="";
-        //alert(allgrades);
+        
         $.ajax({
             type:'POST',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -3347,6 +3344,7 @@ $(function() {
                 var url = window.location.href;
                 var parts = url.split('/');
                 var urlid = parts.pop();
+                
                 reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"ASC");
 
 
@@ -3404,12 +3402,15 @@ $(function() {
                     $(".alert-area-display").fadeOut('slow');
                 }, 3000)
 
-                view_grades_assessor($('#enrollIDtext_assessor').val()); //reload table in modal
+               view_grades_assessor($('#enrollIDtext_assessor').val()); //reload table in modal
 
                 var url = window.location.href;
                 var parts = url.split('/');
                 var urlid = parts.pop();
                 var urlid2 = parts.pop();
+
+                
+                //Moreload and table sa back then, mochange pd ang overall remarks
                 reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, assessorQualSchedEnrollee_colDefs, assessorQualSchedEnrollee_cols, tableQual_assessor,1,"ASC");
 
 
@@ -3560,25 +3561,48 @@ $(function() {
             { data: 'comp_category', name: 'comp_category', title: 'Category', width: '150px', },
             { data: 'comp_desc', name: 'comp_desc', title: 'Description', width: '190px', },
             {
-                data: 'grades',
-                name: 'grades',
+                data: 'remarks',
+                name: 'remarks',
                 title: 'Grade',
                 width: '40px',
                 render: function(data, type, row) {
                     // Check the status value and render the appropriate button
-                    average = row.grades;
+                    average = row.remarks;
 
                     if (!idenroll.includes(row.ID)) {
                         idenroll.push(row.ID);
-                        $('#allID_assessor').val($('#allID_assessor').val()+row.ID+",");
+                        $('#allID_assessor').val($('#allID_assessor').val() + row.ID + ",");
                     }
-                    if (average <= 0) {
+
+                    if(average == "No Grade"){
+                        return `
+                        
+                        <select style="width: 180px"
+                                class=""
+                                id="input-ass${row.ID}">
+                            <option value="${row.remarks}">${row.remarks}</option>
+                            <option value="Competent">Competent</option>
+                            <option value="Not Yet Competent">Not Yet Competent</option>
+                        </select>`;
+                    }else{
+                         return `
+                        <span id="gradeDisplay${row.ID}" >${row.remarks}</span>
+                        <select style="width: 180px; display:none"
+                                class=""
+                                id="input-ass${row.ID}">
+                            <option value="${row.remarks}">${row.remarks}</option>
+                            <option value="Competent">Competent</option>
+                            <option value="Not Yet Competent">Not Yet Competent</option>
+                        </select>`;
+                    }
+                    
+                    /*  if (average <= 0) {
                         $('#saveEnrolleeGrades_assessor').show();
                         return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" />';
                     } else {
                         $('#saveEnrolleeGrades_assessor').hide();
                         return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-ass'+row.ID+'">'+average+'</span>';
-                    }
+                    } */
                 }
             },{
                 data: null,
@@ -3589,10 +3613,9 @@ $(function() {
                     if(data.status ==1){
                         status = "Deactivate"
                     }
-                    average = row.grades;
-
-                    if (average > 0) {
-                        return `
+                    average = row.remarks;
+                    if(average != "No Grade"){
+                    return `
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
                                 <a href="javascript:void(0)" class="table-action enable-edit_assessor" data-id="${row.ID}"  title="Edit Grade" >
@@ -3609,6 +3632,25 @@ $(function() {
                     }else{
                         return `No Actions Available`;
                     }
+
+                    /* if (average > 0) {
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Grades">
+                                <a href="javascript:void(0)" class="table-action enable-edit_assessor" data-id="${row.ID}"  title="Edit Grade" >
+                                    <i class="la la-edit text-warning icon-lg"></i>
+                                </a>
+                            </div>
+                            <div style="display:none" id="save-ass${row.ID}"  data-toggle="tooltip" title="" data-placement="left" data-original-title="View Schedules">
+                                <a href="javascript:void(0)" class="table-action saveIndividualGrade_assessor" data-id="${row.ID}"  title="View Schedules" >
+                                    <i class="la la-save text-primary icon-lg"></i>
+                                </a>
+                            </div>
+                        </div>
+                        `;
+                    }else{
+                        return `No Actions Available`;
+                    } */
                 }
             }
             // Add more columns as needed
@@ -3773,8 +3815,8 @@ $(function() {
             if (result.value) {
 
                 $('#input-ass' + id).show();
-                $('#inactive-ass' + id).hide();
-                $('#save-ass' + id).fadeIn();
+                $('#gradeDisplay' + id).hide();
+                //$('#save-ass' + id).fadeIn();
                 $('.enable-edit[data-id="' + id + '"]').html('<i class="la la-close">');
                 $('.enable-edit[data-id="' + id + '"]').addClass("enable-close");
                 $('.enable-edit[data-id="' + id + '"]').removeClass("enable-edit");
@@ -3916,6 +3958,7 @@ $(function() {
 
         var enrollID = $(this)[0].getAttribute('data-id');
         $('#enrollIDtext_assessor').val(enrollID);
+        //alert(enrollID);
 
         //datatable for viewgrades================================================================
         view_grades_assessor(enrollID);
@@ -5528,6 +5571,7 @@ function addNewDiplomaCurriculumSubject(){
         data:{
             diplomaCurriculumID: $('#diplomaCurrID').val(),
             subjectID: $('#listOfSubjects').val(),
+            sub_category: $('#sub_category').val(),
             semester: $('#semester').val(),
             year_level: $('#year_level').val(),
             status: 1
@@ -5896,6 +5940,7 @@ function saveDiplomaCurriculumSubject(){
         data:{
             id: $('#currSubjectID').val(),
             subjectID: $('#elistOfSubjects').val(),
+            sub_category: $('#esub_category').val(),
             semester: $('#esemester').val(),
             year_level: $('#eyear_level').val()
         },
@@ -7070,6 +7115,7 @@ $('#diploma-curriculum-table').on('click', '.editDiplomaCurriculumModal', functi
 $('#diploma-curriculum-subject-table').on('click', '.editDiplomaCurriculumSubjectModal', function() {
     $('#currSubjectID').val($(this)[0].getAttribute('data-id'));
     $('#esemester').val($(this)[0].getAttribute('data-semester'));
+    $('#esub_category').val($(this)[0].getAttribute('data-subjec-category'));
     $('#eyear_level').val($(this)[0].getAttribute('data-year-level'));
     $('#diplm_level').val($('#diplomaLevel').val());
     var currentSubject = $(this)[0].getAttribute('data-subjec-id');

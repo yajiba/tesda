@@ -1415,21 +1415,36 @@ class AdminController extends Controller
             ->select(
                 // Compute Trainor & Assessor Grades
                 DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as trainor_grade'),
-                DB::raw('(SELECT AVG(a.grades)
+                DB::raw('(CASE
+                    WHEN EXISTS (
+                        SELECT 1
                         FROM qualification_enrollee_assessor_grades a
                         JOIN qualification_enrollee_assessor b
-                        ON a.qual_enrollee_assessor_id = b.id
-                        WHERE b.qual_enrollee_id = qualification_enrollee.id) as assessor_grade'),
+                            ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                        AND a.remarks = "No Grade"
+                    ) THEN "No Grade"
 
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b
+                            ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                        AND a.remarks = "Not Yet Competent"
+                    ) THEN "Not Yet Competent"
+
+                    ELSE "Competent"
+                END) AS assessor_grade_remarks'),
                 // Remarks based on Trainor & Assessor Grades
-                DB::raw('CASE
+                 DB::raw('CASE
                             WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
                             THEN ""
                             WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
                             THEN "Competent" ELSE "Not Competent"
-                        END AS remarks'),
+                        END AS remarks_trainor'), 
 
-                DB::raw('CASE
+               /*  DB::raw('CASE
                             WHEN COALESCE((SELECT AVG(a.grades)
                                         FROM qualification_enrollee_assessor_grades a
                                         JOIN qualification_enrollee_assessor b
@@ -1442,7 +1457,7 @@ class AdminController extends Controller
                                 ON a.qual_enrollee_assessor_id = b.id
                                 WHERE b.qual_enrollee_id = qualification_enrollee.id) < 4
                             THEN "Competent" ELSE "Not Competent"
-                        END AS remarks2'),
+                        END AS remarks2'), */
 
                 'qualification_enrollee.*',
                 'qualification_enrollee.id as enrollID',
@@ -2142,7 +2157,7 @@ class AdminController extends Controller
             ->where('a.qual_enrollee_assessor_id', $id)
             ->select(
                 'a.id as ID',
-                'a.grades',
+                'a.remarks',
                 'c.comp_category',
                 'c.comp_desc'
             )
@@ -2442,7 +2457,6 @@ class AdminController extends Controller
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
                     DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
-                    DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
                     DB::raw('(SELECT CASE
                                     WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent"
                                     ELSE "Not Yet Competent"
@@ -2456,25 +2470,39 @@ class AdminController extends Controller
     public function datatable_assessorqualificationscheduleenrollee_list($id,$assessor)
     {
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
-                ->join('qualification_enrollee_assessor', 'qualification_enrollee_assessor.qual_enrollee_id', '=', 'qualification_enrollee.id')
-                ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
-                ->where('qualification_enrollee.trainer_qualID', $id)
-                ->where('qualification_enrollee_assessor.assessor_id', $assessor)
-                ->orderBy('qualification_enrollee.id', 'desc')
-                ->select(
-                    'users.*',
-                    'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
-                    'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
-                    DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as enroll_assessor_id"),
-                    DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
-                    DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_name"),
-                    DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
-                    DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
-                    DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN "Not Yet Competent" ELSE "Competent" END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as remarks'),
-                    //if the composition of the average contains grades above or equal to 4 or less than 0
-                    DB::raw('(SELECT CASE WHEN MAX(a.grades >=4 OR a.grades <=0 ) THEN TRUE ELSE FALSE END AS result FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
-                    )
-                ->get();
+            ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+            ->leftJoin('qualification_enrollee_assessor', 'qualification_enrollee_assessor.qual_enrollee_id', '=', 'qualification_enrollee.id')
+            ->leftJoin('users as assessor', 'assessor.id', '=', 'qualification_enrollee_assessor.assessor_id')
+
+            ->where('qualification_enrollee.trainer_qualID', $id)
+            ->where('qualification_enrollee_assessor.assessor_id', $assessor)
+
+            ->orderBy('qualification_enrollee.id', 'desc')
+
+            ->select(
+                'users.id as user_id',
+                'qualification_enrollee.id as enrollID',
+                'users.fname',
+                'users.mname',
+                'users.lname',
+                'qualification_enrollee.*',
+                'qualification_enrollee_assessor.id as enroll_assessor_id',
+                'qualification_enrollee_assessor.assessor_id',
+                DB::raw("CONCAT(assessor.lname, ', ', assessor.fname, ' ', assessor.mname) as assessor_name"),
+                DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                DB::raw('(SELECT COUNT(a.remarks) FROM qualification_enrollee_assessor_grades a 
+                        JOIN qualification_enrollee_assessor b 
+                        ON a.qual_enrollee_assessor_id = b.id 
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id 
+                        and a.remarks = "Not Yet Competent" ) as assessor_remarks'),
+                 DB::raw('(SELECT COUNT(a.remarks) FROM qualification_enrollee_assessor_grades a 
+                        JOIN qualification_enrollee_assessor b 
+                        ON a.qual_enrollee_assessor_id = b.id 
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id 
+                        and a.remarks = "No Grade" ) as NoGradeCount')
+            )
+            ->get();
+
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
     }
     public function checkUserExistence($fname, $lname,$mname,$id =null)
@@ -2808,6 +2836,7 @@ class AdminController extends Controller
                     'subjectID' => 'required|numeric',
                     'semester' => 'required|string',
                     'year_level' => 'required|string',
+                    'sub_category' => 'required|string',
                     'status' => 'required|numeric',
                 ]);
                 $diploma = CurriculumSubjects::create($validatedDiploma);
@@ -3199,7 +3228,7 @@ class AdminController extends Controller
                             [
                                 'qual_comp_id'=>$row->qual_comp_id,
                                 'qual_enrollee_assessor_id'=>$insertedId,
-                                'grades'=> 0.00,
+                                'remarks'=> "No Grade",
                                 'created_at' => now(),
                                 'updated_at' => now(),
                             ]);
@@ -3681,7 +3710,7 @@ class AdminController extends Controller
                 ],404);
             }else {
                 try {
-                    $inputGrade = Enrollee_Assessor_Grade::where('id', $allEnrollmentID[$a])->update( ['grades'=>$allGrades[$a]] );
+                    $inputGrade = Enrollee_Assessor_Grade::where('id', $allEnrollmentID[$a])->update( ['remarks'=>$allGrades[$a]] );
                     DB::commit();
                 } catch (\Exception $e) {
                     $naayError = true;
@@ -3775,6 +3804,7 @@ class AdminController extends Controller
 
                 $validatedDiploma = $request->validate([
                     'subjectID' => 'required|numeric',
+                    'sub_category' => 'required|string',
                     'semester' => 'required|string',
                     'year_level' => 'required|string',
                 ]);

@@ -23,6 +23,7 @@ class CurriculumSubjects extends Authenticatable
         'subjectID',
         'semester',
         'year_level',
+        'sub_category',
         'status',
     ];
 

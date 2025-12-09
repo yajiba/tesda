@@ -19,6 +19,7 @@ return new class extends Migration
             $table->bigInteger('subjectID'); 
             $table->string('semester')->nullable();
             $table->string('year_level')->nullable();
+            $table->string('sub_category')->nullable();//resultant, minor, major
             $table->tinyInteger('status')->default(1);
             $table->timestamps();
         });

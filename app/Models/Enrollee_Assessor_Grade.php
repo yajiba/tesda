@@ -21,7 +21,7 @@ class Enrollee_Assessor_Grade extends Authenticatable
     protected $fillable = [
         'qual_comp_id',
         'qual_enrollee_assessor_id',
-        'grades',
+        'remarks',
     ];
 
     /**
