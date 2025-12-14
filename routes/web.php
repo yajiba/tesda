@@ -251,6 +251,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-trainer-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerDetails']);
     //verify the password when edit
     Route::post('/admin/verify_the_password',[App\Http\Controllers\AdminController::class, 'verifyThePassword']);
+    //verify password for comply modal
+    Route::post('/admin/verify-password-comply',[App\Http\Controllers\AdminController::class, 'verifyPasswordComply']);
+    //save comply grades
+    Route::post('/admin/save-comply-grades',[App\Http\Controllers\AdminController::class, 'saveComplyGrades']);
+    //view subject completion list
+    Route::get('/admin/subject-completions-list',[App\Http\Controllers\AdminController::class, 'view_subject_completion_list']);
+    //datatable subject completion list
+    Route::get('/admin/subject-completions',[App\Http\Controllers\AdminController::class, 'datatable_subject_completion_list']);
     //add new trainer nttc
     Route::post('/admin/add-new-trainers-nttc-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerNTTCDetails']);
 

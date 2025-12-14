@@ -235,14 +235,13 @@
     <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 
     <!-- Custom Scripts -->
-    <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}?v=1.3"></script>
-    <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js') }}?v=1.3"></script>
-    <script src="{{ asset('/assets/js/datatables/admin.js') }}?v=1.3"></script>
-    <script src="{{ asset('/assets/js/datatables/students.js') }}?v=1.3"></script>
-    <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}?v=1.3"></script>
-    <script src="{{ asset('/assets/js/datatables/trainer.js') }}?v=1.3"></script>
-    <script src="{{ asset('/assets/js/address.js') }}?v=1.3"></script>
-    <script src="{{ asset('/assets/js/custom.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
+    <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
+    <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
+    <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}"></script>
+    <script src="{{ asset('/assets/js/datatables/trainer.js') }}"></script>
+    <script src="{{ asset('/assets/js/address.js') }}"></script>
+    <script src="{{ asset('/assets/js/custom.js') }}"></script>
 
     <!-- PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

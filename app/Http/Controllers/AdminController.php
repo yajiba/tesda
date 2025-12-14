@@ -605,30 +605,107 @@ class AdminController extends Controller
 
                     // Convert numeric grade to grade point and indication
                     $numericGrade = floatval($item2->grade); // assuming grade is numeric
+                    $gradePoint = 0;
+                    $indication = "";
 
-                    if ($numericGrade >= 95 && $numericGrade <= 100) {
+                    if ($numericGrade == 1000) {
+                        $gradePoint = "INC";
+                        $indication = "Incomplete";
+
+                    } elseif ($numericGrade >= 95 && $numericGrade <= 100) {
                         $gradePoint = 1.0;
-                        $indication = 'Excellent';
-                    } elseif ($numericGrade >= 90 && $numericGrade <= 94) {
+                        $indication = "Excellent";
+
+                    } elseif ($numericGrade == 94) {
                         $gradePoint = 1.1;
-                        $indication = 'Very Good';
-                    } elseif ($numericGrade >= 85 && $numericGrade <= 89) {
+                        $indication = "Very Good";
+
+                    } elseif ($numericGrade == 93) {
+                        $gradePoint = 1.2;
+                        $indication = "Very Good";
+
+                    } elseif ($numericGrade == 92) {
+                        $gradePoint = 1.3;
+                        $indication = "Very Good";
+
+                    } elseif ($numericGrade == 91) {
+                        $gradePoint = 1.4;
+                        $indication = "Very Good";
+
+                    } elseif ($numericGrade == 90) {
+                        $gradePoint = 1.5;
+                        $indication = "Very Good";
+
+                    } elseif ($numericGrade == 89) {
                         $gradePoint = 1.6;
-                        $indication = 'Good';
-                    } elseif ($numericGrade >= 80 && $numericGrade <= 84) {
+                        $indication = "Good";
+
+                    } elseif ($numericGrade == 88) {
+                        $gradePoint = 1.7;
+                        $indication = "Good";
+
+                    } elseif ($numericGrade == 87) {
+                        $gradePoint = 1.8;
+                        $indication = "Good";
+
+                    } elseif ($numericGrade == 86) {
+                        $gradePoint = 1.9;
+                        $indication = "Good";
+
+                    } elseif ($numericGrade == 85) {
+                        $gradePoint = 2.0;
+                        $indication = "Good";
+
+                    } elseif ($numericGrade == 84) {
                         $gradePoint = 2.1;
-                        $indication = 'Fair';
-                    } elseif ($numericGrade >= 75 && $numericGrade <= 79) {
+                        $indication = "Fair";
+
+                    } elseif ($numericGrade == 83) {
+                        $gradePoint = 2.2;
+                        $indication = "Fair";
+
+                    } elseif ($numericGrade == 82) {
+                        $gradePoint = 2.3;
+                        $indication = "Fair";
+
+                    } elseif ($numericGrade == 81) {
+                        $gradePoint = 2.4;
+                        $indication = "Fair";
+
+                    } elseif ($numericGrade == 80) {
+                        $gradePoint = 2.5;
+                        $indication = "Fair";
+
+                    } elseif ($numericGrade == 79) {
                         $gradePoint = 2.6;
-                        $indication = 'Passed';
-                    } elseif ($numericGrade < 75 && $numericGrade !=0 ) {
+                        $indication = "Passed";
+
+                    } elseif ($numericGrade == 78) {
+                        $gradePoint = 2.7;
+                        $indication = "Passed";
+
+                    } elseif ($numericGrade == 77) {
+                        $gradePoint = 2.8;
+                        $indication = "Passed";
+
+                    } elseif ($numericGrade == 76) {
+                        $gradePoint = 2.9;
+                        $indication = "Passed";
+
+                    } elseif ($numericGrade == 75) {
+                        $gradePoint = 3.0;
+                        $indication = "Passed";
+
+                    } elseif ($numericGrade < 75 && $numericGrade != 0) {
                         $gradePoint = 5.0;
-                        $indication = 'Failed';
-                    } else {
-                        $gradePoint = '-';
-                        $indication = '-';
+                        $indication = "Failed";
+
+                    } elseif ($numericGrade == 0) {
+                        $gradePoint = "-";
+                        $indication = "No Grade";
                     }
 
+                   
                     $row2->addCell(370, $cellStyle)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(1350, $cellStyle)->addText($item2->subj_code, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(5690, $cellStyle)->addText($item2->subj_description, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
@@ -2284,8 +2361,17 @@ class AdminController extends Controller
                 ->where('a.adv_sy', $w_sy)
                 ->where('a.adv_semester', $w_semester)
                 ->select(
-                    'a.*','b.*','c.*','d.*',
-                    DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname')
+                    'a.*',
+                    'b.id as aesID',
+                    'b.advisingID',
+                    'b.subjectOfferingID',
+                    'b.grade',
+                    'b.status as aes_status',
+                    'c.*',
+                    'd.*',
+                    'b.created_at as xdate',
+                    DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname'),
+                    DB::raw('b.id as id')
                     )
                 ->get();
         } catch (\Exception $e) {
@@ -5141,4 +5227,236 @@ class AdminController extends Controller
         return $quer2;
     }
 
+    /**
+     * View subject completion list page
+     * 
+     * @return \Illuminate\View\View
+     */
+    public function view_subject_completion_list()
+    {
+        $page_title = 'Subject Completions';
+        return view('admin.subject_completion_list', [
+            'page_title' => $page_title
+        ]);
+    }
+
+    /**
+     * DataTable for subject completions
+     * 
+     * @return mixed
+     */
+    public function datatable_subject_completion_list()
+    {
+        try {
+            $completions = DB::table('subject_completions as sc')
+                ->leftJoin('advising_enrolled_subjects as aes', 'aes.id', '=', 'sc.advisingEnrolledSubjectsID')
+                ->leftJoin('advising as adv', 'adv.id', '=', 'aes.advisingID')
+                ->leftJoin('users as student', 'student.id', '=', 'adv.user_id')
+                ->leftJoin('curriculum_subject_offering as cso', 'cso.id', '=', 'aes.subjectOfferingID')
+                ->leftJoin('users as trainer', 'trainer.id', '=', 'cso.trainerID')
+                ->leftJoin('subjects as subj', 'subj.id', '=', 'cso.subjectID')
+                ->select(
+                    'sc.id',
+                    'sc.advisingEnrolledSubjectsID',
+                    'sc.completionType',
+                    'sc.previousGrade',
+                    'sc.compliedGrade',
+                    'sc.date',
+                    'sc.time',
+                    DB::raw('IFNULL(CONCAT(student.lname, ", ", student.fname, " ", student.mname), "N/A") as studentName'),
+                    DB::raw('IFNULL(CONCAT(trainer.lname, ", ", trainer.fname, " ", trainer.mname), "N/A") as trainerName'),
+                    DB::raw('IFNULL(CONCAT(subj.subj_code, " - ", subj.subj_description), "N/A") as subject'),
+                    DB::raw('IFNULL(CONCAT(adv.adv_sy, " ", adv.adv_semester), "N/A") as sySem')
+                )
+                ->orderBy('sc.date', 'DESC')
+                ->orderBy('sc.time', 'DESC')
+                ->get();
+
+            return DataTables::of($completions)
+                ->editColumn('previousGrade', function($row) {
+                    return $row->previousGrade == 1000 ? 'INC' : $row->previousGrade;
+                })
+                ->make(true);
+        } catch (\Exception $e) {
+            \Log::error('Subject Completions DataTable Error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            return response()->json([
+                'draw' => request('draw', 0),
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+                'error' => $e->getMessage()
+            ], 200);
+        }
+    }
+
+    /**
+     * Verify user password for comply modal access
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function verifyPasswordComply(Request $request)
+    {
+        try {
+            $password = $request->input('password');
+            $advEnrolledSubID = $request->input('advEnrolledSubID');
+
+            // Get current authenticated user
+            $user = Auth::user();
+
+            // Verify password
+            if (Hash::check($password, $user->password)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Password verified successfully',
+                    'user_id' => $user->id,
+                    'advEnrolledSubID' => $advEnrolledSubID
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid password. Please try again.'
+                ], 401);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Save comply grades to database
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function saveComplyGrades(Request $request)
+    {
+        try {
+            $advEnrolledSubID = $request->input('advEnrolledSubID');
+            $grade = $request->input('grade');
+
+            \Log::info('Save Comply Grades - Input:', [
+                'advEnrolledSubID' => $advEnrolledSubID,
+                'grade' => $grade,
+                'type_of_id' => gettype($advEnrolledSubID)
+            ]);
+
+            // Validate inputs
+            if (!$advEnrolledSubID || $advEnrolledSubID === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid enrollment record'
+                ], 400);
+            }
+
+            if ($grade === null || $grade === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Grade is required'
+                ], 400);
+            }
+
+            $gradeNum = (float) $grade;
+            if ($gradeNum < 0 || $gradeNum > 100) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Grade must be between 0 and 100'
+                ], 400);
+            }
+
+            // Check if record exists - with detailed logging
+            $allRecords = DB::table('advising_enrolled_subjects')->select('id')->get();
+            \Log::info('All IDs in advising_enrolled_subjects:', ['ids' => $allRecords->pluck('id')->toArray()]);
+
+            $recordExists = DB::table('advising_enrolled_subjects')
+                ->where('id', $advEnrolledSubID)
+                ->exists();
+
+            \Log::info('Record exists check:', [
+                'looking_for_id' => $advEnrolledSubID,
+                'exists' => $recordExists
+            ]);
+
+            if (!$recordExists) {
+                \Log::warning('Record not found for ID: ' . $advEnrolledSubID);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Enrollment record not found. Looking for ID: ' . $advEnrolledSubID
+                ], 404);
+            }
+
+            // Get the previous grade before updating
+            $previousRecord = DB::table('advising_enrolled_subjects')
+                ->where('id', $advEnrolledSubID)
+                ->first();
+            
+            $previousGrade = $previousRecord ? $previousRecord->grade : 1000;
+
+            \Log::info('Previous grade:', ['grade' => $previousGrade]);
+
+            // Update the grade in database
+            $updated = DB::table('advising_enrolled_subjects')
+                ->where('id', $advEnrolledSubID)
+                ->update([
+                    'grade' => $gradeNum,
+                    'updated_at' => Carbon::now()
+                ]);
+
+            \Log::info('Update result:', ['rows_updated' => $updated]);
+
+            if ($updated) {
+                try {
+                    // Insert completion record into subject_completions table
+                    $user = Auth::user();
+                    
+                    // Determine completion type based on previous grade
+                    $completionType = ($previousGrade == 1000) ? 'INC' : 'Removal';
+                    
+                    DB::table('subject_completions')->insert([
+                        'advisingEnrolledSubjectsID' => $advEnrolledSubID,
+                        'completionType' => $completionType,
+                        'adminID' => $user->id,
+                        'date' => Carbon::now()->toDateString(),
+                        'time' => Carbon::now()->toTimeString(),
+                        'previousGrade' => $previousGrade,
+                        'compliedGrade' => $gradeNum,
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now()
+                    ]);
+
+                    \Log::info('Completion record inserted successfully');
+                } catch (\Exception $completionError) {
+                    \Log::warning('Failed to insert completion record: ' . $completionError->getMessage());
+                    // Don't fail the grade save if completion record fails
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Grade saved successfully',
+                    'advEnrolledSubID' => $advEnrolledSubID,
+                    'grade' => $gradeNum
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to update grade'
+                ], 500);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Save Comply Grades Error: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Error saving grade: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
 }
+

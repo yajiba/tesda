@@ -148,7 +148,12 @@
                         <span class="badge badge-danger ml-2" id="counterRequestPending">{{-- {{ $userRequestCount }} --}}</span>
                     </a>
                 </li>
-
+                <li class="menu-item {{ $page[4] == 'subject-completions' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/subject-completions-list" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-check-circle text-success"></i></span>
+                        <span class="menu-text">Subject Completions</span>
+                    </a>
+                </li>
                 <li class="menu-item {{ $page[4] == 'requested-documents' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-file-download text-info"></i></span>
@@ -165,8 +170,7 @@
                     <a href="/{{ Auth::user()->roles->name }}/settings" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-cog text-secondary"></i></span>
                         <span class="menu-text">App Settings</span>
-                    </a>
-                </li>
+
                 @endif
             @endif
 
