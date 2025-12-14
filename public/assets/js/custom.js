@@ -484,7 +484,7 @@ $(function() {
             }
         },
         { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks (Trainor)' },
-        { data: 'assessor_grade_remarks', name: 'assessor_grade_remarks', title: 'Remarks (Assessor)' } 
+        { data: 'assessor_grade_remarks', name: 'assessor_grade_remarks', title: 'Remarks (Assessor)' }
     ];
     // Get the URL and extract the value after the last slash
     var url = window.location.href;
@@ -617,7 +617,7 @@ $(function() {
             name: 'grade',
             title: 'Grade',
             render: function(data, type, row) {
-                
+
                 // Now get equivalent & indication from numeric grade
                 var gradeValue = parseFloat(row.grade);
                 var map = percentToGrade(gradeValue);
@@ -2737,17 +2737,17 @@ $(function() {
 
                 return `
                     <a title="Edit grade" href="javascript:void(0)">
-                        <span 
-                            class="label label-lg font-weight-bold label-inline label-light-danger display-grade" 
+                        <span
+                            class="label label-lg font-weight-bold label-inline label-light-danger display-grade"
                             id="display-${row.aesID}">
                             ${displayGrade}
                         </span>
-                        <input 
-                            type="text" 
-                            id="inputSubjGrade-${row.aesID}" 
-                            value="${displayGrade}" 
-                            data-id="${row.aesID}" 
-                            style="width: 60px; display:none" 
+                        <input
+                            type="text"
+                            id="inputSubjGrade-${row.aesID}"
+                            value="${displayGrade}"
+                            data-id="${row.aesID}"
+                            style="width: 60px; display:none"
                             class="edit-grade" />
                     </a>
                 `;
@@ -3092,7 +3092,7 @@ $(function() {
     var url = window.location.href;
     var parts = url.split('/');
     var id = parts.pop(); // This will give you the "1" in your example URL
-    
+
     var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
     //var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
         responsive: true,
@@ -3151,9 +3151,9 @@ $(function() {
                 return '<a title="View grades from Assessor" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success view_add_grade_assessor" data-id="'+row.enroll_assessor_id+'" id="active-'+id+'" >View</span></a>';
             }
         },
-        { 
-            data: 'assessor_remarks', 
-            name: 'assessor_remarks', 
+        {
+            data: 'assessor_remarks',
+            name: 'assessor_remarks',
             title: 'Remarks',
             render: function(data, type, row) {
                 if(row.NoGradeCount>0 ){
@@ -3165,7 +3165,7 @@ $(function() {
                         return 'Not Yet Competent';
                     }
                 }
-            } 
+            }
         },
         {
             data: 'qe_status',
@@ -3469,7 +3469,7 @@ $(function() {
             allgrades.push(grade);
         }
         var row="";
-        
+
         $.ajax({
             type:'POST',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -3494,7 +3494,7 @@ $(function() {
                 var url = window.location.href;
                 var parts = url.split('/');
                 var urlid = parts.pop();
-                
+
                 reload_table2('#trainerqualificationsscheduleEnrollee-table','trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, table_trainer,2,"ASC");
 
 
@@ -3559,7 +3559,7 @@ $(function() {
                 var urlid = parts.pop();
                 var urlid2 = parts.pop();
 
-                
+
                 //Moreload and table sa back then, mochange pd ang overall remarks
                 reload_table2('#assessorqualificationsscheduleEnrollee-table','assessorqualification/schedules/enrollees/'+urlid2+'/'+urlid, assessorQualSchedEnrollee_colDefs, assessorQualSchedEnrollee_cols, tableQual_assessor,1,"ASC");
 
@@ -3726,7 +3726,7 @@ $(function() {
 
                     if(average == "No Grade"){
                         return `
-                        
+
                         <select style="width: 180px"
                                 class=""
                                 id="input-ass${row.ID}">
@@ -3745,7 +3745,7 @@ $(function() {
                             <option value="Not Yet Competent">Not Yet Competent</option>
                         </select>`;
                     }
-                    
+
                     /*  if (average <= 0) {
                         $('#saveEnrolleeGrades_assessor').show();
                         return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="input-ass'+row.ID+'" value="'+average+'" />';
@@ -4097,7 +4097,7 @@ $(function() {
                     reload_table2('#trainerSubjectScheduleEnrollee-table','admin/trainer/subject-schedules/offering-enrolled-students/data/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
                 }, 80)
             }
-            
+
         });
         $('.edit-grade').hide();
         $('#cancel_edit_grade_subject_offering').hide();
@@ -4276,7 +4276,7 @@ $(function() {
                             $(".alert-area-display").fadeOut('slow');
                         }, 1500)
                     }, error:function(err){
-                     
+
                         console.log(err);
                         ERR="";
                         if(err.responseJSON.errors) {
@@ -9353,7 +9353,7 @@ function addNewTrainersQualSchedule(){
     var parts = url.split('/');
     var tqid = parts.pop();
     alert($('#category_').val());
-    
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
