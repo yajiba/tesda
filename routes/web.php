@@ -138,7 +138,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/trainerqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerqualificationschedule_list']);
     Route::get('/assessorassessment/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_assessorassessmentschedule_list']);
     Route::get('/admin/studentqualification/schedules/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentqualificationschedule_list']);
-    Route::get('/student/enrolled-subjects-sch/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentenrolledsubjects_list']);
+    Route::get('/admin/student/enrolled-subjects-sch/{id}', [App\Http\Controllers\AdminController::class, 'datatable_studentenrolledsubjects_list']);
 
     Route::get('/admin/trainer/subject-schedules/offering-enrolled-students/{id}',[App\Http\Controllers\AdminController::class, 'view_trainerSubjectSchedulesEnrollee']);
     Route::get('/admin/trainer/subject-schedules/offering-enrolled-students/data/{id}', [App\Http\Controllers\AdminController::class, 'datatable_trainerSubjectscheduleEnrollee_list']);
@@ -195,10 +195,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 
     //get qualification info to TOR display-subjects-enrolled
-    Route::get('/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']);
+    Route::get('/admin/display-subjects-enrolled',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSON']);
 
     //get qualification info to TOR display-subjects-enrolled
-    Route::get('/display-subjects-enrolled-perSem',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSONPerSem']);
+    Route::get('/admin/display-subjects-enrolled-perSem',[App\Http\Controllers\AdminController::class, 'getYearLevelsDiplomaInTORJSONPerSem']);
 
     //TOR Student Info
     Route::post('/student-info-tor',[App\Http\Controllers\AdminController::class, 'studentInfoTor']);

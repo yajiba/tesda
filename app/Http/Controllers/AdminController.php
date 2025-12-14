@@ -183,7 +183,6 @@ class AdminController extends Controller
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
                 ->where('a.advisingID', '=', $request->id)
-                ->where('a.status', '=', 1)
                 ->select('c.*','a.grade')
                 ->get();
         return $quer2;
@@ -193,7 +192,7 @@ class AdminController extends Controller
                 ->join('curriculum_subject_offering as b', 'b.id', '=', 'a.subjectOfferingID')
                 ->join('subjects as c', 'c.id', '=', 'b.subjectID')
                 ->where('a.advisingID', '=', $advisingID)
-                ->where('a.status', '=', 1)
+                //->where('a.status', '=', 1)
                 ->select('c.*','a.*')
                 ->get();
         return $quer2;
@@ -439,18 +438,20 @@ class AdminController extends Controller
         );
         $section->addText("");
 
-        // Retrieve the necessary data from the database
-        $studentNameInTOR = $this->getStudentNameInTOR($id);
-        $studentInformationInTOR = $this->getStudentInformationInTOR($id);
         $selectedSemSy = $this->getSemSyUserlogged2();
         $w_semester = optional($selectedSemSy)->w_semester;
         $w_sy = optional($selectedSemSy)->w_sy;
+        // Retrieve the necessary data from the database
+        $studentNameInTOR = $this->getStudentNameInTOR($id);
+        $studentInformationInTOR = $this->getStudentInformationInTOR($id);
+        $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id, $w_sy, $w_semester);
+        
+        
         $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
             ->join('advising as b', 'b.id', '=', 'a.advisingID')
             ->join('users as c', 'c.id', '=', 'b.user_id')
             ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
             ->where('a.subjectOfferingID', $id)
-            ->where('a.status',1)
             ->where('b.adv_sy',$w_sy)
             ->where('b.adv_semester',$w_semester)
             ->select(
@@ -460,20 +461,8 @@ class AdminController extends Controller
                 'd.*',
                 DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
             )
-            ->orderBy('c.lname', 'ASC')
+            //->orderBy('c.lname', 'ASC')
             ->get();
-
-               /*  $count=0;
-                $row = $table->addRow();
-                $cell = $row->addCell(1000)->addText($count, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(3000)->addText("  ".$enrollee->user_id, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(8000)->addText("  ".$enrollee->fullname, null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0]);
-                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]);
-
-
-
-                $cell = $row->addCell(1000)->addText("  ".$enrollee->grade, null, ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0]); */
-
 
         //Table for Information
         $table1 = $section->addTable(
@@ -527,7 +516,7 @@ class AdminController extends Controller
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
         $row->addCell()->addText("Course",['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
-        $row->addCell()->addText(": ".strtoupper($studentInformationInTOR->name), ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
+        $row->addCell()->addText(": ".$studentDiplomaInTOR->name, ['name' => 'Courier New', 'size' => 10], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
 
         $row = $table1->addRow();
         $row->addCell(330)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true ]);
@@ -1572,7 +1561,6 @@ class AdminController extends Controller
             ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
             ->join('subjects as d', 'd.id', '=', 'c.subjectID')
             ->where('a.user_id', $id)
-            ->where('b.status',1)
             ->where('a.adv_sy', $w_sy)
             ->where('a.adv_semester', $w_semester)
             ->get();
@@ -1591,27 +1579,30 @@ class AdminController extends Controller
     }
     public function view_studentEnrolledSubjects(Request $request, $id)
     {
-        $trainerId = $id;
+        $studentId = $id; // Student user_id
         $selectedSemSy = $this->getSemSyUserlogged2();
+
         $query = DB::table('advising as a')
             ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
             ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
             ->join('subjects as d', 'd.id', '=', 'c.subjectID')
-            ->where('a.user_id', $id)
-            ->where('b.status',1);
+            ->where('a.user_id', $studentId);
+
         if ($selectedSemSy) {
-            $w_sy = optional($selectedSemSy)->w_sy;
-            $w_semester = optional($selectedSemSy)->w_semester;
-            $query = $query->where('a.adv_sy', $w_sy)->where('a.adv_semester', $w_semester);
+            $query->where('a.adv_sy', $selectedSemSy->w_sy)
+                ->where('a.adv_semester', $selectedSemSy->w_semester);
         }
-        $trainerqualificationschedule = $query->get();
+
+        $studentSubjects = $query->get();
 
         return view('admin.studentEnrolledSubjects_list', [
-            'trainerqualificationschedule' =>  $trainerqualificationschedule,
-            'page_title' => $this->show_student_name($trainerId),
-            'stud_id' => $id
+            'trainerqualificationschedule' =>  $studentSubjects,
+            'page_title' => $this->show_student_name($studentId),
+            'stud_id' => $studentId
         ]);
     }
+
+    
     public function view_trainerSchedules(Request $request, $id)
     {
         $selectedSemSy = $this->getSemSyUserlogged2();
@@ -2290,7 +2281,6 @@ class AdminController extends Controller
                 ->join('subjects as d', 'd.id', '=', 'c.subjectID')
                 ->join('users as e', 'e.id', '=', 'c.trainerID')
                 ->where('a.user_id', $id)
-                ->where('b.status',1)
                 ->where('a.adv_sy', $w_sy)
                 ->where('a.adv_semester', $w_semester)
                 ->select(

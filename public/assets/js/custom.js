@@ -142,7 +142,7 @@ $(function() {
         $.ajax({
             type: 'get',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            url: baseUrlAction() + '/display-subjects-enrolled',
+            url: baseUrlAction() + '/admin/display-subjects-enrolled',
             data: { id: urlid },
             success: function(data) {
                 // Sort data by school year, semester, and year level
@@ -197,7 +197,7 @@ $(function() {
             $.ajax({
                 type: 'get',
                 headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-                url: baseUrlAction() + '/display-subjects-enrolled-perSem',
+                url: baseUrlAction() + '/admin/display-subjects-enrolled-perSem',
                 data: { id: semester.id },
                 success: function(subjects) {
                     let subjectRows = "";
@@ -503,21 +503,105 @@ $(function() {
     //datatable for student qualification schedule===================================================
 
     //datatable for student enrolled subjects schedule================================================
+    function percentToGrade(percent) {
+        let equivalent = "-";
+        let indication = "-";
+
+        if (percent === 1000) {
+            equivalent = 0;
+            indication = "Incomplete";
+        } else if (percent >= 95 && percent <= 100) {
+            equivalent = 1.0;
+            indication = "Excellent";
+        } else if (percent === 94) {
+            equivalent = 1.1;
+            indication = "Very Good";
+        } else if (percent === 93) {
+            equivalent = 1.2;
+            indication = "Very Good";
+        } else if (percent === 92) {
+            equivalent = 1.3;
+            indication = "Very Good";
+        } else if (percent === 91) {
+            equivalent = 1.4;
+            indication = "Very Good";
+        } else if (percent === 90) {
+            equivalent = 1.5;
+            indication = "Very Good";
+        } else if (percent === 89) {
+            equivalent = 1.6;
+            indication = "Good";
+        } else if (percent === 88) {
+            equivalent = 1.7;
+            indication = "Good";
+        } else if (percent === 87) {
+            equivalent = 1.8;
+            indication = "Good";
+        } else if (percent === 86) {
+            equivalent = 1.9;
+            indication = "Good";
+        } else if (percent === 85) {
+            equivalent = 2.0;
+            indication = "Good";
+        } else if (percent === 84) {
+            equivalent = 2.1;
+            indication = "Fair";
+        } else if (percent === 83) {
+            equivalent = 2.2;
+            indication = "Fair";
+        } else if (percent === 82) {
+            equivalent = 2.3;
+            indication = "Fair";
+        } else if (percent === 81) {
+            equivalent = 2.4;
+            indication = "Fair";
+        } else if (percent === 80) {
+            equivalent = 2.5;
+            indication = "Fair";
+        } else if (percent === 79) {
+            equivalent = 2.6;
+            indication = "Passed";
+        } else if (percent === 78) {
+            equivalent = 2.7;
+            indication = "Passed";
+        } else if (percent === 77) {
+            equivalent = 2.8;
+            indication = "Passed";
+        } else if (percent === 76) {
+            equivalent = 2.9;
+            indication = "Passed";
+        } else if (percent === 75) {
+            equivalent = 3.0;
+            indication = "Passed";
+        } else if (percent < 75 && percent !== 0) {
+            equivalent = 5.0;
+            indication = "Failed";
+        } else if (percent === 0) {
+            equivalent = 0;
+            indication = "No Grade";
+        }
+        return { equivalent, indication };
+    }
+
+
+    // Column widths - adjusted for new column count (0..8)
     var studentEnrolledSubjects_colDefs = [
-        { width: '50px', targets: [0] },
-        { width: '80px', targets: [1] },
-        { width: '20px', targets: [2] },
-        { width: '30px', targets: [3] },
-        { width: '30px', targets: [4] },
-        { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] }
+        { width: '50px', targets: [0] },  // #
+        { width: '80px', targets: [1] },  // Code
+        { width: '20px', targets: [2] },  // Description (you may adjust)
+        { width: '30px', targets: [3] },  // Semester
+        { width: '30px', targets: [4] },  // SY
+        { width: '20px', targets: [5] },  // Trainer
+        { width: '60px', targets: [6] },  // Grade (bigger so multi-line fits)
+        { width: '80px', targets: [7] }  // STATUS
+
     ];
+
     var studentEnrolledSubjects_cols = [
         {
             data: null,
-            title: '#', // Column header for the row count
+            title: '#',
             render: function (data, type, row, meta) {
-                // Calculate the row count and display it
                 return meta.row + 1;
             }
         },
@@ -526,56 +610,92 @@ $(function() {
         { data: 'adv_semester', name: 'adv_semester', title: 'Semester' },
         { data: 'adv_sy', name: 'adv_sy', title: 'SY' },
         { data: 'fullname', name: 'fullname', title: 'Trainer' },
-        { data: 'grade', name: 'grade', title: 'Grade' },
+
+        // GRADE column: shows numeric grade + equivalent + indication
+        {
+            data: 'grade',
+            name: 'grade',
+            title: 'Grade',
+            render: function(data, type, row) {
+                
+                // Now get equivalent & indication from numeric grade
+                var gradeValue = parseFloat(row.grade);
+                var map = percentToGrade(gradeValue);
+                var equivalent = (map.equivalent).toFixed(1);
+                var indication = map.indication;
+                if(gradeValue === 1000){ gradeValue = 'INC'; equivalent = '-'; }
+                return `
+                    <div style="line-height:1.1;">
+                        <div><strong>${gradeValue}</strong></div>
+                        <div style="font-size:0.85em;"><em>${equivalent}</em></div>
+                        <div style="font-size:0.85em;">${indication}</div>
+                    </div>
+                `;
+            }
+        },
+
         {
             data: 'status',
             name: 'status',
             title: 'STATUS',
             render: function(data, type, row) {
                 var idstat = row.status;
-                if (type === 'display' || type === 'filter') {
-                    // Check the status value and render the appropriate button
-                    var id = row.id;
-                    if (idstat == 1) {
-                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
-                    } else if (idstat == 0) {
-                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
-                    }
+                var id = row.id || '';
+                if (idstat == 1) {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-success">Active</span>';
+                } else {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Inactive</span>';
                 }
-                return data;
-            }
-        },
-        {
-            data: null,
-            title: 'ACTIONS',
-            sortable:false,
-            render: function(data, type, row) {
-                var status = "Activate";
-                if(data.tq_status ==1){
-                    status = "Deactivate";
-                }
-                return `
-                &nbsp;
-                `;
             }
         }
-
-        // Add more columns as needed
     ];
-    // Get the URL and extract the value after the last slash
+
+    // Extract id from URL (same as your previous approach)
     var url = window.location.href;
     var parts = url.split('/');
-    var id = parts.pop(); // This will give you the "1" in your example URL
+    var id = parts.pop() || parts.pop(); // handles trailing slash edge case
 
     var tableEnrolledSubjects_student = $('#studentEnrolledSubjects-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/student/enrolled-subjects-sch/'+id,
+        ajax: baseUrlAction() + '/admin/student/enrolled-subjects-sch/' + id,
         columnDefs: studentEnrolledSubjects_colDefs,
         order: [[3, 'desc']],
-        columns: studentEnrolledSubjects_cols
+        columns: studentEnrolledSubjects_cols,
+
+        // Recalculate average of grades > 0 on every draw (current page)
+        drawCallback: function(settings) {
+            var api = this.api();
+
+            var data = api.rows({ page: 'current' }).data();
+
+            let total = 0;
+            let count = 0;
+
+            data.each(function(row) {
+                let g = parseFloat(row.grade);
+                if (!isNaN(g) && g > 0) {
+                    total += g;
+                    count++;
+                }
+            });
+
+            let average = (count > 0) ? (total / count) : 0;
+            let map = percentToGrade(average);
+
+            let displayEquivalent = (map.equivalent === "-" ? "-" : map.equivalent.toFixed(1));
+            let indication = map.indication;
+
+            $("#avg-grade").html(`
+                <strong>${average.toFixed(2)} %</strong><br>
+                <em>Grade: ${displayEquivalent}</em><br>
+                Remarks: ${indication}
+            `);
+        }
+
     });
+
     //datatable for student enrolled subjects schedule===================================================
 
     //datatable for diploma=====================================================================
@@ -1465,7 +1585,19 @@ $(function() {
                 return meta.row + 1;
             }
         },
-        { data: 'query', name: 'query', title: 'Query' },
+        {
+            data: 'query',
+            name: 'query',
+            title: 'Query',
+            render: function (data, type, row) {
+
+                if (data && data.toString().includes('1000')) {
+                    return data.toString().replace(/1000/g, 'INC');
+                }
+
+                return data;
+            }
+        },
         { data: 'created_at', name: 'created_at', title: 'Date' },
         // Add more columns as needed
     ];
@@ -2599,9 +2731,28 @@ $(function() {
             data: 'grade',
             name: 'grade',
             title: 'Grade',
-            render: function(data, type, row) {
-                return '<a title="Edit grade" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger display-grade" id="display-'+row.aesID+'" >'+row.grade+'</span><input type="text" id="inputSubjGrade-'+row.aesID+'" value="'+row.grade+'" data-id="'+row.aesID+'" style="width: 60px;display:none" class="edit-grade" /></a>';
+            render: function (data, type, row) {
+
+                let displayGrade = (row.grade == 1000) ? 'INC' : row.grade;
+
+                return `
+                    <a title="Edit grade" href="javascript:void(0)">
+                        <span 
+                            class="label label-lg font-weight-bold label-inline label-light-danger display-grade" 
+                            id="display-${row.aesID}">
+                            ${displayGrade}
+                        </span>
+                        <input 
+                            type="text" 
+                            id="inputSubjGrade-${row.aesID}" 
+                            value="${displayGrade}" 
+                            data-id="${row.aesID}" 
+                            style="width: 60px; display:none" 
+                            class="edit-grade" />
+                    </a>
+                `;
             }
+
         }
         // Add more columns as needed
     ];
@@ -3903,7 +4054,8 @@ $(function() {
                 var count=0;
                 tableSubjectSchedEnrollee_trainer.rows().every(function() {
                     var data = this.data();
-                    var newGrade = $('#inputSubjGrade-'+data.aesID).val();
+                    var nnewGrade = $('#inputSubjGrade-'+data.aesID).val();
+                    var newGrade = ( nnewGrade === "INC")? 1000 : nnewGrade ;
 
                     count++;
                     $.ajax({
