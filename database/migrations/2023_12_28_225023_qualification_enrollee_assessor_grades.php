@@ -17,7 +17,8 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->BigInteger('qual_comp_id');
             $table->BigInteger('qual_enrollee_assessor_id');
-            $table->double('grades'); 
+            //$table->double('grades'); 
+            $table->string('remarks');
             $table->timestamps();
         });
     }

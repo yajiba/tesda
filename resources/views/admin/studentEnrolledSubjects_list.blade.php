@@ -87,9 +87,14 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!--begin: Datatable-->
-                        <x-pages.student.datatable-filter/>
+                        {{-- <x-pages.student.datatable-filter/> --}}
                         <table class="table datatable  datatable-bordered  datatable-head-custom" id="studentEnrolledSubjects-table">
                         </table>
+
+                        <div id="avg-grade-container" style="margin-top: 15px; font-weight: bold; font-size: 16px;">
+                            Average : <span id="avg-grade">0.00</span>
+                        </div>
+
 
                     </div>
                     <x-pages.schedule.edit-trainer-qual-schedule-modal />

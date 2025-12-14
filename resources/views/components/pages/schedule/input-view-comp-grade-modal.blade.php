@@ -27,7 +27,7 @@
                     <i class="fas fa-times"></i> Close
                 </button>
                 <button type="button" class="btn btn-success" id="saveEnrolleeGrades">
-                    <i class="fas fa-save"></i> Savesss
+                    <i class="fas fa-save"></i> Save
                 </button>
             </div>
         </div>

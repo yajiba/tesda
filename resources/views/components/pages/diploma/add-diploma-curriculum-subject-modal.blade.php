@@ -27,6 +27,16 @@
                             </div>
                         </div>
                         <div class="form-group row">
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Subject Category</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <select class="form-control" id="sub_category">
+                                    <option value="major">Major</option>
+                                    <option value="minor">Minor</option>
+                                    <option value="resultant">Resultant</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Semester</label>
                             <div class="col-lg-9 col-xl-6">
                                 <select class="form-control" id="semester">
