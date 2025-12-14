@@ -29,7 +29,11 @@
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
                             </div>
-                         
+                            
+                            <!-- Download Grades Button -->
+                            <a href="/admin/export-qualification-grades/{{ $trainerSchedId }}" class="btn btn-primary font-weight-bolder font-size-sm ml-2" title="Download Grades">
+                                Download Grades
+                            </a>
                             <!--end::Dropdown-->
                         </div>
                     </div>
