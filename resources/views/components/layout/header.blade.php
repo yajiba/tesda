@@ -59,11 +59,11 @@
                             <span class="text-dark-75 font-weight-bold">{{ Auth::user()->fname }}</span>
                         </div>
 
-                        <div class="symbol symbol-success ml-2">
+                        <div class="symbol symbol-35 symbol-light-success ml-2">
                             @if(Auth::user()->roles->name === 'assessor')
-                                <img alt="Pic" src="{{ route('assessor.profile.photo') }}"/>
+                                <img alt="Pic" src="{{ route('assessor.profile.photo') }}" style="width: 35px; height: 35px; object-fit: cover; border-radius: 50%;"/>
                             @elseif(optional(Auth::user()->profile)->photo != null)
-                                <img alt="Pic" src="{{Auth::user()->profile->photo}}"/>
+                                <img alt="Pic" src="{{Auth::user()->profile->photo}}" style="width: 35px; height: 35px; object-fit: cover; border-radius: 50%;"/>
                             @else
                                 <span class="symbol-label">{{mb_substr(Auth::user()->fname, 0, 1)}}</span>
                             @endif
@@ -73,7 +73,7 @@
 
                     <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right" id="user-profile">
                         <li class="navi-item">
-                            <a href="/{{ Auth::user()->roles->name }}/profile" class="navi-link">
+                            <a href="{{ Auth::user()->roles->name == 'assessment_office' ? '/assessment-office/profile' : '/' . Auth::user()->roles->name . '/profile' }}" class="navi-link">
                                 <span class="navi-icon"><i class="la la-user"></i></span>
                                 <span class="navi-text">My Profile</span>
                             </a>

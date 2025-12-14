@@ -29,19 +29,25 @@ function build_options(params){
     return shtml
 }
 $(function() {
-
     async function fetchAndPopulate(field,type,code,subtype) {
-
         try {
             let region = getAddress(type,code,subtype);
-            let response = await $.ajax(region);
-            $(''+field+'').html(build_options(JSON.parse(response)));
+            const response = await fetch(region.url);
+            if (!response.ok) {
+                throw new Error("Network error");
+            }
+            const data = await response.json();
+            $(''+field+'').html(build_options(data));
+
         } catch (error) {
             console.error('Error:', error);
         }
     }
 
-    fetchAndPopulate('.region','regions',null,null)
+    // Only fetch regions if the region field exists on the page
+    if ($('.region').length > 0) {
+        fetchAndPopulate('.region','regions',null,null);
+    }
 
     $('#birth_region').on('change', function(){
         let code = $(this).val();
@@ -289,6 +295,8 @@ $(function() {
         semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
     } else if (userRole === 'student') {
         semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    } else if (userRole === 'assessment_office') {
+        semSyUrl = baseUrlAction() + '/assessment-office/get-sem-sy-userlogged';
     }
 
     $.ajax({
@@ -1829,15 +1837,18 @@ $(function() {
         }
         // Add more columns as needed
     ];
-    var table_trainer = $('#trainer-table').DataTable({
-        responsive: true,
-        processing: true,
-        serverSide: true,
-        ajax: baseUrlAction()+'/admin/trainer_list',
-        columnDefs: trainer_colDefs,
-        order: [[0, 'asc']],
-        columns: trainer_cols
-    });
+    // Only initialize trainer table for admin, not for assessment_office
+    if ($('#trainer-table').length && userRole !== 'assessment_office') {
+        var table_trainer = $('#trainer-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/admin/trainer_list',
+            columnDefs: trainer_colDefs,
+            order: [[0, 'asc']],
+            columns: trainer_cols
+        });
+    }
     //datatable for trainer================================================================
 
     //datatable for assessment================================================================
@@ -2925,15 +2936,16 @@ $(function() {
 
     //datatable for trainer qualification schedule enrollee================================================
     var trainerQualSchedEnrollee_colDefs = [
-        { width: '5px', targets: [0] },  //row number
-        { width: '30px', targets: [1] }, //lastname
-        { width: '30px', targets: [2] }, //firstname
-        { width: '30px', targets: [3] }, //middlename
-        { width: '30px', targets: [4] }, //scholarship
-        { width: '30px', targets: [5] }, //Grade
-        { width: '30px', targets: [6] },
-        { width: '30px', targets: [7] },
-        { width: '30px', targets: [8] }
+        { width: '40px', targets: [0] },  //row number
+        { width: '120px', targets: [1] }, //lastname
+        { width: '120px', targets: [2] }, //firstname
+        { width: '120px', targets: [3] }, //middlename
+        { width: '100px', targets: [4] }, //remarks
+        { width: '150px', targets: [5] }, //assessor
+        { width: '80px', targets: [6] },  //status
+        { width: '100px', targets: [7] }, //grade trainer
+        { width: '120px', targets: [8] }, //remarks trainer
+        { width: '100px', targets: [9] }  //actions
 
 
     ];
@@ -3098,6 +3110,7 @@ $(function() {
         responsive: true,
         processing: true,
         serverSide: true,
+        scrollX: true,
         ajax: baseUrlAction()+'/trainerqualification/schedules/qualification/'+id,
         columnDefs: trainerQualSchedEnrollee_colDefs,
         order: [[1, 'asc']],
@@ -5294,8 +5307,11 @@ function getCurrentTime() {
 
     const formattedTime = `${padZero(formattedHours)}:${padZero(minutes)} ${amPm}`;
     (async () => {
-      const formated_date = await formatAndSetDate(now);
-      document.getElementById('current-time').textContent = formated_date + " " + formattedTime;
+      const timeElement = document.getElementById('current-time');
+      if (timeElement) {
+        const formated_date = await formatAndSetDate(now);
+        timeElement.textContent = formated_date + " " + formattedTime;
+      }
     })();
 }
 
@@ -5876,6 +5892,8 @@ function selectSemSy(){
         setSemSyUrl = baseUrlAction() + '/assessor/set-sem-sy';
     } else if (userRole === 'student') {
         setSemSyUrl = baseUrlAction() + '/student/set-sem-sy';
+    } else if (userRole === 'assessment_office') {
+        setSemSyUrl = baseUrlAction() + '/assessment-office/set-sem-sy';
     }
 
     $.ajax({
@@ -7622,6 +7640,8 @@ $(document).on('click', '.editTrainerQualificationModal', function(event) {
         semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
     } else if (userRole === 'student') {
         semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    } else if (userRole === 'assessment_office') {
+        semSyUrl = baseUrlAction() + '/assessment-office/get-sem-sy-userlogged';
     }
 
     $.ajax({
@@ -8185,6 +8205,8 @@ $('#addCurriculumSubjectOffering').on('click',  function() {
        semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
    } else if (userRole === 'student') {
        semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+   } else if (userRole === 'assessment_office') {
+       semSyUrl = baseUrlAction() + '/assessment-office/get-sem-sy-userlogged';
    }
 
    $.ajax({
@@ -8268,6 +8290,8 @@ $('#addNewtrainerQualSchedule_').on('click',  function() {
         semSyUrl = baseUrlAction() + '/assessor/get-sem-sy-userlogged';
     } else if (userRole === 'student') {
         semSyUrl = baseUrlAction() + '/student/get-sem-sy-userlogged';
+    } else if (userRole === 'assessment_office') {
+        semSyUrl = baseUrlAction() + '/assessment-office/get-sem-sy-userlogged';
     }
 
     $.ajax({
@@ -9453,6 +9477,7 @@ $("#addNewTrainersQualSchedule").click(function(){
             responsive: true,
             processing: true,
             serverSide: true,
+            scrollX: true,
             ajax: {
                 url: baseUrlAction() + '/' + url,
                 type: 'GET', // You may need to specify the HTTP method (GET or POST) based on your server-side script.

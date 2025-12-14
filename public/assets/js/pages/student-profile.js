@@ -6,27 +6,8 @@ function initStudentProfileForm() {
             var avatar = new KTImageInput('kt_profile_avatar');
         }
 
-        $('#student_profile_form').on('submit', function(e) {
-            e.preventDefault();
-
-            var submitBtn = $('#kt_profile_submit');
-            var originalText = submitBtn.html();
-
-            // Get photo data
-            var photoData = '';
-            var $photoElement = $('#profile_photo');
-            if ($photoElement.length) {
-                var backgroundImage = $photoElement.css('background-image');
-                photoData = backgroundImage.replace(/^url\(['"](.+)['"]\)/, '$1');
-
-                if (photoData === 'none' || photoData.includes('blank.png')) {
-                    photoData = '';
-                }
-            }
-
-            // Show loading state
-            submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Updating...').prop('disabled', true);
-
+        // Helper function to submit profile update
+        function submitProfileUpdate(submitBtn, originalText, photoData) {
             $.ajax({
                 url: '/student/profile/update',
                 method: 'POST',
@@ -43,7 +24,7 @@ function initStudentProfileForm() {
                 success: function(response) {
                     if (response.status === 'success') {
                         toastr.success(response.message);
-                        // Optionally reload the page to show updated data
+                        // Reload the page to show updated data
                         setTimeout(function() {
                             location.reload();
                         }, 1500);
@@ -68,6 +49,42 @@ function initStudentProfileForm() {
                     submitBtn.html(originalText).prop('disabled', false);
                 }
             });
+        }
+
+        $('#student_profile_form').on('submit', function(e) {
+            e.preventDefault();
+
+            var submitBtn = $('#kt_profile_submit');
+            var originalText = submitBtn.html();
+
+            // Show loading state
+            submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Updating...').prop('disabled', true);
+
+            // Check if a new photo was uploaded
+            var photoInput = document.querySelector('input[name="profile_photo"]');
+            if (photoInput && photoInput.files && photoInput.files[0]) {
+                // Convert the uploaded file to base64
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var photoData = e.target.result;
+                    submitProfileUpdate(submitBtn, originalText, photoData);
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                // No new photo uploaded, check if there's an existing photo
+                var $photoElement = $('#profile_photo');
+                var photoData = '';
+                if ($photoElement.length) {
+                    var backgroundImage = $photoElement.css('background-image');
+                    var extractedUrl = backgroundImage.replace(/^url\(['"]?(.+?)['"]?\)$/, '$1');
+
+                    // Only include if it's not the blank placeholder
+                    if (extractedUrl && extractedUrl !== 'none' && !extractedUrl.includes('blank.png')) {
+                        photoData = extractedUrl;
+                    }
+                }
+                submitProfileUpdate(submitBtn, originalText, photoData);
+            }
         });
     }
 }

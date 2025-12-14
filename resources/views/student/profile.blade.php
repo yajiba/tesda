@@ -26,23 +26,9 @@
                                     <div class="row">
                                         <div class="col-xl-3">
                                             <div class="text-center">
-                                                <!-- Profile Picture Upload Widget -->
-                                                <div class="image-input image-input-outline image-input-circle" id="kt_profile_avatar" style="background-image: url(/assets/media/users/blank.png)">
-                                                    <div class="image-input-wrapper" id="profile_photo" style="background-image: url({{ $student->profile->photo ?? '/assets/media/users/blank.png' }})"></div>
-
-                                                    <label class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow" data-action="change" data-toggle="tooltip" title="Change Profile Picture">
-                                                        <i class="fa fa-pen icon-sm text-muted"></i>
-                                                        <input type="file" name="profile_photo" accept=".png, .jpg, .jpeg" />
-                                                        <input type="hidden" name="profile_photo_remove" id="profile_photo_remove" />
-                                                    </label>
-
-                                                    <span class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow" data-action="cancel" data-toggle="tooltip" title="Cancel">
-                                                        <i class="ki ki-bold-close icon-xs text-muted"></i>
-                                                    </span>
-
-                                                    <span class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow" data-action="remove" data-toggle="tooltip" title="Remove Profile Picture">
-                                                        <i class="ki ki-bold-close icon-xs text-muted"></i>
-                                                    </span>
+                                                <!-- Profile Picture (Read-only) -->
+                                                <div class="image-input image-input-outline image-input-circle" style="background-image: url(/assets/media/users/blank.png)">
+                                                    <div class="image-input-wrapper" style="width: 150px; height: 150px; background-image: url({{ $student->profile->photo ?? '/assets/media/users/blank.png' }})"></div>
                                                 </div>
 
                                                 <h4 class="font-weight-bold mt-5">{{ $student->fname }} {{ $student->lname }}</h4>
@@ -56,28 +42,28 @@
                                             <div class="row">
                                                 <div class="col-xl-6">
                                                     <div class="form-group">
-                                                        <label>First Name <span class="text-danger">*</span></label>
-                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="fname" value="{{ $student->fname }}" placeholder="First Name" required />
+                                                        <label>First Name</label>
+                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="fname" value="{{ $student->fname }}" placeholder="First Name" readonly />
                                                     </div>
                                                 </div>
                                                 <div class="col-xl-6">
                                                     <div class="form-group">
                                                         <label>Middle Name</label>
-                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="mname" value="{{ $student->mname }}" placeholder="Middle Name" />
+                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="mname" value="{{ $student->mname }}" placeholder="Middle Name" readonly />
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="row">
                                                 <div class="col-xl-6">
                                                     <div class="form-group">
-                                                        <label>Last Name <span class="text-danger">*</span></label>
-                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="lname" value="{{ $student->lname }}" placeholder="Last Name" required />
+                                                        <label>Last Name</label>
+                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="lname" value="{{ $student->lname }}" placeholder="Last Name" readonly />
                                                     </div>
                                                 </div>
                                                 <div class="col-xl-6">
                                                     <div class="form-group">
-                                                        <label>Email <span class="text-danger">*</span></label>
-                                                        <input class="form-control form-control-lg form-control-solid" type="email" name="email" value="{{ $student->email }}" placeholder="Email" required />
+                                                        <label>Email</label>
+                                                        <input class="form-control form-control-lg form-control-solid" type="email" name="email" value="{{ $student->email }}" placeholder="Email" readonly />
                                                     </div>
                                                 </div>
                                             </div>
@@ -85,7 +71,7 @@
                                                 <div class="col-xl-6">
                                                     <div class="form-group">
                                                         <label>Contact Number</label>
-                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="contact_no" value="{{ $student->profile->mobile ?? '' }}" placeholder="Contact Number" />
+                                                        <input class="form-control form-control-lg form-control-solid" type="text" name="contact_no" value="{{ $student->profile->mobile ?? '' }}" placeholder="Contact Number" readonly />
                                                     </div>
                                                 </div>
                                                 <div class="col-xl-6">
@@ -99,16 +85,8 @@
                                                 <div class="col-xl-12">
                                                     <div class="form-group">
                                                         <label>Address</label>
-                                                        <textarea class="form-control form-control-lg form-control-solid" name="address" rows="3" placeholder="Complete Address">{{ $student->profile->full_address ?? '' }}</textarea>
+                                                        <textarea class="form-control form-control-lg form-control-solid" name="address" rows="3" placeholder="Complete Address" readonly>{{ $student->profile->full_address ?? '' }}</textarea>
                                                     </div>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-xl-12">
-                                                    <button type="submit" class="btn btn-primary font-weight-bold mr-2" id="kt_profile_submit">
-                                                        <i class="fas fa-save"></i> Update Profile
-                                                    </button>
-                                                    <button type="reset" class="btn btn-clean font-weight-bold">Cancel</button>
                                                 </div>
                                             </div>
                                         </div>

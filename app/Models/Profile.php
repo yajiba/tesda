@@ -50,6 +50,7 @@ class Profile extends Model
         'doc_tor_desc',
         'doc_note_desc',
         'remarks',
+        'ip_ethnicity',
 
     ];
 }

@@ -10,13 +10,27 @@
         <ul class="menu-nav ">
             <!-- Dashboard - Universal for all roles -->
             <li class="menu-item  {{ $page[4] == 'dashboard' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
-                    href="/{{ Auth::user()->roles->name }}/dashboard" class="menu-link "><span
+                    href="{{ Auth::user()->roles->name == 'assessment_office' ? '/assessment-office/dashboard' : '/' . Auth::user()->roles->name . '/dashboard' }}" class="menu-link "><span
                         class="svg-icon menu-icon">
                         <i class="fas fa-tachometer-alt text-primary"></i>
                     </span><span class="menu-text">Dashboard</span></a>
             </li>
 
             @if (Auth::user()->roles->name != 'student')
+                @if (Auth::user()->roles->name == 'assessment_office')
+                <!-- Assessment Office Menu Items -->
+                <li class="menu-item {{ $page[4] == 'assessments' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/assessment-office/assessments" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-clipboard-check text-success"></i></span>
+                    <span class="menu-text">Assessments</span></a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'profile' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/assessment-office/profile" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-user-edit text-secondary"></i></span>
+                    <span class="menu-text">Profile</span></a>
+                </li>
+                @endif
+
                 @if (Auth::user()->roles->name == 'assessor')
                 <!-- Assessor Menu Items -->
                 <li class="menu-item {{ $page[4] == 'schedules' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
@@ -139,6 +153,18 @@
                     <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link">
                         <span class="svg-icon menu-icon"><i class="fas fa-file-download text-info"></i></span>
                         <span class="menu-text">Requested Documents</span>
+                    </a>
+                </li>
+
+                <!-- Settings -->
+                <li class="menu-section">
+                    <h4 class="menu-text">System</h4>
+                    <i class="menu-icon ki ki-bold-more-hor icon-md"></i>
+                </li>
+                <li class="menu-item {{ $page[4] == 'settings' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/settings" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-cog text-secondary"></i></span>
+                        <span class="menu-text">App Settings</span>
                     </a>
                 </li>
                 @endif

@@ -163,8 +163,7 @@
                                                     <th class="pl-0 border-0">Qualification</th>
                                                     <th class="border-0">Average Grade</th>
                                                     <th class="border-0">Assessment Date</th>
-                                                    <th class="border-0">Status</th>
-                                                    <th class="pr-0 border-0">Action</th>
+                                                    <th class="pr-0 border-0">Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -193,21 +192,12 @@
                                                     <td>
                                                         <span class="text-dark-75 font-weight-bolder d-block font-size-lg">{{ date('M d, Y', strtotime($qualification->date_assessment)) }}</span>
                                                     </td>
-                                                    <td>
+                                                    <td class="pr-0">
                                                         @if($qualification->tq_status == 1)
                                                             <span class="label label-lg font-weight-bold label-light-primary label-inline">Active</span>
                                                         @else
                                                             <span class="label label-lg font-weight-bold label-light-success label-inline">Completed</span>
                                                         @endif
-                                                    </td>
-                                                    <td class="pr-0">
-                                                        <a href="/student/viewgrades/{{ $qualification->enrollment_id }}" class="btn btn-icon btn-light btn-hover-primary btn-sm">
-                                                            <span class="svg-icon svg-icon-md svg-icon-primary">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24">
-                                                                    <path d="M22,12c0,5.421-4.579,10-10,10s-10-4.579-10-10s4.579-10,10-10S22,6.579,22,12z M12,13c-0.552,0-1-0.448-1-1s0.448-1,1-1 s1,0.448,1,1S12.552,13,12,13z"/>
-                                                                </svg>
-                                                            </span>
-                                                        </a>
                                                     </td>
                                                 </tr>
                                                 @endforeach
@@ -277,6 +267,9 @@
                                         <input type="hidden" value="{{$user}}" id="user" />
                                         <table class="table datatable datatable-bordered table-hover datatable-head-custom" id="studentEnrolledSubjects-tables">
                                         </table>
+                                        <div id="avg-grade-container" style="margin-top: 15px; font-weight: bold; font-size: 16px;">
+                                            Average : <span id="avg-grade">0.00</span>
+                                        </div>
                                         <x-pages.student.edit-request-document-modal />
                                     </div>
                                 </div>
@@ -320,5 +313,4 @@
 
 @push('scripts')
 <script src="{{ asset('public/assets/js/datatables/students.js') }}"></script>
-<script src="{{ asset('public/assets/js/datatables/student-enrolled-subjects.js') }}"></script>
 @endpush

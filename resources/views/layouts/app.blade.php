@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $pageTitle ?? 'Dashboard' }} - DOPI Student Information System</title>
+    <title>{{ $pageTitle ?? 'Dashboard' }} - {{ $appSettings['app_name'] ?? 'DOPI Student Information Management System' }}</title>
     <!--begin::Fonts-->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <!--end::Fonts-->
@@ -27,7 +27,7 @@
     <link href="{{ asset('/assets/css/themes/layout/brand/dark.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('/assets/css/themes/layout/aside/dark.css') }}" rel="stylesheet" type="text/css" />
 
-    <link href="{{ asset('/assets/css/custom.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('/assets/css/custom.css') }}?v=1.4" rel="stylesheet" type="text/css" />
     <link href="{{ asset('/assets/css/custom-responsive.css') }}" rel="stylesheet" type="text/css" />
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
@@ -95,8 +95,19 @@
                 <div class="brand flex-column-auto " id="kt_brand">
                     <!--begin::Logo-->
                     <a href="/{{ Auth::user()->roles->name }}/dashboard" class="brand-logo">
-                        <img src="/assets/media/dopi-logo.png" class="max-h-70px" alt=""/>
-                        <span>DAVAO ORIENTAL <br/>POLYTECHNIC INSTITUTE</span>
+                        @if(!empty($appSettings['app_logo']))
+                            @php
+                                $logoSrc = $appSettings['app_logo'];
+                                // Check if logo starts with data: URI scheme, if not add it
+                                if (!str_starts_with($logoSrc, 'data:image')) {
+                                    $logoSrc = 'data:image/png;base64,' . $logoSrc;
+                                }
+                            @endphp
+                            <img src="{{ $logoSrc }}" class="max-h-70px" alt="{{ $appSettings['app_name'] ?? 'Logo' }}"/>
+                        @else
+                            <img src="/assets/media/dopi-logo.png" class="max-h-70px" alt=""/>
+                        @endif
+                        <span>{{ $appSettings['app_name'] ?? 'DOPI Student Information Management System' }}</span>
                     </a>
                     <!--end::Logo-->
 
@@ -224,14 +235,14 @@
     <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 
     <!-- Custom Scripts -->
-    <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
-    <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
-    <script src="{{ asset('/assets/js/datatables/admin.js') }}"></script>
-    <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
-    <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}"></script>
-    <script src="{{ asset('/assets/js/datatables/trainer.js') }}"></script>
-    <script src="{{ asset('/assets/js/address.js') }}"></script>
-    <script src="{{ asset('/assets/js/custom.js') }}"></script>
+    <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}?v=1.3"></script>
+    <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/datatables/admin.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/datatables/students.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/datatables/trainer.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/address.js') }}?v=1.3"></script>
+    <script src="{{ asset('/assets/js/custom.js') }}?v=1.3"></script>
 
     <!-- PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

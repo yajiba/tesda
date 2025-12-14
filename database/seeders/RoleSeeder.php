@@ -17,12 +17,12 @@ class RoleSeeder extends Seeder
     {
         // Create roles and store them in the database
         Role::create(['name' => 'admin', 'description' => 'Administrator']);
-        Role::create(['name' => 'registrar', 'description' => 'Registrar']);
+        Role::create(['name' => 'assessment_office', 'description' => 'Assessment Office']);
         Role::create(['name' => 'instructor', 'description' => 'Instructor']);
         Role::create(['name' => 'student', 'description' => 'Student']);
         Role::create(['name' => 'trainer', 'description' => 'Trainer']);
-        Role::create(['name' => 'assessor', 'description' => 'Assestment Office']);
-      
-   
+        Role::create(['name' => 'assessor', 'description' => 'Assessor']);
+
+
     }
 }

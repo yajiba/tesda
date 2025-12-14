@@ -8,6 +8,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\AssessorController;
+use App\Http\Controllers\AssessmentOfficeController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
@@ -295,6 +296,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/save-changes-assessor-qualification',[App\Http\Controllers\AdminController::class, 'saveChangesAssessorQualificationDetails']);
 
     Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']);
+    Route::post('/admin/reset-student-password',[App\Http\Controllers\AdminController::class, 'resetStudentPassword']);
 
     //activate deactivate
     Route::post('/admin/activate_deactivate_trainer',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainer']);
@@ -408,7 +410,7 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_modal']);
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'inputGrade']);
     Route::post('/trainer/save_changes_grade', [App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']);
-    
+
 
     // Trainer-specific AJAX routes to avoid 403 errors
     //Route::post('/trainer/get-sem-sy-userlogged', [App\Http\Controllers\TrainerController::class, 'getSemSyUserlogged']);
@@ -435,12 +437,12 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     //Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
     /* // Route::get('/trainer/schedules/qualification/viewgrades/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list']);
     //input grade
- 
+
    //save changes individual grade*/
    //assign assessor
 
    //Route::post('/admin/assign-assessor',[App\Http\Controllers\TrainerController::class, 'assignAssessor']);
-   //Route::post('/trainer/save_changes_grade',[App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']); 
+   //Route::post('/trainer/save_changes_grade',[App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']);
    Route::post('/trainer/trainer/schedules/qualification/input-grade',[App\Http\Controllers\TrainerController::class, 'inputGrade']);
 });
 Route::middleware(['auth', 'role:assessor'])->group(function () {
@@ -480,11 +482,53 @@ Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::post('/assessor/save-individual-grade', [App\Http\Controllers\AssessorController::class, 'saveIndividualGrade']);
 });
 
+Route::middleware(['auth', 'role:assessment_office'])->group(function () {
+    // Dashboard
+    Route::get('/assessment-office/dashboard', [App\Http\Controllers\AssessmentOfficeController::class, 'index'])->name('assessment_office.dashboard');
+
+    // Assessments - Trainer List
+    Route::get('/assessment-office/assessments', [App\Http\Controllers\AssessmentOfficeController::class, 'assessments'])->name('assessment_office.assessments');
+    Route::get('/assessment-office/trainer-list', [App\Http\Controllers\AssessmentOfficeController::class, 'getTrainerList'])->name('assessment_office.trainer_list');
+
+    // Trainer Schedules
+    Route::get('/assessment-office/trainer/schedules/{id}', [App\Http\Controllers\AssessmentOfficeController::class, 'viewTrainerSchedules'])->name('assessment_office.trainer.schedules');
+    Route::get('/assessment-office/trainerqualification/schedules/{id}', [App\Http\Controllers\AssessmentOfficeController::class, 'getTrainerQualificationSchedules'])->name('assessment_office.trainer.qualification_schedules');
+
+    // Trainer Schedule Enrollees
+    Route::get('/assessment-office/trainer/schedules/qualification/{id}', [App\Http\Controllers\AssessmentOfficeController::class, 'viewTrainerSchedulesEnrollee'])->name('assessment_office.trainer.schedules.enrollee');
+    Route::get('/assessment-office/trainer/schedules/qualification/{id}/datatable', [App\Http\Controllers\AssessmentOfficeController::class, 'getTrainerQualificationScheduleEnrollees'])->name('assessment_office.trainer.schedules.enrollee.datatable');
+
+    // Assessor Management
+    Route::get('/assessment-office/list-assessor', [App\Http\Controllers\AssessmentOfficeController::class, 'dropdown_assessor_list'])->name('assessment_office.list_assessor');
+    Route::post('/assessment-office/assign-assessor', [App\Http\Controllers\AssessmentOfficeController::class, 'assignAssessor'])->name('assessment_office.assign_assessor');
+
+    // Qualification Schedule Management
+    Route::post('/assessment-office/dropdownsubject', [App\Http\Controllers\AssessmentOfficeController::class, 'dropdownsubject'])->name('assessment_office.dropdownsubject');
+    Route::post('/assessment-office/add-new-trainers-qualification-schedule-details', [App\Http\Controllers\AssessmentOfficeController::class, 'addNewTrainerQualScheduleDetails'])->name('assessment_office.add_trainer_qual_schedule');
+
+    // Profile
+    Route::get('/assessment-office/profile', [App\Http\Controllers\AssessmentOfficeController::class, 'profile'])->name('assessment_office.profile');
+    Route::post('/assessment-office/profile/update', [App\Http\Controllers\AssessmentOfficeController::class, 'updateProfile'])->name('assessment_office.profile.update');
+    Route::post('/assessment-office/password/update', [App\Http\Controllers\AssessmentOfficeController::class, 'updatePassword'])->name('assessment_office.password.update');
+
+    // Semester and School Year
+    Route::post('/assessment-office/get-sem-sy-userlogged', [App\Http\Controllers\AssessmentOfficeController::class, 'getSemSyUserlogged'])->name('assessment-office.get-sem-sy');
+    Route::post('/assessment-office/set-sem-sy', [App\Http\Controllers\AssessmentOfficeController::class, 'setSemesterSy'])->name('assessment-office.set-sem-sy');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/admin/profile', [App\Http\Controllers\ProfileController::class, 'profile'])->name('profile');
+    Route::post('/admin/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('admin.profile.update');
+    Route::post('/admin/profile/password/update', [App\Http\Controllers\ProfileController::class, 'updateProfilePassword'])->name('admin.profile.password.update');
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/destroy', [App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/update-profile-password', [App\Http\Controllers\ProfileController::class, 'updateProfilePassword']);
+
+    // App Settings Routes
+    Route::get('/admin/settings', [App\Http\Controllers\SettingsController::class, 'index'])->name('admin.settings');
+    Route::post('/admin/settings/update', [App\Http\Controllers\SettingsController::class, 'update'])->name('admin.settings.update');
+    Route::get('/admin/settings/all', [App\Http\Controllers\SettingsController::class, 'getAllSettings'])->name('admin.settings.all');
+    Route::get('/admin/settings/{key}', [App\Http\Controllers\SettingsController::class, 'getSetting'])->name('admin.settings.get');
 });
 Route::get('/reset-password/{id}', [App\Http\Controllers\ProfileController::class, 'resetPassword']);
 Route::post('/profile/update-password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);

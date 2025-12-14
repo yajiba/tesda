@@ -445,8 +445,8 @@ class AdminController extends Controller
         $studentNameInTOR = $this->getStudentNameInTOR($id);
         $studentInformationInTOR = $this->getStudentInformationInTOR($id);
         $studentDiplomaInTOR = $this->getStudentDiplomaInTOR($id, $w_sy, $w_semester);
-        
-        
+
+
         $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
             ->join('advising as b', 'b.id', '=', 'a.advisingID')
             ->join('users as c', 'c.id', '=', 'b.user_id')
@@ -1431,7 +1431,7 @@ class AdminController extends Controller
                             THEN ""
                             WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
                             THEN "Competent" ELSE "Not Competent"
-                        END AS remarks_trainor'), 
+                        END AS remarks_trainor'),
 
                /*  DB::raw('CASE
                             WHEN COALESCE((SELECT AVG(a.grades)
@@ -1602,7 +1602,7 @@ class AdminController extends Controller
         ]);
     }
 
-    
+
     public function view_trainerSchedules(Request $request, $id)
     {
         $selectedSemSy = $this->getSemSyUserlogged2();
@@ -2452,6 +2452,13 @@ class AdminController extends Controller
                                     ELSE "Not Yet Competent"
                                 END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
+                    DB::raw('CASE
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
+                            THEN ""
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
+                            THEN "Competent"
+                            ELSE "Not Competent"
+                        END AS remarks_trainor'),
                     DB::raw("'$roleId' as logged_role_id") // ➕ Include logged-in user roles_id as static value in dataset
                     )
                 ->get();
@@ -2480,15 +2487,15 @@ class AdminController extends Controller
                 'qualification_enrollee_assessor.assessor_id',
                 DB::raw("CONCAT(assessor.lname, ', ', assessor.fname, ' ', assessor.mname) as assessor_name"),
                 DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
-                DB::raw('(SELECT COUNT(a.remarks) FROM qualification_enrollee_assessor_grades a 
-                        JOIN qualification_enrollee_assessor b 
-                        ON a.qual_enrollee_assessor_id = b.id 
-                        WHERE b.qual_enrollee_id = qualification_enrollee.id 
+                DB::raw('(SELECT COUNT(a.remarks) FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b
+                        ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id
                         and a.remarks = "Not Yet Competent" ) as assessor_remarks'),
-                 DB::raw('(SELECT COUNT(a.remarks) FROM qualification_enrollee_assessor_grades a 
-                        JOIN qualification_enrollee_assessor b 
-                        ON a.qual_enrollee_assessor_id = b.id 
-                        WHERE b.qual_enrollee_id = qualification_enrollee.id 
+                 DB::raw('(SELECT COUNT(a.remarks) FROM qualification_enrollee_assessor_grades a
+                        JOIN qualification_enrollee_assessor b
+                        ON a.qual_enrollee_assessor_id = b.id
+                        WHERE b.qual_enrollee_id = qualification_enrollee.id
                         and a.remarks = "No Grade" ) as NoGradeCount')
             )
             ->get();
@@ -2603,9 +2610,18 @@ class AdminController extends Controller
                     'doc_tor_desc'=> 'nullable|string',
                     'doc_note_desc'=> 'nullable|string',
                     'remarks'=> 'nullable|string',
+                    'ip_ethnicity'=> 'nullable|string',
 
                 ]);
                 $validatedProfile['user_id'] = $user->id;
+
+                // Handle photo upload if provided - save as blob
+                if ($request->has('photo') && !empty($request->photo)) {
+                    // Store the base64 data directly as blob
+                    $validatedProfile['photo'] = $request->photo;
+                } else {
+                    $validatedProfile['photo'] = null;
+                }
 
                 $profile = Profile::create($validatedProfile);
                 if($user && $profile){
@@ -3037,7 +3053,7 @@ class AdminController extends Controller
                 DB::beginTransaction();
                 $validatedTrainer = $request->validate([
                     'fname' => ['required', 'string'],
-                    'mname' => 'string',
+                    'mname' => 'string|nullable',
                     'lname' => 'required|string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
@@ -3060,12 +3076,45 @@ class AdminController extends Controller
                 $trainer = User::create($validatedTrainer);
 
                 if($trainer){
+                    // Create profile for the trainer with default values
+                    $profile = Profile::create([
+                        'user_id' => $trainer->id,
+                        'uli' => 'N/A',
+                        'mobile' => '0000000000',
+                        'gender' => 'N/A',
+                        'civil_status' => 'N/A',
+                        'nationality' => 'Filipino',
+                        'birthdate' => '1990-01-01',
+                        'birth_region' => 'N/A',
+                        'birth_province' => 'N/A',
+                        'birth_city' => 'N/A',
+                        'birth_postal' => 'N/A',
+                        'street' => 'N/A',
+                        'region' => 'N/A',
+                        'province' => 'N/A',
+                        'city' => 'N/A',
+                        'barangay' => 'N/A',
+                        'postal' => 'N/A',
+                        'add_region' => 'N/A',
+                        'add_province' => 'N/A',
+                        'add_city' => 'N/A',
+                        'add_barangay' => 'N/A',
+                        'full_address' => 'N/A',
+                        'guardian_name' => 'N/A',
+                        'guardian_address' => 'N/A',
+                        'educational_att' => 'N/A',
+                        'elementary' => 'N/A',
+                        'elem_year_graduated' => 1990,
+                        'highschool' => 'N/A',
+                        'high_year_graduated' => 1990,
+                    ]);
+
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Trainer Successfully Added!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             }
 
     }
@@ -3107,6 +3156,38 @@ class AdminController extends Controller
                 $assessor = User::create($validatedAssessor);
 
                 if($assessor){
+                    // Create profile for the assessor with default values
+                    $profile = Profile::create([
+                        'user_id' => $assessor->id,
+                        'uli' => 'N/A',
+                        'mobile' => '0000000000',
+                        'gender' => 'N/A',
+                        'civil_status' => 'N/A',
+                        'nationality' => 'Filipino',
+                        'birthdate' => '1990-01-01',
+                        'birth_region' => 'N/A',
+                        'birth_province' => 'N/A',
+                        'birth_city' => 'N/A',
+                        'birth_postal' => 'N/A',
+                        'street' => 'N/A',
+                        'region' => 'N/A',
+                        'province' => 'N/A',
+                        'city' => 'N/A',
+                        'barangay' => 'N/A',
+                        'postal' => 'N/A',
+                        'add_region' => 'N/A',
+                        'add_province' => 'N/A',
+                        'add_city' => 'N/A',
+                        'add_barangay' => 'N/A',
+                        'full_address' => 'N/A',
+                        'guardian_name' => 'N/A',
+                        'guardian_address' => 'N/A',
+                        'educational_att' => 'N/A',
+                        'elementary' => 'N/A',
+                        'elem_year_graduated' => 1990,
+                        'highschool' => 'N/A',
+                        'high_year_graduated' => 1990,
+                    ]);
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Assessor Successfully Added!'], 200);
                 }
@@ -3590,10 +3671,20 @@ class AdminController extends Controller
                     'doc_tor_desc'=> 'nullable|string',
                     'doc_note_desc'=> 'nullable|string',
                     'remarks'=> 'nullable|string',
+                    'ip_ethnicity'=> 'nullable|string',
 
                 ]);
 
                 $validatedProfile['address'] = $address;
+
+                // Handle photo upload - only update if new photo provided
+                if ($request->has('photo') && !empty($request->photo)) {
+                    $validatedProfile['photo'] = $request->photo;
+                } else {
+                    // Remove photo from update array to keep existing photo
+                    unset($validatedProfile['photo']);
+                }
+
                 $profile =  $user->profile;
 
                 $profile->update($validatedProfile);
@@ -3629,6 +3720,30 @@ class AdminController extends Controller
             return response()->json(['status'=> 'failed','message' => 'Failed to update status'], 500);
         }
     }
+
+    public function resetStudentPassword(Request $request){
+        try {
+            $request->validate([
+                'student_id' => 'required|numeric',
+                'new_password' => 'required|string'
+            ]);
+
+            $user = User::find($request->student_id);
+
+            if (!$user) {
+                return response()->json(['status'=> 'failed', 'message' => 'Student not found'], 404);
+            }
+
+            // Reset password to last name
+            $user->password = Hash::make($request->new_password);
+            $user->save();
+
+            return response()->json(['status'=> 'success', 'message' => 'Password reset successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' => $e->getMessage()], 422);
+        }
+    }
+
     public function inputGrade(Request $request){
         $jsonData = $request->getContent();
         $data = json_decode($jsonData, true);
@@ -4100,7 +4215,7 @@ class AdminController extends Controller
             //    ->where('a.status', 1)
                 ->first();
 
-           
+
                 $query = "UPDATE advising_enrolled_subjects SET grade = ".$grade." WHERE id = ".$id;
                 //$subject_update = DB::update($query, ['grade' => $grade, 'id' => $id]);
             if( $lookupData->aes_status == "1"){
@@ -4151,8 +4266,8 @@ class AdminController extends Controller
                         }
                 }
              }else{
-                DB::update("UPDATE advising_enrolled_subjects 
-                            SET grade = ?, status = 1 
+                DB::update("UPDATE advising_enrolled_subjects
+                            SET grade = ?, status = 1
                             WHERE id = ?", [
                     $grade,
                     $id
@@ -4160,7 +4275,7 @@ class AdminController extends Controller
 
                 DB::commit();
                 return response()->json(['status'=> 'success', 'message' => 'Grade successfully updated!'], 200);
-            } 
+            }
 
         } catch (\Exception $e) {
             return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);

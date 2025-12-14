@@ -224,14 +224,30 @@ class StudentController extends Controller
     public function datatable_studentenrolledsubjects_list($id)
     {
         try {
-            $trainerqualificationschedule = DB::table('advising as a')
+            // Get working semester and school year from working_sem_sy table
+            $selectedSemSy = DB::table('working_sem_sy')
+                ->where('user_id', $id)
+                ->first();
+
+            $w_semester = $selectedSemSy ? $selectedSemSy->w_semester : null;
+            $w_sy = $selectedSemSy ? $selectedSemSy->w_sy : null;
+
+            $query = DB::table('advising as a')
                 ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
                 ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
                 ->join('subjects as d', 'd.id', '=', 'c.subjectID')
                 ->join('users as e', 'e.id', '=', 'c.trainerID')
-                ->where('a.user_id', $id)
-                ->where('b.status',1)
-                ->select(
+                ->where('a.user_id', $id);
+
+            // Filter by working semester and school year if set
+            if ($w_semester) {
+                $query->where('a.adv_semester', $w_semester);
+            }
+            if ($w_sy) {
+                $query->where('a.adv_sy', $w_sy);
+            }
+
+            $trainerqualificationschedule = $query->select(
                     'a.*','b.*','c.*','d.*',
                     DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname'),
                     DB::raw('(SELECT y.name
@@ -268,69 +284,52 @@ class StudentController extends Controller
     }
     public function enrolled()
     {
-        $currentUserId = Auth::id();
-        $selectedSemSy = DB::table('working_sem_sy')->where('user_id', $currentUserId)->first();
-        $schoolYear = $selectedSemSy ? $selectedSemSy->w_sy : SchoolYearHelper::getSchoolYear();
-        $result = DB::table('qualification_enrollee as qe')
-            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
-            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
-            ->where('qe.user_id', '=', $currentUserId)
-            ->where('tq.sy', $schoolYear)
-            ->select(
-                'q.qual_description',
-                'tq.date_started',
-                'tq.date_finished',
-                'qe.id',
-                'tq.sy',
+        try {
+            $currentUserId = Auth::id();
+            $selectedSemSy = DB::table('working_sem_sy')->where('user_id', $currentUserId)->first();
+            $schoolYear = $selectedSemSy ? $selectedSemSy->w_sy : SchoolYearHelper::getSchoolYear();
 
-                // Compute average trainor grade
-                DB::raw('(SELECT ROUND(AVG(y.grades), 2) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) AS average'),
+            $result = DB::table('qualification_enrollee as qe')
+                ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+                ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+                ->where('qe.user_id', '=', $currentUserId)
+                ->where('tq.sy', $schoolYear)
+                ->select(
+                    'q.qual_description',
+                    'tq.date_started',
+                    'tq.date_finished',
+                    'qe.id',
+                    'tq.sy',
 
-                // Compute average assessor grade
-                DB::raw('(SELECT ROUND(AVG(a.grades), 2)
-                        FROM qualification_enrollee_assessor_grades a
-                        JOIN qualification_enrollee_assessor b
-                        ON a.qual_enrollee_assessor_id = b.id
-                        WHERE b.qual_enrollee_id = qe.id) AS average_ass'),
+                    // Compute average trainor grade
+                    DB::raw('COALESCE((SELECT ROUND(AVG(y.grades), 2) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id), 0.00) AS average'),
 
-                // Remarks: Blank if average is 0.00, otherwise Competent or Not Yet Competent
-                DB::raw('(SELECT
-                            CASE
-                                WHEN (SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) = 0.00
+                    // Assessor average - just return empty as there's no grades column
+                    DB::raw('"" AS average_ass'),
+
+                    // Remarks: Blank if average is 0.00 or NULL, otherwise Competent or Not Yet Competent
+                    DB::raw('CASE
+                                WHEN COALESCE((SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id), 0) = 0.00
                                 THEN ""
                                 WHEN (SELECT AVG(y.grades) FROM enrollee_grade y WHERE y.qual_enrollee_id = qe.id) >= 4.0
                                 THEN "Not Yet Competent"
                                 ELSE "Competent"
-                            END
-                        FROM enrollee_grade y
-                        WHERE y.qual_enrollee_id = qe.id
-                        LIMIT 1) AS remarks'),
+                            END AS remarks'),
 
-                // Remarks2: Blank if average_ass is 0.00, otherwise Competent or Not Yet Competent
-                DB::raw('(SELECT
-                            CASE
-                                WHEN (SELECT AVG(a.grades)
-                                    FROM qualification_enrollee_assessor_grades a
-                                    JOIN qualification_enrollee_assessor b
-                                    ON a.qual_enrollee_assessor_id = b.id
-                                    WHERE b.qual_enrollee_id = qe.id) = 0.00
-                                THEN ""
-                                WHEN (SELECT AVG(a.grades)
-                                    FROM qualification_enrollee_assessor_grades a
-                                    JOIN qualification_enrollee_assessor b
-                                    ON a.qual_enrollee_assessor_id = b.id
-                                    WHERE b.qual_enrollee_id = qe.id) >= 4.0
-                                THEN "Not Yet Competent"
-                                ELSE "Competent"
-                            END
-                        FROM qualification_enrollee_assessor_grades a
-                        JOIN qualification_enrollee_assessor b
-                        ON a.qual_enrollee_assessor_id = b.id
-                        WHERE b.qual_enrollee_id = qe.id
-                        LIMIT 1) AS remarks2')
-            )
-            ->get();
-        return DataTables::of($result)->make(true);
+                    // Remarks2: Get assessor remarks directly (no grades to average)
+                    DB::raw('(SELECT GROUP_CONCAT(DISTINCT a.remarks SEPARATOR ", ")
+                            FROM qualification_enrollee_assessor_grades a
+                            JOIN qualification_enrollee_assessor b
+                            ON a.qual_enrollee_assessor_id = b.id
+                            WHERE b.qual_enrollee_id = qe.id) AS remarks2')
+                )
+                ->get();
+
+            return DataTables::of($result)->make(true);
+        } catch (\Exception $e) {
+            \Log::error('Student enrolled error: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     public function list($status = null)
@@ -467,20 +466,32 @@ class StudentController extends Controller
 
             if (!$profile) {
                 // Create new profile if it doesn't exist
-                $profile = new \App\Models\Profile([
+                $profileData = [
                     'user_id' => $studentId,
                     'mobile' => $request->contact_no, // contact_no maps to mobile in profile
                     'full_address' => $request->address, // address maps to full_address in profile
-                    'photo' => $request->photo
-                ]);
+                ];
+
+                // Only add photo if provided
+                if ($request->has('photo') && !empty($request->photo)) {
+                    $profileData['photo'] = $request->photo;
+                }
+
+                $profile = new \App\Models\Profile($profileData);
                 $profile->save();
             } else {
                 // Update existing profile
-                $profile->update([
+                $updateData = [
                     'mobile' => $request->contact_no,
                     'full_address' => $request->address,
-                    'photo' => $request->photo
-                ]);
+                ];
+
+                // Only update photo if a new one is provided
+                if ($request->has('photo') && !empty($request->photo)) {
+                    $updateData['photo'] = $request->photo;
+                }
+
+                $profile->update($updateData);
             }
 
             DB::commit();
@@ -512,42 +523,44 @@ class StudentController extends Controller
     {
         $user_id = Auth::id();
 
-        $query = DB::table('advising_enrolled_subjects as aes')
-            ->join('subjects as s', 'aes.subject_id', '=', 's.id')
-            ->join('advising as a', 'aes.advising_id', '=', 'a.id')
-            ->where('a.user_id', $user_id)
-            ->select(
-                's.id',
-                's.subj_code',
-                's.subj_description',
-                's.units',
-                'a.semester',
-                'a.school_year',
-                'aes.status',
-                'aes.grade'
-            );
+        // Get working semester and school year from working_sem_sy table
+        $selectedSemSy = DB::table('working_sem_sy')
+            ->where('user_id', $user_id)
+            ->first();
 
-        return DataTables::of($query)
-            ->addColumn('status_label', function($row) {
-                if ($row->status == 1) {
-                    return '<span class="label label-lg font-weight-bold label-light-success label-inline">Enrolled</span>';
-                } else {
-                    return '<span class="label label-lg font-weight-bold label-light-danger label-inline">Dropped</span>';
-                }
-            })
-            ->addColumn('grade_label', function($row) {
-                if ($row->grade) {
-                    if ($row->grade < 4.0) {
-                        return '<span class="label label-lg font-weight-bold label-light-success label-inline">' . $row->grade . '</span>';
-                    } else {
-                        return '<span class="label label-lg font-weight-bold label-light-danger label-inline">' . $row->grade . '</span>';
-                    }
-                } else {
-                    return '<span class="label label-lg font-weight-bold label-light-warning label-inline">No Grade</span>';
-                }
-            })
-            ->rawColumns(['status_label', 'grade_label'])
-            ->make(true);
+        $w_semester = $selectedSemSy ? $selectedSemSy->w_semester : null;
+        $w_sy = $selectedSemSy ? $selectedSemSy->w_sy : null;
+
+        $query = DB::table('advising as a')
+            ->join('advising_enrolled_subjects as b', 'b.advisingID', '=', 'a.id')
+            ->join('curriculum_subject_offering as c', 'c.id', '=', 'b.subjectOfferingID')
+            ->join('subjects as d', 'd.id', '=', 'c.subjectID')
+            ->join('users as e', 'e.id', '=', 'c.trainerID')
+            ->where('a.user_id', $user_id);
+
+        // Filter by working semester and school year if set
+        if ($w_semester) {
+            $query->where('a.adv_semester', $w_semester);
+        }
+        if ($w_sy) {
+            $query->where('a.adv_sy', $w_sy);
+        }
+
+        $trainerqualificationschedule = $query->select(
+                'a.*',
+                'b.*',
+                'c.*',
+                'd.*',
+                DB::raw('CONCAT(e.fname, " ", e.mname, " ", e.lname) as fullname'),
+                DB::raw('(SELECT y.name
+                        FROM diploma_curriculum x
+                        JOIN diploma y ON x.diplomaID = y.id
+                        WHERE x.id = c.diplomaCurriculumID
+                        LIMIT 1) as DipName')
+            )
+            ->get();
+
+        return DataTables::of($trainerqualificationschedule)->make(true);
     }
 
     public function getSemSyUserlogged(){

@@ -9,14 +9,24 @@
         <div class="d-flex flex-column-auto flex-column pt-lg-40 pt-15">
             <!--begin::Aside header-->
             <a href="#" class="text-center mb-10">
-				<img src="assets/media/dopi-logo.png" class="max-h-200px" alt=""/>
+				@if(!empty($appSettings['app_logo']))
+                    @php
+                        $logoSrc = $appSettings['app_logo'];
+                        // Check if logo starts with data: URI scheme, if not add it
+                        if (!str_starts_with($logoSrc, 'data:image')) {
+                            $logoSrc = 'data:image/png;base64,' . $logoSrc;
+                        }
+                    @endphp
+                    <img src="{{ $logoSrc }}" class="max-h-200px" alt="{{ $appSettings['app_name'] ?? 'Logo' }}"/>
+                @else
+                    <img src="assets/media/dopi-logo.png" class="max-h-200px" alt=""/>
+                @endif
 			</a>
             <!--end::Aside header-->
 
             <!--begin::Aside title-->
             <h3 class="font-weight-bolder text-center font-size-h4 font-size-h1-lg" style="color: #fff;">
-                DAVAO ORIENTAL POLYTECHNIC INSTITUTE<br/>
-               STUDENT INFORMATION SYSTEM
+                {{ strtoupper($appSettings['app_name'] ?? 'DOPI STUDENT INFORMATION MANAGEMENT SYSTEM') }}
             </h3>
             <!--end::Aside title-->
         </div>
@@ -39,15 +49,15 @@
                     @csrf
                     <!--begin::Title-->
                     <div class="pb-13 pt-lg-0 pt-5">
-                        <h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">Welcome to DOPI <br/> Student Information System</h3>
-                       
+<h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">Welcome to {{ $appSettings['app_name'] ?? 'DOPI Student Information Management System' }}</h3>
+
                     </div>
                     <!--begin::Title-->
 
                     <!--begin::Form group-->
                     <div class="form-group">
                         <label class="font-size-h6 font-weight-bolder text-dark">Email</label>
-                        <x-text-input class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" id="login-email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />            
+                        <x-text-input class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" id="login-email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
                     </div>
                     <!--end::Form group-->
@@ -74,8 +84,8 @@
 						<a href="javascript:;" id="kt_login_forgot" class="text-primary font-size-h6 font-weight-bolder text-hover-primary pt-5">Forget Password ?</a>
 					</div>
                     <div class="pb-lg-0 pb-5 text-right">
-                       
-                       
+
+
                         <button type="submit"  class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3">Log in</button>
 
                     </div>
@@ -87,7 +97,7 @@
 
             <!--begin::Signup-->
             <div class="login-form login-signup">
-                
+
             </div>
             <!--end::Signup-->
 
@@ -129,11 +139,11 @@
             <a href="#" class="text-primary ml-10 font-weight-bolder font-size-h5">Plans</a>
             <a href="#" class="text-primary ml-10 font-weight-bolder font-size-h5">Contact Us</a>
         </div>
-        
+
         <!--end::Content footer-->
     </div>
     <!--end::Content-->
 </div>
 <!--end::Login-->
-    
+
 </x-guest-layout>

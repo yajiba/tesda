@@ -350,7 +350,7 @@ if (!window.isAdminView) {
             allgrades.push(grade);
         }
         var row="";
-             
+
         $.ajax({
             type:'POST',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -362,7 +362,7 @@ if (!window.isAdminView) {
             contentType: 'application/json',
             success:function(resp){
                 console.log(resp);
-                
+
                 if(resp.status == "success") {
                     $("#saveEnrolleeGrades").html("Save").fadeIn("slow");
                     toastr.success(resp.message);
@@ -568,7 +568,7 @@ if (!window.isAdminView) {
         $(document).on('click', '.trainerSaveIndividualGrade', function() {
             var id = $(this)[0].getAttribute('data-id');
             var newgrade = $('#input-'+id).val();
-            
+
             var row;
             $.ajax({
                 type:'POST',
@@ -581,7 +581,7 @@ if (!window.isAdminView) {
                 success:function(res){
                     console.log(res);
                     $('#enrolleegrades-table').hide();
-                    
+
                     if(res.status == "success") {
                         view_grades($('#enrollIDtext').val()); //reload table in modal
                         toastr.success(res.message);
@@ -594,8 +594,8 @@ if (!window.isAdminView) {
                    //'+enrollID+'/modal
                    reload_table2('#trainerqualificationsscheduleEnrollee-table','trainer/trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, "",1,"asc");
 
-                    
-                 
+
+
                     setTimeout(function(){
                         $(".alert-area-display").fadeOut('slow');
                     }, 1500)
@@ -801,6 +801,12 @@ if (!window.isAdminView) {
 
         // Trainer Profile Form Handler with Photo Upload
         function initProfileForm() {
+            // Only run this for trainers
+            var userRole = $('#auth-user-role').val();
+            if (userRole !== 'trainer') {
+                return;
+            }
+
             if ($('#kt_profile_form').length) {
                 // Initialize profile picture widget if available
                 if (typeof KTImageInput !== 'undefined' && $('#kt_profile_avatar').length) {
@@ -1053,7 +1059,7 @@ if (!window.isAdminView) {
                     }
 
                 }else{
-                    
+
                 } */
                 var color = "";
                 var label = "";
@@ -1101,15 +1107,15 @@ if (!window.isAdminView) {
                 return data;
             }
         },
-        
-        
+
+
         // Add more columns as needed
     ];
     // Get the URL and extract the value after the last slash
     var url = window.location.href;
     var parts = url.split('/');
     var id = parts.pop(); // This will give you the "1" in your example URL
-    
+
     var tableQual_trainer = $('#trainer-qualification-enrollees-table').DataTable({
     //var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
         responsive: true,
@@ -1270,5 +1276,5 @@ if (!window.isAdminView) {
 
         return newTable;
     }
-    
+
 }

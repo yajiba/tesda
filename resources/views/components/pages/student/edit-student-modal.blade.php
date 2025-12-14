@@ -24,67 +24,87 @@
                         </div>
                         <!--end::Heading-->
                         <div class="form-group row">
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">ULI</label>
-                            <div class="col-xl-3 col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    id="euli" placeholder="Enter ULI" required/>
+                            <!--begin::Profile Photo-->
+                            <div class="col-xl-2 col-md-3">
+                                <div class="text-center">
+                                    <div class="image-input image-input-outline mx-auto" id="kt_image_edit_student" style="background-image: url({{ asset('assets/media/users/blank.png') }})">
+                                        <div class="image-input-wrapper" style="width: 120px; height: 120px; background-image: url({{ asset('assets/media/users/blank.png') }})"></div>
+                                        <label class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow" data-action="change" data-toggle="tooltip" title="Change avatar">
+                                            <i class="fa fa-pen icon-sm text-muted"></i>
+                                            <input type="file" name="profile_avatar" id="edit_student_photo" accept=".png, .jpg, .jpeg" />
+                                            <input type="hidden" name="profile_avatar_remove" id="edit_student_photo_remove" />
+                                        </label>
+                                        <span class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow" data-action="cancel" data-toggle="tooltip" title="Cancel avatar">
+                                            <i class="ki ki-bold-close icon-xs text-muted"></i>
+                                        </span>
+                                        <span class="btn btn-xs btn-icon btn-circle btn-white btn-hover-text-primary btn-shadow" data-action="remove" data-toggle="tooltip" title="Remove avatar">
+                                            <i class="ki ki-bold-close icon-xs text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <label class="font-weight-bold mt-3 d-block">Profile Photo</label>
+                                    <span class="form-text text-muted small">PNG, JPG, JPEG</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">First Name</label>
-                            <div class="col-xl-2 col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    id="efname" placeholder="Jonh" required/>
+                            <!--end::Profile Photo-->
+
+                            <!--begin::Form Fields-->
+                            <div class="col-xl-10 col-md-9">
+                                <div class="form-group row">
+                                    <label class="col-xl-2 col-md-3 col-form-label text-right">ULI <span class="text-danger">*</span></label>
+                                    <div class="col-xl-10 col-md-9">
+                                        <input class="form-control form-control-lg" type="text" id="euli" placeholder="Enter ULI" required/>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-xl-2 col-md-3 col-form-label text-right">First Name <span class="text-danger">*</span></label>
+                                    <div class="col-xl-4 col-md-9">
+                                        <input class="form-control form-control-lg" type="text" id="efname" placeholder="John" required/>
+                                    </div>
+                                    <label class="col-xl-2 col-md-3 col-form-label text-right">Middle Name</label>
+                                    <div class="col-xl-4 col-md-9">
+                                        <input class="form-control form-control-lg" type="text" id="emname" placeholder="Mayer" />
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-xl-2 col-md-3 col-form-label text-right">Last Name <span class="text-danger">*</span></label>
+                                    <div class="col-xl-4 col-md-9">
+                                        <input class="form-control form-control-lg" type="text" id="elname" placeholder="Doe" required/>
+                                    </div>
+                                    <label class="col-xl-2 col-md-3 col-form-label text-right">Extension</label>
+                                    <div class="col-xl-4 col-md-9">
+                                        <input class="form-control form-control-lg" type="text" id="eext" placeholder="Jr., Sr." />
+                                    </div>
+                                </div>
                             </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Middle Name</label>
-                            <div class="col-xl-2 col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    id="emname" placeholder="Mayer" />
-                            </div>
-                            <label class="col-xl-1 col-lg-2 col-md-2 text-right col-form-label">Last Name</label>
-                            <div class="col-xl-2 col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    id="elname" placeholder="Doe" required/>
-                            </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Extension</label>
-                            <div class="col-xl-2  col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    id="eext" placeholder="Jr., Sr." />
-                            </div>
+                            <!--end::Form Fields-->
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Gender</label>
+                            <label class="col-xl-1 col-md-2 col-form-label text-right">Gender <span class="text-danger">*</span></label>
                             <div class="col-xl-2 col-md-4">
-                                <div class="input-group input-group-lg ">
-                                    <select class="form-control form-control-lg " id="egender" >
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                    </select>
-
-                                </div>
+                                <select class="form-control form-control-lg" id="egender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
                             </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Civil Status</label>
+                            <label class="col-xl-1 col-md-2 col-form-label text-right">Civil Status <span class="text-danger">*</span></label>
                             <div class="col-xl-2 col-md-4">
-                                <div class="input-group input-group-lg ">
-                                    <select class="form-control form-control-lg " id="ecivil_status"
-                                        required>
-                                        <option value="Single" selected="selected">Single</option>
-                                        <option value="Married">Married </option>
-                                        <option value="Separated">Separated </option>
-                                        <option value="Widowed">Widowed </option>
-                                    </select>
-                                </div>
+                                <select class="form-control form-control-lg" id="ecivil_status" required>
+                                    <option value="Single" selected="selected">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Separated">Separated</option>
+                                    <option value="Widowed">Widowed</option>
+                                </select>
                             </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Birtdate</label>
+                            <label class="col-xl-1 col-md-2 col-form-label text-right">Birthdate <span class="text-danger">*</span></label>
                             <div class="col-xl-2 col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    value="2000-08-19" id="ebdate" readonly required/>
+                                <input class="form-control form-control-lg" type="text" value="2000-08-19" id="ebdate" readonly required/>
                             </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Nationality</label>
+                            <label class="col-xl-1 col-md-2 col-form-label text-right">Nationality <span class="text-danger">*</span></label>
                             <div class="col-xl-2 col-md-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    placeholder="Filipino" id="enationality" required/>
+                                <input class="form-control form-control-lg" type="text" value="Filipino" id="enationality" required/>
                             </div>
                         </div>
 
@@ -346,6 +366,14 @@
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
                                     id="eother_class" />
+                            </div>
+                        </div>
+                        <div class="form-group row eip_ethnicity mt-5 " style="display: none">
+
+                            <label class="col-xl-3 col-md-5 text-right col-form-label">Ethnicity</label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg " type="text"
+                                    id="eip_ethnicity" placeholder="Enter ethnicity" />
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
