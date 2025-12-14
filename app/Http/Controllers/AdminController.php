@@ -155,7 +155,7 @@ class AdminController extends Controller
             $table->addCell(700)->addText($count, [], $centerTextStyle);
             $fullname = $r->lname . ', ' . $r->fname . ' ' . ($r->mname ?? '');
             $table->addCell(4500)->addText($fullname);
-            
+
             // Determine remarks based on average grade
             $remarks = '';
             if ($r->average !== '') {
@@ -755,7 +755,7 @@ class AdminController extends Controller
                         $indication = "No Grade";
                     }
 
-                   
+
                     $row2->addCell(370, $cellStyle)->addText(' ', null, ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(1350, $cellStyle)->addText($item2->subj_code, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'center', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
                     $row2->addCell(5690, $cellStyle)->addText($item2->subj_description, ['name' => 'Courier New', 'size' => 11], ['alignment' => 'left', 'lineHeight' => 1, 'spaceAfter' => 0, 'bold' => true]);
@@ -2761,7 +2761,42 @@ class AdminController extends Controller
                 }
 
                 $profile = Profile::create($validatedProfile);
+
+                // Save credited subjects if provided
                 if($user && $profile){
+                    if($request->has('credited_subjects') && is_array($request->credited_subjects) && count($request->credited_subjects) > 0){
+                        $creditedSubjects = $request->credited_subjects;
+                        $source = $request->input('credit_source', 'Transfer');
+                        $remarks = $request->input('credit_remarks');
+                        $currentSem = $request->input('credit_semester');
+                        $currentSy = $request->input('credit_sy');
+                        $processedBy = auth()->id();
+
+                        // Get grades from the credited_subjects_grades array
+                        $creditedSubjectsGrades = $request->input('credited_subjects_grades', []);
+
+                        foreach($creditedSubjects as $subjectId){
+                            // Get grade from the grades array, otherwise default to 3 (passing)
+                            $grade = isset($creditedSubjectsGrades[$subjectId])
+                                ? $creditedSubjectsGrades[$subjectId]
+                                : ($request->input('credit_grade_' . $subjectId, 3));
+
+                            DB::table('credited_subjects')->insert([
+                                'user_id' => $user->id,
+                                'subjectID' => $subjectId,
+                                'grade' => $grade,
+                                'semester' => $currentSem,
+                                'sy' => $currentSy,
+                                'source' => $source,
+                                'remarks' => $remarks,
+                                'processed_by' => $processedBy,
+                                'status' => 1,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Successfully Added Student!'], 200);
                 }
@@ -5280,7 +5315,7 @@ class AdminController extends Controller
 
     /**
      * View subject completion list page
-     * 
+     *
      * @return \Illuminate\View\View
      */
     public function view_subject_completion_list()
@@ -5293,7 +5328,7 @@ class AdminController extends Controller
 
     /**
      * DataTable for subject completions
-     * 
+     *
      * @return mixed
      */
     public function datatable_subject_completion_list()
@@ -5331,7 +5366,7 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             \Log::error('Subject Completions DataTable Error: ' . $e->getMessage());
             \Log::error($e->getTraceAsString());
-            
+
             return response()->json([
                 'draw' => request('draw', 0),
                 'recordsTotal' => 0,
@@ -5344,7 +5379,7 @@ class AdminController extends Controller
 
     /**
      * Verify user password for comply modal access
-     * 
+     *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -5381,7 +5416,7 @@ class AdminController extends Controller
 
     /**
      * Save comply grades to database
-     * 
+     *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -5445,7 +5480,7 @@ class AdminController extends Controller
             $previousRecord = DB::table('advising_enrolled_subjects')
                 ->where('id', $advEnrolledSubID)
                 ->first();
-            
+
             $previousGrade = $previousRecord ? $previousRecord->grade : 1000;
 
             \Log::info('Previous grade:', ['grade' => $previousGrade]);
@@ -5464,10 +5499,10 @@ class AdminController extends Controller
                 try {
                     // Insert completion record into subject_completions table
                     $user = Auth::user();
-                    
+
                     // Determine completion type based on previous grade
                     $completionType = ($previousGrade == 1000) ? 'INC' : 'Removal';
-                    
+
                     DB::table('subject_completions')->insert([
                         'advisingEnrolledSubjectsID' => $advEnrolledSubID,
                         'completionType' => $completionType,
@@ -5501,10 +5536,194 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             \Log::error('Save Comply Grades Error: ' . $e->getMessage());
             \Log::error('Stack trace: ' . $e->getTraceAsString());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Error saving grade: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get credited subjects for a student
+     */
+    public function getCreditedSubjects($studentId)
+    {
+        try {
+            $creditedSubjects = DB::table('credited_subjects as cs')
+                ->join('subjects as s', 's.id', '=', 'cs.subjectID')
+                ->where('cs.user_id', $studentId)
+                ->where('cs.status', 1)
+                ->select(
+                    'cs.*',
+                    's.subj_code',
+                    's.subj_description'
+                )
+                ->orderBy('cs.created_at', 'desc')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $creditedSubjects
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error loading credited subjects: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Store a new credited subject
+     */
+    public function storeCreditedSubject(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'user_id' => 'required|numeric|exists:users,id',
+                'subjectID' => 'required|numeric|exists:subjects,id',
+                'grade' => 'required|numeric|min:1|max:5',
+                'source' => 'nullable|string|max:255',
+                'semester' => 'nullable|string|max:50',
+                'sy' => 'nullable|string|max:50',
+                'remarks' => 'nullable|string',
+            ]);
+
+            // Check if this subject is already credited for this student
+            $exists = DB::table('credited_subjects')
+                ->where('user_id', $validated['user_id'])
+                ->where('subjectID', $validated['subjectID'])
+                ->where('status', 1)
+                ->exists();
+
+            if ($exists) {
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'This subject is already credited for this student'
+                ], 422);
+            }
+
+            $validated['processed_by'] = auth()->id();
+            $validated['status'] = 1;
+            $validated['created_at'] = now();
+            $validated['updated_at'] = now();
+
+            DB::table('credited_subjects')->insert($validated);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Credited subject added successfully'
+            ], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Validation error',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Error adding credited subject: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update a credited subject
+     */
+    public function updateCreditedSubject(Request $request, $id)
+    {
+        try {
+            $validated = $request->validate([
+                'subjectID' => 'required|numeric|exists:subjects,id',
+                'grade' => 'required|numeric|min:1|max:5',
+                'source' => 'nullable|string|max:255',
+                'semester' => 'nullable|string|max:50',
+                'sy' => 'nullable|string|max:50',
+                'remarks' => 'nullable|string',
+            ]);
+
+            // Check if the credited subject exists
+            $creditedSubject = DB::table('credited_subjects')->where('id', $id)->first();
+            if (!$creditedSubject) {
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Credited subject not found'
+                ], 404);
+            }
+
+            // Check if updating to a different subject that already exists for this student
+            if ($validated['subjectID'] != $creditedSubject->subjectID) {
+                $exists = DB::table('credited_subjects')
+                    ->where('user_id', $creditedSubject->user_id)
+                    ->where('subjectID', $validated['subjectID'])
+                    ->where('id', '!=', $id)
+                    ->where('status', 1)
+                    ->exists();
+
+                if ($exists) {
+                    return response()->json([
+                        'status' => 'failed',
+                        'message' => 'This subject is already credited for this student'
+                    ], 422);
+                }
+            }
+
+            $validated['updated_at'] = now();
+
+            DB::table('credited_subjects')
+                ->where('id', $id)
+                ->update($validated);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Credited subject updated successfully'
+            ], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Validation error',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Error updating credited subject: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Delete a credited subject
+     */
+    public function deleteCreditedSubject($id)
+    {
+        try {
+            $creditedSubject = DB::table('credited_subjects')->where('id', $id)->first();
+            if (!$creditedSubject) {
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Credited subject not found'
+                ], 404);
+            }
+
+            // Soft delete by setting status to 0
+            DB::table('credited_subjects')
+                ->where('id', $id)
+                ->update([
+                    'status' => 0,
+                    'updated_at' => now()
+                ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Credited subject deleted successfully'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Error deleting credited subject: ' . $e->getMessage()
             ], 500);
         }
     }

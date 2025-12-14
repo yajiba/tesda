@@ -432,6 +432,11 @@ $(function() {
                             <i class="far fa-clipboard text-success icon-lg" ></i>
                         </a>
                     </div>
+                    <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View Credited Subjects">
+                        <a href="javascript:void(0)" class="table-action view-credited-subjects" data-student-id="${data.id}" data-student-name="${data.fname} ${data.lname}" title="View Credited Subjects">
+                            <i class="fas fa-certificate text-info icon-lg" ></i>
+                        </a>
+                    </div>
                     <div class="" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
                         <button style="border:none"
                         data-id="${data.id}"
@@ -816,6 +821,114 @@ $(function() {
         }, 200)
 
     });
+    // Load subjects for credited subjects dropdown when modal opens
+    $('#addStudentModal').on('shown.bs.modal', function () {
+        // Initialize select2 for credited subjects
+        if (!$('#credited_subjects').hasClass('select2-hidden-accessible')) {
+            $('#credited_subjects').select2({
+                placeholder: 'Select subjects to credit',
+                allowClear: true,
+                width: '100%'
+            });
+        }
+
+        // Load subjects from API
+        $.ajax({
+            type: 'get',
+            url: baseUrlAction() + '/list-subjects',
+            data: {},
+            success: function(data) {
+                $('#credited_subjects').empty();
+                if (jQuery.isEmptyObject(data)) {
+                    $('#credited_subjects').append($('<option>', { value: '', text: 'No subjects available' }));
+                } else {
+                    $.each(data, function(key, value) {
+                        var name = value.subj_code + ' - ' + value.subj_description;
+                        $('#credited_subjects').append($('<option>', { value: value.id, text: name }));
+                    });
+                }
+                $('#credited_subjects').select2('destroy').select2({
+                    placeholder: 'Select subjects to credit',
+                    allowClear: true,
+                    width: '100%'
+                });
+
+                // Store subject data for later use
+                window.creditedSubjectsData = {};
+                $.each(data, function(key, value) {
+                    window.creditedSubjectsData[value.id] = value;
+                });
+            },
+            error: function(err) {
+                console.log(err);
+                $('#credited_subjects').empty().append($('<option>', { value: '', text: 'Error loading subjects' }));
+            }
+        });
+
+        // Handle subject selection change to show grade inputs
+        $('#credited_subjects').on('change', function() {
+            updateCreditedSubjectsGradeInputs();
+        });
+    });
+
+    // Function to update grade inputs based on selected subjects
+    function updateCreditedSubjectsGradeInputs() {
+        var selectedSubjects = $('#credited_subjects').val() || [];
+        var gradeInputsContainer = $('#credited_subjects_grade_inputs');
+        var gradesSection = $('#credited_subjects_grades');
+
+        gradeInputsContainer.empty();
+
+        if (selectedSubjects.length > 0) {
+            gradesSection.show();
+
+            // Create a row container for columns
+            var rowHtml = '<div class="row">';
+
+            $.each(selectedSubjects, function(index, subjectId) {
+                var subjectData = window.creditedSubjectsData[subjectId];
+                if (subjectData) {
+                    var subjectName = subjectData.subj_code + ' - ' + subjectData.subj_description;
+                    // Calculate column width based on number of subjects (max 4 per row)
+                    var colWidth = selectedSubjects.length <= 4 ? Math.floor(12 / selectedSubjects.length) : 3;
+                    var gradeInputHtml = `
+                        <div class="col-xl-${colWidth} col-md-${colWidth} col-lg-${colWidth} mb-3">
+                            <div class="form-group credited-subject-grade-row" data-subject-id="${subjectId}">
+                                <label class="col-form-label font-weight-bold mb-2">${subjectName}</label>
+                                <input class="form-control form-control-lg credited-subject-grade text-center"
+                                    type="number"
+                                    id="credit_grade_${subjectId}"
+                                    name="credit_grade_${subjectId}"
+                                    min="1"
+                                    max="5"
+                                    step="0.1"
+                                    placeholder="1-5"
+                                    value="3"
+                                    required />
+                                <span class="form-text text-muted small mt-1 d-block text-center">Grade (1-5)</span>
+                            </div>
+                        </div>
+                    `;
+                    rowHtml += gradeInputHtml;
+                }
+            });
+
+            rowHtml += '</div>';
+            gradeInputsContainer.append(rowHtml);
+        } else {
+            gradesSection.hide();
+        }
+    }
+
+    // Clear credited subjects when modal is closed
+    $('#addStudentModal').on('hidden.bs.modal', function () {
+        $('#credited_subjects').val(null).trigger('change');
+        $('#credit_source').val('');
+        $('#credit_remarks').val('');
+        $('#credited_subjects_grade_inputs').empty();
+        $('#credited_subjects_grades').hide();
+    });
+
     $("#addNewStudent").click(function(){
         $("#addStudentForm").submit();
     });
@@ -973,6 +1086,23 @@ $(function() {
                 photo: photoData,
                 roles_id: 4,
                 status: 4,
+                credited_subjects: $('#credited_subjects').val() || [],
+                credit_source: $('#credit_source').val() || 'Transfer',
+                credit_remarks: $('#credit_remarks').val() || '',
+                credit_semester: null, // Can be set if needed
+                credit_sy: null, // Can be set if needed
+                // Collect grades for each selected subject
+                credited_subjects_grades: (function() {
+                    var grades = {};
+                    $('.credited-subject-grade').each(function() {
+                        var subjectId = $(this).closest('.credited-subject-grade-row').data('subject-id');
+                        var grade = $(this).val();
+                        if (subjectId && grade) {
+                            grades[subjectId] = grade;
+                        }
+                    });
+                    return grades;
+                })(),
             },
             success:function(res){
 
@@ -1637,13 +1767,189 @@ $(function() {
             indication = "Passed";
         } else if (percent < 75 && percent !== 0) {
             equivalent = 5.0;
-            indication = "Failed";
-        } else if (percent === 0) {
-            equivalent = 0;
-            indication = "No Grade";
         }
-        return { equivalent, indication };
     }
+
+    // ========== CREDITED SUBJECTS FUNCTIONALITY ==========
+    var currentStudentId = null;
+    var currentCreditedSubjectId = null;
+
+    // Open credited subjects modal
+    $(document).on('click', '.view-credited-subjects', function() {
+        currentStudentId = $(this).data('student-id');
+        var studentName = $(this).data('student-name');
+        $('#credited_student_name').text(studentName);
+        $('#creditedSubjectsModal').modal('show');
+        loadCreditedSubjects(currentStudentId);
+    });
+
+    // Load credited subjects for a student
+    function loadCreditedSubjects(studentId) {
+        $.ajax({
+            type: 'get',
+            url: baseUrlAction() + '/admin/student/credited-subjects/' + studentId,
+            success: function(response) {
+                var tbody = $('#creditedSubjectsTableBody');
+                tbody.empty();
+
+                if (response.data && response.data.length > 0) {
+                    $.each(response.data, function(index, item) {
+                        var row = `
+                            <tr>
+                                <td>${item.subj_code || ''}</td>
+                                <td>${item.subj_description || ''}</td>
+                                <td>${item.grade || ''}</td>
+                                <td>${item.source || '-'}</td>
+                                <td>${item.semester || '-'}</td>
+                                <td>${item.sy || '-'}</td>
+                                <td>${item.remarks || '-'}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary edit-credited-subject"
+                                        data-id="${item.id}"
+                                        data-subject-id="${item.subjectID}"
+                                        data-grade="${item.grade}"
+                                        data-source="${item.source || ''}"
+                                        data-semester="${item.semester || ''}"
+                                        data-sy="${item.sy || ''}"
+                                        data-remarks="${item.remarks || ''}">
+                                        <i class="la la-edit"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-credited-subject"
+                                        data-id="${item.id}">
+                                        <i class="la la-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.append(row);
+                    });
+                } else {
+                    tbody.append('<tr><td colspan="8" class="text-center">No credited subjects found</td></tr>');
+                }
+            },
+            error: function(err) {
+                console.log(err);
+                toastr.error('Error loading credited subjects');
+            }
+        });
+    }
+
+    // Open add/edit modal
+    $('#addCreditedSubjectBtn').click(function() {
+        currentCreditedSubjectId = null;
+        $('#addEditCreditedSubjectModalLabel').text('Add Credited Subject');
+        $('#credited_student_id').val(currentStudentId);
+        $('#addEditCreditedSubjectForm')[0].reset();
+        $('#credited_subject_id').val('');
+        loadSubjectsForSelect();
+        $('#addEditCreditedSubjectModal').modal('show');
+    });
+
+    // Edit credited subject
+    $(document).on('click', '.edit-credited-subject', function() {
+        currentCreditedSubjectId = $(this).data('id');
+        $('#addEditCreditedSubjectModalLabel').text('Edit Credited Subject');
+        $('#credited_student_id').val(currentStudentId);
+        $('#credited_subject_id').val(currentCreditedSubjectId);
+        $('#credited_subject_select').val($(this).data('subject-id'));
+        $('#credited_grade').val($(this).data('grade'));
+        $('#credited_source').val($(this).data('source'));
+        $('#credited_semester').val($(this).data('semester'));
+        $('#credited_sy').val($(this).data('sy'));
+        $('#credited_remarks').val($(this).data('remarks'));
+        loadSubjectsForSelect();
+        $('#addEditCreditedSubjectModal').modal('show');
+    });
+
+    // Load subjects for select dropdown
+    function loadSubjectsForSelect() {
+        $.ajax({
+            type: 'get',
+            url: baseUrlAction() + '/list-subjects',
+            success: function(data) {
+                $('#credited_subject_select').empty().append('<option value="">Select Subject</option>');
+                if (data && data.length > 0) {
+                    $.each(data, function(key, value) {
+                        var name = value.subj_code + ' - ' + value.subj_description;
+                        $('#credited_subject_select').append($('<option>', { value: value.id, text: name }));
+                    });
+                }
+            },
+            error: function(err) {
+                console.log(err);
+            }
+        });
+    }
+
+    // Save credited subject
+    $('#saveCreditedSubjectBtn').click(function() {
+        var form = $('#addEditCreditedSubjectForm')[0];
+        if (form.checkValidity()) {
+            var isEdit = currentCreditedSubjectId !== null;
+            var url = isEdit
+                ? baseUrlAction() + '/admin/student/credited-subjects/' + currentCreditedSubjectId
+                : baseUrlAction() + '/admin/student/credited-subjects';
+            var method = isEdit ? 'PUT' : 'POST';
+
+            $.ajax({
+                type: method,
+                url: url,
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                data: {
+                    user_id: $('#credited_student_id').val(),
+                    subjectID: $('#credited_subject_select').val(),
+                    grade: $('#credited_grade').val(),
+                    source: $('#credited_source').val(),
+                    semester: $('#credited_semester').val(),
+                    sy: $('#credited_sy').val(),
+                    remarks: $('#credited_remarks').val(),
+                },
+                success: function(response) {
+                    if (response.status === 'success') {
+                        toastr.success(response.message);
+                        $('#addEditCreditedSubjectModal').modal('hide');
+                        loadCreditedSubjects(currentStudentId);
+                    } else {
+                        toastr.error(response.message || 'Error saving credited subject');
+                    }
+                },
+                error: function(err) {
+                    console.log(err);
+                    var errorMsg = 'Error saving credited subject';
+                    if (err.responseJSON && err.responseJSON.message) {
+                        errorMsg = err.responseJSON.message;
+                    }
+                    toastr.error(errorMsg);
+                }
+            });
+        } else {
+            form.reportValidity();
+        }
+    });
+
+    // Delete credited subject
+    $(document).on('click', '.delete-credited-subject', function() {
+        if (confirm('Are you sure you want to delete this credited subject?')) {
+            var id = $(this).data('id');
+            $.ajax({
+                type: 'DELETE',
+                url: baseUrlAction() + '/admin/student/credited-subjects/' + id,
+                headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                success: function(response) {
+                    if (response.status === 'success') {
+                        toastr.success(response.message);
+                        loadCreditedSubjects(currentStudentId);
+                    } else {
+                        toastr.error(response.message || 'Error deleting credited subject');
+                    }
+                },
+                error: function(err) {
+                    console.log(err);
+                    toastr.error('Error deleting credited subject');
+                }
+            });
+        }
+    });
 
     // Column widths - adjusted for new column count (0..7)
     var studentEnrolledSubjects_colDefs = [

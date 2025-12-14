@@ -126,6 +126,7 @@
 
                     </div>
                     <x-pages.student.edit-student-modal :classifications="$classifications" :documents="$documents" />
+                    <x-pages.student.credited-subjects-modal />
                     <!--end::Body-->
                 </div>
             </div>

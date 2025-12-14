@@ -223,6 +223,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     //add new student
     Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']);
+
+    //credited subjects
+    Route::get('/admin/student/credited-subjects/{id}',[App\Http\Controllers\AdminController::class, 'getCreditedSubjects']);
+    Route::post('/admin/student/credited-subjects',[App\Http\Controllers\AdminController::class, 'storeCreditedSubject']);
+    Route::put('/admin/student/credited-subjects/{id}',[App\Http\Controllers\AdminController::class, 'updateCreditedSubject']);
+    Route::delete('/admin/student/credited-subjects/{id}',[App\Http\Controllers\AdminController::class, 'deleteCreditedSubject']);
     //add new diploma
     Route::post('/admin/add-new-diploma-details',[App\Http\Controllers\AdminController::class, 'addNewDiplomaDetails']);
     //advising

@@ -430,6 +430,44 @@
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
+                        <!--begin::Heading-->
+                        <div class="row">
+                            <div class="col-lg-12 col-xl-12">
+                                <h3 class="font-size-h5 mb-5">Credited Subjects:</h3>
+                            </div>
+                        </div>
+                        <!--end::Heading-->
+                        <div class="form-group row">
+                            <label class="col-xl-2 col-md-3 text-right col-form-label">Select Subjects</label>
+                            <div class="col-md-8 col-xl-8">
+                                <select class="form-control form-control-lg" id="credited_subjects" multiple="multiple">
+                                    <option value="">Loading subjects...</option>
+                                </select>
+                                <span class="form-text text-muted">Select subjects that have been credited to this student</span>
+                            </div>
+                        </div>
+                        <!-- Dynamic grade inputs for selected subjects -->
+                        <div id="credited_subjects_grades" style="display: none;" class="mt-4">
+                            <div class="form-group row mb-3">
+                                <div class="col-xl-12">
+                                    <h5 class="font-size-h6 mb-2">Enter Grades for Selected Subjects:</h5>
+                                </div>
+                            </div>
+                            <div id="credited_subjects_grade_inputs" class="pl-3">
+                                <!-- Grade inputs will be dynamically added here -->
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-2 col-md-3 text-right col-form-label">Source</label>
+                            <div class="col-md-4 col-xl-4">
+                                <input class="form-control form-control-lg" type="text" id="credit_source" placeholder="e.g., Transfer, AP, Previous School" />
+                            </div>
+                            <label class="col-xl-2 col-md-2 text-right col-form-label">Remarks</label>
+                            <div class="col-md-4 col-xl-4">
+                                <textarea class="form-control form-control-lg" rows="2" id="credit_remarks" placeholder="Additional notes about credited subjects"></textarea>
+                            </div>
+                        </div>
+                        <div class="separator separator-dashed my-10"></div>
                     </form>
                 </div>
             </div>
