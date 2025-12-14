@@ -809,4 +809,110 @@
             }
         });
     </script>
+
+    <!-- Reports Section -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card card-custom gutter-b">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">
+                            <i class="fas fa-file-alt text-primary"></i>
+                        </span>
+                        <h3 class="card-label">Reports</h3>
+                    </div>
+                    <div class="card-toolbar">
+                        <span class="text-muted font-weight-bold font-size-sm">Generate and export reports</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Student Reports -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card card-custom card-stretch h-100">
+                                <div class="card-body text-center">
+                                    <div class="symbol symbol-60 symbol-light-primary mb-4 mx-auto">
+                                        <span class="symbol-label">
+                                            <i class="fas fa-users text-primary icon-2x"></i>
+                                        </span>
+                                    </div>
+                                    <h4 class="font-weight-bolder text-dark mb-3">Student Reports</h4>
+                                    <div class="d-flex flex-column">
+                                        <a href="/admin/reports/students/pdf" class="btn btn-light-primary btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Student List (PDF)
+                                        </a>
+                                        <a href="/admin/reports/students/excel" class="btn btn-light-success btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-excel"></i> Student List (Excel)
+                                        </a>
+                                        <a href="/admin/reports/enrollments/pdf" class="btn btn-light-info btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Enrollment Report (PDF)
+                                        </a>
+                                        <a href="/admin/reports/enrollments/excel" class="btn btn-light-warning btn-sm" target="_blank">
+                                            <i class="fas fa-file-excel"></i> Enrollment Report (Excel)
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trainer Reports -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card card-custom card-stretch h-100">
+                                <div class="card-body text-center">
+                                    <div class="symbol symbol-60 symbol-light-success mb-4 mx-auto">
+                                        <span class="symbol-label">
+                                            <i class="fas fa-chalkboard-teacher text-success icon-2x"></i>
+                                        </span>
+                                    </div>
+                                    <h4 class="font-weight-bolder text-dark mb-3">Trainer Reports</h4>
+                                    <div class="d-flex flex-column">
+                                        <a href="/admin/reports/trainers/pdf" class="btn btn-light-primary btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Trainer List (PDF)
+                                        </a>
+                                        <a href="/admin/reports/trainers/excel" class="btn btn-light-success btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-excel"></i> Trainer List (Excel)
+                                        </a>
+                                        <a href="/admin/reports/trainer-schedules/pdf" class="btn btn-light-info btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Schedule Report (PDF)
+                                        </a>
+                                        <a href="/admin/reports/trainer-schedules/excel" class="btn btn-light-warning btn-sm" target="_blank">
+                                            <i class="fas fa-file-excel"></i> Schedule Report (Excel)
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assessment & Statistics Reports -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card card-custom card-stretch h-100">
+                                <div class="card-body text-center">
+                                    <div class="symbol symbol-60 symbol-light-warning mb-4 mx-auto">
+                                        <span class="symbol-label">
+                                            <i class="fas fa-chart-bar text-warning icon-2x"></i>
+                                        </span>
+                                    </div>
+                                    <h4 class="font-weight-bolder text-dark mb-3">Statistics Reports</h4>
+                                    <div class="d-flex flex-column">
+                                        <a href="/admin/reports/statistics/pdf" class="btn btn-light-primary btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Dashboard Statistics (PDF)
+                                        </a>
+                                        <a href="/admin/reports/statistics/excel" class="btn btn-light-success btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-excel"></i> Dashboard Statistics (Excel)
+                                        </a>
+                                        <a href="/admin/reports/completion/pdf" class="btn btn-light-info btn-sm mb-2" target="_blank">
+                                            <i class="fas fa-file-pdf"></i> Completion Rate (PDF)
+                                        </a>
+                                        <a href="/admin/reports/completion/excel" class="btn btn-light-warning btn-sm" target="_blank">
+                                            <i class="fas fa-file-excel"></i> Completion Rate (Excel)
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </x-app-layout>

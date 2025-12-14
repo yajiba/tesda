@@ -66,6 +66,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/dashboard',[App\Http\Controllers\DashboardController::class, 'dashboard'])->name('admin.dashboard');
 
+    // Reports Routes
+    Route::get('/admin/reports/students/{format}', [App\Http\Controllers\DashboardController::class, 'reportStudents']);
+    Route::get('/admin/reports/enrollments/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrollments']);
+    Route::get('/admin/reports/trainers/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainers']);
+    Route::get('/admin/reports/trainer-schedules/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainerSchedules']);
+    Route::get('/admin/reports/statistics/{format}', [App\Http\Controllers\DashboardController::class, 'reportStatistics']);
+    Route::get('/admin/reports/completion/{format}', [App\Http\Controllers\DashboardController::class, 'reportCompletion']);
+
 
     Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
     Route::get('/admin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');

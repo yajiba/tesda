@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Models\Diploma;
 use Carbon\Carbon;
 use Auth;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller
 {
@@ -77,8 +79,12 @@ class DashboardController extends Controller
 
         // Get selected semester and school year
         if ($isAdmin) {
-            // For admin, get the first (or default) working_sem_sy record (not filtered by user_id)
-            $selectedSemSy = DB::table('working_sem_sy')->first();
+            // For admin, get the admin's working_sem_sy record (user_id = admin's id)
+            $selectedSemSy = DB::table('working_sem_sy')->where('user_id', $currentUser->id)->first();
+            // If admin doesn't have a record, fallback to first available
+            if (!$selectedSemSy) {
+                $selectedSemSy = DB::table('working_sem_sy')->first();
+            }
         } else {
             // For other users, get their own working_sem_sy
             $selectedSemSy = DB::table('working_sem_sy')->where('user_id', $currentUser->id)->first();
@@ -87,25 +93,18 @@ class DashboardController extends Controller
         $w_sy = optional($selectedSemSy)->w_sy;
 
         // Total Students: Filtered by selected sem/sy
-        $total_users = DB::table('advising as a')
-            ->join('users as u', 'u.id', '=', 'a.user_id')
-            ->where('a.adv_semester', $w_semester)
-            ->where('a.adv_sy', $w_sy)
-            ->where('u.roles_id', 4)
-            ->where('u.status', 1)
-            ->distinct('u.id')
-            ->count('u.id');
+        $total_users = DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+            INNER JOIN users u ON u.id = a.user_id
+            WHERE a.adv_semester = ? AND a.adv_sy = ? AND u.roles_id = 4 AND u.status = 1",
+            [$w_semester, $w_sy])[0]->total ?? 0;
 
         // Recent registrations this month
-        $recent_registrations = DB::table('advising')
-            ->where('adv_semester', $w_semester)
-            ->where('adv_sy', $w_sy)
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->distinct('user_id')
-            ->count('user_id');
+        $recent_registrations = DB::select("SELECT COUNT(DISTINCT user_id) as total FROM advising
+            WHERE adv_semester = ? AND adv_sy = ?
+            AND MONTH(created_at) = ? AND YEAR(created_at) = ?",
+            [$w_semester, $w_sy, now()->month, now()->year])[0]->total ?? 0;
 
-        // Active Trainers: All-time
+        // Active Trainers: All-time (role ID 5 is trainer based on seeder)
         $active_trainers = DB::table('users')
             ->where('roles_id', 5)
             ->where('status', 1)
@@ -131,12 +130,9 @@ class DashboardController extends Controller
             ->count();
 
         // Courses Offered: Only those for selected sem/sy
-        $course_offered = DB::table('curriculum_subject_offering')
-            ->where('semester', $w_semester)
-            ->where('sy', $w_sy)
-            ->where('status', 1)
-            ->distinct('diplomaCurriculumID')
-            ->count('diplomaCurriculumID');
+        $course_offered = DB::select("SELECT COUNT(DISTINCT diplomaCurriculumID) as total FROM curriculum_subject_offering
+            WHERE semester = ? AND sy = ? AND status = 1",
+            [$w_semester, $w_sy])[0]->total ?? 0;
 
         // Current enrollments
         $current_enrollments = DB::table('advising_enrolled_subjects as aes')
@@ -147,14 +143,10 @@ class DashboardController extends Controller
             ->count();
 
         // Pending Registrations: Students with status = 0 and advising for selected sem/sy
-        $pending_registrations = DB::table('advising as a')
-            ->join('users as u', 'u.id', '=', 'a.user_id')
-            ->where('a.adv_semester', $w_semester)
-            ->where('a.adv_sy', $w_sy)
-            ->where('u.roles_id', 4)
-            ->where('u.status', 0)
-            ->distinct('u.id')
-            ->count('u.id');
+        $pending_registrations = DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+            INNER JOIN users u ON u.id = a.user_id
+            WHERE a.adv_semester = ? AND a.adv_sy = ? AND u.roles_id = 4 AND u.status = 0",
+            [$w_semester, $w_sy])[0]->total ?? 0;
 
         // Completion Rate: Only for selected sem/sy
         $completedCourses = DB::table('advising_enrolled_subjects as aes')
@@ -224,33 +216,62 @@ class DashboardController extends Controller
             ->toArray();
 
         // Gender data (filtered by selected sem/sy)
-        $gender_data = [
-            'Male' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.gender', 'Male')
-                ->distinct('a.user_id')
-                ->count('a.user_id'),
-            'Female' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.gender', 'Female')
-                ->distinct('a.user_id')
-                ->count('a.user_id')
-        ];
+        // Use the same exact match pattern as total_users query above
+        if ($w_semester && $w_sy) {
+            $gender_data = [
+                'Male' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total
+                    FROM advising a
+                    INNER JOIN users u ON a.user_id = u.id
+                    INNER JOIN user_profile up ON a.user_id = up.user_id
+                    WHERE a.adv_semester = ?
+                    AND a.adv_sy = ?
+                    AND u.roles_id = 4
+                    AND u.status = 1
+                    AND up.gender = 'Male'",
+                    [$w_semester, $w_sy])[0]->total ?? 0,
+                'Female' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total
+                    FROM advising a
+                    INNER JOIN users u ON a.user_id = u.id
+                    INNER JOIN user_profile up ON a.user_id = up.user_id
+                    WHERE a.adv_semester = ?
+                    AND a.adv_sy = ?
+                    AND u.roles_id = 4
+                    AND u.status = 1
+                    AND up.gender = 'Female'",
+                    [$w_semester, $w_sy])[0]->total ?? 0
+            ];
+        } else {
+            // Fallback: if no sem/sy is set, get all active students with profiles
+            $gender_data = [
+                'Male' => DB::table('user_profile')
+                    ->join('users', 'user_profile.user_id', '=', 'users.id')
+                    ->where('users.roles_id', 4)
+                    ->where('users.status', 1)
+                    ->where('user_profile.gender', 'Male')
+                    ->whereNotNull('user_profile.gender')
+                    ->where('user_profile.gender', '!=', '')
+                    ->count(),
+                'Female' => DB::table('user_profile')
+                    ->join('users', 'user_profile.user_id', '=', 'users.id')
+                    ->where('users.roles_id', 4)
+                    ->where('users.status', 1)
+                    ->where('user_profile.gender', 'Female')
+                    ->whereNotNull('user_profile.gender')
+                    ->where('user_profile.gender', '!=', '')
+                    ->count()
+            ];
+        }
 
         // Age data (filtered by selected sem/sy)
         $age_data = [];
         for ($age = 18; $age <= 65; $age += 5) {
-            $count = DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->whereRaw("TIMESTAMPDIFF(YEAR, up.birthdate, CURDATE()) BETWEEN ? AND ?", [$age, $age + 4])
-                ->distinct('a.user_id')
-                ->count('a.user_id');
+            $result = DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ?
+                AND up.birthdate IS NOT NULL
+                AND TIMESTAMPDIFF(YEAR, up.birthdate, CURDATE()) BETWEEN ? AND ?",
+                [$w_semester, $w_sy, $age, $age + 4]);
+            $count = $result[0]->total ?? 0;
             if ($count > 0) {
                 $age_data["$age-" . ($age + 4)] = $count;
             }
@@ -258,52 +279,34 @@ class DashboardController extends Controller
 
         // Education data (filtered by selected sem/sy)
         $education_data = [
-            'Elementary' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.educational_att', 'Elementary')
-                ->distinct('a.user_id')
-                ->count('a.user_id'),
-            'High School' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->whereIn('up.educational_att', ['High School', 'Highschool'])
-                ->distinct('a.user_id')
-                ->count('a.user_id'),
-            'College' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.educational_att', 'College')
-                ->distinct('a.user_id')
-                ->count('a.user_id')
+            'Elementary' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att = 'Elementary'",
+                [$w_semester, $w_sy])[0]->total ?? 0,
+            'High School' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att IN ('High School', 'Highschool')",
+                [$w_semester, $w_sy])[0]->total ?? 0,
+            'College' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att = 'College'",
+                [$w_semester, $w_sy])[0]->total ?? 0
         ];
 
         // Civil status data (filtered by selected sem/sy)
         $civil_status_data = [
-            'Single' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.civil_status', 'Single')
-                ->distinct('a.user_id')
-                ->count('a.user_id'),
-            'Married' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.civil_status', 'Married')
-                ->distinct('a.user_id')
-                ->count('a.user_id'),
-            'Divorced' => DB::table('advising as a')
-                ->join('user_profile as up', 'a.user_id', '=', 'up.user_id')
-                ->where('a.adv_semester', $w_semester)
-                ->where('a.adv_sy', $w_sy)
-                ->where('up.civil_status', 'Divorced')
-                ->distinct('a.user_id')
-                ->count('a.user_id')
+            'Single' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.civil_status = 'Single'",
+                [$w_semester, $w_sy])[0]->total ?? 0,
+            'Married' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.civil_status = 'Married'",
+                [$w_semester, $w_sy])[0]->total ?? 0,
+            'Divorced' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
+                LEFT JOIN user_profile up ON a.user_id = up.user_id
+                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.civil_status = 'Divorced'",
+                [$w_semester, $w_sy])[0]->total ?? 0
         ];
 
         // Popular qualifications
@@ -340,5 +343,282 @@ class DashboardController extends Controller
             'popular_qualifications',
             'civil_status_data'
         ));
+    }
+
+    // Reports Methods
+    public function reportStudents($format = 'pdf')
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        // Get unique student IDs first
+        $studentIds = DB::table('advising as a')
+            ->join('users as u', 'a.user_id', '=', 'u.id')
+            ->where('u.roles_id', 4)
+            ->where('u.status', 1)
+            ->where('a.adv_semester', $w_semester)
+            ->where('a.adv_sy', $w_sy)
+            ->distinct()
+            ->pluck('u.id');
+
+        // Then get full student details
+        $students = DB::table('users as u')
+            ->leftJoin('user_profile as p', 'p.user_id', '=', 'u.id')
+            ->leftJoin('advising as a', function($join) use ($w_semester, $w_sy) {
+                $join->on('a.user_id', '=', 'u.id')
+                     ->where('a.adv_semester', '=', $w_semester)
+                     ->where('a.adv_sy', '=', $w_sy);
+            })
+            ->whereIn('u.id', $studentIds)
+            ->where('u.roles_id', 4)
+            ->where('u.status', 1)
+            ->select(
+                'u.id',
+                'u.fname',
+                'u.mname',
+                'u.lname',
+                'u.email',
+                'p.mobile as contact',
+                'p.full_address as address',
+                DB::raw("'{$w_semester}' as semester"),
+                DB::raw("'{$w_sy}' as school_year")
+            )
+            ->get();
+
+        if ($format === 'excel') {
+            return $this->exportStudentsExcel($students, $w_semester, $w_sy);
+        } else {
+            return $this->exportStudentsPDF($students, $w_semester, $w_sy);
+        }
+    }
+
+    public function reportEnrollments($format = 'pdf')
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $enrollments = DB::table('advising_enrolled_subjects as aes')
+            ->join('advising as a', 'aes.advisingID', '=', 'a.id')
+            ->join('users as u', 'a.user_id', '=', 'u.id')
+            ->join('curriculum_subject_offering as cso', 'aes.subjectOfferingID', '=', 'cso.id')
+            ->join('subjects as s', 'cso.subjectID', '=', 's.id')
+            ->where('a.adv_semester', $w_semester)
+            ->where('a.adv_sy', $w_sy)
+            ->select(
+                DB::raw('CONCAT(u.fname, " ", u.mname, " ", u.lname) as student_name'),
+                's.subj_code',
+                's.subj_description',
+                'aes.grade',
+                'aes.status',
+                'a.adv_semester as semester',
+                'a.adv_sy as school_year'
+            )
+            ->get();
+
+        if ($format === 'excel') {
+            return $this->exportEnrollmentsExcel($enrollments, $w_semester, $w_sy);
+        } else {
+            return $this->exportEnrollmentsPDF($enrollments, $w_semester, $w_sy);
+        }
+    }
+
+    public function reportTrainers($format = 'pdf')
+    {
+        $trainers = DB::table('users as u')
+            ->where('u.roles_id', 2)
+            ->where('u.status', 1)
+            ->leftJoin('user_profile as p', 'p.user_id', '=', 'u.id')
+            ->select(
+                'u.id',
+                'u.fname',
+                'u.mname',
+                'u.lname',
+                'u.email',
+                'p.mobile as contact'
+            )
+            ->get();
+
+        if ($format === 'excel') {
+            return $this->exportTrainersExcel($trainers);
+        } else {
+            return $this->exportTrainersPDF($trainers);
+        }
+    }
+
+    public function reportTrainerSchedules($format = 'pdf')
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $schedules = DB::table('curriculum_subject_offering as cso')
+            ->join('subjects as s', 'cso.subjectID', '=', 's.id')
+            ->join('users as u', 'cso.trainerID', '=', 'u.id')
+            ->where('cso.semester', $w_semester)
+            ->where('cso.sy', $w_sy)
+            ->where('cso.status', 1)
+            ->select(
+                DB::raw('CONCAT(u.fname, " ", u.mname, " ", u.lname) as trainer_name'),
+                's.subj_code',
+                's.subj_description',
+                'cso.section',
+                'cso.semester',
+                'cso.sy'
+            )
+            ->get();
+
+        if ($format === 'excel') {
+            return $this->exportTrainerSchedulesExcel($schedules, $w_semester, $w_sy);
+        } else {
+            return $this->exportTrainerSchedulesPDF($schedules, $w_semester, $w_sy);
+        }
+    }
+
+    public function reportStatistics($format = 'pdf')
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        // Get dashboard statistics
+        $total_users = DB::table('advising as a')
+            ->join('users as u', 'u.id', '=', 'a.user_id')
+            ->where('a.adv_semester', $w_semester)
+            ->where('a.adv_sy', $w_sy)
+            ->where('u.roles_id', 4)
+            ->where('u.status', 1)
+            ->distinct('u.id')
+            ->count('u.id');
+
+        $active_trainers = DB::table('users')->where('roles_id', 2)->where('status', 1)->count();
+        $active_assessors = DB::table('users')->where('roles_id', 3)->where('status', 1)->count();
+        $current_enrollments = DB::table('advising_enrolled_subjects as aes')
+            ->join('advising as a', 'aes.advisingID', '=', 'a.id')
+            ->where('a.adv_semester', $w_semester)
+            ->where('a.adv_sy', $w_sy)
+            ->where('aes.status', 1)
+            ->count();
+
+        $stats = [
+            'total_students' => $total_users,
+            'active_trainers' => $active_trainers,
+            'active_assessors' => $active_assessors,
+            'current_enrollments' => $current_enrollments,
+            'semester' => $w_semester,
+            'school_year' => $w_sy
+        ];
+
+        if ($format === 'excel') {
+            return $this->exportStatisticsExcel($stats);
+        } else {
+            return $this->exportStatisticsPDF($stats);
+        }
+    }
+
+    public function reportCompletion($format = 'pdf')
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $completion = DB::table('advising_enrolled_subjects as aes')
+            ->join('advising as a', 'aes.advisingID', '=', 'a.id')
+            ->where('a.adv_semester', $w_semester)
+            ->where('a.adv_sy', $w_sy)
+            ->select(
+                DB::raw('COUNT(*) as total'),
+                DB::raw('SUM(CASE WHEN aes.grade IS NOT NULL AND aes.grade > 0 AND aes.grade < 75 THEN 1 ELSE 0 END) as completed'),
+                DB::raw('SUM(CASE WHEN aes.grade IS NULL OR aes.grade = 0 THEN 1 ELSE 0 END) as pending')
+            )
+            ->first();
+
+        $completion_rate = $completion->total > 0
+            ? round(($completion->completed / $completion->total) * 100, 2)
+            : 0;
+
+        $data = [
+            'total' => $completion->total,
+            'completed' => $completion->completed,
+            'pending' => $completion->pending,
+            'completion_rate' => $completion_rate,
+            'semester' => $w_semester,
+            'school_year' => $w_sy
+        ];
+
+        if ($format === 'excel') {
+            return $this->exportCompletionExcel($data);
+        } else {
+            return $this->exportCompletionPDF($data);
+        }
+    }
+
+    // PDF Export Methods
+    private function exportStudentsPDF($students, $semester, $sy)
+    {
+        $pdf = Pdf::loadView('admin.reports.students-pdf', compact('students', 'semester', 'sy'));
+        return $pdf->download('students_report_' . $semester . '_' . $sy . '.pdf');
+    }
+
+    private function exportEnrollmentsPDF($enrollments, $semester, $sy)
+    {
+        $pdf = Pdf::loadView('admin.reports.enrollments-pdf', compact('enrollments', 'semester', 'sy'));
+        return $pdf->download('enrollments_report_' . $semester . '_' . $sy . '.pdf');
+    }
+
+    private function exportTrainersPDF($trainers)
+    {
+        $pdf = Pdf::loadView('admin.reports.trainers-pdf', compact('trainers'));
+        return $pdf->download('trainers_report.pdf');
+    }
+
+    private function exportTrainerSchedulesPDF($schedules, $semester, $sy)
+    {
+        $pdf = Pdf::loadView('admin.reports.trainer-schedules-pdf', compact('schedules', 'semester', 'sy'));
+        return $pdf->download('trainer_schedules_' . $semester . '_' . $sy . '.pdf');
+    }
+
+    private function exportStatisticsPDF($stats)
+    {
+        $pdf = Pdf::loadView('admin.reports.statistics-pdf', compact('stats'));
+        return $pdf->download('dashboard_statistics.pdf');
+    }
+
+    private function exportCompletionPDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.completion-pdf', compact('data'));
+        return $pdf->download('completion_rate_report.pdf');
+    }
+
+    // Excel Export Methods
+    private function exportStudentsExcel($students, $semester, $sy)
+    {
+        return Excel::download(new \App\Exports\StudentsExport($students), 'students_report_' . $semester . '_' . $sy . '.xlsx');
+    }
+
+    private function exportEnrollmentsExcel($enrollments, $semester, $sy)
+    {
+        return Excel::download(new \App\Exports\EnrollmentsExport($enrollments), 'enrollments_report_' . $semester . '_' . $sy . '.xlsx');
+    }
+
+    private function exportTrainersExcel($trainers)
+    {
+        return Excel::download(new \App\Exports\TrainersExport($trainers), 'trainers_report.xlsx');
+    }
+
+    private function exportTrainerSchedulesExcel($schedules, $semester, $sy)
+    {
+        return Excel::download(new \App\Exports\TrainerSchedulesExport($schedules), 'trainer_schedules_' . $semester . '_' . $sy . '.xlsx');
+    }
+
+    private function exportStatisticsExcel($stats)
+    {
+        return Excel::download(new \App\Exports\StatisticsExport($stats), 'dashboard_statistics.xlsx');
+    }
+
+    private function exportCompletionExcel($data)
+    {
+        return Excel::download(new \App\Exports\CompletionExport($data), 'completion_rate_report.xlsx');
     }
 }
