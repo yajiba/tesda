@@ -1,4 +1,152 @@
 
+// Password Verification for Comply Modal
+$(document).on('submit', '#passwordVerificationForm', function(e) {
+    e.preventDefault();
+    var password = $('#verifyPassword').val();
+    var advEnrolledSubID = $('#advEnrolledSubID').val();
+
+    $.ajax({
+        type: 'POST',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction() + '/admin/verify-password-comply',
+        data: JSON.stringify({
+            password: password,
+            advEnrolledSubID: advEnrolledSubID
+        }),
+        contentType: 'application/json',
+        success: function(resp) {
+            if(resp.success) {
+                // Hide verification step, show grade input step
+                $('#passwordVerificationStep').fadeOut('fast', function() {
+                    $('#gradeInputStep').fadeIn('fast');
+                });
+
+                // Toggle buttons
+                $('#verifyPasswordBtn').hide();
+                $('#backToVerificationBtn').show();
+                $('#saveComplyGradeBtn').show();
+
+                toastr.success('Password verified successfully');
+            } else {
+                var errorMsg = resp.message || 'Password verification failed';
+                $('.alert-area-password').html(
+                    '<div class="alert alert-danger alert-sm" role="alert">' +
+                    '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                    errorMsg +
+                    '</div>'
+                ).fadeIn('fast');
+            }
+        },
+        error: function(err) {
+            var errorMsg = 'An error occurred. Please try again.';
+            if(err.responseJSON && err.responseJSON.message) {
+                errorMsg = err.responseJSON.message;
+            }
+            $('.alert-area-password').html(
+                '<div class="alert alert-danger alert-sm" role="alert">' +
+                '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                errorMsg +
+                '</div>'
+            ).fadeIn('fast');
+            console.log(err);
+        }
+    });
+});
+
+// Save grades
+$(document).on('submit', '#editComplyGradesForm', function(e) {
+    e.preventDefault();
+    
+    var advEnrolledSubID = $('#advEnrolledSubID').val();
+    var newGrade = $('#newGrade').val();
+    
+    // Validation
+    if(!advEnrolledSubID || advEnrolledSubID === '') {
+        toastr.error('Invalid enrollment record');
+        return;
+    }
+    
+    if(!newGrade || newGrade === '') {
+        toastr.error('Please enter a grade');
+        return;
+    }
+    
+    var gradeNum = parseFloat(newGrade);
+    if(isNaN(gradeNum) || gradeNum < 0 || gradeNum > 100) {
+        toastr.error('Grade must be a valid number between 0 and 100');
+        return;
+    }
+    
+    // Disable save button during submission
+    $('#saveComplyGradeBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Saving...');
+    
+    $.ajax({
+        type: 'POST',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url: baseUrlAction() + '/admin/save-comply-grades',
+        data: JSON.stringify({
+            advEnrolledSubID: advEnrolledSubID,
+            grade: gradeNum
+        }),
+        contentType: 'application/json',
+        success: function(resp) {
+            $('#saveComplyGradeBtn').prop('disabled', false).html('<i class="fas fa-save"></i> Save');
+            
+            if(resp.success) {
+                toastr.success(resp.message || 'Grade saved successfully');
+                
+                // Reset form and close modal after 1.5 seconds
+                setTimeout(function() {
+                    $('#complyINCModal').modal('hide');
+                    $('#editComplyGradesForm')[0].reset();
+                    $('#passwordVerificationForm')[0].reset();
+                    $('#verifyPassword').val('');
+                    $('#newGrade').val('');
+                    
+                    // Reset to password verification step
+                    $('#gradeInputStep').hide();
+                    $('#passwordVerificationStep').show();
+                    $('#verifyPasswordBtn').show();
+                    $('#backToVerificationBtn').hide();
+                    $('#saveComplyGradeBtn').hide();
+                    
+                    // Reload the studentEnrolledSubjects table
+                    if($('#studentEnrolledSubjects-table').length) {
+                        $('#studentEnrolledSubjects-table').DataTable().ajax.reload();
+                    }
+                }, 1500);
+            } else {
+                toastr.error(resp.message || 'Failed to save grade');
+            }
+        },
+        error: function(err) {
+            $('#saveComplyGradeBtn').prop('disabled', false).html('<i class="fas fa-save"></i> Save');
+            var errorMsg = 'An error occurred while saving';
+            if(err.responseJSON && err.responseJSON.message) {
+                errorMsg = err.responseJSON.message;
+            }
+            toastr.error(errorMsg);
+            console.log(err);
+        }
+    });
+});
+
+// Back to verification button
+$(document).on('click', '#backToVerificationBtn', function() {
+    $('#gradeInputStep').fadeOut('fast', function() {
+        $('#passwordVerificationStep').fadeIn('fast');
+    });
+
+    // Toggle buttons
+    $('#verifyPasswordBtn').show();
+    $('#backToVerificationBtn').hide();
+    $('#saveComplyGradeBtn').hide();
+
+    // Clear password field
+    $('#verifyPassword').val('');
+    $('.alert-area-password').html('');
+});
+
 function getAddress(type,code,subtype) {
     if(code == null) {
         var settings = {
@@ -203,14 +351,7 @@ $(function() {
                     let subjectRows = "";
                     $.each(subjects, function(_, subject) {
                         //const remarks = (subject.grade > 74) ? "Competent" : "Not Competent";
-
-                        const numericGrade = parseFloat(subject.grade);
-
-                        // Grade conversion logic
-                        let gradePoint = '-';
-                        let indication = '-';
-
-                        if (numericGrade >= 95 && numericGrade <= 100) {
+                       /*  if (numericGrade >= 95 && numericGrade <= 100) {
                             gradePoint = 1.0;
                             indication = 'Excellent';
                         } else if (numericGrade >= 90 && numericGrade <= 94) {
@@ -228,13 +369,18 @@ $(function() {
                         } else if (numericGrade < 75 && numericGrade != 0) {
                             gradePoint = 5.0;
                             indication = 'Failed';
-                        }
+                        } */
+                        var gradeValue = parseFloat(subject.grade);
+                        var map = percentToGrade(gradeValue);
+                        var equivalent = (map.equivalent).toFixed(1);
+                        var indication = map.indication;
+                        if(gradeValue === 1000){ gradeValue = 'INC'; equivalent = '-'; }
 
                         subjectRows += `
                             <tr>
                                 <td>${subject.subj_code}</td>
                                 <td>${subject.subj_description}</td>
-                                <td>${gradePoint || 0}</td>
+                                <td>${equivalent || 0}</td>
                                 <td>${subject.units || 0}</td>
                                 <td>${indication}</td>
                             </tr>
@@ -597,6 +743,8 @@ $(function() {
 
     ];
 
+    
+
     var studentEnrolledSubjects_cols = [
         {
             data: null,
@@ -616,38 +764,144 @@ $(function() {
             data: 'grade',
             name: 'grade',
             title: 'Grade',
-            render: function(data, type, row) {
-                
-                // Now get equivalent & indication from numeric grade
-                var gradeValue = parseFloat(row.grade);
-                var map = percentToGrade(gradeValue);
-                var equivalent = (map.equivalent).toFixed(1);
-                var indication = map.indication;
-                if(gradeValue === 1000){ gradeValue = 'INC'; equivalent = '-'; }
+            render: function (data, type, row) {
+
+                /* ================================
+                1. EXPIRY DATE (STRING-BASED)
+                ================================ */
+                let newDate = '';
+
+                if (row.xdate) {
+                    // "2024-11-22 13:25:09"
+                    const [datePart] = row.xdate.split(' '); // "2024-11-22"
+                    const [year, month, day] = datePart.split('-');
+
+                    // EXACTLY +1 year (NO Date object)
+                    newDate = (parseInt(year) + 1 ) + '-' + month + '-' + day;
+                }
+                console.log(newDate+"------------------------------");
+                /* ================================
+                2. GRADE MAPPING
+                ================================ */
+                let gradeValue = parseFloat(row.grade);
+                let map = percentToGrade(gradeValue);
+
+                let equivalent = map.equivalent;
+                let indication = map.indication;
+
+                if (!isNaN(equivalent)) {
+                    equivalent = Number(equivalent).toFixed(1);
+                }
+
+                if (gradeValue === 1000) {
+                    gradeValue = 'INC';
+                    equivalent = '-';
+                }
+
+                /* ================================
+                3. EXPIRY DATE COLOR (OVERDUE)
+                ================================ */
+                let expiryHtml = '';
+
+                if (gradeValue === 'INC' && newDate) {
+                    // Today in YYYY-MM-DD
+                    const today = new Date();
+                    const todayStr =
+                        today.getFullYear() + '-' +
+                        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(today.getDate()).padStart(2, '0');
+
+                    // String comparison works for YYYY-MM-DD
+                    const isOverdue = newDate < todayStr;
+
+                    expiryHtml = `
+                        <div style="font-size:0.85em; color:${isOverdue ? 'red' : 'inherit'}">
+                            ${newDate}
+                        </div>
+                    `;
+                }
+
+                /* ================================
+                4. FINAL DISPLAY
+                ================================ */
                 return `
                     <div style="line-height:1.1;">
-                        <div><strong>${gradeValue}</strong></div>
+                        <div>
+                            <strong style="color:${gradeValue === 'INC' ? 'red' : 'inherit'}">
+                                ${gradeValue}
+                            </strong>
+                        </div>
+
                         <div style="font-size:0.85em;"><em>${equivalent}</em></div>
                         <div style="font-size:0.85em;">${indication}</div>
+
+                        ${expiryHtml}
                     </div>
                 `;
             }
         },
-
         {
             data: 'status',
             name: 'status',
-            title: 'STATUS',
-            render: function(data, type, row) {
-                var idstat = row.status;
-                var id = row.id || '';
-                if (idstat == 1) {
-                    return '<span class="label label-lg font-weight-bold label-inline label-light-success">Active</span>';
-                } else {
-                    return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Inactive</span>';
+            title: 'Action',
+            orderable: false,
+            searchable: false,
+            render: function (data, type, row) {
+
+                let buttons = '';
+
+                /* ================================
+                1. CHECK IF GRADE IS INC
+                ================================ */
+                const isINC = parseFloat(row.grade) === 1000;
+
+                /* ================================
+                2. CALCULATE EXPIRY DATE (STRING-BASED)
+                ================================ */
+                let isOverdue = false;
+
+                if (isINC && row.xdate) {
+                    const [datePart] = row.xdate.split(' ');
+                    const [year, month, day] = datePart.split('-');
+
+                    const expiryDate = (parseInt(year) + 1) + '-' + month + '-' + day;
+
+                    // Today YYYY-MM-DD
+                    const today = new Date();
+                    const todayStr =
+                        today.getFullYear() + '-' +
+                        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(today.getDate()).padStart(2, '0');
+
+                    isOverdue = expiryDate < todayStr;
                 }
+
+                /* ================================
+                3. SHOW COMPLY BUTTON IF NOT OVERDUE
+                ================================ */
+                if (isINC && !isOverdue) {
+                    buttons += `
+                        <button 
+                            class="btn btn-sm btn-light-primary complyButton"
+                            data-id="${row.id}"
+                            title="Comply requirement">
+                            Comply
+                        </button>
+                        
+                    `;
+                }
+
+                /* ================================
+                4. STATUS LABEL (OPTIONAL)
+                ================================ */
+                return `
+                    <div class="d-flex align-items-center gap-1">
+                        ${buttons}
+                    </div>
+                `;
             }
         }
+
     ];
 
     // Extract id from URL (same as your previous approach)
@@ -675,9 +929,13 @@ $(function() {
 
             data.each(function(row) {
                 let g = parseFloat(row.grade);
-                if (!isNaN(g) && g > 0) {
-                    total += g;
-                    count++;
+                if (!isNaN(g) && g > 0 ) {
+                    if(g === 1000){
+                        count++;
+                    }else{
+                        total += g;
+                        count++;
+                    }  
                 }
             });
 
@@ -7547,6 +7805,19 @@ $('#trainer-table').on('click', '.editTrainerModal', function() {
 });
 //show edit trainer modal
 
+//comply INC Modal
+$('#studentEnrolledSubjects-table').on('click', '.complyButton', function() {
+    var enrolledSubId = $(this)[0].getAttribute('data-id');
+    console.log('Opening comply modal with ID:', enrolledSubId);
+    $('#advEnrolledSubID').val(enrolledSubId);
+    console.log('Hidden input value set to:', $('#advEnrolledSubID').val());
+
+    setTimeout(function(){
+        $('#complyINCModal').modal('show');
+    }, 200)
+});
+//comply INC Modal
+
 //show edit assessor modal
 $('#assessor-table').on('click', '.editAssessorModal', function() {
     $('#assessorid').val($(this)[0].getAttribute('data-id'));
@@ -9562,8 +9833,6 @@ $("#addNewTrainersQualSchedule").click(function(){
 
             } */
 
-
-
                 var url = window.location.href;
                 var parts = url.split('/');
                 var tqid = parts.pop();
@@ -9589,5 +9858,49 @@ $("#addNewTrainersQualSchedule").click(function(){
         });
 
     });
+
+    // DataTable for Subject Completions
+    if ($('#subject-completion-table').length) {
+        var subject_completion_cols = [
+            { 
+                data: null,
+                title: '#',
+                render: function (data, type, row, meta) {
+                    return meta.row + 1;
+                }
+            },
+            { data: 'id', name: 'id', title: 'ID', visible: false },
+            { data: 'studentName', name: 'studentName', title: 'Student Name' },
+            { data: 'completionType', name: 'completionType', title: 'Completion Type' },
+            { data: 'trainerName', name: 'trainerName', title: 'Trainer Name' },
+            { data: 'subject', name: 'subject', title: 'Subject' },
+            { data: 'sySem', name: 'sySem', title: 'SY & Sem' },
+            { data: 'previousGrade', name: 'previousGrade', title: 'Previous Grade' },
+            { data: 'compliedGrade', name: 'compliedGrade', title: 'New Grade' },
+            { data: 'date', name: 'date', title: 'Date' },
+            { data: 'time', name: 'time', title: 'Time' }
+        ];
+
+        var subject_completion_colDefs = [
+            { targets: 0, orderable: false, searchable: false }
+        ];
+
+        var table_subject_completion = $('#subject-completion-table').DataTable({
+            'processing': true,
+            'serverSide': true,
+            'ajax': {
+                'url': baseUrlAction() + '/admin/subject-completions',
+                'type': 'GET'
+            },
+            'columns': subject_completion_cols,
+            'columnDefs': subject_completion_colDefs,
+            'order': [[ 1, 'desc' ]],
+            'lengthMenu': [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+            'pageLength': 10,
+            'language': {
+                'processing': '<i class="fa fa-spinner fa-spin fa-3x fa-fw"></i><span class="sr-only">Loading...</span> '
+            }
+        });
+    }
 
 });

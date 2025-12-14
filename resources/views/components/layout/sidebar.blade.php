@@ -141,6 +141,12 @@
                         <span class="menu-text">Requested Documents</span>
                     </a>
                 </li>
+                <li class="menu-item {{ $page[4] == 'subject-completions' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/subject-completions-list" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-check-circle text-success"></i></span>
+                        <span class="menu-text">Subject Completions</span>
+                    </a>
+                </li>
                 @endif
             @endif
 

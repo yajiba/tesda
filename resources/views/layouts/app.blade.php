@@ -226,7 +226,6 @@
     <!-- Custom Scripts -->
     <script src="{{ asset('/assets/js/pages/crud/forms/widgets/bootstrap-select.js') }}"></script>
     <script src="{{ asset('assets/js/pages/crud/forms/widgets/bootstrap-datepicker.js')}}"></script>
-    <script src="{{ asset('/assets/js/datatables/admin.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/students.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/assessor-recent.js') }}"></script>
     <script src="{{ asset('/assets/js/datatables/trainer.js') }}"></script>

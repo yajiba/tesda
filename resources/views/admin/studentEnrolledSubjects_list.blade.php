@@ -98,6 +98,7 @@
 
                     </div>
                     <x-pages.schedule.edit-trainer-qual-schedule-modal />
+                    <x-pages.student.comply-INC-modal />
                     <!--end::Body-->
                 </div>
             </div>
