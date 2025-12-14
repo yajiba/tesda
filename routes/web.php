@@ -63,6 +63,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/export-word/{id}/{assessor}', [App\Http\Controllers\AdminController::class, 'exportWord']);
     Route::get('/admin/export-word_2/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_2']);
     Route::get('/admin/export-word_HD/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_HD']);
+    Route::get('/admin/export-qualification-grades/{id}', [App\Http\Controllers\AdminController::class, 'exportQualificationGrades']);
 
     Route::get('/admin/dashboard',[App\Http\Controllers\DashboardController::class, 'dashboard'])->name('admin.dashboard');
 

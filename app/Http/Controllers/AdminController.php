@@ -123,6 +123,56 @@ class AdminController extends Controller
 
         return response()->download($tempFile)->deleteFileAfterSend(true);
     }
+
+    public function exportQualificationGrades(Request $request, $id)
+    {
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+
+        $section->addText("Report of Qualification Grades", ['bold' => true, 'size' => 16], ['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]);
+
+        // Fetch enrollees and their average grade
+        $rows = DB::table('qualification_enrollee as a')
+            ->join('users as u', 'u.id', '=', 'a.user_id')
+            ->leftJoin('enrollee_grade as eg', 'eg.qual_enrollee_id', '=', 'a.id')
+            ->where('a.trainer_qualID', $id)
+            ->select('u.lname', 'u.fname', 'u.mname', 'a.id as enrollee_id', DB::raw('IFNULL(AVG(eg.grades), "") as average'))
+            ->groupBy('a.id', 'u.lname', 'u.fname', 'u.mname')
+            ->orderBy('u.lname', 'asc')
+            ->get();
+
+        // Table header
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000']);
+        $table->addRow();
+        $centerTextStyle = ['alignment' => Jc::CENTER];
+        $table->addCell(700)->addText("#", [], $centerTextStyle);
+        $table->addCell(4500)->addText("Name");
+        $table->addCell(2000)->addText("Remarks", [], $centerTextStyle);
+
+        $count = 1;
+        foreach ($rows as $r) {
+            $table->addRow();
+            $table->addCell(700)->addText($count, [], $centerTextStyle);
+            $fullname = $r->lname . ', ' . $r->fname . ' ' . ($r->mname ?? '');
+            $table->addCell(4500)->addText($fullname);
+            
+            // Determine remarks based on average grade
+            $remarks = '';
+            if ($r->average !== '') {
+                $avg = (float)$r->average;
+                $remarks = ($avg >= 4 || $avg <= 0) ? 'Not Yet Competent' : 'Competent';
+            }
+            $table->addCell(2000)->addText($remarks, [], $centerTextStyle);
+            $count++;
+        }
+
+        $fileName = 'Qualification_Grades_' . $id . '.docx';
+        $tempFile = storage_path($fileName);
+        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
+        $objWriter->save($tempFile);
+
+        return response()->download($tempFile)->deleteFileAfterSend(true);
+    }
     public function createWordDocument(Request $request)
     {
         // Create a new Word document
@@ -1851,6 +1901,7 @@ class AdminController extends Controller
         return view('admin.trainerqualificationscheduleenrollee_list', [
             'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
             'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+            'trainerSchedId' => $trainerSchedId,
         ]);
     }
     public function view_trainerQualification_enrollee(Request $request, $id)
