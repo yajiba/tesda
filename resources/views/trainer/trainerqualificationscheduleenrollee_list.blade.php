@@ -28,12 +28,11 @@
                                     <th>Last Name</th>
                                     <th>First Name</th>
                                     <th>Middle Name</th>
-                                    <th>Scholarship</th>
-                                    <th>Grade (Trainer)</th>
                                     <th>Remarks</th>
                                     <th>Assessor</th>
                                     <th>STATUS</th>
-                                    <th>ACTIONS</th>
+                                    <th>Grade (Trainer)</th>
+                                    <th>Remarks (Trainer)</th>
                                 </tr>
                             </thead>
                         </table>

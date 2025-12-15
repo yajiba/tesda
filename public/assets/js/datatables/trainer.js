@@ -265,16 +265,15 @@ if (!window.isAdminView) {
         if ($('#trainer-qualification-schedule-enrollee-table').length) {
 
             var trainerQualSchedEnrollee_colDefs = [
-                { width: '30px', targets: [0] },
-                { width: '100px', targets: [1] },
-                { width: '100px', targets: [2] },
-                { width: '100px', targets: [3] },
-                { width: '100px', targets: [4] },
-                { width: '80px', targets: [5] },
-                { width: '100px', targets: [6] },
-                { width: '100px', targets: [7] },
-                { width: '80px', targets: [8] },
-                { width: '100px', targets: [9] }
+                { width: '40px', targets: [0] },  //row number
+                { width: '120px', targets: [1] }, //lastname
+                { width: '120px', targets: [2] }, //firstname
+                { width: '120px', targets: [3] }, //middlename
+                { width: '100px', targets: [4] }, //remarks
+                { width: '150px', targets: [5] }, //assessor
+                { width: '80px', targets: [6] },  //status
+                { width: '100px', targets: [7] }, //grade trainer
+                { width: '120px', targets: [8] }  //remarks trainer
             ];
 
             var trainerQualSchedEnrollee_cols = [
@@ -288,25 +287,17 @@ if (!window.isAdminView) {
                 { data: 'lname', name: 'lname', title: 'Last Name' },
                 { data: 'fname', name: 'fname', title: 'First Name' },
                 { data: 'mname', name: 'mname', title: 'Middle Name' },
-                { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
-                {
-                    data: 'average',
-                    name: 'average',
-                    title: 'Grade (Trainer)',
-                    render: function(data, type, row) {
-                        return parseFloat(data || 0).toFixed(2);
-                    }
-                },
-                {
-                    data: 'remarks',
-                    title: 'Remarks'
-                },
+                { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks' },
                 {
                     data: 'assessor_name',
                     name: 'assessor_name',
                     title: 'Assessor',
                     render: function(data, type, row) {
-                        return data || 'No Assessor';
+                        if(row.assessor_name != null){
+                            return row.assessor_name;
+                        } else {
+                            return 'No Assessor';
+                        }
                     }
                 },
                 {
@@ -314,25 +305,36 @@ if (!window.isAdminView) {
                     name: 'qe_status',
                     title: 'STATUS',
                     render: function(data, type, row) {
-                        return '<span class="badge badge-info">Active</span>';
+                        var idstat = row.qe_status;
+                        if (type === 'display' || type === 'filter') {
+                            var id = row.id;
+                            if (idstat == 1) {
+                                return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                            } else if (idstat == 0) {
+                                return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span></a>';
+                            }
+                        }
+                        return data;
                     }
                 },
                 {
-                    data: null,
-                    name: 'actions',
-                    title: 'ACTIONS',
-                    orderable: false,
-                    searchable: false,
+                    data: 'average',
+                    name: 'average',
+                    title: 'Grade (Trainer)',
                     render: function(data, type, row) {
-                        return `
-                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View/Add Grades">
-                                <a href="javascript:void(0)" class="table-action trainer_view_add_grade" data-id="${row.enrollID}" title="View/Add Grades">
-                                    <i class="fas fa-graduation-cap text-primary icon-lg"></i>
-                                </a>
-                            </div>
-                        `;
+                        var avg = parseFloat(row.average || 0).toFixed(2);
+                        if(avg > 0){
+                            if(row.resultss == 1){
+                                return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-warning trainer_view_add_grade" data-id="'+row.enrollID+'" id="active-'+row.enrollID+'" >View</span></a>';
+                            } else {
+                                return '<a title="View grades from Trainer" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success trainer_view_add_grade" data-id="'+row.enrollID+'" id="active-'+row.enrollID+'" >View</span></a>';
+                            }
+                        } else {
+                            return '<a title="No grades from Trainer Yet!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger trainer_view_add_grade" data-id="'+row.enrollID+'" id="active-'+row.enrollID+'" >View</span></a>';
+                        }
                     }
-                }
+                },
+                { data: 'remarks', name: 'remarks', title: 'Remarks (Trainer)' }
             ];
 
             if ($('#trainer-qualification-schedule-enrollee-table').length) {
@@ -457,7 +459,7 @@ if (!window.isAdminView) {
                         trainer_view_grades($('#enrollIDtext').val()); // reload table in modal
 
                         // Reload main table
-                        if ($.fn.dataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
+                        if ($.fn.DataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
                             $('#trainer-qualification-schedule-enrollee-table').DataTable().ajax.reload();
                         }
                     }
@@ -526,10 +528,10 @@ if (!window.isAdminView) {
 
                         if (average <= 0) {
                             $('#trainerSaveEnrolleeGrades').show();
-                            return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="trainer-input-'+row.enrollID+'" value="'+average+'" />';
+                            return '<input style="width: 70px" type="number" class="label label-lg font-weight-bold label-inline" id="trainer-input-'+row.enrollID+'" value="'+average+'" min="1" max="5" step="0.01" />';
                         } else {
                             $('#trainerSaveEnrolleeGrades').hide();
-                            return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="trainer-input-'+row.enrollID+'" value="'+average+'" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="trainer-inactive-'+row.enrollID+'">'+average+'</span>';
+                            return '<input style="width: 70px;display:none" type="number" class="label label-lg font-weight-bold label-inline" id="trainer-input-'+row.enrollID+'" value="'+average+'" data-original-value="'+average+'" min="1" max="5" step="0.01" /><span class="label label-lg font-weight-bold label-inline label-light-danger" id="trainer-inactive-'+row.enrollID+'">'+average+'</span>';
                         }
                     }
                 },
@@ -580,16 +582,39 @@ if (!window.isAdminView) {
         // Enable edit for individual grade
         $(document).on('click', '.trainer-enable-edit', function() {
             var id = $(this).attr('data-id');
-            $('#trainer-input-' + id).show();
-            $('#trainer-inactive-' + id).hide();
-            $('#trainer-save-' + id).show();
-            $(this).parent().hide();
+
+            Swal.fire({
+                title: "Are you sure want to edit this grade ?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, proceed to edit grade !"
+            }).then(function(result) {
+                if (result.value) {
+                    $('#trainer-input-' + id).show();
+                    $('#trainer-inactive-' + id).hide();
+                    $('#trainer-save-' + id).show();
+                    $('.trainer-enable-edit[data-id="' + id + '"]').parent().hide();
+                }
+            });
+        });
+
+        // Close edit for individual grade
+        $(document).on('click', '.trainer-enable-close', function() {
+            var id = $(this).attr('data-id');
+            var oldValue = $('#trainer-input-' + id).attr('data-original-value') || $('#trainer-inactive-' + id).text();
+            $('#trainer-input-' + id).val(oldValue);
+            $('#trainer-input-' + id).hide();
+            $('#trainer-inactive-' + id).show();
+            $('#trainer-save-' + id).hide();
+            $(this).html('<i class="la la-edit"></i>');
+            $(this).addClass("trainer-enable-edit");
+            $(this).removeClass("trainer-enable-close");
         });
 
         // Save individual grade for trainers
         $(document).on('click', '.trainerSaveIndividualGrade', function() {
-            var id = $(this)[0].getAttribute('data-id');
-            var newgrade = $('#input-'+id).val();
+            var id = $(this).attr('data-id');
+            var newgrade = $('#trainer-input-'+id).val();
 
             var row;
             $.ajax({
@@ -602,40 +627,39 @@ if (!window.isAdminView) {
                 },
                 success:function(res){
                     console.log(res);
-                    $('#enrolleegrades-table').hide();
+                    $('#trainer-enrolleegrades-table').hide();
 
                     if(res.status == "success") {
-                        view_grades($('#enrollIDtext').val()); //reload table in modal
                         toastr.success(res.message);
+                        trainer_view_grades($('#enrollIDtext').val()); //reload table in modal
+
+                        // Reload main table if it exists
+                        if ($.fn.DataTable.isDataTable('#trainer-qualification-schedule-enrollee-table')) {
+                            $('#trainer-qualification-schedule-enrollee-table').DataTable().ajax.reload();
+                        }
                     }
-                    $('#enrolleegrades-table').show(1000);
-                    //reload table in background
-                    var url = window.location.href;
-                    var parts = url.split('/');
-                    var urlid = parts.pop();
-                   //'+enrollID+'/modal
-                   reload_table2('#trainerqualificationsscheduleEnrollee-table','trainer/trainerqualification/schedules/qualification/'+urlid, trainerQualSchedEnrollee_colDefs, trainerQualSchedEnrollee_cols, "",1,"asc");
 
-
+                    $('#trainer-enrolleegrades-table').show(200);
 
                     setTimeout(function(){
                         $(".alert-area-display").fadeOut('slow');
                     }, 1500)
                 }, error:function(err){
                     console.log(err);
-                    ERR="";
-                    if(err.responseJSON.errors) {
+                    var ERR = "";
+                    if(err.responseJSON && err.responseJSON.errors) {
                         var error = err.responseJSON.errors;
                         var error_array = Object.keys(error).map((key) => [key, error[key]]);
 
                         for(var a=0; a<error_array.length; a++ ){
                             ERR +='<li>' + error_array[a][1] +'</li>';
                         }
-                    }else {
+                    } else if(err.responseJSON && err.responseJSON.message) {
                         ERR +='<li>' + err.responseJSON.message +'</li>';
+                    } else {
+                        ERR +='<li>An error occurred</li>';
                     }
-                    row += ERR;
-                    toastr.error(row);
+                    toastr.error(ERR);
                 },
             });
         });
@@ -1267,12 +1291,14 @@ if (!window.isAdminView) {
 
     function reload_table2(tableid, url, colDefs, cols, table, sortedColumn, arrangement) {
         var newTable;
-        var currentTable = $(tableid).DataTable();
-        var currentPage = currentTable.page();
-        var currentSearch = currentTable.search();
+        var currentPage = 0;
+        var currentSearch = '';
 
         // Check if DataTable already exists
         if ($.fn.DataTable.isDataTable(tableid)) {
+            var currentTable = $(tableid).DataTable();
+            currentPage = currentTable.page();
+            currentSearch = currentTable.search();
             // If the DataTable already exists, destroy it
             $(tableid).DataTable().destroy();
         }
