@@ -380,31 +380,34 @@ class TrainerController extends Controller
             return DataTables::of([])->make(true);
         }
 
+        $loggedUser = Auth::user();
+        $roleId = $loggedUser->roles_id; // get the logged-in user's role_id
+
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
                 ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
                 ->where('qualification_enrollee.trainer_qualID', $id)
                 ->orderBy('qualification_enrollee.id', 'desc')
                 ->select(
                     'users.*',
-                    'qualification_enrollee.*',
-                    'qualification_enrollee.id as enrollID',
-                    'qualification_enrollee.qe_status',
+                    'qualification_enrollee.*', // Select all columns from 'trainer_qualifications' table
+                    'qualification_enrollee.id as enrollID', // Select the 'name' column from 'qualification' table with an alias
                     DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as enroll_assessor_id"),
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
                     DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
-                    DB::raw('(SELECT AVG(a.grades) FROM qualification_enrollee_assessor_grades a, qualification_enrollee_assessor b WHERE a.qual_enrollee_assessor_id = b.id and b.qual_enrollee_id = qualification_enrollee.id) as average_ass'),
-                    // Updated remarks logic
-                    DB::raw('(SELECT 
-                        CASE 
-                            WHEN SUM(grades > 3) > 0 THEN "Not Yet Competent"
-                            WHEN SUM(grades = 0) = COUNT(*) THEN "Not Yet Graded"
-                            WHEN SUM(grades > 0 AND grades <= 3) = COUNT(*) THEN "Competent"
-                            ELSE "Not Yet Graded"
-                        END 
-                        FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id
-                    ) as remarks'),
+                    DB::raw('(SELECT CASE
+                                    WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent"
+                                    ELSE "Not Yet Competent"
+                                END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
+                    DB::raw('CASE
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
+                            THEN ""
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
+                            THEN "Competent"
+                            ELSE "Not Competent"
+                        END AS remarks_trainor'),
+                    DB::raw("'$roleId' as logged_role_id") // ➕ Include logged-in user roles_id as static value in dataset
                     )
                 ->get();
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
@@ -1103,7 +1106,7 @@ class TrainerController extends Controller
             foreach ($enrollmentIDs as $key => $enrollID) {
                 if (isset($grades[$key])) {
                     $grade = floatval($grades[$key]);
-                    
+
                     // Validate grade
                     if ($grade < 0 || $grade > 100) {
                         throw new \Exception("Grade must be between 0 and 100");
@@ -1159,6 +1162,6 @@ class TrainerController extends Controller
             ], 500);
         }
     } */
-   
-   
+
+
 }

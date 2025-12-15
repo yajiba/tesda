@@ -9,6 +9,8 @@ if (!window.isAdminView) {
 
     // Only initialize trainer-specific tables if not admin
     if (userRole !== 'admin') {
+
+
         //datatable for trainer qualification schedule================================================
         var trainerQualSched_colDefs = [
 
@@ -259,7 +261,9 @@ if (!window.isAdminView) {
         }
 
         // Trainer Qualification Schedule Enrollee DataTable
-        if ($('#trainer-qualification-enrollees-table').length) {
+
+        if ($('#trainer-qualification-schedule-enrollee-table').length) {
+
             var trainerQualSchedEnrollee_colDefs = [
                 { width: '30px', targets: [0] },
                 { width: '100px', targets: [1] },
@@ -269,7 +273,8 @@ if (!window.isAdminView) {
                 { width: '80px', targets: [5] },
                 { width: '100px', targets: [6] },
                 { width: '100px', targets: [7] },
-                { width: '80px', targets: [8] }
+                { width: '80px', targets: [8] },
+                { width: '100px', targets: [9] }
             ];
 
             var trainerQualSchedEnrollee_cols = [
@@ -311,6 +316,22 @@ if (!window.isAdminView) {
                     render: function(data, type, row) {
                         return '<span class="badge badge-info">Active</span>';
                     }
+                },
+                {
+                    data: null,
+                    name: 'actions',
+                    title: 'ACTIONS',
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row) {
+                        return `
+                            <div data-toggle="tooltip" title="" data-placement="left" data-original-title="View/Add Grades">
+                                <a href="javascript:void(0)" class="table-action trainer_view_add_grade" data-id="${row.enrollID}" title="View/Add Grades">
+                                    <i class="fas fa-graduation-cap text-primary icon-lg"></i>
+                                </a>
+                            </div>
+                        `;
+                    }
                 }
             ];
 
@@ -339,6 +360,7 @@ if (!window.isAdminView) {
                     }
                 });
             }
+
         }
         //save Enrollee Grades
     $('.modal-footer').on('click', '#saveEnrolleeGrades_Trainer', function() {
