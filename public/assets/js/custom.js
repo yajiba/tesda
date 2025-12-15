@@ -8363,7 +8363,22 @@ $('#addNewrQualScheduleEnrollee_').on('click',  function() {
     dropdown_students();
     setTimeout(function(){
         $('#addQualSchedEnrolleeModal').modal('show');
+        // Ensure selectpicker has proper color styling after modal is shown
+        setTimeout(function(){
+            $('#listOfStudents').selectpicker('refresh');
+            // Apply color to the selectpicker button
+            $('#listOfStudents').next('.bootstrap-select').find('.dropdown-toggle').css('background-color', '#f3f6f9');
+        }, 300);
     }, 200)
+});
+
+// Apply color styling when modal is shown
+$('#addQualSchedEnrolleeModal').on('shown.bs.modal', function() {
+    setTimeout(function(){
+        $('#listOfStudents').selectpicker('refresh');
+        // Apply color to the selectpicker button
+        $('#listOfStudents').next('.bootstrap-select').find('.dropdown-toggle').css('background-color', '#f3f6f9');
+    }, 100);
 });
 //add new enrollee
 

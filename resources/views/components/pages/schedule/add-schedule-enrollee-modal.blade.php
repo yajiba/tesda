@@ -25,7 +25,7 @@
               <div class="form-group row">
                 <label for="listOfStudents" class="col-xl-3 col-lg-3 text-right col-form-label">Student Name</label>
                 <div class="col-lg-9 col-xl-6">
-                  <select id="listOfStudents" class="form-select selectpicker form-control form-control-lg form-control-solid w-100" data-size="5" data-live-search="true">
+                  <select id="listOfStudents" class="form-control form-control-lg form-control-solid selectpicker" data-size="5" data-live-search="true" style="background-color: #f3f6f9 !important;">
                     <option value="">Select</option>
                   </select>
                   <small class="text-muted mt-1 d-block">
