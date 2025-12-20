@@ -460,10 +460,34 @@ class TrainerController extends Controller
                 ->select(
                     'enrollee_grade.*',
                     'qualification_competencies.*',
-                    'enrollee_grade.id as enrollID'
+                    'enrollee_grade.id as enrollID',
+                    DB::raw('CASE
+                        WHEN enrollee_grade.grades IS NULL OR enrollee_grade.grades = 0 THEN ""
+                        WHEN enrollee_grade.grades >= 75 THEN "Competent"
+                        ELSE "Not Yet Competent"
+                    END as status')
                 )
                 ->get();
-        return DataTables::of($enrolleegrade)->make(true);
+
+        return DataTables::of($enrolleegrade)
+            ->editColumn('grades', function ($row) {
+                return $row->grades ? number_format($row->grades, 2) : '';
+            })
+            ->editColumn('status', function ($row) {
+                if (empty($row->status)) {
+                    return '';
+                }
+                if ($row->status === 'Competent') {
+                    return '<span class="label label-lg font-weight-bold label-light-success label-inline">Competent</span>';
+                } else {
+                    return '<span class="label label-lg font-weight-bold label-light-danger label-inline">Not Yet Competent</span>';
+                }
+            })
+            ->addColumn('action', function ($row) {
+                return '<button class="btn btn-sm btn-primary" onclick="editGrade(' . $row->enrollID . ', ' . ($row->grades ?? 'null') . ')">Edit</button>';
+            })
+            ->rawColumns(['status', 'action'])
+            ->make(true);
     }
     public function datatable_viewgrades_list_old($id)
     {
@@ -699,6 +723,7 @@ class TrainerController extends Controller
                 return $query->where('trainer_qualifications.sy', $w_sy);
             })
             ->select(
+                'users.id as user_id',
                 'users.fname',
                 'users.mname',
                 'users.lname',
@@ -711,10 +736,10 @@ class TrainerController extends Controller
                 'qualification_enrollee.id as enrollee_id',
                                                 DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average_grade'),
                 DB::raw('(SELECT CASE
-                    WHEN COUNT(*) = 0 THEN "No Grade"
-                    WHEN AVG(grades) >= 1 AND AVG(grades) < 4 THEN "Competent"
-                    WHEN AVG(grades) >= 4 THEN "Not Yet Competent"
-                    ELSE "No Grade"
+                    WHEN COUNT(*) = 0 THEN ""
+                    WHEN AVG(grades) >= 75 THEN "Competent"
+                    WHEN AVG(grades) > 0 AND AVG(grades) < 75 THEN "Not Yet Competent"
+                    ELSE ""
                 END FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as competency_status')
             )
             ->orderBy('users.lname', 'asc')
@@ -725,7 +750,7 @@ class TrainerController extends Controller
                 return $row->lname . ', ' . $row->fname . ' ' . ($row->mname ?? '');
             })
             ->editColumn('average_grade', function ($row) {
-                return $row->average_grade ? number_format($row->average_grade, 2) : 'No grades';
+                return $row->average_grade ? number_format($row->average_grade, 2) : '';
             })
             ->editColumn('enrolled_date', function ($row) {
                 return date('M d, Y', strtotime($row->enrolled_date));
@@ -735,22 +760,76 @@ class TrainerController extends Controller
                 $status = trim((string)$row->competency_status);
 
                 if ($status === 'Competent') {
-                    return '<span class="label label-lg font-weight-bold label-light-success label-inline">Competent</span>';
+                    return '<span class="label label-lg font-weight-bold label-light-success label-inline d-inline-flex align-items-center">' .
+                           '<i class="fas fa-check-circle mr-1"></i> Competent' .
+                           '</span>';
                 } elseif ($status === 'Not Yet Competent') {
-                    return '<span class="label label-lg font-weight-bold label-light-warning label-inline">Not Yet Competent</span>';
-                } elseif (empty($status) || $status === 'No Grade' || is_null($row->competency_status)) {
-                    return '<span class="label label-lg font-weight-bold label-light-dark label-inline text-white">No Grade</span>';
+                    return '<span class="label label-lg font-weight-bold label-light-danger label-inline d-inline-flex align-items-center">' .
+                           '<i class="fas fa-exclamation-circle mr-1"></i> Not Yet Competent' .
+                           '</span>';
                 } else {
-                    // Fallback for any unexpected values - clean the data
-                    $cleanStatus = preg_replace('/[^a-zA-Z0-9\s]/', '', $status);
-                    return '<span class="label label-lg font-weight-bold label-light-info label-inline">' . htmlspecialchars($cleanStatus) . '</span>';
+                    // Return empty for no grade or any other status
+                    return '';
                 }
             })
             ->addColumn('action', function ($row) {
-                return '<a href="/trainer/schedules/qualification/viewgrades/' . $row->enrollee_id . '" class="btn btn-sm btn-primary" title="View Grades">View Grades</a>';
+                $fullName = $row->lname . ', ' . $row->fname . ' ' . ($row->mname ?? '');
+                return '<div class="d-flex justify-content-center align-items-center" style="gap: 0.5rem;">' .
+                       '<a href="/trainer/schedules/qualification/viewgrades/' . $row->enrollee_id . '" class="btn btn-sm btn-light-primary font-weight-bold" title="View Grades" style="min-width: 120px;">' .
+                       '<i class="fas fa-graduation-cap mr-1"></i> View Grades' .
+                       '</a>' .
+                       '<button type="button" class="btn btn-sm btn-light-info font-weight-bold view-credited-subjects" data-student-id="' . $row->user_id . '" data-student-name="' . htmlspecialchars($fullName) . '" title="View Credited Subjects" style="min-width: 120px;">' .
+                       '<i class="fas fa-book mr-1"></i> Credited Subjects' .
+                       '</button>' .
+                       '</div>';
             })
             ->rawColumns(['action', 'competency_status'])
             ->make(true);
+    }
+
+    /**
+     * Get credited subjects for a student
+     */
+    public function getCreditedSubjects($studentId)
+    {
+        try {
+            // Verify that the student is enrolled in a qualification taught by this trainer
+            $trainerId = Auth::id();
+            $isValidStudent = DB::table('qualification_enrollee as qe')
+                ->join('trainer_qualifications as tq', 'tq.id', '=', 'qe.trainer_qualID')
+                ->where('qe.user_id', $studentId)
+                ->where('tq.trainerID', $trainerId)
+                ->exists();
+
+            if (!$isValidStudent) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Unauthorized: Student not found in your classes'
+                ], 403);
+            }
+
+            $creditedSubjects = DB::table('credited_subjects as cs')
+                ->join('subjects as s', 's.id', '=', 'cs.subjectID')
+                ->where('cs.user_id', $studentId)
+                ->where('cs.status', 1)
+                ->select(
+                    'cs.*',
+                    's.subj_code',
+                    's.subj_description'
+                )
+                ->orderBy('cs.created_at', 'desc')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $creditedSubjects
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error loading credited subjects: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function assessments()

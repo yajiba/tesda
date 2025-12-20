@@ -30,6 +30,7 @@
                         </table>
                     </div>
                     <x-pages.schedule.add-schedule-enrollee-assessor-modal />
+                    <x-pages.schedule.input-view-comp-grade-modal-assessor />
                     <!--end::Body-->
                 </div>
             </div>

@@ -52,7 +52,24 @@ jQuery(document).ready(function($) {
         { data: 'lname', name: 'lname', title: 'Last Name' },
         { data: 'fname', name: 'fname', title: 'First Name' },
         { data: 'mname', name: 'mname', title: 'Middle Name' },
-        { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks' },
+        { 
+            data: 'remarks', 
+            name: 'remarks', 
+            title: 'Remarks (Assessor)',
+            render: function(data, type, row) {
+                if (!data || data === '') {
+                    return ''; // Leave empty if no remarks
+                }
+                if (data === 'Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-success">Competent</span>';
+                } else if (data === 'Not Yet Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Not Yet Competent</span>';
+                } else if (data === 'Absent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-warning">Absent</span>';
+                }
+                return data;
+            }
+        },
         {
             data: 'assessor_name',
             name: 'assessor_name',
@@ -100,11 +117,21 @@ jQuery(document).ready(function($) {
             }
         },
         {
-            data: 'remarks',
-            name: 'remarks',
+            data: 'remarks_trainor',
+            name: 'remarks_trainor',
             title: 'Remarks (Trainer)',
             render: function(data, type, row) {
-                return data ? data : 'N/A';
+                if (!data || data === '') {
+                    return ''; // Leave empty if no remarks
+                }
+                if (data === 'Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-success">Competent</span>';
+                } else if (data === 'Not Yet Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Not Yet Competent</span>';
+                } else if (data === 'Absent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-warning">Absent</span>';
+                }
+                return data;
             }
         },
         {
@@ -113,10 +140,11 @@ jQuery(document).ready(function($) {
             sortable: false,
             render: function(data, type, row) {
                 var avg = parseFloat(row.average || 0).toFixed(2);
+                var actions = '';
 
                 if(avg > 0){
                     if(row.assessor_name == null){
-                        return `
+                        actions = `
                             <div id="table-action">
                                 <div data-toggle="tooltip" title="Assign Assessor" data-placement="left">
                                     <a href="javascript:void(0)" class="addQualificationEnrolleeAssessorModal table-action"
@@ -128,18 +156,31 @@ jQuery(document).ready(function($) {
                             </div>
                         `;
                     }else{
-                        return '<span class="text-muted">Assessor Assigned</span>';
+                        // Show both assign assessor and view/edit grades buttons
+                        actions = `
+                            <div id="table-action" class="d-flex align-items-center">
+                                <div data-toggle="tooltip" title="View/Edit Assessor Grades" data-placement="left" class="mr-2">
+                                    <a href="javascript:void(0)" class="view_add_grade_assessor table-action"
+                                    data-id="${row.enroll_assessor_id}"
+                                    style="border:none" title="View/Edit Assessor Grades">
+                                        <i class="fas fa-edit text-primary icon-lg"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        `;
                     }
                 }else{
-                    return '<span class="text-muted">No Grade Yet</span>';
+                    actions = '<span class="text-muted">No Grade Yet</span>';
                 }
+                return actions;
             }
         }
     ];
 
     // Initialize Assessment Office Enrollees DataTable
+    var table_assessment_office_enrollees;
     if ($('#assessment-office-enrollees-table').length) {
-        var table_assessment_office_enrollees = $('#assessment-office-enrollees-table').DataTable({
+        table_assessment_office_enrollees = $('#assessment-office-enrollees-table').DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
@@ -258,4 +299,284 @@ jQuery(document).ready(function($) {
             }
         });
     }
+
+    // Add click handler for viewing/editing assessor grades
+    $('#assessment-office-enrollees-table').on('click', '.view_add_grade_assessor', function() {
+        var enrollAssessorId = $(this).data('id');
+        var row = table_assessment_office_enrollees.row($(this).closest('tr')).data();
+        
+        if (enrollAssessorId && row) {
+            // Set the enrollee assessor ID
+            $('#enrollIDtext_assessor').val(enrollAssessorId);
+            
+            // Get student name from row data
+            var studentName = '';
+            if (row.lname || row.fname) {
+                var nameParts = [];
+                if (row.lname) nameParts.push(row.lname);
+                if (row.fname) nameParts.push(row.fname);
+                if (row.mname) nameParts.push(row.mname);
+                studentName = nameParts.join(', ');
+            } else {
+                studentName = 'Student';
+            }
+            
+            // Update modal title with student name
+            $('#modal-student-name').text(studentName);
+            
+            // Load assessor grades
+            view_grades_assessor_assessment_office(enrollAssessorId);
+            $('#inputViewCompGradesAssessor').modal('show');
+        }
+    });
+
+    // Function to view assessor grades (assessment office version)
+    function view_grades_assessor_assessment_office(enrollID) {
+        var average;
+        var idenroll = [];
+        $('#allID_assessor').val("");
+
+        var enrolleegrade_colDefs = [
+            { width: '10px', targets: [0] },
+            { width: '50px', targets: [1] },
+            { width: '50px', targets: [2] },
+            { width: '30px', targets: [3], orderable: false },
+            { width: '20px', targets: [4], orderable: false },
+        ];
+
+        var enrolleegrade_cols = [
+            {
+                data: null,
+                title: '#',
+                render: function (data, type, row, meta) {
+                    return meta.row + 1;
+                },
+                width: '30px'
+            },
+            { data: 'comp_category', name: 'comp_category', title: 'Category', width: '150px', },
+            { data: 'comp_desc', name: 'comp_desc', title: 'Description', width: '190px', },
+            {
+                data: 'remarks',
+                name: 'remarks',
+                title: 'Grade',
+                width: '40px',
+                orderable: false,
+                render: function(data, type, row) {
+                    // Only render HTML for display, not for filtering/sorting
+                    if (type === 'display' || type === 'type') {
+                        average = row.remarks;
+
+                        if (!idenroll.includes(row.ID)) {
+                            idenroll.push(row.ID);
+                            $('#allID_assessor').val($('#allID_assessor').val() + row.ID + ",");
+                        }
+
+                        if(average == "No Grade" || !average){
+                            return `
+                            <select style="width: 180px" class="form-control" id="input-ass${row.ID}">
+                                <option value="No Grade" ${(average == "No Grade" || !average) ? 'selected' : ''}>No Grade</option>
+                                <option value="Competent">Competent</option>
+                                <option value="Not Yet Competent">Not Yet Competent</option>
+                                <option value="Absent">Absent</option>
+                            </select>`;
+                        }else{
+                            return `
+                            <span id="gradeDisplay${row.ID}">${row.remarks}</span>
+                            <select style="width: 180px; display:none" class="form-control" id="input-ass${row.ID}">
+                                <option value="${row.remarks}" selected>${row.remarks}</option>
+                                <option value="No Grade">No Grade</option>
+                                <option value="Competent">Competent</option>
+                                <option value="Not Yet Competent">Not Yet Competent</option>
+                                <option value="Absent">Absent</option>
+                            </select>`;
+                        }
+                    }
+                    return data;
+                }
+            },
+            {
+                data: null,
+                title: 'ACTIONS',
+                sortable: false,
+                render: function(data, type, row) {
+                    average = row.remarks;
+                    if(average != "No Grade"){
+                        return `
+                            <div id="table-action">
+                                <div data-toggle="tooltip" title="Edit Grade" data-placement="left">
+                                    <a href="javascript:void(0)" class="table-action enable-edit_assessor" data-id="${row.ID}" title="Edit Grade">
+                                        <i class="la la-edit text-warning icon-lg"></i>
+                                    </a>
+                                </div>
+                                <div style="display:none" id="save-ass${row.ID}" data-toggle="tooltip" title="Save" data-placement="left">
+                                    <a href="javascript:void(0)" class="table-action saveIndividualGrade_assessor" data-id="${row.ID}" title="Save">
+                                        <i class="la la-save text-primary icon-lg"></i>
+                                    </a>
+                                </div>
+                            </div>`;
+                    }else{
+                        return `No Actions Available`;
+                    }
+                }
+            }
+        ];
+
+        if ($.fn.dataTable.isDataTable('#enrolleegrades-assessor-table')) {
+            $('#enrolleegrades-assessor-table').DataTable().destroy();
+        }
+
+        var enrolleegrades = $('#enrolleegrades-assessor-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: '/assessment-office/trainer/schedules/qualification/viewgrades_assessor/' + enrollID,
+            columnDefs: enrolleegrade_colDefs,
+            order: [[1, 'asc']],
+            columns: enrolleegrade_cols,
+            pageLength: 20,
+            escape: false, // Allow HTML in cells
+            error: function(xhr, error, thrown) {
+                console.error('DataTables error:', error, thrown);
+                toastr.error('Failed to load assessor grades. Please try again.');
+            }
+        });
+
+        // Unbind any existing handlers from custom.js to prevent conflicts
+        $('#enrolleegrades-assessor-table').off('click', '.saveIndividualGrade_assessor');
+        $('#enrolleegrades-assessor-table').off('click', '.enable-edit_assessor');
+
+        // Enable edit functionality
+        $('#enrolleegrades-assessor-table').on('click', '.enable-edit_assessor', function(e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            var id = $(this).data('id');
+            $('#gradeDisplay' + id).hide();
+            $('#input-ass' + id).show();
+            $('#save-ass' + id).show();
+            $(this).hide();
+        });
+
+        // Save individual grade (update remarks)
+        $('#enrolleegrades-assessor-table').on('click', '.saveIndividualGrade_assessor', function(e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            
+            var id = $(this).data('id');
+            var newRemarks = $('#input-ass' + id).val();
+            
+            if (!newRemarks) {
+                toastr.warning('Please select a remark');
+                return false;
+            }
+            
+            $.ajax({
+                type: 'POST',
+                headers: { 
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                url: '/assessment-office/trainer/schedules/qualification/input-grade-assessor',
+                data: JSON.stringify({
+                    allEnrollmentID: [id, ''],
+                    allGrades: [newRemarks]
+                }),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(resp) {
+                    if(resp && resp.status == "success") {
+                        toastr.success(resp.message || 'Grade saved successfully');
+                        $('#gradeDisplay' + id).text(newRemarks).show();
+                        $('#input-ass' + id).hide();
+                        $('#save-ass' + id).hide();
+                        $('.enable-edit_assessor[data-id="' + id + '"]').show();
+                        enrolleegrades.ajax.reload();
+                    } else {
+                        toastr.warning(resp.message || 'Grade saved but received unexpected response');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // Only show error if it's a real failure (not 200 with error in response)
+                    if(xhr.status !== 200) {
+                        console.error('Save error:', xhr, status, error);
+                        var errorMsg = 'Failed to save grade';
+                        if(xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        } else if(xhr.status === 403 || xhr.status === 401) {
+                            errorMsg = 'Unauthorized action. Please check your permissions.';
+                        } else if(xhr.status === 422) {
+                            errorMsg = 'Validation error. Please check your input.';
+                        }
+                        toastr.error(errorMsg);
+                    }
+                }
+            });
+        });
+    }
+
+    // Save all grades button handler (from modal footer)
+    $('.modal-footer').on('click', '#saveEnrolleeGrades_assessor', function() {
+        var arrayIDs = $('#allID_assessor').val().split(",");
+        var allgrades = [];
+        
+        for(var a = 0; a < (arrayIDs.length - 1); a++) {
+            var grade = $('#input-ass' + arrayIDs[a]).val();
+            allgrades.push(grade);
+        }
+
+        $.ajax({
+            type: 'POST',
+            headers: { 
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            url: '/assessment-office/trainer/schedules/qualification/input-grade-assessor',
+            data: JSON.stringify({
+                allEnrollmentID: arrayIDs,
+                allGrades: allgrades
+            }),
+            contentType: 'application/json',
+            dataType: 'json',
+            success: function(resp) {
+                if(resp && resp.status == "success") {
+                    $("#saveEnrolleeGrades_assessor").html("Save").fadeIn("slow");
+                    toastr.success(resp.message || 'Grades saved successfully');
+                    
+                    // Close the modal after a short delay to show success message
+                    setTimeout(function() {
+                        $('#inputViewCompGradesAssessor').modal('hide');
+                        
+                        // Refresh the enrollees datatable
+                        if (typeof table_assessment_office_enrollees !== 'undefined' && table_assessment_office_enrollees) {
+                            table_assessment_office_enrollees.ajax.reload(null, false); // false = don't reset pagination
+                        } else {
+                            // Fallback: reload the table if variable not accessible
+                            $('#assessment-office-enrollees-table').DataTable().ajax.reload(null, false);
+                        }
+                    }, 500);
+                } else {
+                    toastr.warning(resp.message || 'Grades saved but received unexpected response');
+                    $("#saveEnrolleeGrades_assessor").html("Save").fadeIn("slow");
+                }
+            },
+            error: function(xhr, status, error) {
+                // Only show error if it's a real failure (not 200 with error in response)
+                if(xhr.status !== 200) {
+                    console.error('Save all grades error:', xhr, status, error);
+                    var errorMsg = 'Failed to save grades';
+                    if(xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    } else if(xhr.status === 403 || xhr.status === 401) {
+                        errorMsg = 'Unauthorized action. Please check your permissions.';
+                    } else if(xhr.status === 422) {
+                        errorMsg = 'Validation error. Please check your input.';
+                    }
+                    toastr.error(errorMsg);
+                }
+                $("#saveEnrolleeGrades_assessor").html("Save").fadeIn("slow");
+            }
+        });
+    });
 });

@@ -68,12 +68,23 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard',[App\Http\Controllers\DashboardController::class, 'dashboard'])->name('admin.dashboard');
 
     // Reports Routes
-    Route::get('/admin/reports/students/{format}', [App\Http\Controllers\DashboardController::class, 'reportStudents']);
-    Route::get('/admin/reports/enrollments/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrollments']);
-    Route::get('/admin/reports/trainers/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainers']);
-    Route::get('/admin/reports/trainer-schedules/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainerSchedules']);
-    Route::get('/admin/reports/statistics/{format}', [App\Http\Controllers\DashboardController::class, 'reportStatistics']);
-    Route::get('/admin/reports/completion/{format}', [App\Http\Controllers\DashboardController::class, 'reportCompletion']);
+    Route::get('/admin/reports', [App\Http\Controllers\DashboardController::class, 'reports'])->name('admin.reports');
+    Route::get('/admin/reports/students/{format}', [App\Http\Controllers\DashboardController::class, 'reportStudents'])->name('admin.reports.students');
+    Route::get('/admin/reports/enrollments/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrollments'])->name('admin.reports.enrollments');
+    Route::get('/admin/reports/trainers/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainers'])->name('admin.reports.trainers');
+    Route::get('/admin/reports/trainer-schedules/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainerSchedules'])->name('admin.reports.trainer-schedules');
+    Route::get('/admin/reports/statistics/{format}', [App\Http\Controllers\DashboardController::class, 'reportStatistics'])->name('admin.reports.statistics');
+    Route::get('/admin/reports/completion/{format}', [App\Http\Controllers\DashboardController::class, 'reportCompletion'])->name('admin.reports.completion');
+    
+    // New Reports Routes with Date Range
+    Route::get('/admin/reports/requested-documents', [App\Http\Controllers\DashboardController::class, 'viewRequestedDocuments'])->name('admin.reports.requested-documents.view');
+    Route::get('/admin/reports/requested-documents/{format}', [App\Http\Controllers\DashboardController::class, 'reportRequestedDocuments'])->name('admin.reports.requested-documents');
+    Route::get('/admin/reports/classification', [App\Http\Controllers\DashboardController::class, 'viewClassification'])->name('admin.reports.classification.view');
+    Route::get('/admin/reports/classification/{format}', [App\Http\Controllers\DashboardController::class, 'reportClassification'])->name('admin.reports.classification');
+    Route::get('/admin/reports/assessed-students', [App\Http\Controllers\DashboardController::class, 'viewAssessedStudents'])->name('admin.reports.assessed-students.view');
+    Route::get('/admin/reports/assessed-students/{format}', [App\Http\Controllers\DashboardController::class, 'reportAssessedStudents'])->name('admin.reports.assessed-students');
+    Route::get('/admin/reports/enrollee-qualification-type', [App\Http\Controllers\DashboardController::class, 'viewEnrolleeByQualificationType'])->name('admin.reports.enrollee-qualification-type.view');
+    Route::get('/admin/reports/enrollee-qualification-type/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrolleeByQualificationType'])->name('admin.reports.enrollee-qualification-type');
 
 
     Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
@@ -167,6 +178,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/student/schedules/hd/{id}/{enroll}',[App\Http\Controllers\AdminController::class, 'student_hd']);
 
     Route::post('/count-pending-requests',[App\Http\Controllers\AdminController::class, 'count_pending_request']);
+    Route::post('/count-pending-requested-documents',[App\Http\Controllers\AdminController::class, 'count_pending_requested_documents']);
     //Route::post('/get-sem-sy-userlogged',[App\Http\Controllers\AdminController::class, 'getSemSyUserlogged']);
 
     Route::get('/admin/downloadgradestoword/{id}',[App\Http\Controllers\AdminController::class, 'exportTrainerSubjectScheduleToWord']);
@@ -444,6 +456,7 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     // New trainer navigation pages
     Route::get('/trainer/students', [App\Http\Controllers\TrainerController::class, 'students']);
     Route::get('/trainer/students/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_students_list']);
+    Route::get('/trainer/student/credited-subjects/{id}', [App\Http\Controllers\TrainerController::class, 'getCreditedSubjects']);
     Route::get('/trainer/assessments', [App\Http\Controllers\TrainerController::class, 'assessments']);
     Route::get('/trainer/assessments/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_assessments_list']);
     Route::get('/trainer/grades', [App\Http\Controllers\TrainerController::class, 'grades']);
@@ -524,6 +537,10 @@ Route::middleware(['auth', 'role:assessment_office'])->group(function () {
     // Assessor Management
     Route::get('/assessment-office/list-assessor', [App\Http\Controllers\AssessmentOfficeController::class, 'dropdown_assessor_list'])->name('assessment_office.list_assessor');
     Route::post('/assessment-office/assign-assessor', [App\Http\Controllers\AssessmentOfficeController::class, 'assignAssessor'])->name('assessment_office.assign_assessor');
+
+    // Assessor Grades Management
+    Route::get('/assessment-office/trainer/schedules/qualification/viewgrades_assessor/{id}', [App\Http\Controllers\AdminController::class, 'datatable_viewgrades_list_assessor'])->name('assessment_office.viewgrades_assessor');
+    Route::post('/assessment-office/trainer/schedules/qualification/input-grade-assessor', [App\Http\Controllers\AdminController::class, 'inputGradeAssessor'])->name('assessment_office.input_grade_assessor');
 
     // Qualification Schedule Management
     Route::post('/assessment-office/dropdownsubject', [App\Http\Controllers\AssessmentOfficeController::class, 'dropdownsubject'])->name('assessment_office.dropdownsubject');

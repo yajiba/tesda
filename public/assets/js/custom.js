@@ -433,6 +433,26 @@ $(function() {
     });
     //count pending requests
 
+    //count pending requested documents (for admin)
+    if (userRole === 'admin') {
+        $.ajax({
+            type:'post',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: baseUrlAction() + '/count-pending-requested-documents',
+            data:{ },
+            success:function(data){
+                if (data > 0) {
+                    $("#counterRequestedDocumentsPending").html(data).show();
+                } else {
+                    $("#counterRequestedDocumentsPending").hide();
+                }
+            }, error:function(err){
+                console.log(err);
+            }
+        });
+    }
+    //count pending requested documents
+
     //get sem and sy of user logged (role-specific)
     var semSyUrl = baseUrlAction() + '/get-sem-sy-userlogged';
     if (userRole === 'trainer') {
@@ -3219,7 +3239,25 @@ $(function() {
         { data: 'fname', name: 'fname', title: 'Fisrt Name' },
         { data: 'mname', name: 'mname', title: 'Middle Name' },
         // { data: 'scholarship', name: 'scholarship', title: 'Scholarship' },
-        { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks' },
+        { 
+            data: 'remarks', 
+            name: 'remarks', 
+            title: 'Remarks',
+            render: function(data, type, row) {
+                // Display assessor remarks
+                if (!data || data === '') {
+                    return '<span class="text-muted">No Assessor Remarks</span>';
+                }
+                if (data === 'Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-success">Competent</span>';
+                } else if (data === 'Not Yet Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Not Yet Competent</span>';
+                } else if (data === 'Absent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-warning">Absent</span>';
+                }
+                return data;
+            }
+        },
         {
             data: 'assessor_name',
             name: 'assessor_name',
@@ -3267,7 +3305,7 @@ $(function() {
                 }
             }
         },
-        { data: 'remarks', name: 'remarks', title: 'Remarks (Trainer)' },
+        { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks (Trainer)' },
         {
             data: null,
             title: 'ACTIONS',
@@ -4002,8 +4040,10 @@ $(function() {
                                 class=""
                                 id="input-ass${row.ID}">
                             <option value="${row.remarks}">${row.remarks}</option>
+                            <option value="No Grade">No Grade</option>
                             <option value="Competent">Competent</option>
                             <option value="Not Yet Competent">Not Yet Competent</option>
+                            <option value="Absent">Absent</option>
                         </select>`;
                     }else{
                          return `
@@ -4012,8 +4052,10 @@ $(function() {
                                 class=""
                                 id="input-ass${row.ID}">
                             <option value="${row.remarks}">${row.remarks}</option>
+                            <option value="No Grade">No Grade</option>
                             <option value="Competent">Competent</option>
                             <option value="Not Yet Competent">Not Yet Competent</option>
+                            <option value="Absent">Absent</option>
                         </select>`;
                     }
 

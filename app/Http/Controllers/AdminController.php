@@ -1087,6 +1087,14 @@ class AdminController extends Controller
             ->count();
         return $pendingCount;
     }
+
+    public function count_pending_requested_documents(){
+        $pendingCount = DB::table('requested_documents')
+            ->where('status', 1)
+            ->whereIn('doc_type', ['Diploma', 'TOR', 'Dismissal'])
+            ->count();
+        return $pendingCount;
+    }
     /* public function getSemSyUserlogged(){
         $currentUser = auth()->user()->id;
         $quer2 = DB::table('working_sem_sy as a')
@@ -2584,17 +2592,102 @@ class AdminController extends Controller
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
                     DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                    // Calculate assessor remarks - check only the most recent assessor assignment that has completed grades
                     DB::raw('(SELECT CASE
-                                    WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent"
-                                    ELSE "Not Yet Competent"
-                                END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
+                        WHEN NOT EXISTS (
+                            SELECT 1 FROM qualification_enrollee_assessor b
+                            WHERE b.qual_enrollee_id = qualification_enrollee.id
+                        ) THEN ""
+                        ELSE (
+                            SELECT CASE
+                                WHEN NOT EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                ) THEN ""
+                                WHEN EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks = "Absent"
+                                ) THEN "Absent"
+                                WHEN EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks = "Not Yet Competent"
+                                ) THEN "Not Yet Competent"
+                                WHEN EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks = "Competent"
+                                ) AND NOT EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks != "Competent"
+                                    AND a.remarks != "No Grade"
+                                    AND a.remarks != "Absent"
+                                    AND a.remarks IS NOT NULL
+                                    AND a.remarks != ""
+                                ) THEN "Competent"
+                                ELSE ""
+                            END
+                        )
+                    END) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
                     DB::raw('CASE
                             WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
                             THEN ""
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) >= 75
                             THEN "Competent"
-                            ELSE "Not Competent"
+                            ELSE "Not Yet Competent"
                         END AS remarks_trainor'),
                     DB::raw("'$roleId' as logged_role_id") // ➕ Include logged-in user roles_id as static value in dataset
                     )
@@ -3962,48 +4055,73 @@ class AdminController extends Controller
     }
 
     public function inputGradeAssessor(Request $request){
-        $jsonData = $request->getContent();
-        $data = json_decode($jsonData, true);
-        $allEnrollmentID = [];
-        $allGrades =[];
+        try {
+            $jsonData = $request->getContent();
+            $data = json_decode($jsonData, true);
+            $allEnrollmentID = [];
+            $allGrades =[];
 
-        if (isset($data['allEnrollmentID'])) {
-            $allEnrollmentID = $data['allEnrollmentID'];
-        }
+            if (isset($data['allEnrollmentID'])) {
+                $allEnrollmentID = $data['allEnrollmentID'];
+            }
 
-        if (isset($data['allGrades'])) {
-            $allGrades = $data['allGrades'];
-        }
+            if (isset($data['allGrades'])) {
+                $allGrades = $data['allGrades'];
+            }
 
-        $naayError = false;
-
-        for($a=0; $a < sizeof($allEnrollmentID)-1; $a++ ){
-            DB::beginTransaction();
-            $enrolleegrade = Enrollee_Assessor_Grade::find($allEnrollmentID[$a]);
-            if(!$enrolleegrade){
+            // Validate input
+            if (empty($allEnrollmentID) || empty($allGrades)) {
                 return response()->json([
                     'status' => 'failed',
-                    'message' => 'Enrollee ID not found! '.$a
-                ],404);
-            }else {
+                    'message' => 'Invalid input data'
+                ], 422);
+            }
+
+            DB::beginTransaction();
+            $naayError = false;
+            $errorMessage = '';
+
+            for($a=0; $a < sizeof($allEnrollmentID)-1; $a++ ){
+                if (empty($allEnrollmentID[$a])) {
+                    continue; // Skip empty IDs
+                }
+
+                $enrolleegrade = Enrollee_Assessor_Grade::find($allEnrollmentID[$a]);
+                if(!$enrolleegrade){
+                    $naayError = true;
+                    $errorMessage = 'Enrollee ID not found at index '.$a;
+                    break;
+                }
+
                 try {
                     $inputGrade = Enrollee_Assessor_Grade::where('id', $allEnrollmentID[$a])->update( ['remarks'=>$allGrades[$a]] );
-                    DB::commit();
+                    if(!$inputGrade){
+                        $naayError = true;
+                        $errorMessage = 'Failed to update grade at index '.$a;
+                        break;
+                    }
                 } catch (\Exception $e) {
                     $naayError = true;
+                    $errorMessage = $e->getMessage();
                     break;
                 }
             }
+
+            if($naayError == false){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Saved!'], 200);
+            } else {
+                DB::rollback();
+                return response()->json(['status'=> 'failed', 'message' => $errorMessage], 422);
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ], 500);
         }
-
-        if($naayError==false){
-            return response()->json(['status'=> 'success', 'message' => 'Grades Successfully Saved!'], 200);
-
-        }else{
-            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-            DB::rollback();
-        }
-
     }
 
     public function saveChangesDiplomaDetails(Request $request){

@@ -155,9 +155,18 @@
                     </a>
                 </li>
                 <li class="menu-item {{ $page[4] == 'requested-documents' ? ' menu-item-active' : '' }}" aria-haspopup="true">
-                    <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link">
-                        <span class="svg-icon menu-icon"><i class="fas fa-file-download text-info"></i></span>
-                        <span class="menu-text">Requested Documents</span>
+                    <a href="/{{ Auth::user()->roles->name }}/student-requested-documents" class="menu-link d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <span class="svg-icon menu-icon"><i class="fas fa-file-download text-info"></i></span>
+                            <span class="menu-text">Requested Documents</span>
+                        </div>
+                        <span class="badge badge-warning ml-2" id="counterRequestedDocumentsPending" style="display: none;">0</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ $page[4] == 'reports' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/reports" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-file-alt text-warning"></i></span>
+                        <span class="menu-text">Reports</span>
                     </a>
                 </li>
 

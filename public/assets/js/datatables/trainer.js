@@ -2,13 +2,22 @@ function baseUrlAction(){
     return location.protocol + "//" + location.host + "";
 }
 
-// Skip initialization if we're in the admin view
-if (!window.isAdminView) {
-    // Get user role
-    var userRole = $('#auth-user-role').val();
+// Wait for jQuery to be available
+(function() {
+    'use strict';
+    
+    // Function to execute when jQuery is ready
+    function initTrainerScript($) {
+        // Skip initialization if we're in the admin view
+        if (window.isAdminView) {
+            return;
+        }
+        
+        // Get user role
+        var userRole = $('#auth-user-role').val();
 
-    // Only initialize trainer-specific tables if not admin
-    if (userRole !== 'admin') {
+        // Only initialize trainer-specific tables if not admin
+        if (userRole !== 'admin') {
 
 
         //datatable for trainer qualification schedule================================================
@@ -287,7 +296,25 @@ if (!window.isAdminView) {
                 { data: 'lname', name: 'lname', title: 'Last Name' },
                 { data: 'fname', name: 'fname', title: 'First Name' },
                 { data: 'mname', name: 'mname', title: 'Middle Name' },
-                { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks' },
+                { 
+                    data: 'remarks', 
+                    name: 'remarks', 
+                    title: 'Remarks',
+                    render: function(data, type, row) {
+                        // Display assessor remarks
+                        if (!data || data === '') {
+                            return '<span class="text-muted">No Assessor Remarks</span>';
+                        }
+                        if (data === 'Competent') {
+                            return '<span class="label label-lg font-weight-bold label-inline label-light-success">Competent</span>';
+                        } else if (data === 'Not Yet Competent') {
+                            return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Not Yet Competent</span>';
+                        } else if (data === 'Absent') {
+                            return '<span class="label label-lg font-weight-bold label-inline label-light-warning">Absent</span>';
+                        }
+                        return data;
+                    }
+                },
                 {
                     data: 'assessor_name',
                     name: 'assessor_name',
@@ -334,7 +361,7 @@ if (!window.isAdminView) {
                         }
                     }
                 },
-                { data: 'remarks', name: 'remarks', title: 'Remarks (Trainer)' }
+                { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks (Trainer)' }
             ];
 
             if ($('#trainer-qualification-schedule-enrollee-table').length) {
@@ -723,6 +750,77 @@ if (!window.isAdminView) {
             }
         }
 
+        // Trainer Credited Subjects functionality
+        var currentStudentId = null;
+
+        // Override the credited subjects handler on trainer pages
+        // This runs after students.js is loaded, so we unbind and rebind with our own handler
+        $(document).ready(function() {
+            // Only override on trainer pages
+            if (window.location.pathname.indexOf('/trainer/') !== -1) {
+                // Unbind the handler from students.js
+                $(document).off('click', '.view-credited-subjects');
+                
+                // Bind our trainer-specific handler
+                $(document).on('click', '.view-credited-subjects', function(e) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    
+                    currentStudentId = $(this).data('student-id');
+                    var studentName = $(this).data('student-name');
+                    $('#credited_student_name').text(studentName);
+                    
+                    // Hide add/edit buttons for trainers (read-only view)
+                    $('#addCreditedSubjectBtn').hide();
+                    $('#creditedSubjectsTable thead th:last-child, #creditedSubjectsTable tbody td:last-child').hide();
+                    
+                    $('#creditedSubjectsModal').modal('show');
+                    loadCreditedSubjectsTrainer(currentStudentId);
+                    
+                    return false;
+                });
+            }
+        });
+
+        // Load credited subjects for a student (trainer-specific)
+        function loadCreditedSubjectsTrainer(studentId) {
+            $.ajax({
+                type: 'get',
+                url: '/trainer/student/credited-subjects/' + studentId,
+                success: function(response) {
+                    var tbody = $('#creditedSubjectsTableBody');
+                    tbody.empty();
+
+                    if (response.data && response.data.length > 0) {
+                        $.each(response.data, function(index, item) {
+                            var row = `
+                                <tr>
+                                    <td>${item.subj_code || ''}</td>
+                                    <td>${item.subj_description || ''}</td>
+                                    <td>${item.grade || ''}</td>
+                                    <td>${item.source || '-'}</td>
+                                    <td>${item.semester || '-'}</td>
+                                    <td>${item.sy || '-'}</td>
+                                    <td>${item.remarks || '-'}</td>
+                                    <td></td>
+                                </tr>
+                            `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="8" class="text-center">No credited subjects found</td></tr>');
+                    }
+                },
+                error: function(err) {
+                    console.log(err);
+                    var tbody = $('#creditedSubjectsTableBody');
+                    tbody.empty();
+                    tbody.append('<tr><td colspan="8" class="text-center text-danger">Error loading credited subjects</td></tr>');
+                    toastr.error('Error loading credited subjects');
+                }
+            });
+        }
+
         // Trainer Assessments DataTable
         function initAssessmentsDataTable() {
             if ($('#kt_datatable_assessments').length) {
@@ -928,6 +1026,17 @@ if (!window.isAdminView) {
         // Student Grades View DataTable
         function initStudentGradesDataTable(enrolleeId) {
             if ($('#kt_datatable_student_grades').length) {
+                // Check if DataTables is loaded
+                if (typeof $.fn.DataTable === 'undefined') {
+                    console.error('DataTables is not loaded');
+                    return;
+                }
+                
+                // Destroy existing DataTable if it exists
+                if ($.fn.DataTable.isDataTable('#kt_datatable_student_grades')) {
+                    $('#kt_datatable_student_grades').DataTable().destroy();
+                }
+                
                 $('#kt_datatable_student_grades').DataTable({
                     responsive: true,
                     searchDelay: 500,
@@ -1056,15 +1165,62 @@ if (!window.isAdminView) {
 
             // Initialize student grades page if enrollee ID is available
             if (typeof window.enrolleeId !== 'undefined') {
-                initStudentGradesDataTable(window.enrolleeId);
+                // Wait for DataTables to be available
+                if (typeof $.fn.DataTable !== 'undefined') {
+                    initStudentGradesDataTable(window.enrolleeId);
+                } else {
+                    // Wait a bit for DataTables to load
+                    var checkDataTables = setInterval(function() {
+                        if (typeof $.fn.DataTable !== 'undefined') {
+                            clearInterval(checkDataTables);
+                            initStudentGradesDataTable(window.enrolleeId);
+                        }
+                    }, 50);
+                    
+                    // Stop checking after 3 seconds
+                    setTimeout(function() {
+                        clearInterval(checkDataTables);
+                    }, 3000);
+                }
             }
 
             // Debug: Check if jQuery and DataTables are loaded
             console.log('Trainer.js loaded - jQuery version:', $.fn.jquery);
             console.log('DataTables loaded:', typeof $.fn.DataTable !== 'undefined');
+            
+            // Initialize trainer qualification enrollees table if it exists
+            if ($('#trainer-qualification-enrollees-table').length) {
+                // Get the URL and extract the value after the last slash
+                var url = window.location.href;
+                var parts = url.split('/');
+                var id = parts.pop();
+                
+                var tableQual_trainer = $('#trainer-qualification-enrollees-table').DataTable({
+                    responsive: true,
+                    processing: true,
+                    serverSide: true,
+                    ajax: baseUrlAction()+'/trainer/trainerqualification/schedules/qualification/'+id,
+                    columnDefs: trainerQualSchedEnrollee_colDefs,
+                    order: [[1, 'asc']],
+                    columns: trainerQualSchedEnrollee_cols
+                });
+                
+                // Event handler for view/add grade button
+                $('#trainer-qualification-enrollees-table').on('click', '.view_add_grade', function() {
+                    var enrollID = $(this)[0].getAttribute('data-id');
+                    $('#enrollIDtext').val(enrollID);
+                    view_grades(enrollID);
+                    setTimeout(function(){
+                        $('#inputViewCompGrades').modal('show');
+                    }, 100);
+                });
+            }
         });
-    }
-
+        } // End of if (userRole !== 'admin')
+    } // End of initTrainerScript function
+    
+    // Code that doesn't need to be inside initTrainerScript but needs jQuery
+    // These variables are defined here but used inside functions that have jQuery access
     //datatable for trainer qualification schedule enrollee================================================
     var trainerQualSchedEnrollee_colDefs = [
         { width: '5px', targets: [0] },  //row number
@@ -1122,7 +1278,25 @@ if (!window.isAdminView) {
                 return '<a title="'+label+'!" href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-'+color+' view_add_grade" data-id="'+row.enrollID+'" id="active-'+id+'" >View</span></a>';
             }
         },
-        { data: 'remarks', name: 'remarks', title: 'Remarks' },
+        { 
+            data: 'remarks', 
+            name: 'remarks', 
+            title: 'Remarks',
+            render: function(data, type, row) {
+                // Display assessor remarks
+                if (!data || data === '') {
+                    return '<span class="text-muted">No Assessor Remarks</span>';
+                }
+                if (data === 'Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-success">Competent</span>';
+                } else if (data === 'Not Yet Competent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-danger">Not Yet Competent</span>';
+                } else if (data === 'Absent') {
+                    return '<span class="label label-lg font-weight-bold label-inline label-light-warning">Absent</span>';
+                }
+                return data;
+            }
+        },
         {
             data: 'assessor_name',
             name: 'assessor_name',
@@ -1157,40 +1331,7 @@ if (!window.isAdminView) {
 
         // Add more columns as needed
     ];
-    // Get the URL and extract the value after the last slash
-    var url = window.location.href;
-    var parts = url.split('/');
-    var id = parts.pop(); // This will give you the "1" in your example URL
-
-    var tableQual_trainer = $('#trainer-qualification-enrollees-table').DataTable({
-    //var tableQual_trainer = $('#trainerqualificationsscheduleEnrollee-table').DataTable({
-        responsive: true,
-        processing: true,
-        serverSide: true,
-        ajax: baseUrlAction()+'/trainer/trainerqualification/schedules/qualification/'+id,
-        columnDefs: trainerQualSchedEnrollee_colDefs,
-        order: [[1, 'asc']],
-        columns: trainerQualSchedEnrollee_cols
-    });
-
-    //datatable for trainer qualification schedule enrollee===================================================
-
-
-    $('#trainer-qualification-enrollees-table').on('click', '.view_add_grade', function() {
-
-        var enrollID = $(this)[0].getAttribute('data-id');
-        $('#enrollIDtext').val(enrollID);
-        //datatable for viewgrades================================================================
-        view_grades(enrollID);
-        //datatable for viewgrades================================================================
-
-        setTimeout(function(){
-            //alert(enrollID);
-           // $('#inputViewCompGrades').modal('show');
-           $('#inputViewCompGrades').modal('show');
-        }, 100)
-    });
-
+    
     //view_add_grade
     function view_grades(enrollID){
         var average;
@@ -1324,5 +1465,34 @@ if (!window.isAdminView) {
 
         return newTable;
     }
-
-}
+    
+    // Initialize when jQuery is available
+    function initializeWithJQuery() {
+        var $ = (typeof jQuery !== 'undefined') ? jQuery : (typeof window.$ !== 'undefined') ? window.$ : null;
+        
+        if ($) {
+            $(document).ready(function() {
+                initTrainerScript($);
+            });
+        } else {
+            // Wait for jQuery to load
+            var checkJQuery = setInterval(function() {
+                $ = (typeof jQuery !== 'undefined') ? jQuery : (typeof window.$ !== 'undefined') ? window.$ : null;
+                if ($) {
+                    clearInterval(checkJQuery);
+                    $(document).ready(function() {
+                        initTrainerScript($);
+                    });
+                }
+            }, 50);
+            
+            // Stop checking after 5 seconds
+            setTimeout(function() {
+                clearInterval(checkJQuery);
+            }, 5000);
+        }
+    }
+    
+    // Start initialization
+    initializeWithJQuery();
+})();

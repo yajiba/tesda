@@ -65,11 +65,174 @@ class AssessmentOfficeController extends Controller
         // Active qualifications
         $activeQualifications = Qualification::where('qual_status', 1)->count();
 
+        // Enrollees needing assessor assignment (have trainer grades but no assessor assigned)
+        $needAssessor = DB::table('qualification_enrollee as qe')
+            ->whereRaw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qe.id) > 0')
+            ->whereRaw('NOT EXISTS (SELECT 1 FROM qualification_enrollee_assessor WHERE qual_enrollee_id = qe.id)')
+            ->count();
+
+        // Upcoming assessment dates (next 30 days)
+        // Show all upcoming assessments regardless of school year (time-sensitive)
+        $upcomingAssessmentDates = DB::table('trainer_qualifications')
+            ->where('date_assessment', '>=', now()->toDateString())
+            ->where('date_assessment', '<=', now()->addDays(30)->toDateString())
+            ->whereNotNull('date_assessment')
+            ->count();
+
+        // Not yet competent (enrollees with assessor remarks = "Not Yet Competent")
+        // Include both pending and completed assessments
+        $notYetCompetent = DB::table('qualification_enrollee as qe')
+            ->join('qualification_enrollee_assessor as qea', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('qualification_enrollee_assessor_grades as qeag', 'qeag.qual_enrollee_assessor_id', '=', 'qea.id')
+            ->where('qeag.remarks', 'Not Yet Competent')
+            ->distinct('qe.id')
+            ->count('qe.id');
+
+        // Enrollees needing grade assignment (have assessor assigned but remarks are "No Grade")
+        $needGradeAssignment = DB::table('qualification_enrollee as qe')
+            ->join('qualification_enrollee_assessor as qea', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('qualification_enrollee_assessor_grades as qeag', 'qeag.qual_enrollee_assessor_id', '=', 'qea.id')
+            ->where('qeag.remarks', 'No Grade')
+            ->distinct('qe.id')
+            ->count('qe.id');
+
+        // Additional Statistics
+        // Total students enrolled
+        $totalStudents = DB::table('qualification_enrollee')
+            ->distinct('user_id')
+            ->count('user_id');
+
+        // Total active trainers
+        $totalTrainers = DB::table('users')
+            ->where('roles_id', 2) // Trainer role
+            ->where('status', 1)
+            ->count();
+
+        // Total active assessors
+        $totalAssessors = DB::table('users')
+            ->where('roles_id', 6) // Assessor role
+            ->where('status', 1)
+            ->count();
+
+        // Competent enrollees (all competencies marked as Competent, with NO "No Grade" entries)
+        // Only count enrollees that are finished (status 2) OR have assessor with all competencies assessed
+        $competentEnrollees = DB::table('qualification_enrollee as qe')
+            ->where(function($query) {
+                // Either finished (status 2) OR has assessor with all competencies assessed (no "No Grade")
+                $query->where('qe.qe_status', 2) // Finished
+                    ->orWhereExists(function($subQuery) {
+                        // Has assessor assignment with all competencies assessed (no "No Grade" entries)
+                        $subQuery->select(DB::raw(1))
+                            ->from('qualification_enrollee_assessor as qea')
+                            ->join('qualification_enrollee_assessor_grades as qeag', 'qeag.qual_enrollee_assessor_id', '=', 'qea.id')
+                            ->whereColumn('qea.qual_enrollee_id', 'qe.id')
+                            ->groupBy('qea.id')
+                            ->havingRaw('COUNT(*) = SUM(CASE WHEN qeag.remarks != "No Grade" AND qeag.remarks IS NOT NULL AND qeag.remarks != "" THEN 1 ELSE 0 END)')
+                            ->havingRaw('SUM(CASE WHEN qeag.remarks != "No Grade" AND qeag.remarks IS NOT NULL AND qeag.remarks != "" THEN 1 ELSE 0 END) > 0');
+                    });
+            })
+            ->whereExists(function($query) {
+                // All competencies are assessed (no "No Grade") AND all are "Competent"
+                $query->select(DB::raw(1))
+                    ->from('qualification_enrollee_assessor as qea')
+                    ->join('qualification_enrollee_assessor_grades as qeag', 'qeag.qual_enrollee_assessor_id', '=', 'qea.id')
+                    ->whereColumn('qea.qual_enrollee_id', 'qe.id')
+                    ->groupBy('qea.id')
+                    ->havingRaw('COUNT(*) = SUM(CASE WHEN qeag.remarks = "Competent" THEN 1 ELSE 0 END)')
+                    ->havingRaw('SUM(CASE WHEN qeag.remarks = "Competent" THEN 1 ELSE 0 END) > 0')
+                    ->havingRaw('SUM(CASE WHEN qeag.remarks = "No Grade" OR qeag.remarks IS NULL OR qeag.remarks = "" THEN 1 ELSE 0 END) = 0');
+            })
+            ->count();
+
+        // Completion rate
+        $completionRate = $totalAssessments > 0 ? round(($completedAssessments / $totalAssessments) * 100, 1) : 0;
+
+        // Competency rate (competent vs not yet competent)
+        $totalAssessed = $competentEnrollees + $notYetCompetent;
+        $competencyRate = $totalAssessed > 0 ? round(($competentEnrollees / $totalAssessed) * 100, 1) : 0;
+
+        // Recent assessments (last 7 days)
+        $recentAssessments = DB::table('qualification_enrollee')
+            ->where('updated_at', '>=', now()->subDays(7))
+            ->count();
+
+        // Top 5 qualifications by enrollment
+        $topQualifications = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'tq.id', '=', 'qe.trainer_qualID')
+            ->join('qualification as q', 'q.id', '=', 'tq.qualificationID')
+            ->select('q.qual_description', DB::raw('COUNT(DISTINCT qe.id) as enrollment_count'))
+            ->groupBy('q.id', 'q.qual_description')
+            ->orderBy('enrollment_count', 'DESC')
+            ->limit(5)
+            ->get();
+
+        // Monthly assessment trend (last 6 months)
+        // Shows completed assessments and competent enrollees per month
+        $monthlyTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $monthStart = $date->copy()->startOfMonth();
+            $monthEnd = $date->copy()->endOfMonth();
+            
+            // Completed assessments (status changed to 2 in this month)
+            $completed = DB::table('qualification_enrollee')
+                ->where('qe_status', 2)
+                ->whereBetween('updated_at', [$monthStart, $monthEnd])
+                ->count();
+            
+            // Competent enrollees (all competencies marked as Competent, with NO "No Grade" entries)
+            // Only count enrollees that are finished (status 2) OR have assessor with all competencies assessed
+            $competent = DB::table('qualification_enrollee as qe')
+                ->where(function($query) {
+                    $query->where('qe.qe_status', 2)
+                        ->orWhereExists(function($subQuery) {
+                            $subQuery->select(DB::raw(1))
+                                ->from('qualification_enrollee_assessor as qea')
+                                ->join('qualification_enrollee_assessor_grades as qeag', 'qeag.qual_enrollee_assessor_id', '=', 'qea.id')
+                                ->whereColumn('qea.qual_enrollee_id', 'qe.id')
+                                ->groupBy('qea.id')
+                                ->havingRaw('COUNT(*) = SUM(CASE WHEN qeag.remarks != "No Grade" AND qeag.remarks IS NOT NULL AND qeag.remarks != "" THEN 1 ELSE 0 END)')
+                                ->havingRaw('SUM(CASE WHEN qeag.remarks != "No Grade" AND qeag.remarks IS NOT NULL AND qeag.remarks != "" THEN 1 ELSE 0 END) > 0');
+                        });
+                })
+                ->whereExists(function($query) {
+                    $query->select(DB::raw(1))
+                        ->from('qualification_enrollee_assessor as qea')
+                        ->join('qualification_enrollee_assessor_grades as qeag', 'qeag.qual_enrollee_assessor_id', '=', 'qea.id')
+                        ->whereColumn('qea.qual_enrollee_id', 'qe.id')
+                        ->groupBy('qea.id')
+                        ->havingRaw('COUNT(*) = SUM(CASE WHEN qeag.remarks = "Competent" THEN 1 ELSE 0 END)')
+                        ->havingRaw('SUM(CASE WHEN qeag.remarks = "Competent" THEN 1 ELSE 0 END) > 0')
+                        ->havingRaw('SUM(CASE WHEN qeag.remarks = "No Grade" OR qeag.remarks IS NULL OR qeag.remarks = "" THEN 1 ELSE 0 END) = 0');
+                })
+                ->whereBetween('qe.updated_at', [$monthStart, $monthEnd])
+                ->count();
+            
+            $monthlyTrend[] = [
+                'month' => $date->format('M Y'),
+                'completed' => $completed,
+                'competent' => $competent
+            ];
+        }
+
         return [
             'total_assessments' => $totalAssessments,
             'pending_assessments' => $pendingAssessments,
             'completed_assessments' => $completedAssessments,
-            'active_qualifications' => $activeQualifications
+            'active_qualifications' => $activeQualifications,
+            'need_assessor' => $needAssessor,
+            'upcoming_assessment_dates' => $upcomingAssessmentDates,
+            'not_yet_competent' => $notYetCompetent,
+            'need_grade_assignment' => $needGradeAssignment,
+            'total_students' => $totalStudents,
+            'total_trainers' => $totalTrainers,
+            'total_assessors' => $totalAssessors,
+            'competent_enrollees' => $competentEnrollees,
+            'completion_rate' => $completionRate,
+            'competency_rate' => $competencyRate,
+            'recent_assessments' => $recentAssessments,
+            'top_qualifications' => $topQualifications,
+            'monthly_trend' => $monthlyTrend
         ];
     }
 
@@ -408,16 +571,100 @@ class AssessmentOfficeController extends Controller
                 DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
                 DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
                 DB::raw('(SELECT CASE
-                                WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent"
-                                ELSE "Not Yet Competent"
-                            END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
+                                WHEN NOT EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor b
+                                    WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                ) THEN ""
+                                ELSE (
+                                    SELECT CASE
+                                        WHEN NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                            WHERE a.qual_enrollee_assessor_id = (
+                                                SELECT b.id FROM qualification_enrollee_assessor b
+                                                WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                                AND NOT EXISTS (
+                                                    SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                                    WHERE a2.qual_enrollee_assessor_id = b.id
+                                                    AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                                )
+                                                ORDER BY b.id DESC
+                                                LIMIT 1
+                                            )
+                                        ) THEN ""
+                                        WHEN EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                            WHERE a.qual_enrollee_assessor_id = (
+                                                SELECT b.id FROM qualification_enrollee_assessor b
+                                                WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                                AND NOT EXISTS (
+                                                    SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                                    WHERE a2.qual_enrollee_assessor_id = b.id
+                                                    AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                                )
+                                                ORDER BY b.id DESC
+                                                LIMIT 1
+                                            )
+                                            AND a.remarks = "Absent"
+                                        ) THEN "Absent"
+                                        WHEN EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                            WHERE a.qual_enrollee_assessor_id = (
+                                                SELECT b.id FROM qualification_enrollee_assessor b
+                                                WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                                AND NOT EXISTS (
+                                                    SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                                    WHERE a2.qual_enrollee_assessor_id = b.id
+                                                    AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                                )
+                                                ORDER BY b.id DESC
+                                                LIMIT 1
+                                            )
+                                            AND a.remarks = "Not Yet Competent"
+                                        ) THEN "Not Yet Competent"
+                                        WHEN EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                            WHERE a.qual_enrollee_assessor_id = (
+                                                SELECT b.id FROM qualification_enrollee_assessor b
+                                                WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                                AND NOT EXISTS (
+                                                    SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                                    WHERE a2.qual_enrollee_assessor_id = b.id
+                                                    AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                                )
+                                                ORDER BY b.id DESC
+                                                LIMIT 1
+                                            )
+                                            AND a.remarks = "Competent"
+                                        ) AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                            WHERE a.qual_enrollee_assessor_id = (
+                                                SELECT b.id FROM qualification_enrollee_assessor b
+                                                WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                                AND NOT EXISTS (
+                                                    SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                                    WHERE a2.qual_enrollee_assessor_id = b.id
+                                                    AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                                )
+                                                ORDER BY b.id DESC
+                                                LIMIT 1
+                                            )
+                                            AND a.remarks != "Competent"
+                                            AND a.remarks != "No Grade"
+                                            AND a.remarks != "Absent"
+                                            AND a.remarks IS NOT NULL
+                                            AND a.remarks != ""
+                                        ) THEN "Competent"
+                                        ELSE ""
+                                    END
+                                )
+                            END) as remarks'),
                 DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
                 DB::raw('CASE
                             WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
                             THEN ""
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
+                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) >= 75
                             THEN "Competent"
-                            ELSE "Not Competent"
+                            ELSE "Not Yet Competent"
                         END AS remarks_trainor')
             )
             ->get();

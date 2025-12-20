@@ -78,7 +78,7 @@
                         </a>
                     </div>
 
-                    <!-- Active Assessors Card -->
+                    <!-- Assessment Card -->
                     <div class="col-xl-3 col-lg-6">
                         <a href="/admin/assessor" class="text-decoration-none">
                             <div class="card card-custom gutter-b card-hover-scale" style="height: 170px; cursor: pointer; transition: all 0.3s ease;">
@@ -86,23 +86,23 @@
                                     <div class="d-flex align-items-center">
                                         <div class="symbol symbol-60 symbol-light-warning mr-5">
                                             <span class="symbol-label">
-                                                <i class="fas fa-user-check text-warning icon-2x"></i>
+                                                <i class="fas fa-clipboard-check text-warning icon-2x"></i>
                                             </span>
                                         </div>
                                         <div class="d-flex flex-column flex-grow-1">
-                                            <span class="text-dark-75 text-hover-primary mb-1 font-size-lg font-weight-bolder">Active Assessors</span>
-                                            <span class="text-muted font-weight-bold">Assessment staff</span>
+                                            <span class="text-dark-75 text-hover-primary mb-1 font-size-lg font-weight-bolder">Assessment</span>
+                                            <span class="text-muted font-weight-bold">Assessment activities</span>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between pt-5">
                                         <div class="d-flex align-items-center">
-                                            <span class="text-dark-75 font-weight-bolder font-size-2x">{{number_format($active_assessors)}}</span>
+                                            <span class="text-dark-75 font-weight-bolder font-size-2x">{{number_format($active_assessments)}}</span>
                                             <span class="text-muted font-weight-bold ml-2">active</span>
                                         </div>
                                         <div class="d-flex align-items-center">
                                             <span class="text-warning font-weight-bold font-size-sm">
-                                                <i class="fas fa-clock"></i>
-                                                {{$upcoming_assessments}} upcoming
+                                                <i class="fas fa-calendar-alt"></i>
+                                                {{$incoming_assessments}} incoming
                                             </span>
                                         </div>
                                     </div>
@@ -145,64 +145,372 @@
                     </div>
                 </div>
 
-                <!-- Secondary Statistics Row -->
-                <div class="row">
-                    <!-- Completion Rate Card -->
-                    <div class="col-xl-4">
-                        <div class="card card-custom gutter-b" style="height: 140px;">
+                <!-- Reports Section -->
+                <div class="row mt-10">
+                    <!-- Requested Documents Report -->
+                    <div class="col-12 mb-10">
+                        <div class="card card-custom">
+                            <div class="card-header flex-wrap border-0 pt-6 pb-0">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label font-weight-bolder text-dark">Requested Documents Report</span>
+                                    <span class="text-muted mt-1 font-weight-bold font-size-sm">Diploma, TOR, Dismissal - Separated by Gender</span>
+                                </h3>
+                                <div class="card-toolbar">
+                                    <a href="{{ route('admin.reports.requested-documents.view') }}" class="btn btn-sm btn-primary font-weight-bolder mr-2">
+                                        <i class="fas fa-eye mr-2"></i>View Full Report
+                                    </a>
+                                    <a href="{{ route('admin.reports.requested-documents', 'pdf') }}?from_date={{ $requestedDocumentsData['from_date'] }}&to_date={{ $requestedDocumentsData['to_date'] }}" class="btn btn-sm btn-danger font-weight-bolder mr-2">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                                    </a>
+                                    <a href="{{ route('admin.reports.requested-documents', 'excel') }}?from_date={{ $requestedDocumentsData['from_date'] }}&to_date={{ $requestedDocumentsData['to_date'] }}" class="btn btn-sm btn-success font-weight-bolder">
+                                        <i class="fas fa-file-excel mr-2"></i>Excel
+                                    </a>
+                                </div>
+                            </div>
                             <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="symbol symbol-50 symbol-light-success mr-4">
-                                        <span class="symbol-label">
-                                            <i class="fas fa-chart-line text-success icon-xl"></i>
-                                        </span>
+                                <!-- Summary Statistics -->
+                                <div class="row mb-5">
+                                    <div class="col-md-6">
+                                        <div class="card card-custom bg-light-primary">
+                                            <div class="card-body">
+                                                <h5 class="font-weight-bolder text-primary mb-3">Male</h5>
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <span>Released:</span>
+                                                    <strong>{{ $requestedDocumentsData['male']['released'] }}</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <span>Approved:</span>
+                                                    <strong>{{ $requestedDocumentsData['male']['unreleased'] }}</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <span>Pending:</span>
+                                                    <strong>{{ $requestedDocumentsData['male']['pending'] }}</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <span>Total:</span>
+                                                    <strong>{{ $requestedDocumentsData['male']['total'] }}</strong>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="d-flex flex-column flex-grow-1">
-                                        <span class="text-dark-75 font-weight-bolder font-size-h4">{{$completion_rate}}%</span>
-                                        <span class="text-muted font-weight-bold">Course Completion Rate</span>
+                                    <div class="col-md-6">
+                                        <div class="card card-custom bg-light-warning">
+                                            <div class="card-body">
+                                                <h5 class="font-weight-bolder text-warning mb-3">Female</h5>
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <span>Released:</span>
+                                                    <strong>{{ $requestedDocumentsData['female']['released'] }}</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <span>Approved:</span>
+                                                    <strong>{{ $requestedDocumentsData['female']['unreleased'] }}</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    <span>Pending:</span>
+                                                    <strong>{{ $requestedDocumentsData['female']['pending'] }}</strong>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <span>Total:</span>
+                                                    <strong>{{ $requestedDocumentsData['female']['total'] }}</strong>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
+                                </div>
+
+                                <!-- Male Table -->
+                                <h4 class="font-weight-bolder text-dark mb-3">Male</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Student Name</th>
+                                                <th>Document Type</th>
+                                                <th>Purpose</th>
+                                                <th>Status</th>
+                                                <th>Date Requested</th>
+                                                <th>Date Claimed</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($requestedDocumentsData['male']['details']->take(10) as $index => $doc)
+                                            <tr>
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>{{ $doc->student_name }}</td>
+                                                <td>{{ $doc->doc_type }}</td>
+                                                <td>{{ $doc->purpose }}</td>
+                                                <td>
+                                                    @if($doc->status == 3)
+                                                        <span class="label label-lg label-inline label-light-success font-weight-bold">Released</span>
+                                                    @elseif($doc->status == 2)
+                                                        <span class="label label-lg label-inline label-light-info font-weight-bold">Approved</span>
+                                                    @elseif($doc->status == 1)
+                                                        <span class="label label-lg label-inline label-light-warning font-weight-bold">Pending</span>
+                                                    @else
+                                                        <span class="label label-lg label-inline label-light-danger font-weight-bold">Disapproved</span>
+                                                    @endif
+                                                </td>
+                                                <td>{{ \Carbon\Carbon::parse($doc->created_at)->format('M d, Y') }}</td>
+                                                <td>{{ $doc->date_claim && $doc->date_claim != '0000-00-00' ? \Carbon\Carbon::parse($doc->date_claim)->format('M d, Y') : 'N/A' }}</td>
+                                            </tr>
+                                            @empty
+                                            <tr>
+                                                <td colspan="7" class="text-center">No records found</td>
+                                            </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                    @if($requestedDocumentsData['male']['details']->count() > 10)
+                                    <div class="text-center mt-2">
+                                        <a href="{{ route('admin.reports.requested-documents.view') }}" class="btn btn-sm btn-primary">View All {{ $requestedDocumentsData['male']['details']->count() }} Records</a>
+                                    </div>
+                                    @endif
+                                </div>
+
+                                <!-- Female Table -->
+                                <h4 class="font-weight-bolder text-dark mb-3 mt-10">Female</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Student Name</th>
+                                                <th>Document Type</th>
+                                                <th>Purpose</th>
+                                                <th>Status</th>
+                                                <th>Date Requested</th>
+                                                <th>Date Claimed</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($requestedDocumentsData['female']['details']->take(10) as $index => $doc)
+                                            <tr>
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>{{ $doc->student_name }}</td>
+                                                <td>{{ $doc->doc_type }}</td>
+                                                <td>{{ $doc->purpose }}</td>
+                                                <td>
+                                                    @if($doc->status == 3)
+                                                        <span class="label label-lg label-inline label-light-success font-weight-bold">Released</span>
+                                                    @elseif($doc->status == 2)
+                                                        <span class="label label-lg label-inline label-light-info font-weight-bold">Approved</span>
+                                                    @elseif($doc->status == 1)
+                                                        <span class="label label-lg label-inline label-light-warning font-weight-bold">Pending</span>
+                                                    @else
+                                                        <span class="label label-lg label-inline label-light-danger font-weight-bold">Disapproved</span>
+                                                    @endif
+                                                </td>
+                                                <td>{{ \Carbon\Carbon::parse($doc->created_at)->format('M d, Y') }}</td>
+                                                <td>{{ $doc->date_claim && $doc->date_claim != '0000-00-00' ? \Carbon\Carbon::parse($doc->date_claim)->format('M d, Y') : 'N/A' }}</td>
+                                            </tr>
+                                            @empty
+                                            <tr>
+                                                <td colspan="7" class="text-center">No records found</td>
+                                            </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                    @if($requestedDocumentsData['female']['details']->count() > 10)
+                                    <div class="text-center mt-2">
+                                        <a href="{{ route('admin.reports.requested-documents.view') }}" class="btn btn-sm btn-primary">View All {{ $requestedDocumentsData['female']['details']->count() }} Records</a>
+                                    </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Pending Registrations Card -->
-                    <div class="col-xl-4">
-                        <a href="/admin/students" class="text-decoration-none">
-                            <div class="card card-custom gutter-b card-hover-scale" style="height: 140px; cursor: pointer; transition: all 0.3s ease;">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center">
-                                        <div class="symbol symbol-50 symbol-light-warning mr-4">
-                                            <span class="symbol-label">
-                                                <i class="fas fa-hourglass-half text-warning icon-xl"></i>
-                                            </span>
+                    <!-- Classification Report -->
+                    <div class="col-12 mb-10">
+                        <div class="card card-custom">
+                            <div class="card-header flex-wrap border-0 pt-6 pb-0">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label font-weight-bolder text-dark">Classification of Learners Report</span>
+                                    <span class="text-muted mt-1 font-weight-bold font-size-sm">Separated by Gender</span>
+                                </h3>
+                                <div class="card-toolbar">
+                                    <a href="{{ route('admin.reports.classification.view') }}" class="btn btn-sm btn-primary font-weight-bolder mr-2">
+                                        <i class="fas fa-eye mr-2"></i>View Full Report
+                                    </a>
+                                    <a href="{{ route('admin.reports.classification', 'pdf') }}?from_date={{ $classificationData['from_date'] }}&to_date={{ $classificationData['to_date'] }}" class="btn btn-sm btn-danger font-weight-bolder mr-2">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                                    </a>
+                                    <a href="{{ route('admin.reports.classification', 'excel') }}?from_date={{ $classificationData['from_date'] }}&to_date={{ $classificationData['to_date'] }}" class="btn btn-sm btn-success font-weight-bolder">
+                                        <i class="fas fa-file-excel mr-2"></i>Excel
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Classification</th>
+                                                <th class="text-center">Male</th>
+                                                <th class="text-center">Female</th>
+                                                <th class="text-center">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($classificationData['classifications'] as $classification)
+                                            @php
+                                                $maleCount = $classificationData['male'][$classification] ?? 0;
+                                                $femaleCount = $classificationData['female'][$classification] ?? 0;
+                                                $total = $maleCount + $femaleCount;
+                                            @endphp
+                                            <tr>
+                                                <td>{{ $classification }}</td>
+                                                <td class="text-center">{{ $maleCount }}</td>
+                                                <td class="text-center">{{ $femaleCount }}</td>
+                                                <td class="text-center"><strong>{{ $total }}</strong></td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="font-weight-bolder">
+                                                <td>Total</td>
+                                                <td class="text-center">{{ array_sum($classificationData['male']) }}</td>
+                                                <td class="text-center">{{ array_sum($classificationData['female']) }}</td>
+                                                <td class="text-center">{{ array_sum($classificationData['male']) + array_sum($classificationData['female']) }}</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessed Students Report -->
+                    <div class="col-12 mb-10">
+                        <div class="card card-custom">
+                            <div class="card-header flex-wrap border-0 pt-6 pb-0">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label font-weight-bolder text-dark">Total Assessed Students Report</span>
+                                    <span class="text-muted mt-1 font-weight-bold font-size-sm">Separated by Gender</span>
+                                </h3>
+                                <div class="card-toolbar">
+                                    <a href="{{ route('admin.reports.assessed-students.view') }}" class="btn btn-sm btn-primary font-weight-bolder mr-2">
+                                        <i class="fas fa-eye mr-2"></i>View Full Report
+                                    </a>
+                                    <a href="{{ route('admin.reports.assessed-students', 'pdf') }}?from_date={{ $assessedStudentsData['from_date'] }}&to_date={{ $assessedStudentsData['to_date'] }}" class="btn btn-sm btn-danger font-weight-bolder mr-2">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                                    </a>
+                                    <a href="{{ route('admin.reports.assessed-students', 'excel') }}?from_date={{ $assessedStudentsData['from_date'] }}&to_date={{ $assessedStudentsData['to_date'] }}" class="btn btn-sm btn-success font-weight-bolder">
+                                        <i class="fas fa-file-excel mr-2"></i>Excel
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Summary Statistics -->
+                                <div class="row mb-5">
+                                    <div class="col-md-4">
+                                        <div class="card card-custom bg-light-primary">
+                                            <div class="card-body text-center">
+                                                <h5 class="font-weight-bolder text-primary mb-2">Male</h5>
+                                                <h2 class="font-weight-bolder text-primary">{{ $assessedStudentsData['male'] }}</h2>
+                                            </div>
                                         </div>
-                                        <div class="d-flex flex-column flex-grow-1">
-                                            <span class="text-dark-75 font-weight-bolder font-size-h4">{{number_format($pending_registrations)}}</span>
-                                            <span class="text-muted font-weight-bold">Pending Registrations</span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card card-custom bg-light-warning">
+                                            <div class="card-body text-center">
+                                                <h5 class="font-weight-bolder text-warning mb-2">Female</h5>
+                                                <h2 class="font-weight-bolder text-warning">{{ $assessedStudentsData['female'] }}</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card card-custom bg-light-success">
+                                            <div class="card-body text-center">
+                                                <h5 class="font-weight-bolder text-success mb-2">Total</h5>
+                                                <h2 class="font-weight-bolder text-success">{{ $assessedStudentsData['total'] }}</h2>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- Assessed Students Table -->
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Student Name</th>
+                                                <th>Gender</th>
+                                                <th>Qualification</th>
+                                                <th>Assessment Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($assessedStudentsData['details']->take(10) as $index => $student)
+                                            <tr>
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>{{ $student->student_name }}</td>
+                                                <td>{{ $student->gender ?? 'N/A' }}</td>
+                                                <td>{{ $student->qual_description }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($student->assessment_date)->format('M d, Y') }}</td>
+                                            </tr>
+                                            @empty
+                                            <tr>
+                                                <td colspan="5" class="text-center">No records found</td>
+                                            </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                    @if($assessedStudentsData['details']->count() > 10)
+                                    <div class="text-center mt-2">
+                                        <a href="{{ route('admin.reports.assessed-students.view') }}" class="btn btn-sm btn-primary">View All {{ $assessedStudentsData['details']->count() }} Records</a>
+                                    </div>
+                                    @endif
+                                </div>
                             </div>
-                        </a>
+                        </div>
                     </div>
 
-                    <!-- Monthly Registrations Chart -->
-                    <div class="col-xl-4">
-                        <div class="card card-custom gutter-b" style="height: 140px;">
+                    <!-- Enrollee by Qualification Type Report -->
+                    <div class="col-12 mb-10">
+                        <div class="card card-custom">
+                            <div class="card-header flex-wrap border-0 pt-6 pb-0">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label font-weight-bolder text-dark">Enrollee by Qualification Type Report</span>
+                                    <span class="text-muted mt-1 font-weight-bold font-size-sm">Mobile, Institutional, etc. - Separated by Gender</span>
+                                </h3>
+                                <div class="card-toolbar">
+                                    <a href="{{ route('admin.reports.enrollee-qualification-type.view') }}" class="btn btn-sm btn-primary font-weight-bolder mr-2">
+                                        <i class="fas fa-eye mr-2"></i>View Full Report
+                                    </a>
+                                    <a href="{{ route('admin.reports.enrollee-qualification-type', 'pdf') }}?from_date={{ $enrolleeQualTypeData['from_date'] }}&to_date={{ $enrolleeQualTypeData['to_date'] }}" class="btn btn-sm btn-danger font-weight-bolder mr-2">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                                    </a>
+                                    <a href="{{ route('admin.reports.enrollee-qualification-type', 'excel') }}?from_date={{ $enrolleeQualTypeData['from_date'] }}&to_date={{ $enrolleeQualTypeData['to_date'] }}" class="btn btn-sm btn-success font-weight-bolder">
+                                        <i class="fas fa-file-excel mr-2"></i>Excel
+                                    </a>
+                                </div>
+                            </div>
                             <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="symbol symbol-50 symbol-light-primary mr-4">
-                                        <span class="symbol-label">
-                                            <i class="fas fa-chart-bar text-primary icon-xl"></i>
-                                        </span>
-                                    </div>
-                                    <div class="d-flex flex-column flex-grow-1">
-                                        <span class="text-dark-75 font-weight-bolder font-size-h4">
-                                            {{array_sum(array_column($monthly_registrations, 'count'))}}
-                                        </span>
-                                        <span class="text-muted font-weight-bold">Total Registrations (6 months)</span>
-                                    </div>
+                                <!-- Summary Table by Category -->
+                                <div class="table-responsive mb-10">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Qualification Type</th>
+                                                <th class="text-center">Male</th>
+                                                <th class="text-center">Female</th>
+                                                <th class="text-center">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($enrolleeQualTypeData['categories'] as $category => $categoryData)
+                                            <tr>
+                                                <td><strong>{{ $category ?: 'Not Specified' }}</strong></td>
+                                                <td class="text-center">{{ $categoryData['male'] }}</td>
+                                                <td class="text-center">{{ $categoryData['female'] }}</td>
+                                                <td class="text-center"><strong>{{ $categoryData['total'] }}</strong></td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -527,7 +835,7 @@
                                         <span class="bullet bullet-dot bg-warning mr-3"></span>
                                         <span class="text-muted">Most popular qualification:</span>
                                         <span class="text-dark font-weight-bold ml-auto">
-                                            {{ $popular_qualifications->first()->qual_description ?? 'N/A' }}
+                                            {{ $popular_qualifications->isNotEmpty() ? $popular_qualifications->first()->qual_description : 'N/A' }}
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-center">
@@ -809,110 +1117,4 @@
             }
         });
     </script>
-
-    <!-- Reports Section -->
-    <div class="row mt-5">
-        <div class="col-md-12">
-            <div class="card card-custom gutter-b">
-                <div class="card-header">
-                    <div class="card-title">
-                        <span class="card-icon">
-                            <i class="fas fa-file-alt text-primary"></i>
-                        </span>
-                        <h3 class="card-label">Reports</h3>
-                    </div>
-                    <div class="card-toolbar">
-                        <span class="text-muted font-weight-bold font-size-sm">Generate and export reports</span>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <!-- Student Reports -->
-                        <div class="col-md-4 mb-4">
-                            <div class="card card-custom card-stretch h-100">
-                                <div class="card-body text-center">
-                                    <div class="symbol symbol-60 symbol-light-primary mb-4 mx-auto">
-                                        <span class="symbol-label">
-                                            <i class="fas fa-users text-primary icon-2x"></i>
-                                        </span>
-                                    </div>
-                                    <h4 class="font-weight-bolder text-dark mb-3">Student Reports</h4>
-                                    <div class="d-flex flex-column">
-                                        <a href="/admin/reports/students/pdf" class="btn btn-light-primary btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-pdf"></i> Student List (PDF)
-                                        </a>
-                                        <a href="/admin/reports/students/excel" class="btn btn-light-success btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-excel"></i> Student List (Excel)
-                                        </a>
-                                        <a href="/admin/reports/enrollments/pdf" class="btn btn-light-info btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-pdf"></i> Enrollment Report (PDF)
-                                        </a>
-                                        <a href="/admin/reports/enrollments/excel" class="btn btn-light-warning btn-sm" target="_blank">
-                                            <i class="fas fa-file-excel"></i> Enrollment Report (Excel)
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Trainer Reports -->
-                        <div class="col-md-4 mb-4">
-                            <div class="card card-custom card-stretch h-100">
-                                <div class="card-body text-center">
-                                    <div class="symbol symbol-60 symbol-light-success mb-4 mx-auto">
-                                        <span class="symbol-label">
-                                            <i class="fas fa-chalkboard-teacher text-success icon-2x"></i>
-                                        </span>
-                                    </div>
-                                    <h4 class="font-weight-bolder text-dark mb-3">Trainer Reports</h4>
-                                    <div class="d-flex flex-column">
-                                        <a href="/admin/reports/trainers/pdf" class="btn btn-light-primary btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-pdf"></i> Trainer List (PDF)
-                                        </a>
-                                        <a href="/admin/reports/trainers/excel" class="btn btn-light-success btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-excel"></i> Trainer List (Excel)
-                                        </a>
-                                        <a href="/admin/reports/trainer-schedules/pdf" class="btn btn-light-info btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-pdf"></i> Schedule Report (PDF)
-                                        </a>
-                                        <a href="/admin/reports/trainer-schedules/excel" class="btn btn-light-warning btn-sm" target="_blank">
-                                            <i class="fas fa-file-excel"></i> Schedule Report (Excel)
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Assessment & Statistics Reports -->
-                        <div class="col-md-4 mb-4">
-                            <div class="card card-custom card-stretch h-100">
-                                <div class="card-body text-center">
-                                    <div class="symbol symbol-60 symbol-light-warning mb-4 mx-auto">
-                                        <span class="symbol-label">
-                                            <i class="fas fa-chart-bar text-warning icon-2x"></i>
-                                        </span>
-                                    </div>
-                                    <h4 class="font-weight-bolder text-dark mb-3">Statistics Reports</h4>
-                                    <div class="d-flex flex-column">
-                                        <a href="/admin/reports/statistics/pdf" class="btn btn-light-primary btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-pdf"></i> Dashboard Statistics (PDF)
-                                        </a>
-                                        <a href="/admin/reports/statistics/excel" class="btn btn-light-success btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-excel"></i> Dashboard Statistics (Excel)
-                                        </a>
-                                        <a href="/admin/reports/completion/pdf" class="btn btn-light-info btn-sm mb-2" target="_blank">
-                                            <i class="fas fa-file-pdf"></i> Completion Rate (PDF)
-                                        </a>
-                                        <a href="/admin/reports/completion/excel" class="btn btn-light-warning btn-sm" target="_blank">
-                                            <i class="fas fa-file-excel"></i> Completion Rate (Excel)
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </x-app-layout>

@@ -47,5 +47,8 @@
     </div>
     <!--end::Content-->
 
-        <script src="{{ asset('assets/js/datatables/trainer.js') }}"></script>
+    <!-- Credited Subjects Modal -->
+    <x-pages.student.credited-subjects-modal />
+
+    <script src="{{ asset('assets/js/datatables/trainer.js') }}"></script>
 </x-app-layout>

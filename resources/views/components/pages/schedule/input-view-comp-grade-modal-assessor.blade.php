@@ -5,7 +5,8 @@
             <!-- Modal Header -->
             <div class="modal-header text-white">
                 <h5 class="modal-title d-flex align-items-center">
-                    <i class="fas fa-graduation-cap me-2"></i> Grades Assessor
+                    <i class="fas fa-graduation-cap me-2"></i> 
+                    <span>Grades Assessor - <span id="modal-student-name">Student</span></span>
                 </h5>
             </div>
 

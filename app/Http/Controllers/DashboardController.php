@@ -116,23 +116,29 @@ class DashboardController extends Controller
             ->where('tq_status', 1)
             ->count();
 
-        // Active Assessors: All-time
-        $active_assessors = DB::table('users')
-            ->where('roles_id', 3)
-            ->where('status', 1)
+        // Active Assessments: qualification_enrollee with status = 1 (active/pending)
+        $active_assessments = DB::table('qualification_enrollee')
+            ->where('qe_status', 1)
             ->count();
 
-        // Upcoming assessments
-        $upcoming_assessments = DB::table('trainer_qualifications')
+        // Incoming Assessments: trainer_qualifications with future assessment dates
+        $incoming_assessments = DB::table('trainer_qualifications')
             ->where('sy', $w_sy)
             ->where('date_assessment', '>=', now()->toDateString())
-            ->where('date_assessment', '<=', now()->addDays(7)->toDateString())
+            ->whereNotNull('date_assessment')
             ->count();
 
-        // Courses Offered: Only those for selected sem/sy
-        $course_offered = DB::select("SELECT COUNT(DISTINCT diplomaCurriculumID) as total FROM curriculum_subject_offering
-            WHERE semester = ? AND sy = ? AND status = 1",
-            [$w_semester, $w_sy])[0]->total ?? 0;
+        // Courses Offered: Count distinct diplomas that have active curriculum offerings for selected sem/sy
+        $course_offered = DB::table('curriculum_subject_offering as cso')
+            ->join('diploma_curriculum as dc', 'cso.diplomaCurriculumID', '=', 'dc.id')
+            ->join('diploma as d', 'dc.diplomaID', '=', 'd.id')
+            ->where('cso.semester', $w_semester)
+            ->where('cso.sy', $w_sy)
+            ->where('cso.status', 1)
+            ->where('d.status', 1)
+            ->select('d.id')
+            ->distinct()
+            ->count();
 
         // Current enrollments
         $current_enrollments = DB::table('advising_enrolled_subjects as aes')
@@ -310,27 +316,185 @@ class DashboardController extends Controller
         ];
 
         // Popular qualifications
-        $popular_qualifications = DB::table('advising_enrolled_subjects as aes')
-            ->join('advising as a', 'aes.advisingID', '=', 'a.id')
-            ->join('curriculum_subject_offering as cso', 'aes.subjectOfferingID', '=', 'cso.id')
-            ->join('diploma_curriculum as dc', 'cso.diplomaCurriculumID', '=', 'dc.id')
-            ->join('diploma as d', 'dc.diplomaID', '=', 'd.id')
-            ->where('a.adv_semester', $w_semester)
-            ->where('a.adv_sy', $w_sy)
-            ->where('aes.status', 1)
-            ->select('d.name as qual_description', DB::raw('COUNT(DISTINCT a.user_id) as enrollment_count'))
-            ->groupBy('d.id', 'd.name')
+        $popular_qualifications = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->where('tq.sy', $w_sy)
+            ->where('qe.qe_status', 1)
+            ->where('tq.tq_status', 1)
+            ->select('q.qual_description', DB::raw('COUNT(DISTINCT qe.user_id) as enrollment_count'))
+            ->groupBy('q.id', 'q.qual_description')
             ->orderBy('enrollment_count', 'desc')
-            ->limit(3)
+            ->limit(5)
             ->get();
+
+        // Get report data for dashboard (current year)
+        $reportFromDate = now()->startOfYear()->toDateString();
+        $reportToDate = now()->toDateString();
+
+        // Requested Documents Data
+        $requestedDocuments = DB::table('requested_documents as rd')
+            ->join('users as u', 'rd.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('rd.created_at', [$reportFromDate, $reportToDate])
+            ->whereIn('rd.doc_type', ['Diploma', 'TOR', 'Dismissal'])
+            ->select(
+                'rd.id',
+                'rd.doc_type',
+                'rd.purpose',
+                'rd.status',
+                'rd.date_claim',
+                'rd.created_at',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender'
+            )
+            ->get();
+
+        $requestedDocumentsData = [
+            'male' => [
+                'released' => $requestedDocuments->where('gender', 'Male')->where('status', 3)->count(),
+                'unreleased' => $requestedDocuments->where('gender', 'Male')->where('status', 2)->count(),
+                'pending' => $requestedDocuments->where('gender', 'Male')->where('status', 1)->count(),
+                'disapproved' => $requestedDocuments->where('gender', 'Male')->where('status', 0)->count(),
+                'total' => $requestedDocuments->where('gender', 'Male')->count(),
+                'details' => $requestedDocuments->where('gender', 'Male')->values()
+            ],
+            'female' => [
+                'released' => $requestedDocuments->where('gender', 'Female')->where('status', 3)->count(),
+                'unreleased' => $requestedDocuments->where('gender', 'Female')->where('status', 2)->count(),
+                'pending' => $requestedDocuments->where('gender', 'Female')->where('status', 1)->count(),
+                'disapproved' => $requestedDocuments->where('gender', 'Female')->where('status', 0)->count(),
+                'total' => $requestedDocuments->where('gender', 'Female')->count(),
+                'details' => $requestedDocuments->where('gender', 'Female')->values()
+            ],
+            'from_date' => $reportFromDate,
+            'to_date' => $reportToDate
+        ];
+
+        // Classification Data
+        $classificationStudents = DB::table('users as u')
+            ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->join('roles as r', 'u.roles_id', '=', 'r.id')
+            ->where('r.name', 'student')
+            ->where('u.roles_id', 4)
+            ->where('u.status', 1)
+            ->whereBetween('u.created_at', [$reportFromDate, $reportToDate])
+            ->whereNotNull('up.classifications')
+            ->where('up.classifications', '!=', '')
+            ->where('up.classifications', '!=', '[]')
+            ->select(
+                'u.id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender',
+                'up.classifications'
+            )
+            ->get();
+
+        $allClassifications = DB::table('classifications')->get()->keyBy('id');
+        $classifications = $allClassifications->pluck('name')->toArray();
+        
+        $classificationData = [
+            'male' => [],
+            'female' => [],
+            'from_date' => $reportFromDate,
+            'to_date' => $reportToDate,
+            'classifications' => $classifications
+        ];
+
+        foreach ($allClassifications as $classificationId => $classification) {
+            $classificationName = $classification->name;
+            
+            $maleCount = $classificationStudents->where('gender', 'Male')
+                ->filter(function($student) use ($classificationId) {
+                    $studentClassificationIds = json_decode($student->classifications, true) ?? [];
+                    return is_array($studentClassificationIds) && in_array($classificationId, $studentClassificationIds);
+                })->count();
+
+            $femaleCount = $classificationStudents->where('gender', 'Female')
+                ->filter(function($student) use ($classificationId) {
+                    $studentClassificationIds = json_decode($student->classifications, true) ?? [];
+                    return is_array($studentClassificationIds) && in_array($classificationId, $studentClassificationIds);
+                })->count();
+
+            $classificationData['male'][$classificationName] = $maleCount;
+            $classificationData['female'][$classificationName] = $femaleCount;
+        }
+
+        $sortedClassifications = collect($classificationData['classifications'])->sortByDesc(function($classificationName) use ($classificationData) {
+            $maleCount = $classificationData['male'][$classificationName] ?? 0;
+            $femaleCount = $classificationData['female'][$classificationName] ?? 0;
+            return $maleCount + $femaleCount;
+        })->values()->toArray();
+        $classificationData['classifications'] = $sortedClassifications;
+
+        // Assessed Students Data
+        $assessedStudents = DB::table('qualification_enrollee_assessor as qea')
+            ->join('qualification_enrollee as qe', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qea.created_at', [$reportFromDate, $reportToDate])
+            ->select(
+                'u.id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender',
+                'q.qual_description',
+                'qea.created_at as assessment_date'
+            )
+            ->distinct()
+            ->get();
+
+        $assessedStudentsData = [
+            'male' => $assessedStudents->where('gender', 'Male')->count(),
+            'female' => $assessedStudents->where('gender', 'Female')->count(),
+            'total' => $assessedStudents->count(),
+            'details' => $assessedStudents->values(),
+            'from_date' => $reportFromDate,
+            'to_date' => $reportToDate
+        ];
+
+        // Enrollee by Qualification Type Data
+        $enrolleesByType = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qe.created_at', [$reportFromDate, $reportToDate])
+            ->where('qe.qe_status', 1)
+            ->select(
+                'tq.category',
+                'q.qual_description',
+                'up.gender',
+                'qe.user_id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name")
+            )
+            ->get();
+
+        $categories = $enrolleesByType->pluck('category')->unique()->filter()->toArray();
+        $enrolleeQualTypeData = [
+            'categories' => [],
+            'from_date' => $reportFromDate,
+            'to_date' => $reportToDate
+        ];
+
+        foreach ($categories as $category) {
+            $categoryEnrollees = $enrolleesByType->where('category', $category);
+            $enrolleeQualTypeData['categories'][$category] = [
+                'male' => $categoryEnrollees->where('gender', 'Male')->unique('user_id')->count(),
+                'female' => $categoryEnrollees->where('gender', 'Female')->unique('user_id')->count(),
+                'total' => $categoryEnrollees->unique('user_id')->count(),
+                'details' => $categoryEnrollees->unique('user_id')->values()
+            ];
+        }
 
         return view('admin.dashboard', compact(
             'total_users',
             'recent_registrations',
             'active_trainers',
             'active_qualifications',
-            'active_assessors',
-            'upcoming_assessments',
+            'active_assessments',
+            'incoming_assessments',
             'course_offered',
             'current_enrollments',
             'completion_rate',
@@ -341,8 +505,22 @@ class DashboardController extends Controller
             'age_data',
             'education_data',
             'popular_qualifications',
-            'civil_status_data'
+            'civil_status_data',
+            'requestedDocumentsData',
+            'classificationData',
+            'assessedStudentsData',
+            'enrolleeQualTypeData'
         ));
+    }
+
+    // Reports Page
+    public function reports()
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        return view('admin.reports.index', compact('w_semester', 'w_sy'));
     }
 
     // Reports Methods
@@ -620,5 +798,456 @@ class DashboardController extends Controller
     private function exportCompletionExcel($data)
     {
         return Excel::download(new \App\Exports\CompletionExport($data), 'completion_rate_report.xlsx');
+    }
+
+    // New Report View Methods (Display in Table)
+    public function viewRequestedDocuments(Request $request)
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $documents = DB::table('requested_documents as rd')
+            ->join('users as u', 'rd.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('rd.created_at', [$fromDate, $toDate])
+            ->whereIn('rd.doc_type', ['Diploma', 'TOR', 'Dismissal'])
+            ->select(
+                'rd.id',
+                'rd.doc_type',
+                'rd.purpose',
+                'rd.status',
+                'rd.date_claim',
+                'rd.created_at',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender'
+            )
+            ->get();
+
+        // Separate by gender and status
+        $data = [
+            'male' => [
+                'released' => $documents->where('gender', 'Male')->where('status', 3)->count(),
+                'unreleased' => $documents->where('gender', 'Male')->where('status', 2)->count(),
+                'pending' => $documents->where('gender', 'Male')->where('status', 1)->count(),
+                'disapproved' => $documents->where('gender', 'Male')->where('status', 0)->count(),
+                'total' => $documents->where('gender', 'Male')->count(),
+                'details' => $documents->where('gender', 'Male')->values()
+            ],
+            'female' => [
+                'released' => $documents->where('gender', 'Female')->where('status', 3)->count(),
+                'unreleased' => $documents->where('gender', 'Female')->where('status', 2)->count(),
+                'pending' => $documents->where('gender', 'Female')->where('status', 1)->count(),
+                'disapproved' => $documents->where('gender', 'Female')->where('status', 0)->count(),
+                'total' => $documents->where('gender', 'Female')->count(),
+                'details' => $documents->where('gender', 'Female')->values()
+            ],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        return view('admin.reports.requested-documents', compact('data'));
+    }
+
+    public function viewClassification(Request $request)
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $students = DB::table('users as u')
+            ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->join('roles as r', 'u.roles_id', '=', 'r.id')
+            ->where('r.name', 'student')
+            ->where('u.roles_id', 4)
+            ->where('u.status', 1)
+            ->whereBetween('u.created_at', [$fromDate, $toDate])
+            ->whereNotNull('up.classifications')
+            ->where('up.classifications', '!=', '')
+            ->where('up.classifications', '!=', '[]')
+            ->select(
+                'u.id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender',
+                'up.classifications'
+            )
+            ->get();
+
+        // Get all classifications with their IDs
+        $allClassifications = DB::table('classifications')->get()->keyBy('id');
+        $classifications = $allClassifications->pluck('name')->toArray();
+        
+        $data = [
+            'male' => [],
+            'female' => [],
+            'from_date' => $fromDate,
+            'to_date' => $toDate,
+            'classifications' => $classifications
+        ];
+
+        foreach ($allClassifications as $classificationId => $classification) {
+            $classificationName = $classification->name;
+            
+            $maleCount = $students->where('gender', 'Male')
+                ->filter(function($student) use ($classificationId) {
+                    $studentClassificationIds = json_decode($student->classifications, true) ?? [];
+                    return is_array($studentClassificationIds) && in_array($classificationId, $studentClassificationIds);
+                })->count();
+
+            $femaleCount = $students->where('gender', 'Female')
+                ->filter(function($student) use ($classificationId) {
+                    $studentClassificationIds = json_decode($student->classifications, true) ?? [];
+                    return is_array($studentClassificationIds) && in_array($classificationId, $studentClassificationIds);
+                })->count();
+
+            $data['male'][$classificationName] = $maleCount;
+            $data['female'][$classificationName] = $femaleCount;
+        }
+
+        // Sort classifications by total count (highest first)
+        $sortedClassifications = collect($data['classifications'])->sortByDesc(function($classificationName) use ($data) {
+            $maleCount = $data['male'][$classificationName] ?? 0;
+            $femaleCount = $data['female'][$classificationName] ?? 0;
+            return $maleCount + $femaleCount;
+        })->values()->toArray();
+
+        $data['classifications'] = $sortedClassifications;
+        
+        // Calculate total unique students
+        $data['total_unique_students'] = $students->count();
+        $data['total_male_students'] = $students->where('gender', 'Male')->count();
+        $data['total_female_students'] = $students->where('gender', 'Female')->count();
+
+        return view('admin.reports.classification', compact('data'));
+    }
+
+    public function viewAssessedStudents(Request $request)
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $assessed = DB::table('qualification_enrollee_assessor as qea')
+            ->join('qualification_enrollee as qe', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qea.created_at', [$fromDate, $toDate])
+            ->select(
+                'u.id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender',
+                'q.qual_description',
+                'qea.created_at as assessment_date'
+            )
+            ->distinct()
+            ->get();
+
+        $data = [
+            'male' => $assessed->where('gender', 'Male')->count(),
+            'female' => $assessed->where('gender', 'Female')->count(),
+            'total' => $assessed->count(),
+            'details' => $assessed->values(),
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        return view('admin.reports.assessed-students', compact('data'));
+    }
+
+    public function viewEnrolleeByQualificationType(Request $request)
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $enrollees = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qe.created_at', [$fromDate, $toDate])
+            ->where('qe.qe_status', 1)
+            ->select(
+                'tq.category',
+                'q.qual_description',
+                'up.gender',
+                'qe.user_id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name")
+            )
+            ->get();
+
+        $categories = $enrollees->pluck('category')->unique()->filter()->toArray();
+        $data = [
+            'categories' => [],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        foreach ($categories as $category) {
+            $categoryEnrollees = $enrollees->where('category', $category);
+            $data['categories'][$category] = [
+                'male' => $categoryEnrollees->where('gender', 'Male')->unique('user_id')->count(),
+                'female' => $categoryEnrollees->where('gender', 'Female')->unique('user_id')->count(),
+                'total' => $categoryEnrollees->unique('user_id')->count(),
+                'details' => $categoryEnrollees->unique('user_id')->values()
+            ];
+        }
+
+        return view('admin.reports.enrollee-qualification-type', compact('data'));
+    }
+
+    // New Report Methods (Export)
+    public function reportRequestedDocuments(Request $request, $format = 'pdf')
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $documents = DB::table('requested_documents as rd')
+            ->join('users as u', 'rd.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('rd.created_at', [$fromDate, $toDate])
+            ->whereIn('rd.doc_type', ['Diploma', 'TOR', 'Dismissal'])
+            ->select(
+                'rd.id',
+                'rd.doc_type',
+                'rd.purpose',
+                'rd.status',
+                'rd.date_claim',
+                'rd.created_at',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender'
+            )
+            ->get();
+
+        // Separate by gender and status
+        // Status: 1=Pending, 2=Approved (unreleased), 3=Claimed (released), 0=Disapproved
+        $data = [
+            'male' => [
+                'released' => $documents->where('gender', 'Male')->where('status', 3)->count(),
+                'unreleased' => $documents->where('gender', 'Male')->where('status', 2)->count(),
+                'pending' => $documents->where('gender', 'Male')->where('status', 1)->count(),
+                'disapproved' => $documents->where('gender', 'Male')->where('status', 0)->count(),
+                'total' => $documents->where('gender', 'Male')->count(),
+                'details' => $documents->where('gender', 'Male')->values()
+            ],
+            'female' => [
+                'released' => $documents->where('gender', 'Female')->where('status', 3)->count(),
+                'unreleased' => $documents->where('gender', 'Female')->where('status', 2)->count(),
+                'pending' => $documents->where('gender', 'Female')->where('status', 1)->count(),
+                'disapproved' => $documents->where('gender', 'Female')->where('status', 0)->count(),
+                'total' => $documents->where('gender', 'Female')->count(),
+                'details' => $documents->where('gender', 'Female')->values()
+            ],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        if ($format === 'excel') {
+            return $this->exportRequestedDocumentsExcel($data);
+        } else {
+            return $this->exportRequestedDocumentsPDF($data);
+        }
+    }
+
+    public function reportClassification(Request $request, $format = 'pdf')
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $students = DB::table('users as u')
+            ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->join('roles as r', 'u.roles_id', '=', 'r.id')
+            ->where('r.name', 'student')
+            ->where('u.roles_id', 4)
+            ->where('u.status', 1)
+            ->whereBetween('u.created_at', [$fromDate, $toDate])
+            ->whereNotNull('up.classifications')
+            ->where('up.classifications', '!=', '')
+            ->where('up.classifications', '!=', '[]')
+            ->select(
+                'u.id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender',
+                'up.classifications'
+            )
+            ->get();
+
+        // Get all classifications with their IDs
+        $allClassifications = DB::table('classifications')->get()->keyBy('id');
+        $classifications = $allClassifications->pluck('name')->toArray();
+        
+        $data = [
+            'male' => [],
+            'female' => [],
+            'from_date' => $fromDate,
+            'to_date' => $toDate,
+            'classifications' => $classifications
+        ];
+
+        foreach ($allClassifications as $classificationId => $classification) {
+            $classificationName = $classification->name;
+            
+            $maleCount = $students->where('gender', 'Male')
+                ->filter(function($student) use ($classificationId) {
+                    $studentClassificationIds = json_decode($student->classifications, true) ?? [];
+                    return is_array($studentClassificationIds) && in_array($classificationId, $studentClassificationIds);
+                })->count();
+
+            $femaleCount = $students->where('gender', 'Female')
+                ->filter(function($student) use ($classificationId) {
+                    $studentClassificationIds = json_decode($student->classifications, true) ?? [];
+                    return is_array($studentClassificationIds) && in_array($classificationId, $studentClassificationIds);
+                })->count();
+
+            $data['male'][$classificationName] = $maleCount;
+            $data['female'][$classificationName] = $femaleCount;
+        }
+
+        // Sort classifications by total count (highest first)
+        $sortedClassifications = collect($data['classifications'])->sortByDesc(function($classificationName) use ($data) {
+            $maleCount = $data['male'][$classificationName] ?? 0;
+            $femaleCount = $data['female'][$classificationName] ?? 0;
+            return $maleCount + $femaleCount;
+        })->values()->toArray();
+
+        $data['classifications'] = $sortedClassifications;
+        
+        // Calculate total unique students
+        $data['total_unique_students'] = $students->count();
+        $data['total_male_students'] = $students->where('gender', 'Male')->count();
+        $data['total_female_students'] = $students->where('gender', 'Female')->count();
+
+        if ($format === 'excel') {
+            return $this->exportClassificationExcel($data);
+        } else {
+            return $this->exportClassificationPDF($data);
+        }
+    }
+
+    public function reportAssessedStudents(Request $request, $format = 'pdf')
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $assessed = DB::table('qualification_enrollee_assessor as qea')
+            ->join('qualification_enrollee as qe', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qea.created_at', [$fromDate, $toDate])
+            ->select(
+                'u.id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'up.gender',
+                'q.qual_description',
+                'qea.created_at as assessment_date'
+            )
+            ->distinct()
+            ->get();
+
+        $data = [
+            'male' => $assessed->where('gender', 'Male')->count(),
+            'female' => $assessed->where('gender', 'Female')->count(),
+            'total' => $assessed->count(),
+            'details' => $assessed->values(),
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        if ($format === 'excel') {
+            return $this->exportAssessedStudentsExcel($data);
+        } else {
+            return $this->exportAssessedStudentsPDF($data);
+        }
+    }
+
+    public function reportEnrolleeByQualificationType(Request $request, $format = 'pdf')
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $enrollees = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qe.created_at', [$fromDate, $toDate])
+            ->where('qe.qe_status', 1)
+            ->select(
+                'tq.category',
+                'q.qual_description',
+                'up.gender',
+                'qe.user_id'
+            )
+            ->get();
+
+        // Group by category and gender
+        $categories = $enrollees->pluck('category')->unique()->filter()->toArray();
+        $data = [
+            'categories' => [],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        foreach ($categories as $category) {
+            $categoryEnrollees = $enrollees->where('category', $category);
+            $data['categories'][$category] = [
+                'male' => $categoryEnrollees->where('gender', 'Male')->unique('user_id')->count(),
+                'female' => $categoryEnrollees->where('gender', 'Female')->unique('user_id')->count(),
+                'total' => $categoryEnrollees->unique('user_id')->count(),
+                'details' => $categoryEnrollees->values()
+            ];
+        }
+
+        if ($format === 'excel') {
+            return $this->exportEnrolleeByQualificationTypeExcel($data);
+        } else {
+            return $this->exportEnrolleeByQualificationTypePDF($data);
+        }
+    }
+
+    // PDF Export Methods for New Reports
+    private function exportRequestedDocumentsPDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.requested-documents-pdf', compact('data'));
+        return $pdf->download('requested_documents_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.pdf');
+    }
+
+    private function exportClassificationPDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.classification-pdf', compact('data'));
+        return $pdf->download('classification_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.pdf');
+    }
+
+    private function exportAssessedStudentsPDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.assessed-students-pdf', compact('data'));
+        return $pdf->download('assessed_students_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.pdf');
+    }
+
+    private function exportEnrolleeByQualificationTypePDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.enrollee-qualification-type-pdf', compact('data'));
+        return $pdf->download('enrollee_qualification_type_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.pdf');
+    }
+
+    // Excel Export Methods for New Reports
+    private function exportRequestedDocumentsExcel($data)
+    {
+        return Excel::download(new \App\Exports\RequestedDocumentsExport($data), 'requested_documents_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
+    }
+
+    private function exportClassificationExcel($data)
+    {
+        return Excel::download(new \App\Exports\ClassificationExport($data), 'classification_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
+    }
+
+    private function exportAssessedStudentsExcel($data)
+    {
+        return Excel::download(new \App\Exports\AssessedStudentsExport($data), 'assessed_students_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
+    }
+
+    private function exportEnrolleeByQualificationTypeExcel($data)
+    {
+        return Excel::download(new \App\Exports\EnrolleeQualificationTypeExport($data), 'enrollee_qualification_type_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
     }
 }
