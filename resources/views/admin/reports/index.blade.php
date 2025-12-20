@@ -52,7 +52,7 @@
                                                 <span class="text-muted font-size-sm">Diploma, TOR, Dismissal</span>
                                             </div>
                                         </div>
-                                        <p class="text-dark-50 mb-5">Report of requested documents (Diploma, TOR, Dismissal) showing released and unreleased status, separated by gender.</p>
+                                        <p class="text-dark-50 mb-5">Report of requested documents (Diploma, TOR, Dismissal) showing claimed and unclaimed status, separated by gender.</p>
                                         <div class="d-flex flex-column mt-auto">
                                             <a href="{{ route('admin.reports.requested-documents.view') }}" class="btn btn-sm btn-light-primary font-weight-bolder">
                                                 <i class="fas fa-eye mr-2"></i>View Report

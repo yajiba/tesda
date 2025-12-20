@@ -43,12 +43,12 @@ class RequestedDocumentsSummarySheet implements FromCollection, WithHeadings, Wi
     public function collection()
     {
         return collect([
-            ['Male', 'Released', $this->data['male']['released']],
+            ['Male', 'Claimed', $this->data['male']['released']],
             ['Male', 'Approved', $this->data['male']['unreleased']],
             ['Male', 'Pending', $this->data['male']['pending']],
             ['Male', 'Disapproved', $this->data['male']['disapproved']],
             ['Male', 'Total', $this->data['male']['total']],
-            ['Female', 'Released', $this->data['female']['released']],
+            ['Female', 'Claimed', $this->data['female']['released']],
             ['Female', 'Approved', $this->data['female']['unreleased']],
             ['Female', 'Pending', $this->data['female']['pending']],
             ['Female', 'Disapproved', $this->data['female']['disapproved']],
@@ -113,7 +113,7 @@ class RequestedDocumentsMaleSheet implements FromCollection, WithHeadings, WithT
     private function getStatusText($status)
     {
         return match($status) {
-            3 => 'Released',
+            3 => 'Claimed',
             2 => 'Approved',
             1 => 'Pending',
             0 => 'Disapproved',
@@ -169,7 +169,7 @@ class RequestedDocumentsFemaleSheet implements FromCollection, WithHeadings, Wit
     private function getStatusText($status)
     {
         return match($status) {
-            3 => 'Released',
+            3 => 'Claimed',
             2 => 'Approved',
             1 => 'Pending',
             0 => 'Disapproved',

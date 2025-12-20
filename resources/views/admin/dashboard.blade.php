@@ -175,7 +175,7 @@
                                             <div class="card-body">
                                                 <h5 class="font-weight-bolder text-primary mb-3">Male</h5>
                                                 <div class="d-flex justify-content-between mb-2">
-                                                    <span>Released:</span>
+                                                    <span>Claimed:</span>
                                                     <strong>{{ $requestedDocumentsData['male']['released'] }}</strong>
                                                 </div>
                                                 <div class="d-flex justify-content-between mb-2">
@@ -198,7 +198,7 @@
                                             <div class="card-body">
                                                 <h5 class="font-weight-bolder text-warning mb-3">Female</h5>
                                                 <div class="d-flex justify-content-between mb-2">
-                                                    <span>Released:</span>
+                                                    <span>Claimed:</span>
                                                     <strong>{{ $requestedDocumentsData['female']['released'] }}</strong>
                                                 </div>
                                                 <div class="d-flex justify-content-between mb-2">
@@ -242,7 +242,7 @@
                                                 <td>{{ $doc->purpose }}</td>
                                                 <td>
                                                     @if($doc->status == 3)
-                                                        <span class="label label-lg label-inline label-light-success font-weight-bold">Released</span>
+                                                        <span class="label label-lg label-inline label-light-success font-weight-bold">Claimed</span>
                                                     @elseif($doc->status == 2)
                                                         <span class="label label-lg label-inline label-light-info font-weight-bold">Approved</span>
                                                     @elseif($doc->status == 1)
@@ -292,7 +292,7 @@
                                                 <td>{{ $doc->purpose }}</td>
                                                 <td>
                                                     @if($doc->status == 3)
-                                                        <span class="label label-lg label-inline label-light-success font-weight-bold">Released</span>
+                                                        <span class="label label-lg label-inline label-light-success font-weight-bold">Claimed</span>
                                                     @elseif($doc->status == 2)
                                                         <span class="label label-lg label-inline label-light-info font-weight-bold">Approved</span>
                                                     @elseif($doc->status == 1)
