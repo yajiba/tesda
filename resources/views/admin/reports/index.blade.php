@@ -36,7 +36,7 @@
                             <p class="text-muted font-size-sm mb-0">These reports allow you to filter data by date range and view statistics separated by gender (Male/Female).</p>
                         </div>
                         
-                        <div class="row">
+                        <div class="row mb-10">
                             <!-- Requested Documents Report -->
                             <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
                                 <div class="card card-custom card-stretch shadow-sm h-100">
@@ -136,16 +136,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Separator -->
-                        <div class="separator separator-dashed my-10"></div>
-                        
-                        <!-- Other Reports Section -->
-                        <h3 class="font-weight-bolder text-dark mb-5">Other Reports</h3>
-
-                        <!--begin::Reports Grid-->
-                        <div class="row">
                             <!-- Students Report -->
                             <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
                                 <div class="card card-custom card-stretch shadow-sm h-100">
@@ -167,34 +158,6 @@
                                                 <i class="fas fa-file-pdf mr-2"></i>PDF
                                             </a>
                                             <a href="{{ route('admin.reports.students', 'excel') }}" class="btn btn-sm btn-light-success font-weight-bolder">
-                                                <i class="fas fa-file-excel mr-2"></i>Excel
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Enrollments Report -->
-                            <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
-                                <div class="card card-custom card-stretch shadow-sm h-100">
-                                    <div class="card-body d-flex flex-column">
-                                        <div class="d-flex align-items-center mb-5">
-                                            <div class="symbol symbol-60 symbol-light-success mr-4">
-                                                <span class="symbol-label">
-                                                    <i class="fas fa-clipboard-list text-success icon-2x"></i>
-                                                </span>
-                                            </div>
-                                            <div class="d-flex flex-column flex-grow-1">
-                                                <h4 class="text-dark font-weight-bolder mb-1">Enrollments Report</h4>
-                                                <span class="text-muted font-size-sm">Student enrollment details</span>
-                                            </div>
-                                        </div>
-                                        <p class="text-dark-50 mb-5">View all student enrollments with subject details, grades, and enrollment status.</p>
-                                        <div class="d-flex justify-content-between mt-auto">
-                                            <a href="{{ route('admin.reports.enrollments', 'pdf') }}" class="btn btn-sm btn-light-danger font-weight-bolder">
-                                                <i class="fas fa-file-pdf mr-2"></i>PDF
-                                            </a>
-                                            <a href="{{ route('admin.reports.enrollments', 'excel') }}" class="btn btn-sm btn-light-success font-weight-bolder">
                                                 <i class="fas fa-file-excel mr-2"></i>Excel
                                             </a>
                                         </div>
@@ -229,92 +192,7 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Trainer Schedules Report -->
-                            <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
-                                <div class="card card-custom card-stretch shadow-sm h-100">
-                                    <div class="card-body d-flex flex-column">
-                                        <div class="d-flex align-items-center mb-5">
-                                            <div class="symbol symbol-60 symbol-light-warning mr-4">
-                                                <span class="symbol-label">
-                                                    <i class="fas fa-calendar-alt text-warning icon-2x"></i>
-                                                </span>
-                                            </div>
-                                            <div class="d-flex flex-column flex-grow-1">
-                                                <h4 class="text-dark font-weight-bolder mb-1">Trainer Schedules</h4>
-                                                <span class="text-muted font-size-sm">Training schedules report</span>
-                                            </div>
-                                        </div>
-                                        <p class="text-dark-50 mb-5">Generate a report of all trainer schedules including subjects, sections, and time slots.</p>
-                                        <div class="d-flex justify-content-between mt-auto">
-                                            <a href="{{ route('admin.reports.trainer-schedules', 'pdf') }}" class="btn btn-sm btn-light-danger font-weight-bolder">
-                                                <i class="fas fa-file-pdf mr-2"></i>PDF
-                                            </a>
-                                            <a href="{{ route('admin.reports.trainer-schedules', 'excel') }}" class="btn btn-sm btn-light-success font-weight-bolder">
-                                                <i class="fas fa-file-excel mr-2"></i>Excel
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Statistics Report -->
-                            <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
-                                <div class="card card-custom card-stretch shadow-sm h-100">
-                                    <div class="card-body d-flex flex-column">
-                                        <div class="d-flex align-items-center mb-5">
-                                            <div class="symbol symbol-60 symbol-light-danger mr-4">
-                                                <span class="symbol-label">
-                                                    <i class="fas fa-chart-bar text-danger icon-2x"></i>
-                                                </span>
-                                            </div>
-                                            <div class="d-flex flex-column flex-grow-1">
-                                                <h4 class="text-dark font-weight-bolder mb-1">Statistics Report</h4>
-                                                <span class="text-muted font-size-sm">System statistics overview</span>
-                                            </div>
-                                        </div>
-                                        <p class="text-dark-50 mb-5">Get a comprehensive overview of system statistics including students, trainers, assessors, and enrollments.</p>
-                                        <div class="d-flex justify-content-between mt-auto">
-                                            <a href="{{ route('admin.reports.statistics', 'pdf') }}" class="btn btn-sm btn-light-danger font-weight-bolder">
-                                                <i class="fas fa-file-pdf mr-2"></i>PDF
-                                            </a>
-                                            <a href="{{ route('admin.reports.statistics', 'excel') }}" class="btn btn-sm btn-light-success font-weight-bolder">
-                                                <i class="fas fa-file-excel mr-2"></i>Excel
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Completion Report -->
-                            <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
-                                <div class="card card-custom card-stretch shadow-sm h-100">
-                                    <div class="card-body d-flex flex-column">
-                                        <div class="d-flex align-items-center mb-5">
-                                            <div class="symbol symbol-60 symbol-light-success mr-4">
-                                                <span class="symbol-label">
-                                                    <i class="fas fa-check-circle text-success icon-2x"></i>
-                                                </span>
-                                            </div>
-                                            <div class="d-flex flex-column flex-grow-1">
-                                                <h4 class="text-dark font-weight-bolder mb-1">Completion Report</h4>
-                                                <span class="text-muted font-size-sm">Course completion rates</span>
-                                            </div>
-                                        </div>
-                                        <p class="text-dark-50 mb-5">View completion statistics including completed, pending, and overall completion rates.</p>
-                                        <div class="d-flex justify-content-between mt-auto">
-                                            <a href="{{ route('admin.reports.completion', 'pdf') }}" class="btn btn-sm btn-light-danger font-weight-bolder">
-                                                <i class="fas fa-file-pdf mr-2"></i>PDF
-                                            </a>
-                                            <a href="{{ route('admin.reports.completion', 'excel') }}" class="btn btn-sm btn-light-success font-weight-bolder">
-                                                <i class="fas fa-file-excel mr-2"></i>Excel
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                        <!--end::Reports Grid-->
                     </div>
                     <!--end::Body-->
                 </div>

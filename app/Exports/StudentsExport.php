@@ -22,7 +22,7 @@ class StudentsExport implements FromCollection, WithHeadings
         return collect($this->students)->map(function ($student, $index) {
             return [
                 $index + 1,
-                $student->id,
+                $student->uli ?? 'N/A',
                 $student->fname . ' ' . $student->mname . ' ' . $student->lname,
                 $student->email,
                 $student->contact ?? 'N/A',
@@ -37,7 +37,7 @@ class StudentsExport implements FromCollection, WithHeadings
     {
         return [
             '#',
-            'Student ID',
+            'ULI',
             'Name',
             'Email',
             'Contact',

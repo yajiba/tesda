@@ -392,7 +392,7 @@ class DashboardController extends Controller
 
         $allClassifications = DB::table('classifications')->get()->keyBy('id');
         $classifications = $allClassifications->pluck('name')->toArray();
-        
+
         $classificationData = [
             'male' => [],
             'female' => [],
@@ -403,7 +403,7 @@ class DashboardController extends Controller
 
         foreach ($allClassifications as $classificationId => $classification) {
             $classificationName = $classification->name;
-            
+
             $maleCount = $classificationStudents->where('gender', 'Male')
                 ->filter(function($student) use ($classificationId) {
                     $studentClassificationIds = json_decode($student->classifications, true) ?? [];
@@ -553,6 +553,7 @@ class DashboardController extends Controller
             ->where('u.status', 1)
             ->select(
                 'u.id',
+                'p.uli',
                 'u.fname',
                 'u.mname',
                 'u.lname',
@@ -605,7 +606,7 @@ class DashboardController extends Controller
     public function reportTrainers($format = 'pdf')
     {
         $trainers = DB::table('users as u')
-            ->where('u.roles_id', 2)
+            ->where('u.roles_id', 5)
             ->where('u.status', 1)
             ->leftJoin('user_profile as p', 'p.user_id', '=', 'u.id')
             ->select(
@@ -670,8 +671,8 @@ class DashboardController extends Controller
             ->distinct('u.id')
             ->count('u.id');
 
-        $active_trainers = DB::table('users')->where('roles_id', 2)->where('status', 1)->count();
-        $active_assessors = DB::table('users')->where('roles_id', 3)->where('status', 1)->count();
+        $active_trainers = DB::table('users')->where('roles_id', 5)->where('status', 1)->count();
+        $active_assessors = DB::table('users')->where('roles_id', 6)->where('status', 1)->count();
         $current_enrollments = DB::table('advising_enrolled_subjects as aes')
             ->join('advising as a', 'aes.advisingID', '=', 'a.id')
             ->where('a.adv_semester', $w_semester)
@@ -874,7 +875,7 @@ class DashboardController extends Controller
         // Get all classifications with their IDs
         $allClassifications = DB::table('classifications')->get()->keyBy('id');
         $classifications = $allClassifications->pluck('name')->toArray();
-        
+
         $data = [
             'male' => [],
             'female' => [],
@@ -885,7 +886,7 @@ class DashboardController extends Controller
 
         foreach ($allClassifications as $classificationId => $classification) {
             $classificationName = $classification->name;
-            
+
             $maleCount = $students->where('gender', 'Male')
                 ->filter(function($student) use ($classificationId) {
                     $studentClassificationIds = json_decode($student->classifications, true) ?? [];
@@ -910,7 +911,7 @@ class DashboardController extends Controller
         })->values()->toArray();
 
         $data['classifications'] = $sortedClassifications;
-        
+
         // Calculate total unique students
         $data['total_unique_students'] = $students->count();
         $data['total_male_students'] = $students->where('gender', 'Male')->count();
@@ -1073,7 +1074,7 @@ class DashboardController extends Controller
         // Get all classifications with their IDs
         $allClassifications = DB::table('classifications')->get()->keyBy('id');
         $classifications = $allClassifications->pluck('name')->toArray();
-        
+
         $data = [
             'male' => [],
             'female' => [],
@@ -1084,7 +1085,7 @@ class DashboardController extends Controller
 
         foreach ($allClassifications as $classificationId => $classification) {
             $classificationName = $classification->name;
-            
+
             $maleCount = $students->where('gender', 'Male')
                 ->filter(function($student) use ($classificationId) {
                     $studentClassificationIds = json_decode($student->classifications, true) ?? [];
@@ -1109,7 +1110,7 @@ class DashboardController extends Controller
         })->values()->toArray();
 
         $data['classifications'] = $sortedClassifications;
-        
+
         // Calculate total unique students
         $data['total_unique_students'] = $students->count();
         $data['total_male_students'] = $students->where('gender', 'Male')->count();

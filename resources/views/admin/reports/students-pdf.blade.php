@@ -23,7 +23,7 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>Student ID</th>
+                <th>ULI</th>
                 <th>Name</th>
                 <th>Email</th>
                 <th>Contact</th>
@@ -34,7 +34,7 @@
             @foreach($students as $index => $student)
             <tr>
                 <td>{{ $index + 1 }}</td>
-                <td>{{ $student->id }}</td>
+                <td>{{ $student->uli ?? 'N/A' }}</td>
                 <td>{{ $student->fname }} {{ $student->mname }} {{ $student->lname }}</td>
                 <td>{{ $student->email }}</td>
                 <td>{{ $student->contact ?? 'N/A' }}</td>
