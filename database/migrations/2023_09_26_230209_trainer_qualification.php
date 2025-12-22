@@ -26,6 +26,8 @@ return new class extends Migration
             $table->string('sy')->nullable(); //school year
             $table->string('area_conducted')->nullable(); // Area conducted
             $table->string('learning_delivery')->nullable(); // Learning delivery
+            $table->string('COCorComplete')->nullable();// COC or Complete
+            $table->string('COCdetails')->nullable(); 
             $table->timestamps();
         });
     }

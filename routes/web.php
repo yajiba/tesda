@@ -475,7 +475,7 @@ Route::middleware(['auth', 'role:assessor'])->group(function () {
     Route::get('/assessor/students/datatable', [App\Http\Controllers\AssessorController::class, 'datatable_students_list'])->name('assessor.students.datatable');
     Route::get('/assessor/students/{id}/grades', [App\Http\Controllers\AssessorController::class, 'view_student_grades'])->name('assessor.students.grades');
     Route::get('/assessor/schedules',[App\Http\Controllers\AssessorController::class, 'schedules']);
-    Route::get('/assessorassessment/schedules', [App\Http\Controllers\AssessorController::class, 'datatable_schedule_list']);
+    Route::get('/assessor/assessorassessment/schedules', [App\Http\Controllers\AssessorController::class, 'datatable_schedule_list']);
     Route::get('/assessor/schedules/assessment/{id}', [App\Http\Controllers\AssessorController::class, 'assessment']);
     Route::get('/assessor/datatable-qualificationscheduleenrollee-list/{id}', [App\Http\Controllers\AssessorController::class, 'datatable_qualificationscheduleenrollee_list']);
 

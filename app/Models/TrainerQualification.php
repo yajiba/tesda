@@ -30,7 +30,9 @@ class TrainerQualification extends Authenticatable
         'date_assessment',
         'area_conducted',
         'learning_delivery',
-        'sy'
+        'sy',
+        'COCorComplete',
+        'COCdetails'
     ];
 
     /**

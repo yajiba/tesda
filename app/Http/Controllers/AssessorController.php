@@ -100,7 +100,7 @@ class AssessorController extends Controller
             ->join('qualification_enrollee_assessor_grades as d', 'd.qual_enrollee_assessor_id', '=', 'b.id')
             ->where('b.assessor_id', $assessorId)
             ->where('a.qe_status', 2) // Completed
-            ->whereRaw('d.grades >= 1 AND d.grades <= 3') // Competent grades
+            //->whereRaw('d.grades >= 1 AND d.grades <= 3') // Competent grades
             ->when(!empty($syCondition), function($query) use ($syCondition) {
                 return $query->where($syCondition);
             })
@@ -112,7 +112,7 @@ class AssessorController extends Controller
             ->join('qualification_enrollee_assessor_grades as d', 'd.qual_enrollee_assessor_id', '=', 'b.id')
             ->where('b.assessor_id', $assessorId)
             ->where('a.qe_status', 2) // Completed
-            ->whereRaw('d.grades >= 4 OR d.grades <= 0') // Not yet competent grades
+            //->whereRaw('d.grades >= 4 OR d.grades <= 0') // Not yet competent grades
             ->when(!empty($syCondition), function($query) use ($syCondition) {
                 return $query->where($syCondition);
             })
@@ -196,7 +196,7 @@ class AssessorController extends Controller
             ->join('users as u', 'u.id', '=', 'a.user_id')
             ->where('b.assessor_id', $assessorId)
             ->where('a.qe_status', 2) // Completed
-            ->whereRaw('d.grades >= 1 AND d.grades <= 3') // Competent grades
+            //->whereRaw('d.grades >= 1 AND d.grades <= 3') // Competent grades
             ->when(!empty($syCondition), function($query) use ($syCondition) {
                 return $query->where($syCondition);
             })
@@ -211,7 +211,7 @@ class AssessorController extends Controller
             ->join('users as u', 'u.id', '=', 'a.user_id')
             ->where('b.assessor_id', $assessorId)
             ->where('a.qe_status', 2) // Completed
-            ->whereRaw('d.grades >= 4 OR d.grades <= 0') // Not yet competent grades
+            //->whereRaw('d.grades >= 4 OR d.grades <= 0') // Not yet competent grades
             ->when(!empty($syCondition), function($query) use ($syCondition) {
                 return $query->where($syCondition);
             })
@@ -239,7 +239,7 @@ class AssessorController extends Controller
             ->join('users as u', 'u.id', '=', 'a.user_id')
             ->where('b.assessor_id', $assessorId)
             ->where('a.qe_status', 2) // Completed
-            ->whereRaw('d.grades >= 1 AND d.grades <= 3') // Competent grades
+            //->whereRaw('d.grades >= 1 AND d.grades <= 3') // Competent grades
             ->when(!empty($syCondition), function($query) use ($syCondition) {
                 return $query->where($syCondition);
             })
@@ -437,8 +437,7 @@ class AssessorController extends Controller
     }
     public function datatable_schedule_list()
     {
-
-         $qualifications = DB::table('qualification_enrollee_assessor as a')
+        $query = DB::table('qualification_enrollee_assessor as a')
             ->join('qualification_enrollee as b', 'a.qual_enrollee_id', '=', 'b.id')
             ->join('trainer_qualifications as c', 'b.trainer_qualID', '=', 'c.id')
             ->join('qualification as e', 'c.qualificationID', '=', 'e.id')
@@ -454,15 +453,12 @@ class AssessorController extends Controller
                 'a.qual_enrollee_id',
                 'b.trainer_qualID',
                 'a.assessor_id',
-                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', mname) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
+                DB::raw("(SELECT CONCAT(lname, ', ', COALESCE(fname, ''), ' ', COALESCE(mname, '')) FROM users f WHERE f.id = c.trainerID ) as trainer_name"),
             )
             ->where('a.assessor_id', Auth::id())
-            ->get();
+            ->distinct('c.id');
 
-        // Use Laravel collection to filter unique TrainerQualID
-        $uniqueQualifications = $qualifications->unique('TrainerQualID');
-
-        return DataTables::of($uniqueQualifications)->make(true);
+        return DataTables::of($query)->make(true);
     }
     public function assessment($id)
     {
