@@ -3518,6 +3518,77 @@ class AdminController extends Controller
         }
     }
 
+    public function addNewUserDetails(Request $request){
+
+        try {
+            DB::beginTransaction();
+            $validatedUser = $request->validate([
+                'fname' => ['required', 'string'],
+                'mname' => 'string|nullable',
+                'lname' => 'required|string',
+                'roles_id' => 'required|numeric',
+                'email' => 'required|email|unique:users,email',
+            ],
+            [
+                'fname.required' => "First name is required.",
+                'fname.string' => "The first name must be a string.",
+                'mname.string' => "The middle name must be a string.",
+                'lname.required' => "Last name is required.",
+                'lname.string' => "The last name must be a string.",
+                'roles_id.required' => "The role is required.",
+                'roles_id.numeric' => "The role must be a number.",
+                'email.required' => "The email is required.",
+                'email.email' => "Invalid email format.",
+                'email.unique' => "This email is already taken.",
+            ]
+            );
+            $validatedUser['password'] = Hash::make($validatedUser['lname']);
+            $user = User::create($validatedUser);
+
+            if($user){
+                // Create profile for the user with default values
+                $profile = Profile::create([
+                    'user_id' => $user->id,
+                    'uli' => 'N/A',
+                    'mobile' => '0000000000',
+                    'gender' => 'N/A',
+                    'civil_status' => 'N/A',
+                    'nationality' => 'Filipino',
+                    'birthdate' => '1990-01-01',
+                    'birth_region' => 'N/A',
+                    'birth_province' => 'N/A',
+                    'birth_city' => 'N/A',
+                    'birth_postal' => 'N/A',
+                    'street' => 'N/A',
+                    'region' => 'N/A',
+                    'province' => 'N/A',
+                    'city' => 'N/A',
+                    'barangay' => 'N/A',
+                    'postal' => 'N/A',
+                    'add_region' => 'N/A',
+                    'add_province' => 'N/A',
+                    'add_city' => 'N/A',
+                    'add_barangay' => 'N/A',
+                    'full_address' => 'N/A',
+                    'guardian_name' => 'N/A',
+                    'guardian_address' => 'N/A',
+                    'educational_att' => 'N/A',
+                    'elementary' => 'N/A',
+                    'elem_year_graduated' => 1990,
+                    'highschool' => 'N/A',
+                    'high_year_graduated' => 1990,
+                ]);
+
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'User Successfully Added!'], 200);
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+        }
+
+    }
+
 
     public function addNewEnrollee(Request $request){
 

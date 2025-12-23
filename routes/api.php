@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::controller(\App\Http\Controllers\API\AuthController::class)->group(function () {
     Route::post('/login', 'login')->name('login');
-    Route::post('/register', 'register')->name('register');
+    // Registration route disabled
+    // Route::post('/register', 'register')->name('register');
 });
 Route::middleware('auth:sanctum')->group(function() {
     Route::get('/users', [\App\Http\Controllers\API\AuthController::class,'index'])->name('index');

@@ -275,6 +275,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-assessor-details',[App\Http\Controllers\AdminController::class, 'addNewAssessorDetails']);
     //add new trainer
     Route::post('/admin/add-new-trainer-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerDetails']);
+    //add new user
+    Route::post('/admin/add-new-user-details',[App\Http\Controllers\AdminController::class, 'addNewUserDetails']);
     //verify the password when edit
     Route::post('/admin/verify_the_password',[App\Http\Controllers\AdminController::class, 'verifyThePassword']);
     //verify password for comply modal

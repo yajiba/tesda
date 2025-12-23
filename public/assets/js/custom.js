@@ -8008,6 +8008,81 @@ function addNewAssessor(){
 }
 //Add New Assessor
 
+//Add New User
+$("#addNewUser").click(function(){
+    $("#addUserForm").submit();
+});
+
+$("#addUserForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewUser').html("Processing...");
+    var form = $(this)[0];
+
+    if (form.checkValidity() ) {
+        addNewUser();
+    } else {
+        form.reportValidity();
+
+        $("#addNewUser").html("Add").fadeIn("slow");
+        setTimeout(function () {
+          $("#addUserForm input").removeClass('invalid-input');
+        }, 2000);
+
+    }
+});
+
+function addNewUser(){
+    var row="";
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-user-details',
+        data:{
+            fname: $('#user_fname').val(),
+            mname: $('#user_mname').val(),
+            lname: $('#user_lname').val(),
+            email: $('#user_email').val(),
+            roles_id: $('#user_role').val(),
+            status: 1
+        },
+        success:function(res){
+            $("#addNewUser").html("Add").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addUserForm input[type='text']").val("");
+                $("#addUserForm input[type='email']").val("");
+                $("#addUserForm select").val("");
+                $('#users-table').hide();
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table('#users-table','admin/users_list', users_colDefs, users_cols, table_users);
+                    $('.modal-header .close').trigger('click');
+                    $('#addUserModal').modal('hide');
+                }, 2000)
+            }
+
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewUser").html("Add").fadeIn("slow");
+            $('#addUserModal').modal('hide');
+        }
+    });
+}
+//Add New User
+
 //show edit diploma curriculum modal
 $('#diploma-curriculum-table').on('click', '.editDiplomaCurriculumModal', function() {
     syDropDown("esy_");

@@ -15,6 +15,18 @@
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
                                 {{ number_format(count($users)) }} Users</span>
                         </h3>
+                        <div class="card-toolbar">
+                            <!--begin::Dropdown-->
+                            <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title="" data-placement="left">
+                                <!--begin::Trigger Modal-->
+                                <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
+                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"
+                                    data-target="#addUserModal">
+                                    Add User
+                                </a>
+                                <x-pages.user.add-user-modal />
+                            </div>
+                        </div>
                     </div>
                     <!--end::Header-->
 
