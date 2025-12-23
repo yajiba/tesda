@@ -7,6 +7,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#429dc4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DOPI SIMS">
+    <meta name="description" content="DOPI Student Information Management System - Manage students, trainers, assessors, and qualifications">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#429dc4">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+
     <title>{{ $pageTitle ?? 'Dashboard' }} - {{ $appSettings['app_name'] ?? 'DOPI Student Information Management System' }}</title>
     <!--begin::Fonts-->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
@@ -32,6 +42,17 @@
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="72x72" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="96x96" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="144x144" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('assets/media/logos/favicon.ico') }}">
 
     <!-- Add ApexCharts CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts/dist/apexcharts.css">
@@ -256,6 +277,9 @@
     </script>
 
     @stack('scripts')
+
+    <!-- PWA Service Worker Registration -->
+    <script src="{{ asset('js/pwa-register.js') }}"></script>
 
     <script>
          var head = document.head || document.getElementsByTagName('head')[0];
