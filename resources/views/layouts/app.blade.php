@@ -47,12 +47,9 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     
     <!-- Apple Touch Icons -->
-    <link rel="apple-touch-icon" href="{{ asset('assets/media/logos/favicon.ico') }}">
-    <link rel="apple-touch-icon" sizes="72x72" href="{{ asset('assets/media/logos/favicon.ico') }}">
-    <link rel="apple-touch-icon" sizes="96x96" href="{{ asset('assets/media/logos/favicon.ico') }}">
-    <link rel="apple-touch-icon" sizes="144x144" href="{{ asset('assets/media/logos/favicon.ico') }}">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/logos/favicon.ico') }}">
-    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('assets/media/logos/favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/media/logos/logo-letter-1.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/logos/logo-letter-1.png') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('assets/media/logos/logo-letter-1.png') }}">
 
     <!-- Add ApexCharts CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts/dist/apexcharts.css">
