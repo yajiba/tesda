@@ -33,11 +33,6 @@
                             <div class="col-lg-9 col-xl-6">
                                 <select disabled class="form-control" id="pqf_level">
                                     <option value="Level V">Level V</option>
-                                    <option value="Level I">Level I</option>
-                                    <option value="Level II">Level II</option>
-                                    <option value="Level III">Level III</option>
-                                    <option value="Level IV">Level IV</option>
-                                    <option value="Level V">Level V</option>
                                 </select>
                             </div>
                         </div>

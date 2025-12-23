@@ -59,7 +59,33 @@
                                         <select class="form-control" id="ecategory_">
                                             <option value="Mobile Training Program">Mobile Training Program</option>
                                             <option value="Institution-based Training">Institution-based Training</option>
+                                            <option value="Community-based Training">Community-based Training</option>
+                                            <option value="Enterprise-based Training">Enterprise-based Training</option>
                                         </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Qualification Type</label>
+                                    <div class="col-lg-9 col-xl-6 pt-2">
+                                        <div class="radio-inline">
+                                            <label class="radio">
+                                                <input type="radio" name="equalification_type" value="complete" checked>
+                                                <span></span> Complete Qualification
+                                            </label>
+
+                                            <label class="radio">
+                                                <input type="radio" name="equalification_type" value="coc">
+                                                <span></span> COC Only
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Hidden textarea, only appears when COC is selected -->
+                                <div class="form-group row" id="ecocTextAreaDiv" style="display:none;">
+                                    <label class="col-xl-3 col-lg-3 text-right col-form-label">Specify COC</label>
+                                    <div class="col-lg-9 col-xl-6">
+                                        <textarea class="form-control" id="ecoc_details_" rows="5"
+                                            placeholder="Competency | Topic"></textarea>
                                     </div>
                                 </div>
                             </div>

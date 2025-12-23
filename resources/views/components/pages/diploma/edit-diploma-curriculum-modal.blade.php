@@ -37,11 +37,7 @@
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">PQF Level</label>
                             <div class="col-lg-9 col-xl-6">
-                                <select class="form-control" id="epqfz_level">
-                                    <option value="Level I">Level I</option>
-                                    <option value="Level II">Level II</option>
-                                    <option value="Level III">Level III</option>
-                                    <option value="Level IV">Level IV</option>
+                                <select disabled class="form-control" id="epqfz_level">
                                     <option value="Level V">Level V</option>
                                 </select>
                             </div>

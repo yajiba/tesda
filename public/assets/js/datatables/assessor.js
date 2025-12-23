@@ -324,12 +324,11 @@ var assessor_assessmentschedule_table = $('#assessor_assessmentschedule_table').
     responsive: true,
     processing: true,
     serverSide: true,
-    ajax: baseUrlAction()+'/assessorassessment/schedules',
+    ajax: baseUrlAction()+'/assessor/assessorassessment/schedules',
     columnDefs: assessorAssessmentSched_colDefs,
     order: [[4, 'desc']],
     columns: assessorAssessmentSched_cols
 });
-
 
 function displayStat(storedDate){
 

@@ -1906,9 +1906,15 @@ class AdminController extends Controller
         ->where('trainer_qualID', $trainerSchedId)
         ->get();
 
+         $trainerqualificationschedule = DB::table('trainer_qualifications')
+        ->where('id', $trainerSchedId)
+        ->get();
+
+
         return view('admin.trainerqualificationscheduleenrollee_list', [
             'trainerqualificationscheduleEnrollee' =>  $trainerqualificationscheduleEnrollee,
             'page_title' =>  $this->show_qualificationfromschedule_name($trainerSchedId),
+            'qual_status' =>  $trainerqualificationschedule[0]->tq_status,
             'trainerSchedId' => $trainerSchedId,
         ]);
     }
@@ -2682,14 +2688,43 @@ class AdminController extends Controller
                         )
                     END) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
-                    DB::raw('CASE
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
-                            THEN ""
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) >= 75
-                            THEN "Competent"
-                            ELSE "Not Yet Competent"
-                        END AS remarks_trainor'),
-                    DB::raw("'$roleId' as logged_role_id") // ➕ Include logged-in user roles_id as static value in dataset
+                    DB::raw("
+                            CASE
+                                WHEN (
+                                    SELECT COUNT(*)
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                ) = 0
+                                OR (
+                                    SELECT AVG(grades)
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                ) = 0.00
+                                THEN 'No Grade'
+
+                                WHEN EXISTS (
+                                    SELECT 1
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                    AND eg.grades = 3.00
+                                )
+                                THEN 'Not Yet Competent'
+
+                                WHEN NOT EXISTS (
+                                    SELECT 1
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                    AND eg.grades NOT IN (1,2)
+                                )
+                                THEN 'Competent'
+
+                                ELSE 'Not Yet Competent'
+                            END AS remarks_trainor
+                        "),
+
+                    DB::raw("'$roleId' as logged_role_id"),
+                    DB::raw("(SELECT tq_status FROM trainer_qualifications WHERE id = ".$id."  LIMIT 1) as tqq_status")
+                     // ➕ Include logged-in user roles_id as static value in dataset
                     )
                 ->get();
         return DataTables::of($trainerqualificationscheduleenrollee)->make(true);
@@ -3829,6 +3864,8 @@ class AdminController extends Controller
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
                     'category' => 'required|string',
+                    'COCorComplete' => 'required|string',
+                    'COCdetails' => '',
                     'sy' => 'required'
                 ],
                 [
@@ -5296,7 +5333,9 @@ class AdminController extends Controller
                     'area_conducted' => 'required|string',
                     'learning_delivery' => 'required|string',
                     'category' => 'required|string',
-                    'sy' => 'required'
+                    'sy' => 'required',
+                    'COCdetails' => '',
+                    'COCorComplete' => ''
                 ], [
                     'date_started.required' => 'The start date is required.',
                     'date_started.date' => 'The start date must be a valid date.',

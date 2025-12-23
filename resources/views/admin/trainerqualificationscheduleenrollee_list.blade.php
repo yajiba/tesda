@@ -2,7 +2,7 @@
     <!--begin::Content-->
     <div class="content  d-flex flex-column flex-column-fluid" id="kt_content">
         <!--begin::Subheader-->
-        <x-pages.sub-header :pagetitle="'Enrollee of ' .$page_title" />
+        <x-pages.sub-header :pagetitle="'Enrollee of ss' .$page_title" />
         <!--end::Subheader-->
         <div class="d-flex flex-column-fluid">
             <!--begin::Container-->
@@ -14,17 +14,27 @@
                             <span class="card-label font-weight-bolder text-dark"> Enrollees of {{ $page_title }}</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
                                 {{ number_format(count($trainerqualificationscheduleEnrollee)) }} Enrollee(s)</span>
-                            <span class="text-muted mt-1 font-weight-bold font-size-sm"><span class="Note">Note 1:  You can only change the assessor if no grades have been assigned yet.</span><br/><span class="Note">Note 2: You can assign assessor if grades from the trainer are provided already.</span></span>
+                            <span class="text-muted mt-1 font-weight-bold font-size-sm">
+                                <span class="Note">Note 1:  You can assign an Assessor if the training already ends.</span><br/>
+                                <span class="Note">Note 2: You cannot update or delete an enrollee details once trainer grade was given already</span>
+                            </span>
                         </h3>
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
                             <div class="dropdown dropdown-inline mr-2" data-toggle="tooltip" title=""
                                 data-placement="left" >
                                 <!--begin::Trigger Modal-->
-                                <a href="JavaScript:void(0);" id="addNewrQualScheduleEnrollee_" class="btn btn-success font-weight-bolder font-size-sm"
-                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal">
-                                    Add New Enrollee
-                                </a>
+                                @if($qual_status == 0)
+                                    <span class="badge badge-danger">Training Finished</span>
+                                @else
+                                    <a href="JavaScript:void(0);" 
+                                        id="addNewrQualScheduleEnrollee_" 
+                                        class="btn btn-success font-weight-bolder font-size-sm"
+                                        aria-haspopup="true" aria-expanded="false" data-toggle="modal">
+                                            Add New Enrollee
+                                    </a>
+                                @endif
+
                                 <x-pages.schedule.add-schedule-enrollee-modal />
                                 {{-- <x-pages.student.add-student-modal-neil /> --}}
                                 <!--views compoment-->
