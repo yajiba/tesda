@@ -47,9 +47,9 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     
     <!-- Apple Touch Icons -->
-    <link rel="apple-touch-icon" href="{{ asset('assets/media/logos/logo-letter-1.png') }}">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/logos/logo-letter-1.png') }}">
-    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('assets/media/logos/logo-letter-1.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/media/dopi-logo.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/dopi-logo.png') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('assets/media/dopi-logo.png') }}">
 </head>
 
 <body id="kt_body"

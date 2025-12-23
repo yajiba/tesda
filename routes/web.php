@@ -28,6 +28,94 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Generate PWA icons from dopi-logo.png
+Route::get('/generate-pwa-icons', function () {
+    $sourceImage = public_path('assets/media/dopi-logo.png');
+    $outputDir = public_path('assets/media/icons/');
+    
+    // Create icons directory if it doesn't exist
+    if (!file_exists($outputDir)) {
+        mkdir($outputDir, 0755, true);
+    }
+    
+    // Check if source image exists
+    if (!file_exists($sourceImage)) {
+        return response()->json(['error' => 'Source image not found: dopi-logo.png'], 404);
+    }
+    
+    // Check if GD extension is available
+    if (!extension_loaded('gd')) {
+        return response()->json(['error' => 'GD extension is not loaded. Please enable it in php.ini'], 500);
+    }
+    
+    // Required icon sizes for PWA
+    $sizes = [
+        192 => 'icon-192x192.png',
+        512 => 'icon-512x512.png',
+    ];
+    
+    // Load the source image
+    $source = @imagecreatefrompng($sourceImage);
+    if (!$source) {
+        return response()->json(['error' => 'Failed to load source image. Make sure it\'s a valid PNG file.'], 500);
+    }
+    
+    $sourceWidth = imagesx($source);
+    $sourceHeight = imagesy($source);
+    
+    $results = [];
+    
+    foreach ($sizes as $size => $filename) {
+        // Create a new image with the required size
+        $icon = imagecreatetruecolor($size, $size);
+        
+        // Enable alpha blending and save alpha channel
+        imagealphablending($icon, false);
+        imagesavealpha($icon, true);
+        
+        // Fill with transparent background
+        $transparent = imagecolorallocatealpha($icon, 0, 0, 0, 127);
+        imagefill($icon, 0, 0, $transparent);
+        
+        // Calculate scaling to fit the image while maintaining aspect ratio
+        $scale = min($size / $sourceWidth, $size / $sourceHeight);
+        $newWidth = (int)($sourceWidth * $scale);
+        $newHeight = (int)($sourceHeight * $scale);
+        
+        // Center the image
+        $x = (int)(($size - $newWidth) / 2);
+        $y = (int)(($size - $newHeight) / 2);
+        
+        // Resize and copy the source image
+        imagecopyresampled(
+            $icon,
+            $source,
+            $x, $y, 0, 0,
+            $newWidth, $newHeight,
+            $sourceWidth, $sourceHeight
+        );
+        
+        // Save the icon
+        $outputPath = $outputDir . $filename;
+        if (imagepng($icon, $outputPath, 9)) {
+            $results[] = "Created: $filename ({$size}x{$size})";
+        } else {
+            $results[] = "Failed to create: $filename";
+        }
+        
+        imagedestroy($icon);
+    }
+    
+    imagedestroy($source);
+    
+    return response()->json([
+        'success' => true,
+        'message' => 'PWA icons generated successfully!',
+        'results' => $results,
+        'icons_path' => '/assets/media/icons/'
+    ]);
+});
+
 
 Route::get('dashboard', function () {
     $user = Auth::user();
