@@ -4,6 +4,9 @@
     <title>Classification of Learners Report</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        @page {
+            margin: 1.5cm;
+        }
         body { 
             font-family: 'Arial', 'Helvetica', sans-serif; 
             font-size: 11px; 

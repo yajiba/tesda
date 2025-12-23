@@ -13,7 +13,7 @@
                     <div class="card-header flex-wrap border-0 pt-6 pb-0">
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark">Enrollee by Qualification Type Report</span>
-                            <span class="text-muted mt-1 font-weight-bold font-size-sm">Mobile, Institutional, etc. - Separated by Gender</span>
+                            <span class="text-muted mt-1 font-weight-bold font-size-sm">Mobile Training Program, Institution-based Training, Community-based Training, Enterprise-based Training - Separated by Gender</span>
                         </h3>
                     </div>
                     <!--end::Header-->
@@ -21,30 +21,50 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!-- Date Range Filter -->
-                        <form method="GET" action="{{ route('admin.reports.enrollee-qualification-type.view') }}" class="mb-5">
+                        <form method="GET" action="{{ route('admin.reports.enrollee-qualification-type.view') }}" class="mb-5" id="dateFilterForm">
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label>From Date</label>
-                                        <input type="date" name="from_date" class="form-control" value="{{ $data['from_date'] }}" required>
+                                        <input type="date" name="from_date" id="from_date" class="form-control" value="{{ $data['from_date'] }}" required>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label>To Date</label>
-                                        <input type="date" name="to_date" class="form-control" value="{{ $data['to_date'] }}" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label>&nbsp;</label>
-                                        <button type="submit" class="btn btn-primary btn-block">
-                                            <i class="fas fa-filter mr-2"></i>Filter
-                                        </button>
+                                        <input type="date" name="to_date" id="to_date" class="form-control" value="{{ $data['to_date'] }}" required>
                                     </div>
                                 </div>
                             </div>
                         </form>
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const fromDate = document.getElementById('from_date');
+                                const toDate = document.getElementById('to_date');
+                                const form = document.getElementById('dateFilterForm');
+
+                                // Auto-submit when date changes
+                                [fromDate, toDate].forEach(input => {
+                                    input.addEventListener('change', function() {
+                                        form.submit();
+                                    });
+
+                                    // Open date picker on click/focus
+                                    input.addEventListener('click', function() {
+                                        if (this.showPicker) {
+                                            this.showPicker();
+                                        }
+                                    });
+                                    
+                                    input.addEventListener('focus', function() {
+                                        if (this.showPicker) {
+                                            this.showPicker();
+                                        }
+                                    });
+                                });
+                            });
+                        </script>
 
                         <!-- Export Buttons -->
                         <div class="d-flex justify-content-end mb-5">
@@ -68,7 +88,17 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    @php
+                                        $totalMale = 0;
+                                        $totalFemale = 0;
+                                        $grandTotal = 0;
+                                    @endphp
                                     @foreach($data['categories'] as $category => $categoryData)
+                                    @php
+                                        $totalMale += $categoryData['male'];
+                                        $totalFemale += $categoryData['female'];
+                                        $grandTotal += $categoryData['total'];
+                                    @endphp
                                     <tr>
                                         <td><strong>{{ $category ?: 'Not Specified' }}</strong></td>
                                         <td class="text-center">{{ $categoryData['male'] }}</td>
@@ -76,6 +106,12 @@
                                         <td class="text-center"><strong>{{ $categoryData['total'] }}</strong></td>
                                     </tr>
                                     @endforeach
+                                    <tr class="bg-light">
+                                        <td><strong>TOTAL</strong></td>
+                                        <td class="text-center"><strong>{{ $totalMale }}</strong></td>
+                                        <td class="text-center"><strong>{{ $totalFemale }}</strong></td>
+                                        <td class="text-center"><strong>{{ $grandTotal }}</strong></td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

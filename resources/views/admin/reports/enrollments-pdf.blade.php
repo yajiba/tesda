@@ -3,6 +3,9 @@
 <head>
     <title>Enrollments Report</title>
     <style>
+        @page {
+            margin: 1.5cm;
+        }
         body { font-family: Arial, sans-serif; font-size: 12px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }

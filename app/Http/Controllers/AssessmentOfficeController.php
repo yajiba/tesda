@@ -559,13 +559,14 @@ class AssessmentOfficeController extends Controller
     {
         $trainerqualificationscheduleenrollee = DB::table('qualification_enrollee')
             ->join('users', 'users.id', '=', 'qualification_enrollee.user_id')
+            ->join('trainer_qualifications', 'trainer_qualifications.id', '=', 'qualification_enrollee.trainer_qualID')
             ->where('qualification_enrollee.trainer_qualID', $id)
-            ->whereRaw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) > 0')
             ->orderBy('qualification_enrollee.id', 'desc')
             ->select(
                 'users.*',
                 'qualification_enrollee.*',
                 'qualification_enrollee.id as enrollID',
+                'trainer_qualifications.tq_status',
                 DB::raw("(SELECT a.id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as enroll_assessor_id"),
                 DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
                 DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
@@ -659,13 +660,31 @@ class AssessmentOfficeController extends Controller
                                 )
                             END) as remarks'),
                 DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
-                DB::raw('CASE
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
-                            THEN ""
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) >= 75
-                            THEN "Competent"
-                            ELSE "Not Yet Competent"
-                        END AS remarks_trainor')
+                DB::raw("
+                            CASE
+                                WHEN (
+                                    SELECT COUNT(*)
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                ) = 0
+                                OR (
+                                    SELECT AVG(grades)
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                ) = 0.00
+                                THEN ''
+
+                                WHEN NOT EXISTS (
+                                    SELECT 1
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                    AND eg.grades NOT IN (1,2)
+                                )
+                                THEN 'Competent'
+
+                                ELSE 'Not Yet Competent'
+                            END AS remarks_trainor
+                        ")
             )
             ->get();
 

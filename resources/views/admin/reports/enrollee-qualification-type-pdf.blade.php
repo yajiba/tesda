@@ -4,6 +4,9 @@
     <title>Enrollee by Qualification Type Report</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        @page {
+            margin: 1.5cm;
+        }
         body { 
             font-family: 'Arial', 'Helvetica', sans-serif; 
             font-size: 11px; 
@@ -82,7 +85,17 @@
             </tr>
         </thead>
         <tbody>
+            @php
+                $totalMale = 0;
+                $totalFemale = 0;
+                $grandTotal = 0;
+            @endphp
             @foreach($data['categories'] as $category => $categoryData)
+            @php
+                $totalMale += $categoryData['male'];
+                $totalFemale += $categoryData['female'];
+                $grandTotal += $categoryData['total'];
+            @endphp
             <tr>
                 <td><strong>{{ $category ?: 'Not Specified' }}</strong></td>
                 <td class="text-center">{{ $categoryData['male'] }}</td>
@@ -90,6 +103,12 @@
                 <td class="text-center"><strong>{{ $categoryData['total'] }}</strong></td>
             </tr>
             @endforeach
+            <tr style="background-color: #f5f5f5;">
+                <td><strong>TOTAL</strong></td>
+                <td class="text-center"><strong>{{ $totalMale }}</strong></td>
+                <td class="text-center"><strong>{{ $totalFemale }}</strong></td>
+                <td class="text-center"><strong>{{ $grandTotal }}</strong></td>
+            </tr>
         </tbody>
     </table>
 

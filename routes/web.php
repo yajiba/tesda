@@ -85,6 +85,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/reports/assessed-students/{format}', [App\Http\Controllers\DashboardController::class, 'reportAssessedStudents'])->name('admin.reports.assessed-students');
     Route::get('/admin/reports/enrollee-qualification-type', [App\Http\Controllers\DashboardController::class, 'viewEnrolleeByQualificationType'])->name('admin.reports.enrollee-qualification-type.view');
     Route::get('/admin/reports/enrollee-qualification-type/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrolleeByQualificationType'])->name('admin.reports.enrollee-qualification-type');
+    Route::get('/admin/reports/scholarship', [App\Http\Controllers\DashboardController::class, 'viewScholarship'])->name('admin.reports.scholarship.view');
+    Route::get('/admin/reports/scholarship/{format}', [App\Http\Controllers\DashboardController::class, 'reportScholarship'])->name('admin.reports.scholarship');
+    Route::get('/admin/reports/assessment-status', [App\Http\Controllers\DashboardController::class, 'viewAssessmentStatus'])->name('admin.reports.assessment-status.view');
+    Route::get('/admin/reports/assessment-status/{format}', [App\Http\Controllers\DashboardController::class, 'reportAssessmentStatus'])->name('admin.reports.assessment-status');
 
 
     Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');

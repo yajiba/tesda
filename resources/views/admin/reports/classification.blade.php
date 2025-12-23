@@ -21,30 +21,50 @@
                     <!--begin::Body-->
                     <div class="card-body">
                         <!-- Date Range Filter -->
-                        <form method="GET" action="{{ route('admin.reports.classification.view') }}" class="mb-5">
+                        <form method="GET" action="{{ route('admin.reports.classification.view') }}" class="mb-5" id="dateFilterForm">
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label>From Date</label>
-                                        <input type="date" name="from_date" class="form-control" value="{{ $data['from_date'] }}" required>
+                                        <input type="date" name="from_date" id="from_date" class="form-control" value="{{ $data['from_date'] }}" required>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label>To Date</label>
-                                        <input type="date" name="to_date" class="form-control" value="{{ $data['to_date'] }}" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label>&nbsp;</label>
-                                        <button type="submit" class="btn btn-primary btn-block">
-                                            <i class="fas fa-filter mr-2"></i>Filter
-                                        </button>
+                                        <input type="date" name="to_date" id="to_date" class="form-control" value="{{ $data['to_date'] }}" required>
                                     </div>
                                 </div>
                             </div>
                         </form>
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const fromDate = document.getElementById('from_date');
+                                const toDate = document.getElementById('to_date');
+                                const form = document.getElementById('dateFilterForm');
+
+                                // Auto-submit when date changes
+                                [fromDate, toDate].forEach(input => {
+                                    input.addEventListener('change', function() {
+                                        form.submit();
+                                    });
+
+                                    // Open date picker on click/focus
+                                    input.addEventListener('click', function() {
+                                        if (this.showPicker) {
+                                            this.showPicker();
+                                        }
+                                    });
+                                    
+                                    input.addEventListener('focus', function() {
+                                        if (this.showPicker) {
+                                            this.showPicker();
+                                        }
+                                    });
+                                });
+                            });
+                        </script>
 
                         <!-- Export Buttons -->
                         <div class="d-flex justify-content-end mb-5">
