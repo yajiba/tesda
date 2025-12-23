@@ -103,6 +103,7 @@ jQuery(document).ready(function($) {
             data: 'average',
             name: 'average',
             title: 'Grade (Trainer)',
+            visible: false,
             render: function(data, type, row) {
                 var avg = parseFloat(row.average || 0).toFixed(2);
                 if(avg > 0){
@@ -139,24 +140,32 @@ jQuery(document).ready(function($) {
             title: 'ACTIONS',
             sortable: false,
             render: function(data, type, row) {
+                // Check if training is finished (tq_status = 0 means finished/completed)
+                // Only show actions if training is finished
+                if(row.tq_status != 0){
+                    return '<span class="text-muted">Training Ongoing</span>';
+                }
+
                 var avg = parseFloat(row.average || 0).toFixed(2);
                 var actions = '';
 
-                if(avg > 0){
-                    if(row.assessor_name == null){
-                        actions = `
-                            <div id="table-action">
-                                <div data-toggle="tooltip" title="Assign Assessor" data-placement="left">
-                                    <a href="javascript:void(0)" class="addQualificationEnrolleeAssessorModal table-action"
-                                    data-id="${row.enrollID}"
-                                    style="border:none" title="Assign Assessor">
-                                        <i class="far fa-plus-square text-success icon-lg"></i>
-                                    </a>
-                                </div>
+                // If training is finished, allow assigning assessor even without grades
+                if(row.assessor_name == null){
+                    // No assessor assigned - show assign assessor button
+                    actions = `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="Assign Assessor" data-placement="left">
+                                <a href="javascript:void(0)" class="addQualificationEnrolleeAssessorModal table-action"
+                                data-id="${row.enrollID}"
+                                style="border:none" title="Assign Assessor">
+                                    <i class="far fa-plus-square text-success icon-lg"></i>
+                                </a>
                             </div>
-                        `;
-                    }else{
-                        // Show both assign assessor and view/edit grades buttons
+                        </div>
+                    `;
+                }else{
+                    // Assessor already assigned - show view/edit grades button if grades exist
+                    if(avg > 0){
                         actions = `
                             <div id="table-action" class="d-flex align-items-center">
                                 <div data-toggle="tooltip" title="View/Edit Assessor Grades" data-placement="left" class="mr-2">
@@ -168,9 +177,9 @@ jQuery(document).ready(function($) {
                                 </div>
                             </div>
                         `;
+                    }else{
+                        actions = '<span class="text-muted">Assessor Assigned - No Grades Yet</span>';
                     }
-                }else{
-                    actions = '<span class="text-muted">No Grade Yet</span>';
                 }
                 return actions;
             }
