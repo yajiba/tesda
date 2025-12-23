@@ -1977,6 +1977,17 @@ class AdminController extends Controller
             'page_title' => 'Assessor'
         ]);
     }
+    public function view_users()
+    {
+        $users = User::whereHas('roles', function ($query) {
+            $query->whereNotIn('id', [4, 6]);
+        })->get();
+
+        return view('admin.users_list', [
+            'users' =>  $users,
+            'page_title' => 'Users'
+        ]);
+    }
     public function show_student_update($id)
     {
         $student = User::find($id);
@@ -2129,6 +2140,15 @@ class AdminController extends Controller
             $query->where('id', 6);
             })->orderBy('id', 'desc')->get();
             return DataTables::of($assessor)->make(true);
+
+    }
+    public function datatable_users_list($status = null)
+    {
+        $users = User::with('roles')
+            ->whereHas('roles', function ($query) {
+                $query->whereNotIn('id', [4, 6]);
+            })->orderBy('id', 'desc')->get();
+        return DataTables::of($users)->make(true);
 
     }
     public function dropdown_student_list(Request $request)
@@ -4045,6 +4065,28 @@ class AdminController extends Controller
             return response()->json(['status'=> 'failed', 'message' => $e->getMessage()], 422);
         }
     }
+    public function resetUserPassword(Request $request){
+        try {
+            $request->validate([
+                'user_id' => 'required|numeric',
+                'new_password' => 'required|string'
+            ]);
+
+            $user = User::find($request->user_id);
+
+            if (!$user) {
+                return response()->json(['status'=> 'failed', 'message' => 'User not found'], 404);
+            }
+
+            // Reset password to last name
+            $user->password = Hash::make($request->new_password);
+            $user->save();
+
+            return response()->json(['status'=> 'success', 'message' => 'Password reset successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' => $e->getMessage()], 422);
+        }
+    }
 
     public function inputGrade(Request $request){
         $jsonData = $request->getContent();
@@ -4822,6 +4864,28 @@ class AdminController extends Controller
             DB::rollback();
         }
     }
+    public function activateDeactivateUser(Request $request){
+
+        $user = User::find($request->input('id'));
+
+        try {
+            DB::beginTransaction();
+
+            $validatedUser = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            $user_update = $user->update($validatedUser);
+
+            if($user_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'User Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        }
+    }
     public function activateDeactivateTrainerQual(Request $request){
 
         $trainerqual = TrainerQualification::find($request->input('id'));
@@ -5556,6 +5620,41 @@ class AdminController extends Controller
                     'message' => 'Password verified successfully',
                     'user_id' => $user->id,
                     'advEnrolledSubID' => $advEnrolledSubID
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid password. Please try again.'
+                ], 401);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Verify user password for ending qualification schedule
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function verifyPasswordEndQual(Request $request)
+    {
+        try {
+            $password = $request->input('password');
+            $trainerQualID = $request->input('trainerQualID');
+
+            // Get current authenticated user
+            $user = Auth::user();
+
+            // Verify password
+            if (Hash::check($password, $user->password)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Password verified successfully'
                 ]);
             } else {
                 return response()->json([

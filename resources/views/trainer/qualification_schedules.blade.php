@@ -110,6 +110,7 @@
 
                     </div>
                     <x-pages.schedule.edit-trainer-qual-schedule-modal />
+                    <x-pages.schedule.end-qualification-password-modal />
                     <!--end::Body-->
                 </div>
             </div>

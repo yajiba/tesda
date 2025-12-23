@@ -113,6 +113,12 @@
                         <span class="menu-text">Assessor</span>
                     </a>
                 </li>
+                <li class="menu-item {{ $page[4] == 'users' ? ' menu-item-active' : '' }}" aria-haspopup="true">
+                    <a href="/{{ Auth::user()->roles->name }}/users" class="menu-link">
+                        <span class="svg-icon menu-icon"><i class="fas fa-users text-primary"></i></span>
+                        <span class="menu-text">Users</span>
+                    </a>
+                </li>
 
                 <li class="menu-item {{ $page[4] == 'diploma' ? ' menu-item-active' : '' }}" aria-haspopup="true">
                     <a href="/{{ Auth::user()->roles->name }}/diploma" class="menu-link">

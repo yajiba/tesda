@@ -2313,6 +2313,107 @@ $(function() {
     });
     //datatable for assessor================================================================
 
+    //datatable for users================================================================
+    var users_colDefs = [
+        { width: '50px', targets: [0] },
+        { width: '50px', targets: [1] },
+        { width: '50px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '30px', targets: [6] },
+    ];
+    var users_cols = [
+        { data: 'lname', name: 'lname', title: 'Last Name' },
+        { data: 'fname', name: 'fname', title: 'First Name' },
+        { data: 'mname', name: 'mname', title: 'Middle Name' },
+        { data: 'email', name: 'email', title: 'Email' },
+        {
+            data: 'roles',
+            name: 'roles.description',
+            title: 'Role',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    return data ? (data.description || data.name) : '';
+                }
+                return data ? (data.description || data.name) : '';
+            }
+        },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status == 1){
+                    status = "Deactivate"
+                }
+                var actions = '';
+                if(row.status == 1){
+                    actions = `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="Reset Password to Last Name">
+                            <a href="javascript:void(0)" title="Reset Password to Last Name" data-id="${data.id}" data-lname="${data.lname}" class="reset_user_password_action">
+                                <i class="la la-key text-warning icon-lg"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_user"  title="${status} User" id="${row.id}" status="${row.status}" class="trash_action">
+                                <i class="la la-trash text-danger icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                    `;
+                }else if(row.status == 0){
+                    actions = `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="Reset Password to Last Name">
+                            <a href="javascript:void(0)" title="Reset Password to Last Name" data-id="${data.id}" data-lname="${data.lname}" class="reset_user_password_action">
+                                <i class="la la-key text-warning icon-lg"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_user"  title="${status} User" id="${row.id}" status="${row.status}" class="trash_action">
+                                <i class="fa fa-redo text-info icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                    `;
+                }
+                return actions;
+            }
+        }
+        // Add more columns as needed
+    ];
+    if ($('#users-table').length) {
+        var table_users = $('#users-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/admin/users_list',
+            columnDefs: users_colDefs,
+            order: [[0, 'asc']],
+            columns: users_cols
+        });
+    }
+    //datatable for users================================================================
+
     //datatable for assessor qualification=========================================================
     var assessorQual_colDefs = [
         { width: '30px', targets: [0] },
@@ -5043,6 +5144,53 @@ $(function() {
 
     });
 
+    // Reset user password
+    $(document).on('click', '.reset_user_password_action', function(e) {
+        var userId = $(this).attr('data-id');
+        var lastName = $(this).attr('data-lname');
+
+        Swal.fire({
+            title: "Reset Password?",
+            text: "The password will be reset to the user's last name: " + lastName,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Reset Password",
+            cancelButtonText: "Cancel"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url: baseUrlAction() + '/admin/reset-user-password',
+                    data: {
+                        user_id: userId,
+                        new_password: lastName
+                    },
+                    success: function(resp) {
+                        Swal.fire({
+                            title: "Password Reset!",
+                            text: "The user's password has been reset to: " + lastName,
+                            icon: "success",
+                            timer: 3000
+                        });
+                    },
+                    error: function(err) {
+                        console.log(err);
+                        var errorMsg = "Failed to reset password. Please try again.";
+                        if(err.responseJSON && err.responseJSON.message) {
+                            errorMsg = err.responseJSON.message;
+                        }
+                        Swal.fire({
+                            title: "Error!",
+                            text: errorMsg,
+                            icon: "error"
+                        });
+                    }
+                });
+            }
+        });
+    });
+
     $(document).on('click', '.deact_trai_qual_sched_enrollee', function(event) {
         event.preventDefault();
         var row="";
@@ -5164,6 +5312,163 @@ $(function() {
 
     });
 
+    // Password verification for ending qualification schedule (trainer only)
+    $(document).on('submit', '#endQualificationPasswordForm', function(e) {
+        e.preventDefault();
+        var password = $('#endQualPassword').val();
+        var trainerQualID = $('#endQualTrainerQualID').val();
+        var updatedStatus = $('#endQualStatus').val();
+
+        // Only trainers use this form, so always use trainer endpoints
+        var verifyUrl = baseUrlAction() + '/trainer/verify-password-end-qual';
+        var endpointUrl = baseUrlAction() + '/trainer/activate_deactivate_trainerqual';
+
+        // Clear previous errors
+        $('.alert-area-end-qual-password').html('').hide();
+
+        // Verify password first
+        $.ajax({
+            type: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: verifyUrl,
+            data: JSON.stringify({
+                password: password,
+                trainerQualID: trainerQualID
+            }),
+            contentType: 'application/json',
+            success: function(resp) {
+                if(resp.success) {
+                    // Password verified, now proceed with deactivation
+                    $.ajax({
+                        type:'POST',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        url: endpointUrl,
+                        data:{
+                            id: trainerQualID,
+                            tq_status: updatedStatus
+                        },
+                        success:function(res){
+                            if(res.status == "success") {
+                                $('#endQualificationPasswordModal').modal('hide');
+                                toastr.success(res.message);
+
+                                // Reload trainer tables (this form is only for trainers)
+                                setTimeout(function(){
+                                    if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                        $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                    }
+                                    if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                        $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                    }
+                                }, 100);
+                            }
+                        },
+                        error:function(err){
+                            console.log(err);
+                            var ERR = "";
+                            if(err.responseJSON && err.responseJSON.errors) {
+                                var error = err.responseJSON.errors;
+                                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                for(var a=0; a<error_array.length; a++ ){
+                                    ERR +='<li>' + error_array[a][1] +'</li>';
+                                }
+                            } else if(err.responseJSON && err.responseJSON.message) {
+                                ERR += '<li>' + err.responseJSON.message + '</li>';
+                            } else {
+                                ERR += '<li>An error occurred</li>';
+                            }
+                            $('.alert-area-end-qual-password').html(
+                                '<div class="alert alert-danger alert-sm" role="alert">' +
+                                '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                                '<ul class="mb-0">' + ERR + '</ul>' +
+                                '</div>'
+                            ).fadeIn('fast');
+                        }
+                    });
+                } else {
+                    var errorMsg = resp.message || 'Password verification failed';
+                    $('.alert-area-end-qual-password').html(
+                        '<div class="alert alert-danger alert-sm" role="alert">' +
+                        '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                        errorMsg +
+                        '</div>'
+                    ).fadeIn('fast');
+                }
+            },
+            error: function(xhr) {
+                var errorMsg = 'Password verification failed';
+                if(xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                $('.alert-area-end-qual-password').html(
+                    '<div class="alert alert-danger alert-sm" role="alert">' +
+                    '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                    errorMsg +
+                    '</div>'
+                ).fadeIn('fast');
+            }
+        });
+    });
+
+    $(document).on('click', '.deact_user', function(event) {
+        event.preventDefault();
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+
+        Swal.fire({
+            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/activate_deactivate_user',
+                    data:{
+                        id: id,
+                        status: updatedStatus
+                    },
+                    success:function(res){
+                        console.log(res);
+                        if(res.status == "success") {
+                            toastr.success(res.message);
+                            setTimeout(function(){
+                                if ($.fn.DataTable.isDataTable('#users-table')) {
+                                    $('#users-table').DataTable().ajax.reload(null, false);
+                                }
+                                $('.modal-header .close').trigger('click');
+                            }, 500);
+                        }
+                    },
+                    error:function(err){
+                        console.log(err);
+                        var ERR = '<ul>';
+                        if(err.responseJSON.errors){
+                            var error_array = Object.entries(err.responseJSON.errors);
+
+                            for(var a=0; a<error_array.length; a++ ){
+                                ERR +='<li>' + error_array[a][1] +'</li>';
+                            }
+                        }else {
+                            ERR +='<li>' + err.responseJSON.message +'</li>';
+                        }
+                        row += ERR;
+                        toastr.error(row);
+                    },
+                });
+            }
+        });
+
+    });
+
     $(document).on('click', '.deact_assessor_qual', function(event) {
         event.preventDefault();
         var row="";
@@ -5227,26 +5532,127 @@ $(function() {
 
     $(document).on('click', '.deact_trai_qual_sched', function(event) {
         event.preventDefault();
-        var row="";
         var id = $(this).attr('id');
         var status = $(this).attr('status');
         var updatedStatus = (status==1)? 0 : 1 ;
+        var title = $(this).attr('title');
 
+        // Check if we're on a trainer page (not admin/trainer routes)
+        var isTrainerPage = window.location.pathname.indexOf('/trainer/') !== -1 && window.location.pathname.indexOf('/admin/trainer/') === -1;
+        var endpointUrl = isTrainerPage
+            ? baseUrlAction() + '/trainer/activate_deactivate_trainerqual'
+            : baseUrlAction() + '/admin/activate_deactivate_trainerqual';
+
+        // If ending qualification (status == 1) and on trainer page, show password in SweetAlert
+        if (status == 1 && isTrainerPage && title && title.toLowerCase().indexOf('end') !== -1) {
+            Swal.fire({
+                title: "Are you sure want to " + title + " ?",
+                icon: "warning",
+                html: '<p class="mb-3">Please enter your password to confirm this action.</p>' +
+                      '<input type="password" id="swal-password" class="swal2-input" placeholder="Enter your password" autocomplete="current-password">' +
+                      '<div id="swal-password-error" class="text-danger mt-2" style="display:none;"></div>',
+                showCancelButton: true,
+                confirmButtonText: "Yes, " + title + " !",
+                cancelButtonText: "Cancel",
+                focusConfirm: false,
+                preConfirm: function() {
+                    var password = document.getElementById('swal-password').value;
+                    if (!password) {
+                        document.getElementById('swal-password-error').textContent = 'Password is required';
+                        document.getElementById('swal-password-error').style.display = 'block';
+                        return false;
+                    }
+                    return password;
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    var password = result.value;
+                    // Verify password first
+                    $.ajax({
+                        type: 'POST',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        url: baseUrlAction() + '/trainer/verify-password-end-qual',
+                        data: JSON.stringify({
+                            password: password,
+                            trainerQualID: id
+                        }),
+                        contentType: 'application/json',
+                        success: function(resp) {
+                            if(resp.success) {
+                                // Password verified, now proceed with deactivation
+                                $.ajax({
+                                    type:'POST',
+                                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                                    url: endpointUrl,
+                                    data:{
+                                        id: id,
+                                        tq_status: updatedStatus
+                                    },
+                                    success:function(res){
+                                        if(res.status == "success") {
+                                            toastr.success(res.message);
+                                            // Reload trainer tables
+                                            setTimeout(function(){
+                                                if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                                    $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                                }
+                                                if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                                    $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                                }
+                                            }, 100);
+                                        }
+                                    },
+                                    error:function(err){
+                                        console.log(err);
+                                        var ERR = "";
+                                        if(err.responseJSON && err.responseJSON.errors) {
+                                            var error = err.responseJSON.errors;
+                                            var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                            for(var a=0; a<error_array.length; a++ ){
+                                                ERR +='<li>' + error_array[a][1] +'</li>';
+                                            }
+                                        } else if(err.responseJSON && err.responseJSON.message) {
+                                            ERR += err.responseJSON.message;
+                                        } else {
+                                            ERR += 'An error occurred';
+                                        }
+                                        toastr.error(ERR);
+                                    }
+                                });
+                            } else {
+                                toastr.error(resp.message || 'Password verification failed');
+                            }
+                        },
+                        error: function(xhr) {
+                            var errorMsg = 'Password verification failed';
+                            if(xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMsg = xhr.responseJSON.message;
+                            }
+                            toastr.error(errorMsg);
+                        }
+                    });
+                }
+            });
+            return;
+        }
+
+        // For other cases (activate or admin), use the normal flow
+        var row="";
         var url = window.location.href;
         var parts = url.split('/');
         var urlid = parts.pop();
 
         Swal.fire({
-            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            title: "Are you sure want to "+title+" ?",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+            confirmButtonText: "Yes, "+title+" !"
         }).then(function(result) {
             if (result.value) {
                 $.ajax({
                     type:'POST',
                     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-                    url:  baseUrlAction()+'/admin/activate_deactivate_trainerqual',
+                    url: endpointUrl,
                     data:{
                         id: id,
                         tq_status: updatedStatus
@@ -5254,16 +5660,26 @@ $(function() {
                     success:function(res){
                         console.log(res);
                         if(res.status == "success") {
-                            //$('#trainerqualificationsschedule-table').hide();
                             toastr.success(res.message);
                             setTimeout(function(){
-                                reload_table2('#trainerqualificationsschedule-table','trainerqualification/schedules/'+urlid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer,3,"DESC");
-                                $('.modal-header .close').trigger('click');
+                                // Reload the appropriate table based on page
+                                if (isTrainerPage) {
+                                    // Reload trainer qualification schedules table
+                                    if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                        $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                    }
+                                    if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                        $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                    }
+                                } else {
+                                    // Admin page - reload admin table
+                                    reload_table2('#trainerqualificationsschedule-table','trainerqualification/schedules/'+urlid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer,3,"DESC");
+                                    $('.modal-header .close').trigger('click');
+                                }
                             }, 100)
                         }
                         setTimeout(function(){
                             $(".alert-area-display").fadeOut('slow');
-                           // $('#trainerqualificationsschedule-table').show();
                         }, 1500)
                     }, error:function(err){
                         console.log(err);

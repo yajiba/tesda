@@ -75,7 +75,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/reports/trainer-schedules/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainerSchedules'])->name('admin.reports.trainer-schedules');
     Route::get('/admin/reports/statistics/{format}', [App\Http\Controllers\DashboardController::class, 'reportStatistics'])->name('admin.reports.statistics');
     Route::get('/admin/reports/completion/{format}', [App\Http\Controllers\DashboardController::class, 'reportCompletion'])->name('admin.reports.completion');
-    
+
     // New Reports Routes with Date Range
     Route::get('/admin/reports/requested-documents', [App\Http\Controllers\DashboardController::class, 'viewRequestedDocuments'])->name('admin.reports.requested-documents.view');
     Route::get('/admin/reports/requested-documents/{format}', [App\Http\Controllers\DashboardController::class, 'reportRequestedDocuments'])->name('admin.reports.requested-documents');
@@ -117,6 +117,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('admin/assessor', [App\Http\Controllers\AdminController::class, 'view_assessor']);
     Route::get('/admin/assessor_list', [App\Http\Controllers\AdminController::class, 'datatable_assessor_list']);
+
+    Route::get('admin/users', [App\Http\Controllers\AdminController::class, 'view_users']);
+    Route::get('/admin/users_list', [App\Http\Controllers\AdminController::class, 'datatable_users_list']);
 
     Route::get('admin/qualification', [App\Http\Controllers\AdminController::class, 'view_qualification']);
     Route::get('/admin/qualification_list', [App\Http\Controllers\AdminController::class, 'datatable_qualification_list']);
@@ -272,6 +275,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/verify_the_password',[App\Http\Controllers\AdminController::class, 'verifyThePassword']);
     //verify password for comply modal
     Route::post('/admin/verify-password-comply',[App\Http\Controllers\AdminController::class, 'verifyPasswordComply']);
+    Route::post('/admin/verify-password-end-qual',[App\Http\Controllers\AdminController::class, 'verifyPasswordEndQual']);
     //save comply grades
     Route::post('/admin/save-comply-grades',[App\Http\Controllers\AdminController::class, 'saveComplyGrades']);
     //view subject completion list
@@ -332,6 +336,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']);
     Route::post('/admin/reset-student-password',[App\Http\Controllers\AdminController::class, 'resetStudentPassword']);
+    Route::post('/admin/reset-user-password',[App\Http\Controllers\AdminController::class, 'resetUserPassword']);
 
     //activate deactivate
     Route::post('/admin/activate_deactivate_trainer',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainer']);
@@ -344,6 +349,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     //activate deactivate trainer
     Route::post('/admin/activate_deactivate_assessor',[App\Http\Controllers\AdminController::class, 'activateDeactivateAssessor']);
+
+    //activate deactivate user
+    Route::post('/admin/activate_deactivate_user',[App\Http\Controllers\AdminController::class, 'activateDeactivateUser']);
 
     //activate deactivate diploma
     Route::post('/admin/activate_deactivate_diploma',[App\Http\Controllers\AdminController::class, 'activateDeactivateDiploma']);
@@ -427,6 +435,8 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
     Route::get('/trainer/qualification', [App\Http\Controllers\TrainerController::class, 'qualification'])->name('trainer.qualification');
     Route::get('/trainer/qualification_schedules', [App\Http\Controllers\TrainerController::class, 'qualification_schedules'])->name('trainer.qualification_schedules');
+    Route::get('/trainer/schedules', [App\Http\Controllers\TrainerController::class, 'schedules'])->name('trainer.schedules');
+    Route::get('/trainer/schedules/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_schedules_list']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'saveEnrolleeGrades']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'getEnrolleeGrades']);
@@ -445,6 +455,8 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_modal']);
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'inputGrade']);
     Route::post('/trainer/save_changes_grade', [App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']);
+    Route::post('/trainer/activate_deactivate_trainerqual', [App\Http\Controllers\TrainerController::class, 'activateDeactivateTrainerQual']);
+    Route::post('/trainer/verify-password-end-qual', [App\Http\Controllers\TrainerController::class, 'verifyPasswordEndQual']);
 
 
     // Trainer-specific AJAX routes to avoid 403 errors

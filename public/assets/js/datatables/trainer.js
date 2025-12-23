@@ -67,12 +67,16 @@ function baseUrlAction(){
                     //var modifiedUserCount = sumpayan(row.userCount);
                     return `<span class="text-danger mr-5"><b>${row.userCount}</b></span>`;
                 }
-            },{
+            },            {
                 data: null,
                 title: 'ACTIONS',
                 sortable:false,
                 render: function(data, type, row) {
-
+                    var status = "Activate";
+                    if(data.tq_status == 1){
+                        status = "Deactivate";
+                    }
+                    if(data.tq_status == 1){
                         return `
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" >
@@ -80,11 +84,26 @@ function baseUrlAction(){
                                     <i class="fa fa-list text-success icon-lg"></i>
                                 </a>
                             </div>
-
-
+                            <div data-toggle="tooltip" title="" >
+                                <a href="" class="deact_trai_qual_sched"  title="End Qualification Schedule" id="${row.trainqualID}" status="${row.tq_status}" >
+                                    <i class="la la-flag-checkered text-danger icon-lg"></i>
+                                </a>
+                            </div>
                         </div>
                         `;
-
+                    } else if(data.tq_status == 0){
+                        // For completed qualifications, trainers can only view enrolled students (no activate action)
+                        return `
+                        <div id="table-action">
+                            <div data-toggle="tooltip" title="" >
+                                <a href="/trainer/schedules/qualification/${data.trainqualID}" class=""  title="View Enrolled Students" status="" >
+                                    <i class="fa fa-list text-success icon-lg"></i>
+                                </a>
+                            </div>
+                        </div>
+                        `;
+                    }
+                    return '';
                 }
             }
 
@@ -1148,6 +1167,61 @@ function baseUrlAction(){
 
                     // Reset button state
                     $('#trainer_password_submit').html('<i class="fas fa-key"></i> Update Password');
+                }
+            });
+        });
+
+        // Handle activate/deactivate trainer qualification for trainers
+        $(document).on('click', '.deact_trai_qual_sched', function(event) {
+            event.preventDefault();
+            var id = $(this).attr('id');
+            var status = $(this).attr('status');
+            var updatedStatus = (status == 1) ? 0 : 1;
+
+            Swal.fire({
+                title: "Are you sure want to " + $(this).attr('title') + " ?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, " + $(this).attr('title') + " !"
+            }).then(function(result) {
+                if (result.value) {
+                    $.ajax({
+                        type: 'POST',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        url: baseUrlAction() + '/trainer/activate_deactivate_trainerqual',
+                        data: {
+                            id: id,
+                            tq_status: updatedStatus
+                        },
+                        success: function(res) {
+                            if (res.status == "success") {
+                                toastr.success(res.message);
+                                // Reload the appropriate table
+                                if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                    $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                }
+                                if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                    $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                }
+                            }
+                        },
+                        error: function(err) {
+                            console.log(err);
+                            var ERR = "";
+                            if (err.responseJSON && err.responseJSON.errors) {
+                                var error = err.responseJSON.errors;
+                                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                for (var a = 0; a < error_array.length; a++) {
+                                    ERR += '<li>' + error_array[a][1] + '</li>';
+                                }
+                            } else if (err.responseJSON && err.responseJSON.message) {
+                                ERR += '<li>' + err.responseJSON.message + '</li>';
+                            } else {
+                                ERR += '<li>An error occurred</li>';
+                            }
+                            toastr.error(ERR);
+                        }
+                    });
                 }
             });
         });
