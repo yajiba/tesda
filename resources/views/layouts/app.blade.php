@@ -280,6 +280,21 @@
 
     <script>
          var head = document.head || document.getElementsByTagName('head')[0];
+         
+         // Clear PWA cache on logout
+         function clearPWACache() {
+             if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                 navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' });
+             }
+             // Also clear browser cache
+             if ('caches' in window) {
+                 caches.keys().then(function(names) {
+                     for (let name of names) {
+                         caches.delete(name);
+                     }
+                 });
+             }
+         }
     </script>
 </body>
 <!--end::Body-->

@@ -45,7 +45,7 @@
             <!--begin::Signin-->
             <div class="login-form login-signin">
                 <!--begin::Form-->
-                <form class="form" novalidate="novalidate" id="kt_login_signin_form"  action="{{ route('login') }}"  method="POST">
+                <form class="form" id="kt_login_signin_form" action="{{ route('login') }}" method="POST">
                     @csrf
                     <!--begin::Title-->
                     <div class="pb-13 pt-lg-0 pt-5">
@@ -145,5 +145,47 @@
     <!--end::Content-->
 </div>
 <!--end::Login-->
+
+<script>
+// Ensure login form submits properly with CSRF token
+document.addEventListener('DOMContentLoaded', function() {
+    var loginForm = document.getElementById('kt_login_signin_form');
+    if (loginForm) {
+        // Verify CSRF token exists
+        var csrfToken = loginForm.querySelector('input[name="_token"]');
+        if (!csrfToken || !csrfToken.value) {
+            console.error('CSRF token missing on page load!');
+            // Try to get from meta tag
+            var metaToken = document.querySelector('meta[name="csrf-token"]');
+            if (metaToken && metaToken.content) {
+                // Add token to form if missing
+                if (!csrfToken) {
+                    var hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = '_token';
+                    hiddenInput.value = metaToken.content;
+                    loginForm.insertBefore(hiddenInput, loginForm.firstChild);
+                } else {
+                    csrfToken.value = metaToken.content;
+                }
+            }
+        }
+        
+        // Ensure form submits normally - don't prevent default
+        loginForm.addEventListener('submit', function(e) {
+            // Verify token is still present before submit
+            var token = loginForm.querySelector('input[name="_token"]');
+            if (!token || !token.value) {
+                console.error('CSRF token missing on submit!');
+                e.preventDefault();
+                alert('Security token missing. Please refresh the page and try again.');
+                window.location.reload();
+                return false;
+            }
+            // Let form submit naturally
+        }, true);
+    }
+});
+</script>
 
 </x-guest-layout>

@@ -1,6 +1,6 @@
-const CACHE_NAME = 'dopi-sims-v1';
+const CACHE_NAME = 'dopi-sims-v2'; // Updated to force cache refresh
 const urlsToCache = [
-  '/',
+  // Only cache static assets, NOT pages (pages contain CSRF tokens)
   '/assets/css/style.bundle.css',
   '/assets/css/custom.css',
   '/assets/js/scripts.bundle.js',
@@ -45,14 +45,32 @@ self.addEventListener('activate', (event) => {
           }
         })
       );
+    }).then(() => {
+      // Clear all caches on activation to ensure fresh start
+      return self.clients.claim();
     })
   );
-  self.clients.claim();
+});
+
+// Listen for messages from the page (e.g., logout)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_CACHE') {
+    // Clear all caches when user logs out
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          return caches.delete(cacheName);
+        })
+      );
+    }).then(() => {
+      event.ports[0].postMessage({ success: true });
+    });
+  }
 });
 
 // Fetch event - serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
+  // Skip non-GET requests (POST, PUT, DELETE, etc.)
   if (event.request.method !== 'GET') {
     return;
   }
@@ -62,6 +80,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const url = new URL(event.request.url);
+  
+  // NEVER cache authentication-related pages (they need fresh CSRF tokens)
+  const authRoutes = [
+    '/login',
+    '/logout',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
+    '/verify-email',
+    '/confirm-password'
+  ];
+  
+  const isAuthRoute = authRoutes.some(route => url.pathname === route || url.pathname.startsWith(route + '/'));
+  
+  // Always fetch from network for auth routes (no caching)
+  if (isAuthRoute) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  // For other routes, try cache first, then network
   event.respondWith(
     caches.match(event.request)
       .then((response) => {
@@ -73,7 +113,13 @@ self.addEventListener('fetch', (event) => {
               return response;
             }
 
-            // Clone the response
+            // Don't cache HTML pages (they may contain CSRF tokens)
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('text/html')) {
+              return response;
+            }
+
+            // Clone the response for caching
             const responseToCache = response.clone();
 
             caches.open(CACHE_NAME)
@@ -84,8 +130,8 @@ self.addEventListener('fetch', (event) => {
             return response;
           })
           .catch(() => {
-            // Return offline page if available
-            if (event.request.destination === 'document') {
+            // Return offline page if available (but not for auth routes)
+            if (event.request.destination === 'document' && !isAuthRoute) {
               return caches.match('/');
             }
           });

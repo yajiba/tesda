@@ -85,13 +85,12 @@
                             </a>
                         </li>
                         <li class="navi-item">
-                            <form method="POST" action="{{ route('logout') }}">
+                            <form method="POST" action="{{ route('logout') }}" id="logout-form" style="display: inline; margin: 0; padding: 0;">
                                 @csrf
-                                <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                                    {{ __('Log Out') }}
-                                </x-dropdown-link>
+                                <button type="submit" class="navi-link" style="background: none; border: none; cursor: pointer; width: 100%; text-align: left; padding: 0; margin: 0;" onclick="clearPWACache()">
+                                    <span class="navi-icon"><i class="la la-sign-out"></i></span>
+                                    <span class="navi-text">{{ __('Log Out') }}</span>
+                                </button>
                             </form>
                         </li>
 
