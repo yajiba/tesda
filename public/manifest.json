@@ -2,11 +2,11 @@
   "name": "DOPI Student Information Management System",
   "short_name": "DOPI SIMS",
   "description": "DOPI Student Information Management System - Manage students, trainers, assessors, and qualifications",
-  "start_url": "/",
+  "start_url": "/?utm_source=pwa",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#429dc4",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "scope": "/",
   "icons": [
     {

@@ -36,13 +36,15 @@ if ('serviceWorker' in navigator) {
 
 // Handle install prompt
 let deferredPrompt;
+
+// Don't prevent default - allow browser's native install icon to appear
 window.addEventListener('beforeinstallprompt', (e) => {
-  // Prevent the mini-infobar from appearing on mobile
-  e.preventDefault();
-  // Stash the event so it can be triggered later
+  // Store the event for custom install button (optional)
   deferredPrompt = e;
-  // Show custom install button (optional)
-  showInstallButton();
+  console.log('PWA install prompt available');
+  
+  // Optional: You can still show a custom install button if needed
+  // showInstallButton();
 });
 
 // Function to show install button (optional - you can customize this)
