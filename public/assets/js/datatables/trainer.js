@@ -720,6 +720,11 @@ function baseUrlAction(){
         // Trainer Students DataTable
         function initStudentsDataTable() {
             if ($('#kt_datatable_students').length) {
+                // Destroy existing DataTable if it exists
+                if ($.fn.dataTable.isDataTable('#kt_datatable_students')) {
+                    $('#kt_datatable_students').DataTable().destroy();
+                }
+                
                 $('#kt_datatable_students').DataTable({
                     responsive: true,
                     searchDelay: 500,
@@ -843,6 +848,11 @@ function baseUrlAction(){
         // Trainer Assessments DataTable
         function initAssessmentsDataTable() {
             if ($('#kt_datatable_assessments').length) {
+                // Destroy existing DataTable if it exists
+                if ($.fn.dataTable.isDataTable('#kt_datatable_assessments')) {
+                    $('#kt_datatable_assessments').DataTable().destroy();
+                }
+                
                 $('#kt_datatable_assessments').DataTable({
                     responsive: true,
                     searchDelay: 500,
@@ -907,6 +917,11 @@ function baseUrlAction(){
         // Trainer Grades DataTable
         function initGradesDataTable() {
             if ($('#kt_datatable_grades').length) {
+                // Destroy existing DataTable if it exists
+                if ($.fn.dataTable.isDataTable('#kt_datatable_grades')) {
+                    $('#kt_datatable_grades').DataTable().destroy();
+                }
+                
                 $('#kt_datatable_grades').DataTable({
                     responsive: true,
                     searchDelay: 500,
@@ -1052,7 +1067,7 @@ function baseUrlAction(){
                 }
                 
                 // Destroy existing DataTable if it exists
-                if ($.fn.DataTable.isDataTable('#kt_datatable_student_grades')) {
+                if ($.fn.dataTable.isDataTable('#kt_datatable_student_grades')) {
                     $('#kt_datatable_student_grades').DataTable().destroy();
                 }
                 
