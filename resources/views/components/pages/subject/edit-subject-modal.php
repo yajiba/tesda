@@ -17,31 +17,27 @@
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Subject Code</label>
                             <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="esubj_code" placeholder="Ex. ITC 100" />
+                                <input class="form-control form-control-lg focus" type="text" id="esubj_code" placeholder="Ex. ITC 100" />
                             </div>
                         </div>
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Subject Description</label>
                             <div class="col-lg-9 col-xl-6">
-                                <input class="form-control form-control-lg form-control-solid" type="text" id="esubj_description" placeholder="Introduction to.." />
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Lecture Units</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control" type="number" value="3" id="elec_units"/>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Laboratory Units</label>
-                            <div class="col-lg-9 col-xl-6">
-                                <input class="form-control" type="number" value="3" id="elab_units"/>
+                                <input class="form-control form-control-lg " type="text" id="esubj_description" placeholder="Introduction to.." />
                             </div>
                         </div>
                         <div class="form-group row justify-content-center">
                             <div class="col-xl-2 col-md-3">
+                                <label class="d-block col-form-label text-center mb-2">Lecture Hrs</label>
+                                <input class="form-control" type="number" value="0" id="elec_units"/>
+                            </div>
+                            <div class="col-xl-2 col-md-3">
+                                <label class="d-block col-form-label text-center mb-2">Laboratory Hrs</label>
+                                <input class="form-control" type="number" value="0" id="elab_units"/>
+                            </div>
+                            <div class="col-xl-2 col-md-3">
                                 <label class="d-block col-form-label text-center mb-2">Credit</label>
-                                <input class="form-control" type="number" value="0" id="ecredit"/>
+                                <input class="form-control" type="number" value="0" id="credit"/>
                             </div>
                         </div>
                         <div class="form-group row">
