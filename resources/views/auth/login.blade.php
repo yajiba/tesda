@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }
-        
+
         // Ensure form submits normally - don't prevent default
         loginForm.addEventListener('submit', function(e) {
             // Verify token is still present before submit

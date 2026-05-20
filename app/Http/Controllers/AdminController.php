@@ -2073,7 +2073,35 @@ class AdminController extends Controller
 
     public function datatable_subject_list($status = null)
     {
-        $subject = DB::table('subjects')->orderBy('id', 'desc')->get();
+        $subject = DB::table('subjects as s')
+            ->leftJoin('subject_prerequisites as sp', 'sp.subject_id', '=', 's.id')
+            ->leftJoin('subjects as ps', 'ps.id', '=', 'sp.prerequisite_subject_id')
+            ->select(
+                's.id',
+                's.subj_code',
+                's.subj_description',
+                's.lec_units',
+                's.lab_units',
+                's.units',
+                's.credit',
+                's.custom_prerequisite',
+                's.subj_status',
+                DB::raw("GROUP_CONCAT(DISTINCT CONCAT(ps.subj_code, ' - ', ps.subj_description) SEPARATOR ', ') as prerequisites")
+            )
+            ->groupBy(
+                's.id',
+                's.subj_code',
+                's.subj_description',
+                's.lec_units',
+                's.lab_units',
+                's.units',
+                's.credit',
+                's.custom_prerequisite',
+                's.subj_status'
+            )
+            ->orderBy('s.id', 'desc')
+            ->get();
+
         return DataTables::of($subject)->make(true);
 
     }
@@ -2211,8 +2239,38 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('subjects')->where('subj_status',1)->get();
-        return $data;
+        $data = DB::table('subjects')
+            ->where('subj_status', 1);
+
+        if ($request->filled('exclude')) {
+            $data->where('id', '<>', $request->input('exclude'));
+        }
+
+        return $data->get();
+    }
+
+    public function getSubjectDetails($id)
+    {
+        $subject = Subjects::with('prerequisites')->find($id);
+
+        if (!$subject) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject not found!'
+            ], 404);
+        }
+
+        return response()->json([
+            'id' => $subject->id,
+            'subj_code' => $subject->subj_code,
+            'subj_description' => $subject->subj_description,
+            'lec_units' => $subject->lec_units,
+            'lab_units' => $subject->lab_units,
+            'credit' => $subject->credit,
+            'custom_prerequisite' => $subject->custom_prerequisite,
+            'prerequisite_ids' => $subject->prerequisites->pluck('id')->toArray(),
+            'subj_status' => $subject->subj_status,
+        ], 200);
     }
     public function dropdown_subject_in_curr_list(Request $request, $id)
     {
@@ -3278,6 +3336,10 @@ class AdminController extends Controller
                     'units' => 'required|numeric|max:20|gte:0|not_in:0',
                     'lec_units' => 'required|numeric|max:15',
                     'lab_units' => 'required|numeric|max:15',
+                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'prerequisites' => 'nullable|array',
+                    'prerequisites.*' => 'numeric|exists:subjects,id',
+                    'custom_prerequisite' => 'nullable|string|max:1000',
                 ],[
                     'subj_code.required' => 'The subject code is required.',
                     'subj_description.required' => 'The subject description is required.',
@@ -3286,35 +3348,26 @@ class AdminController extends Controller
                     'lab_units.max' => 'The laboratory units must not exceed 15.',
                     'lab_units.gte' => 'The laboratory units must not below 1.',
                     'units.not_in' => 'The Total units must not below 1.',
+                    'prerequisites.*.exists' => 'One or more selected prerequisites do not exist.',
                 ]);
+
+                // Extract prerequisites from validated data
+                $prerequisites = $validatedSubject['prerequisites'] ?? [];
+                unset($validatedSubject['prerequisites']);
+
                 $subject = Subjects::create($validatedSubject);
 
                 if($subject){
+                    // Attach prerequisites
+                    if (!empty($prerequisites)) {
+                        $subject->prerequisites()->attach($prerequisites);
+                    }
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
-            }
-        }
-    }
-
-    public function enrollNewOfferedSubjects(Request $request){
-
-        $quer = DB::table('advising_enrolled_subjects')
-            ->where('advisingID', $request->input('advisingID'))
-            ->where('subjectOfferingID', $request->input('subjectOfferingID'))
-            ->where('status', 1)
-            ->get();
-
-        if($quer->count() > 0){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Subject already enrolled!'
-            ],422);
-        }else {
-            try {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::beginTransaction();
                 $validatedSubject = $request->validate([
                     'advisingID' => 'required|numeric',
@@ -5076,6 +5129,10 @@ class AdminController extends Controller
                     'lec_units' => 'required|numeric|max:15',
                     'lab_units' => 'required|numeric|max:15',
                     'units' => 'required|numeric|max:20|gte:0|not_in:0',
+                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'prerequisites' => 'nullable|array',
+                    'prerequisites.*' => 'numeric|exists:subjects,id',
+                    'custom_prerequisite' => 'nullable|string|max:1000',
                 ],[
                     'subj_code.required' => 'The subject code is required.',
                     'subj_description.required' => 'The subject description is required.',
@@ -5084,18 +5141,22 @@ class AdminController extends Controller
                     'lab_units.max' => 'The laboratory units must not exceed 15.',
                     'lab_units.gte' => 'The laboratory units must not below 1.',
                     'units.not_in' => 'The Total units must not below 1.',
+                    'prerequisites.*.exists' => 'One or more selected prerequisites do not exist.',
                 ]);
+
+                $prerequisites = $validatedSubject['prerequisites'] ?? [];
+                unset($validatedSubject['prerequisites']);
 
                 $subject_update = $subject->update($validatedSubject);
 
                 if($subject_update){
+                    $subject->prerequisites()->sync($prerequisites);
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-
                 DB::rollback();
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             }
         }
     }

@@ -201,6 +201,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('admin/subject', [App\Http\Controllers\AdminController::class, 'view_subjects']);
     Route::get('/subject', [App\Http\Controllers\AdminController::class, 'datatable_subject_list']);
+    Route::get('/admin/get-subject-details/{id}', [App\Http\Controllers\AdminController::class, 'getSubjectDetails']);
 
     Route::get('admin/diploma/curriculum/subjects_offering/{level}/{id}', [App\Http\Controllers\AdminController::class, 'view_subject_offering']);
     Route::get('/diploma/curriculum/subjects_offering/{id}', [App\Http\Controllers\AdminController::class, 'datatable_subject_offering_list']);
