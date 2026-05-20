@@ -37,7 +37,7 @@
                             </div>
                             <div class="col-xl-2 col-md-3">
                                 <label class="d-block col-form-label text-center mb-2">Credit</label>
-                                <input class="form-control" type="number" value="0" id="credit"/>
+                                <input class="form-control" type="number" value="0" id="ecredit"/>
                             </div>
                         </div>
                         <div class="form-group row">
