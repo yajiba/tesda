@@ -328,15 +328,29 @@
                         <!--begin::Heading-->
                         <div class="row">
                             <div class="col-lg-12 col-xl-12">
-                                <h3 class="font-size-h5 mb-5">Educational Attainment Before the Training:</h3>
+                                <h3 class="font-size-h5 mb-5">Educational Attainment Before the Training(Trainee):</h3>
                             </div>
                         </div>
                         <!--end::Heading-->
                         <div class="form-group row">
-
                             <div class="col-md-4 col-xl-4">
-                                <input class="form-control form-control-lg " type="text"
-                                    placeholder="College Undergraduate" id="educational_att" required />
+
+                                <select name="educational_att" id="educational_att" class="form-control form-control-lg" required>
+                                    <option value="">Select Educational Attainment</option>
+                                    <option value="No Grade Completed">No Grade Completed</option>
+                                    <option value="Elementary Undergraduate">Elementary Undergraduate</option>
+                                    <option value="Elementary Graduate">Elementary Graduate</option>
+                                    <option value="High School Undergraduate">High School Undergraduate</option>
+                                    <option value="High School Graduate">High School Graduate</option>
+                                    <option value="Junior High(K-12)">Junior High(K-12)</option>
+                                    <option value="Senior High(K-12)">Senior High(K-12)</option>
+                                    <option value="Post-Secondary Non-Teriary/Technical Vocational Course Undergraduate">Post-Secondary Non-Teriary/Technical Vocational Course Undergraduate</option>
+                                    <option value="Post-Secondary Non-Teriary/Technical Vocational Course Graduate">Post-Secondary Non-Teriary/Technical Vocational Course Graduate</option>
+                                    <option value="College Undergraduate">College Undergraduate</option>
+                                    <option value="College Graduate">College Graduate</option>
+                                    <option value="Master">Master</option>
+                                    <option value="Doctorate">Doctorate</option>
+                                </select>
                             </div>
                         </div>
                         <div class="separator separator-dashed my-10"></div>
