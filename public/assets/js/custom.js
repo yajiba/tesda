@@ -3338,7 +3338,17 @@ $(function() {
                 }
             }
         },
-        { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks (Trainer)' },
+        {
+            data: 'remarks_trainor',
+            name: 'remarks_trainor',
+            title: 'Remarks (Trainer)',
+            render: function(data, type, row) {
+                if (data === 'No Grade' || data === null || data === '' ) {
+                    return 'No Grade';
+                }
+                return data;
+            }
+        },
         {
             data: null,
             title: 'ACTIONS',
