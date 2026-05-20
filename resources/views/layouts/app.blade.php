@@ -42,10 +42,10 @@
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="{{ asset('manifest.json') }}">
-    
+
+    <!-- PWA Manifest (disabled) -->
+    <!-- <link rel="manifest" href="{{ asset('manifest.json') }}"> -->
+
     <!-- Apple Touch Icons -->
     <link rel="apple-touch-icon" href="{{ asset('assets/media/dopi-logo.png') }}">
     <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/dopi-logo.png') }}">
@@ -275,26 +275,11 @@
 
     @stack('scripts')
 
-    <!-- PWA Service Worker Registration -->
-    <script src="{{ asset('js/pwa-register.js') }}"></script>
+    <!-- PWA Service Worker Registration disabled -->
+    <!-- <script src="{{ asset('js/pwa-register.js') }}"></script> -->
 
     <script>
-         var head = document.head || document.getElementsByTagName('head')[0];
-         
-         // Clear PWA cache on logout
-         function clearPWACache() {
-             if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-                 navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' });
-             }
-             // Also clear browser cache
-             if ('caches' in window) {
-                 caches.keys().then(function(names) {
-                     for (let name of names) {
-                         caches.delete(name);
-                     }
-                 });
-             }
-         }
+         // PWA disabled: clearPWACache intentionally removed to prevent service-worker interactions
     </script>
 </body>
 <!--end::Body-->
