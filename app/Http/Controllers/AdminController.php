@@ -2242,9 +2242,9 @@ class AdminController extends Controller
         $data = DB::table('subjects')
             ->where('subj_status', 1);
 
-        if ($request->filled('exclude')) {
+        /* if ($request->filled('exclude')) {
             $data->where('id', '<>', $request->input('exclude'));
-        }
+        } */
 
         return $data->get();
     }
