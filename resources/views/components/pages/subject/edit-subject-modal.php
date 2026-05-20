@@ -38,11 +38,31 @@
                                 <input class="form-control" type="number" value="3" id="elab_units"/>
                             </div>
                         </div>
-                        
+                        <div class="form-group row justify-content-center">
+                            <div class="col-xl-2 col-md-3">
+                                <label class="d-block col-form-label text-center mb-2">Credit</label>
+                                <input class="form-control" type="number" value="0" id="ecredit"/>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Prerequisites</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <select class="form-control form-control-lg" id="edit_prerequisites" multiple>
+                                </select>
+                                <small class="form-text text-muted mt-2">Select multiple prerequisites from the list above</small>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-lg-3 text-right col-form-label">Custom Prerequisites</label>
+                            <div class="col-lg-9 col-xl-6">
+                                <input class="form-control form-control-lg" type="text" id="edit_custom_prerequisite" placeholder="Enter custom prerequisite text (Optional)" />
+                                <small class="form-text text-muted mt-2">Add any additional prerequisite information not in the list</small>
+                            </div>
+                        </div>
                         <div class="separator separator-dashed my-10"></div>
                         <div class="form-group  alert-area-display"></div>
                     </form>
-                </div>     
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-primary font-weight-bold"

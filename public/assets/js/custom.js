@@ -1415,15 +1415,28 @@ $(function() {
         { width: '30px', targets: [2] },
         { width: '30px', targets: [3] },
         { width: '20px', targets: [4] },
-        { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] }
+        { width: '180px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '20px', targets: [7] }
     ];
     var subject_cols = [
         { data: 'subj_code', name: 'subj_code', title: 'Code'},
         { data: 'subj_description', name: 'subj_description', title: 'Description' },
         { data: 'lec_units', name: 'lec_units', title: 'Lec' },
         { data: 'lab_units', name: 'lab_units', title: 'Lab' },
-        { data: 'units', name: 'units', title: 'Total Units' },
+        { data: 'credit', name: 'credit', title: 'Credits' },
+        { data: 'prerequisites', name: 'prerequisites', title: 'Prerequisites', render: function(data, type, row) {
+                var prerequisitesText = data || '';
+                if (row.custom_prerequisite) {
+                    if (prerequisitesText) {
+                        prerequisitesText += ' ; ' + row.custom_prerequisite;
+                    } else {
+                        prerequisitesText = row.custom_prerequisite;
+                    }
+                }
+                return prerequisitesText;
+            }
+        },
         {
             data: 'subj_status',
             name: 'status',
@@ -6981,6 +6994,9 @@ function saveChangesSubject(){
 
     // Calculate the total units
     var totalUnits = lecUnits + labUnits;
+    var prerequisites = $('#edit_prerequisites').val() || [];
+    var customPrerequisite = $('#edit_custom_prerequisite').val() || null;
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -6992,6 +7008,9 @@ function saveChangesSubject(){
             lec_units: lecUnits,
             lab_units: labUnits,
             units: totalUnits,
+            credit: $('#ecredit').val(),
+            prerequisites: prerequisites,
+            custom_prerequisite: customPrerequisite,
             subj_status: 1
         },
         success:function(res){
@@ -8221,15 +8240,38 @@ $('#diploma-table').on('click', '.editDiplomaModal', function() {
 
 //show edit subject modal
 $('#subject-table').on('click', '.editSubjectModal', function() {
-    $('#esubj_code').val($(this)[0].getAttribute('data-code'));
-    $('#esubj_description').val($(this)[0].getAttribute('data-description'));
-    $('#elec_units').val($(this)[0].getAttribute('data-lec-units'));
-    $('#elab_units').val($(this)[0].getAttribute('data-lab-units'));
-    $('#subjid').val($(this)[0].getAttribute('data-id'));
+    var subjectId = $(this)[0].getAttribute('data-id');
+    $('#subjid').val(subjectId);
+    $('#esubj_code').val('');
+    $('#esubj_description').val('');
+    $('#elec_units').val(0);
+    $('#elab_units').val(0);
+    $('#ecredit').val(0);
+    $('#edit_custom_prerequisite').val('');
+    $('#edit_prerequisites').empty();
 
-    setTimeout(function(){
-        $('#editSubjectModal').modal('show');
-    }, 200)
+    $.ajax({
+        type: 'get',
+        url: baseUrlAction() + '/admin/get-subject-details/' + subjectId,
+        success: function(res) {
+            $('#esubj_code').val(res.subj_code || '');
+            $('#esubj_description').val(res.subj_description || '');
+            $('#elec_units').val(res.lec_units || 0);
+            $('#elab_units').val(res.lab_units || 0);
+            $('#ecredit').val(res.credit || 0);
+            $('#edit_custom_prerequisite').val(res.custom_prerequisite || '');
+
+            loadPrerequisiteSubjects('#edit_prerequisites', res.prerequisite_ids || [], subjectId);
+
+            setTimeout(function(){
+                $('#editSubjectModal').modal('show');
+            }, 200);
+        },
+        error: function(err) {
+            console.log('Unable to load subject details', err);
+            toastr.error('Unable to load subject details for editing.');
+        }
+    });
 });
 //show edit subject modal
 
@@ -9614,6 +9656,12 @@ function addNewSubject(){
     // Calculate the total units
     var totalUnits = lecUnits + labUnits;
 
+    // Get selected prerequisites
+    var prerequisites = $('#prerequisites').val() || [];
+
+    // Get custom prerequisite text
+    var customPrerequisite = $('#custom_prerequisite').val() || null;
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -9624,12 +9672,18 @@ function addNewSubject(){
             lec_units: lecUnits,
             lab_units: labUnits,
             units: totalUnits, // Add the total units
+            credit: $('#credit').val(),
+            prerequisites: prerequisites,
+            custom_prerequisite: customPrerequisite,
             status: 1
         },
         success:function(res){
             $("#addNewSubject").html("Submit").fadeIn("slow");
             if( res.status == "success" ){
                 $("#addSubjectForm input[type='text']").val("");
+                $("#addSubjectForm input[type='number']").val("");
+                $('#prerequisites').val(null).trigger('change');
+                $('#custom_prerequisite').val("");
                 $('#subject-table').hide();
                 toastr.success(res.message);
                 setTimeout(function(){
@@ -9654,6 +9708,48 @@ function addNewSubject(){
             row += ERR;
             toastr.error(row);
             $("#addNewSubject").html("Submit").fadeIn("slow");
+        }
+    });
+}
+
+// Load prerequisites on modal show
+$(document).on('show.bs.modal', '#addSubjectModal', function() {
+    loadPrerequisiteSubjects('#prerequisites');
+});
+
+function loadPrerequisiteSubjects(selectSelector, selectedIds = [], excludeId = null){
+    var prerequisitesSelect = $(selectSelector);
+    prerequisitesSelect.empty();
+
+    var url = baseUrlAction() + '/list-subjects';
+    if (excludeId) {
+        url += '?exclude=' + encodeURIComponent(excludeId);
+    }
+
+    $.ajax({
+        type:'get',
+        url: url,
+        success:function(res){
+            console.log('loadPrerequisiteSubjects response:', res);
+
+            if(!res || res.length === 0){
+                prerequisitesSelect.append('<option value="" disabled>No subjects available</option>');
+            } else {
+                $.each(res, function(key, subject){
+                    var code = subject.subj_code || subject.code || '';
+                    var desc = subject.subj_description || subject.description || '';
+                    prerequisitesSelect.append('<option value="' + subject.id + '">' + code + ' - ' + desc + '</option>');
+                });
+            }
+
+            if (selectedIds && selectedIds.length > 0) {
+                prerequisitesSelect.val(selectedIds);
+            }
+
+            try{ prerequisitesSelect.trigger('change'); } catch(e){ /* ignore */ }
+        },
+        error:function(err){
+            console.log('Error loading subjects:', err);
         }
     });
 }
