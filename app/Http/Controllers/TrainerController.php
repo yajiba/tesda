@@ -259,6 +259,33 @@ class TrainerController extends Controller
         return DataTables::of($trainerassessornttc)->make(true);
     }
 
+    public function schedules() {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if ($selectedSemSy) {
+            $w_sy = optional($selectedSemSy)->w_sy;
+
+            $trainerId = Auth::id();
+
+            $trainerqualificationschedule = DB::table('trainer_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->where('trainer_qualifications.trainerID', $trainerId)
+            ->where('trainer_qualifications.tq_type',1)
+            ->where('trainer_qualifications.sy',$w_sy)
+            ->select(
+                'qualification.*',
+                DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
+                'trainer_qualifications.*',
+                'trainer_qualifications.id as trainqualID'
+            )
+            ->get();
+
+            return view('trainer.schedules', [
+                'trainerqualificationschedule' =>  $trainerqualificationschedule,
+                'page_title' => $this->show_trainer_name($trainerId)
+            ]);
+        }
+    }
+
     public function qualification_schedules() {
         $selectedSemSy = $this->getSemSyUserlogged2();
 
@@ -286,6 +313,33 @@ class TrainerController extends Controller
 
 
     }
+    public function datatable_schedules_list()
+    {
+        $trainerId = Auth::id();
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        // If no semester/year is selected, use current school year as fallback
+        if (!$w_sy) {
+            $w_sy = SchoolYearHelper::getSchoolYear();
+        }
+
+        $trainerqualificationschedule = DB::table('trainer_qualifications')
+            ->join('qualification', 'qualification.id', '=', 'trainer_qualifications.qualificationID')
+            ->where('trainer_qualifications.trainerID', $trainerId)
+            ->where('trainer_qualifications.tq_type', 1)
+            ->where('trainer_qualifications.sy', $w_sy)
+            ->select(
+                'qualification.*',
+                DB::raw('(SELECT COUNT(user_id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount'),
+                'trainer_qualifications.*',
+                'trainer_qualifications.id as trainqualID'
+            )
+            ->get();
+
+        return DataTables::of($trainerqualificationschedule)->make(true);
+    }
+
     public function datatable_qualificationschedule_list()
     {
         $trainerId = Auth::id();
@@ -303,14 +357,8 @@ class TrainerController extends Controller
             ->where('trainer_qualifications.tq_type', 1)
             ->where('trainer_qualifications.sy', $w_sy)
             ->select(
-                'qualification.qual_description',
-                'qualification.nc_type',
-                'trainer_qualifications.date_started',
-                'trainer_qualifications.date_finished',
-                'trainer_qualifications.date_assessment',
-                'trainer_qualifications.sy',
-                'trainer_qualifications.learning_delivery',
-                'trainer_qualifications.tq_status',
+                'qualification.*',
+                'trainer_qualifications.*',
                 'trainer_qualifications.id as trainqualID',
                 DB::raw('(SELECT COUNT(id) FROM qualification_enrollee WHERE trainer_qualID = trainer_qualifications.id) as userCount')
             );
@@ -395,18 +443,121 @@ class TrainerController extends Controller
                     DB::raw("(SELECT assessor_id FROM qualification_enrollee_assessor a, users b WHERE a.assessor_id = b.id and a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) as assessor_id"),
                     DB::raw("(SELECT CONCAT(b.lname, ', ', COALESCE(b.fname, ''), ' ', COALESCE(b.mname, '')) FROM qualification_enrollee_assessor a JOIN users b ON a.assessor_id = b.id WHERE a.qual_enrollee_id = qualification_enrollee.id LIMIT 1) AS assessor_name"),
                     DB::raw('(SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as average'),
+                    // Calculate assessor remarks - check only the most recent assessor assignment that has completed grades
                     DB::raw('(SELECT CASE
-                                    WHEN AVG(grades) > 0 AND AVG(grades) < 4 THEN "Competent"
-                                    ELSE "Not Yet Competent"
-                                END AS remarks FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) as remarks'),
+                        WHEN NOT EXISTS (
+                            SELECT 1 FROM qualification_enrollee_assessor b
+                            WHERE b.qual_enrollee_id = qualification_enrollee.id
+                        ) THEN ""
+                        ELSE (
+                            SELECT CASE
+                                WHEN NOT EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                ) THEN ""
+                                WHEN EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks = "Absent"
+                                ) THEN "Absent"
+                                WHEN EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks = "Not Yet Competent"
+                                ) THEN "Not Yet Competent"
+                                WHEN EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks = "Competent"
+                                ) AND NOT EXISTS (
+                                    SELECT 1 FROM qualification_enrollee_assessor_grades a
+                                    WHERE a.qual_enrollee_assessor_id = (
+                                        SELECT b.id FROM qualification_enrollee_assessor b
+                                        WHERE b.qual_enrollee_id = qualification_enrollee.id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM qualification_enrollee_assessor_grades a2
+                                            WHERE a2.qual_enrollee_assessor_id = b.id
+                                            AND (a2.remarks = "No Grade" OR a2.remarks IS NULL OR a2.remarks = "")
+                                        )
+                                        ORDER BY b.id DESC
+                                        LIMIT 1
+                                    )
+                                    AND a.remarks != "Competent"
+                                    AND a.remarks != "No Grade"
+                                    AND a.remarks != "Absent"
+                                    AND a.remarks IS NOT NULL
+                                    AND a.remarks != ""
+                                ) THEN "Competent"
+                                ELSE ""
+                            END
+                        )
+                    END) as remarks'),
                     DB::raw('(SELECT CASE WHEN MAX(grades >=5 ) THEN TRUE ELSE FALSE END AS result FROM enrollee_grade WHERE enrollee_grade.qual_enrollee_id = qualification_enrollee.id ) as resultss'),
-                    DB::raw('CASE
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) IS NULL OR (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) = 0.00
-                            THEN ""
-                            WHEN (SELECT AVG(grades) FROM enrollee_grade WHERE qual_enrollee_id = qualification_enrollee.id) < 4
-                            THEN "Competent"
-                            ELSE "Not Competent"
-                        END AS remarks_trainor'),
+                    DB::raw("
+                            CASE
+                                WHEN (
+                                    SELECT COUNT(*)
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                ) = 0
+                                OR (
+                                    SELECT AVG(grades)
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                ) = 0.00
+                                THEN ''
+
+                                WHEN NOT EXISTS (
+                                    SELECT 1
+                                    FROM enrollee_grade eg
+                                    WHERE eg.qual_enrollee_id = qualification_enrollee.id
+                                    AND eg.grades NOT IN (1,2)
+                                )
+                                THEN 'Competent'
+
+                                ELSE 'Not Yet Competent'
+                            END AS remarks_trainor
+                        "),
                     DB::raw("'$roleId' as logged_role_id") // ➕ Include logged-in user roles_id as static value in dataset
                     )
                 ->get();
@@ -1242,5 +1393,72 @@ class TrainerController extends Controller
         }
     } */
 
+    public function activateDeactivateTrainerQual(Request $request)
+    {
+        $trainerId = Auth::id();
+        $trainerqual = TrainerQualification::find($request->input('id'));
+
+        // Verify that the qualification belongs to the logged-in trainer
+        if (!$trainerqual || $trainerqual->trainerID != $trainerId) {
+            return response()->json(['status'=> 'failed', 'message' => 'Unauthorized access'], 403);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $validatedTrainerQual = $request->validate([
+                'id' => 'required',
+                'tq_status' => 'required',
+            ]);
+            
+            $trainerqual_update = $trainerqual->update($validatedTrainerQual);
+
+            if($trainerqual_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'Qualification Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status'=> 'failed', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function verifyPasswordEndQual(Request $request)
+    {
+        try {
+            $password = $request->input('password');
+            $trainerQualID = $request->input('trainerQualID');
+
+            // Get current authenticated user
+            $user = Auth::user();
+
+            // Verify password
+            if (Hash::check($password, $user->password)) {
+                // Verify that the qualification belongs to the logged-in trainer
+                $trainerqual = TrainerQualification::find($trainerQualID);
+                if (!$trainerqual || $trainerqual->trainerID != $user->id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized access'
+                    ], 403);
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Password verified successfully'
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid password. Please try again.'
+                ], 401);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
 }

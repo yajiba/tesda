@@ -136,5 +136,4 @@
         // Set global variable for enrollee ID
         window.enrolleeId = {{ $enrolleeId }};
     </script>
-    <script src="{{ asset('assets/js/datatables/trainer.js') }}"></script>
 </x-app-layout>

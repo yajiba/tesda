@@ -137,6 +137,56 @@
                                 </div>
                             </div>
 
+                            <!-- Scholarship Report -->
+                            <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
+                                <div class="card card-custom card-stretch shadow-sm h-100">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="d-flex align-items-center mb-5">
+                                            <div class="symbol symbol-60 symbol-light-danger mr-4">
+                                                <span class="symbol-label">
+                                                    <i class="fas fa-award text-danger icon-2x"></i>
+                                                </span>
+                                            </div>
+                                            <div class="d-flex flex-column flex-grow-1">
+                                                <h4 class="text-dark font-weight-bolder mb-1">Scholarship Report</h4>
+                                                <span class="text-muted font-size-sm">TWSP, STEP, etc.</span>
+                                            </div>
+                                        </div>
+                                        <p class="text-dark-50 mb-5">Report of enrollees by scholarship type (TWSP, STEP, etc.) separated by gender.</p>
+                                        <div class="d-flex flex-column mt-auto">
+                                            <a href="{{ route('admin.reports.scholarship.view') }}" class="btn btn-sm btn-light-danger font-weight-bolder">
+                                                <i class="fas fa-eye mr-2"></i>View Report
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Assessment Status Report -->
+                            <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
+                                <div class="card card-custom card-stretch shadow-sm h-100">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="d-flex align-items-center mb-5">
+                                            <div class="symbol symbol-60 symbol-light-primary mr-4">
+                                                <span class="symbol-label">
+                                                    <i class="fas fa-clipboard-check text-primary icon-2x"></i>
+                                                </span>
+                                            </div>
+                                            <div class="d-flex flex-column flex-grow-1">
+                                                <h4 class="text-dark font-weight-bolder mb-1">Assessment Status Report</h4>
+                                                <span class="text-muted font-size-sm">Assessed, Ongoing, Completed</span>
+                                            </div>
+                                        </div>
+                                        <p class="text-dark-50 mb-5">Report of students by assessment status (Assessed, Ongoing, Completed) separated by gender.</p>
+                                        <div class="d-flex flex-column mt-auto">
+                                            <a href="{{ route('admin.reports.assessment-status.view') }}" class="btn btn-sm btn-light-primary font-weight-bolder">
+                                                <i class="fas fa-eye mr-2"></i>View Report
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Students Report -->
                             <div class="col-xl-4 col-lg-6 col-md-6 mb-5">
                                 <div class="card card-custom card-stretch shadow-sm h-100">

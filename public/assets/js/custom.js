@@ -187,6 +187,12 @@ $(function() {
             const data = await response.json();
             $(''+field+'').html(build_options(data));
 
+            if (['#birth_city', '#city', '#ecity'].includes(field) && code == 112500000) {
+                if ($(''+field+' option[value="112509000"]').length === 0) {
+                    $(''+field+' option:first').after('<option value="112509000">Mati</option>');
+                }
+            }
+
         } catch (error) {
             console.error('Error:', error);
         }
@@ -199,6 +205,7 @@ $(function() {
 
     $('#birth_region').on('change', function(){
         let code = $(this).val();
+        console.log(code);
         $('#birth_province').removeAttr('disabled');
         fetchAndPopulate('#birth_province','regions',code,'provinces');
     });
@@ -228,12 +235,12 @@ $(function() {
     $('#birth_province').on('change', function(){
         let code = $(this).val();
         $('#birth_city').removeAttr('disabled');
-        fetchAndPopulate('#birth_city','provinces',code,'municipalities');
+        fetchAndPopulate('#birth_city','provinces',code,'cities-municipalities');
     });
     $('#ebirth_province').on('change', function(){
         let code = $(this).val();
         $('#ebirth_city').removeAttr('disabled');
-        fetchAndPopulate('#ebirth_city','provinces',code,'municipalities');
+        fetchAndPopulate('#ebirth_city','provinces',code,'cities-municipalities');
     });
 
     $('#province').on('change', function(){
@@ -241,7 +248,7 @@ $(function() {
         var selectedOptionHtml = $(this).find('option:selected').text();
         $('#add_province').val(selectedOptionHtml);
         $('#city').removeAttr('disabled');
-        fetchAndPopulate('#city','provinces',code,'municipalities');
+        fetchAndPopulate('#city','provinces',code,'cities-municipalities');
     });
 
     $('#eprovince').on('change', function(){
@@ -249,7 +256,7 @@ $(function() {
         var selectedOptionHtml = $(this).find('option:selected').text();
         $('#add_province').val(selectedOptionHtml);
         $('#ecity').removeAttr('disabled');
-        fetchAndPopulate('#ecity','provinces',code,'municipalities');
+        fetchAndPopulate('#ecity','provinces',code,'cities-municipalities');
     });
 
     $('#city').on('change', function(){
@@ -1415,15 +1422,28 @@ $(function() {
         { width: '30px', targets: [2] },
         { width: '30px', targets: [3] },
         { width: '20px', targets: [4] },
-        { width: '20px', targets: [5] },
-        { width: '20px', targets: [6] }
+        { width: '180px', targets: [5] },
+        { width: '20px', targets: [6] },
+        { width: '20px', targets: [7] }
     ];
     var subject_cols = [
         { data: 'subj_code', name: 'subj_code', title: 'Code'},
         { data: 'subj_description', name: 'subj_description', title: 'Description' },
         { data: 'lec_units', name: 'lec_units', title: 'Lec' },
         { data: 'lab_units', name: 'lab_units', title: 'Lab' },
-        { data: 'units', name: 'units', title: 'Total Units' },
+        { data: 'credit', name: 'credit', title: 'Credits' },
+        { data: 'prerequisites', name: 'prerequisites', title: 'Prerequisites', render: function(data, type, row) {
+                var prerequisitesText = data || '';
+                if (row.custom_prerequisite) {
+                    if (prerequisitesText) {
+                        prerequisitesText += ' ; ' + row.custom_prerequisite;
+                    } else {
+                        prerequisitesText = row.custom_prerequisite;
+                    }
+                }
+                return prerequisitesText;
+            }
+        },
         {
             data: 'subj_status',
             name: 'status',
@@ -2312,6 +2332,107 @@ $(function() {
         columns: assessor_cols
     });
     //datatable for assessor================================================================
+
+    //datatable for users================================================================
+    var users_colDefs = [
+        { width: '50px', targets: [0] },
+        { width: '50px', targets: [1] },
+        { width: '50px', targets: [2] },
+        { width: '30px', targets: [3] },
+        { width: '30px', targets: [4] },
+        { width: '20px', targets: [5] },
+        { width: '30px', targets: [6] },
+    ];
+    var users_cols = [
+        { data: 'lname', name: 'lname', title: 'Last Name' },
+        { data: 'fname', name: 'fname', title: 'First Name' },
+        { data: 'mname', name: 'mname', title: 'Middle Name' },
+        { data: 'email', name: 'email', title: 'Email' },
+        {
+            data: 'roles',
+            name: 'roles.description',
+            title: 'Role',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    return data ? (data.description || data.name) : '';
+                }
+                return data ? (data.description || data.name) : '';
+            }
+        },
+        {
+            data: 'status',
+            name: 'status',
+            title: 'STATUS',
+            render: function(data, type, row) {
+                if (type === 'display' || type === 'filter') {
+                    var id = row.id;
+                    if (data === 1) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-success" id="active-'+id+'" >Active</span></a>';
+                    } else if (data === 0) {
+                        return '<a href="javascript:void(0)"><span class="label label-lg font-weight-bold label-inline label-light-danger" id="inactive-'+id+'">Inactive</span><a/>';
+                    }
+                }
+                return data;
+            }
+        },
+        {
+            data: null,
+            title: 'ACTIONS',
+            sortable:false,
+            render: function(data, type, row) {
+                var status = "Activate";
+                if(data.status == 1){
+                    status = "Deactivate"
+                }
+                var actions = '';
+                if(row.status == 1){
+                    actions = `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="Reset Password to Last Name">
+                            <a href="javascript:void(0)" title="Reset Password to Last Name" data-id="${data.id}" data-lname="${data.lname}" class="reset_user_password_action">
+                                <i class="la la-key text-warning icon-lg"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_user"  title="${status} User" id="${row.id}" status="${row.status}" class="trash_action">
+                                <i class="la la-trash text-danger icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                    `;
+                }else if(row.status == 0){
+                    actions = `
+                    <div id="table-action">
+                        <div data-toggle="tooltip" title="Reset Password to Last Name">
+                            <a href="javascript:void(0)" title="Reset Password to Last Name" data-id="${data.id}" data-lname="${data.lname}" class="reset_user_password_action">
+                                <i class="la la-key text-warning icon-lg"></i>
+                            </a>
+                        </div>
+                        <div data-toggle="tooltip" title="" >
+                            <a href="" class="deact_user"  title="${status} User" id="${row.id}" status="${row.status}" class="trash_action">
+                                <i class="fa fa-redo text-info icon-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                    `;
+                }
+                return actions;
+            }
+        }
+        // Add more columns as needed
+    ];
+    if ($('#users-table').length) {
+        var table_users = $('#users-table').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            ajax: baseUrlAction()+'/admin/users_list',
+            columnDefs: users_colDefs,
+            order: [[0, 'asc']],
+            columns: users_cols
+        });
+    }
+    //datatable for users================================================================
 
     //datatable for assessor qualification=========================================================
     var assessorQual_colDefs = [
@@ -5053,6 +5174,53 @@ $(function() {
 
     });
 
+    // Reset user password
+    $(document).on('click', '.reset_user_password_action', function(e) {
+        var userId = $(this).attr('data-id');
+        var lastName = $(this).attr('data-lname');
+
+        Swal.fire({
+            title: "Reset Password?",
+            text: "The password will be reset to the user's last name: " + lastName,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Reset Password",
+            cancelButtonText: "Cancel"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type: 'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url: baseUrlAction() + '/admin/reset-user-password',
+                    data: {
+                        user_id: userId,
+                        new_password: lastName
+                    },
+                    success: function(resp) {
+                        Swal.fire({
+                            title: "Password Reset!",
+                            text: "The user's password has been reset to: " + lastName,
+                            icon: "success",
+                            timer: 3000
+                        });
+                    },
+                    error: function(err) {
+                        console.log(err);
+                        var errorMsg = "Failed to reset password. Please try again.";
+                        if(err.responseJSON && err.responseJSON.message) {
+                            errorMsg = err.responseJSON.message;
+                        }
+                        Swal.fire({
+                            title: "Error!",
+                            text: errorMsg,
+                            icon: "error"
+                        });
+                    }
+                });
+            }
+        });
+    });
+
     $(document).on('click', '.deact_trai_qual_sched_enrollee', function(event) {
         event.preventDefault();
         var row="";
@@ -5174,6 +5342,163 @@ $(function() {
 
     });
 
+    // Password verification for ending qualification schedule (trainer only)
+    $(document).on('submit', '#endQualificationPasswordForm', function(e) {
+        e.preventDefault();
+        var password = $('#endQualPassword').val();
+        var trainerQualID = $('#endQualTrainerQualID').val();
+        var updatedStatus = $('#endQualStatus').val();
+
+        // Only trainers use this form, so always use trainer endpoints
+        var verifyUrl = baseUrlAction() + '/trainer/verify-password-end-qual';
+        var endpointUrl = baseUrlAction() + '/trainer/activate_deactivate_trainerqual';
+
+        // Clear previous errors
+        $('.alert-area-end-qual-password').html('').hide();
+
+        // Verify password first
+        $.ajax({
+            type: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            url: verifyUrl,
+            data: JSON.stringify({
+                password: password,
+                trainerQualID: trainerQualID
+            }),
+            contentType: 'application/json',
+            success: function(resp) {
+                if(resp.success) {
+                    // Password verified, now proceed with deactivation
+                    $.ajax({
+                        type:'POST',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        url: endpointUrl,
+                        data:{
+                            id: trainerQualID,
+                            tq_status: updatedStatus
+                        },
+                        success:function(res){
+                            if(res.status == "success") {
+                                $('#endQualificationPasswordModal').modal('hide');
+                                toastr.success(res.message);
+
+                                // Reload trainer tables (this form is only for trainers)
+                                setTimeout(function(){
+                                    if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                        $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                    }
+                                    if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                        $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                    }
+                                }, 100);
+                            }
+                        },
+                        error:function(err){
+                            console.log(err);
+                            var ERR = "";
+                            if(err.responseJSON && err.responseJSON.errors) {
+                                var error = err.responseJSON.errors;
+                                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                for(var a=0; a<error_array.length; a++ ){
+                                    ERR +='<li>' + error_array[a][1] +'</li>';
+                                }
+                            } else if(err.responseJSON && err.responseJSON.message) {
+                                ERR += '<li>' + err.responseJSON.message + '</li>';
+                            } else {
+                                ERR += '<li>An error occurred</li>';
+                            }
+                            $('.alert-area-end-qual-password').html(
+                                '<div class="alert alert-danger alert-sm" role="alert">' +
+                                '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                                '<ul class="mb-0">' + ERR + '</ul>' +
+                                '</div>'
+                            ).fadeIn('fast');
+                        }
+                    });
+                } else {
+                    var errorMsg = resp.message || 'Password verification failed';
+                    $('.alert-area-end-qual-password').html(
+                        '<div class="alert alert-danger alert-sm" role="alert">' +
+                        '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                        errorMsg +
+                        '</div>'
+                    ).fadeIn('fast');
+                }
+            },
+            error: function(xhr) {
+                var errorMsg = 'Password verification failed';
+                if(xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                $('.alert-area-end-qual-password').html(
+                    '<div class="alert alert-danger alert-sm" role="alert">' +
+                    '<i class="fas fa-exclamation-circle mr-2"></i>' +
+                    errorMsg +
+                    '</div>'
+                ).fadeIn('fast');
+            }
+        });
+    });
+
+    $(document).on('click', '.deact_user', function(event) {
+        event.preventDefault();
+        var row="";
+        var id = $(this).attr('id');
+        var status = $(this).attr('status');
+        var updatedStatus = (status==1)? 0 : 1 ;
+
+        var url = window.location.href;
+        var parts = url.split('/');
+        var urlid = parts.pop();
+
+        Swal.fire({
+            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+        }).then(function(result) {
+            if (result.value) {
+                $.ajax({
+                    type:'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    url:  baseUrlAction()+'/admin/activate_deactivate_user',
+                    data:{
+                        id: id,
+                        status: updatedStatus
+                    },
+                    success:function(res){
+                        console.log(res);
+                        if(res.status == "success") {
+                            toastr.success(res.message);
+                            setTimeout(function(){
+                                if ($.fn.DataTable.isDataTable('#users-table')) {
+                                    $('#users-table').DataTable().ajax.reload(null, false);
+                                }
+                                $('.modal-header .close').trigger('click');
+                            }, 500);
+                        }
+                    },
+                    error:function(err){
+                        console.log(err);
+                        var ERR = '<ul>';
+                        if(err.responseJSON.errors){
+                            var error_array = Object.entries(err.responseJSON.errors);
+
+                            for(var a=0; a<error_array.length; a++ ){
+                                ERR +='<li>' + error_array[a][1] +'</li>';
+                            }
+                        }else {
+                            ERR +='<li>' + err.responseJSON.message +'</li>';
+                        }
+                        row += ERR;
+                        toastr.error(row);
+                    },
+                });
+            }
+        });
+
+    });
+
     $(document).on('click', '.deact_assessor_qual', function(event) {
         event.preventDefault();
         var row="";
@@ -5237,26 +5562,127 @@ $(function() {
 
     $(document).on('click', '.deact_trai_qual_sched', function(event) {
         event.preventDefault();
-        var row="";
         var id = $(this).attr('id');
         var status = $(this).attr('status');
         var updatedStatus = (status==1)? 0 : 1 ;
+        var title = $(this).attr('title');
 
+        // Check if we're on a trainer page (not admin/trainer routes)
+        var isTrainerPage = window.location.pathname.indexOf('/trainer/') !== -1 && window.location.pathname.indexOf('/admin/trainer/') === -1;
+        var endpointUrl = isTrainerPage
+            ? baseUrlAction() + '/trainer/activate_deactivate_trainerqual'
+            : baseUrlAction() + '/admin/activate_deactivate_trainerqual';
+
+        // If ending qualification (status == 1) and on trainer page, show password in SweetAlert
+        if (status == 1 && isTrainerPage && title && title.toLowerCase().indexOf('end') !== -1) {
+            Swal.fire({
+                title: "Are you sure want to " + title + " ?",
+                icon: "warning",
+                html: '<p class="mb-3">Please enter your password to confirm this action.</p>' +
+                      '<input type="password" id="swal-password" class="swal2-input" placeholder="Enter your password" autocomplete="current-password">' +
+                      '<div id="swal-password-error" class="text-danger mt-2" style="display:none;"></div>',
+                showCancelButton: true,
+                confirmButtonText: "Yes, " + title + " !",
+                cancelButtonText: "Cancel",
+                focusConfirm: false,
+                preConfirm: function() {
+                    var password = document.getElementById('swal-password').value;
+                    if (!password) {
+                        document.getElementById('swal-password-error').textContent = 'Password is required';
+                        document.getElementById('swal-password-error').style.display = 'block';
+                        return false;
+                    }
+                    return password;
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    var password = result.value;
+                    // Verify password first
+                    $.ajax({
+                        type: 'POST',
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        url: baseUrlAction() + '/trainer/verify-password-end-qual',
+                        data: JSON.stringify({
+                            password: password,
+                            trainerQualID: id
+                        }),
+                        contentType: 'application/json',
+                        success: function(resp) {
+                            if(resp.success) {
+                                // Password verified, now proceed with deactivation
+                                $.ajax({
+                                    type:'POST',
+                                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                                    url: endpointUrl,
+                                    data:{
+                                        id: id,
+                                        tq_status: updatedStatus
+                                    },
+                                    success:function(res){
+                                        if(res.status == "success") {
+                                            toastr.success(res.message);
+                                            // Reload trainer tables
+                                            setTimeout(function(){
+                                                if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                                    $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                                }
+                                                if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                                    $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                                }
+                                            }, 100);
+                                        }
+                                    },
+                                    error:function(err){
+                                        console.log(err);
+                                        var ERR = "";
+                                        if(err.responseJSON && err.responseJSON.errors) {
+                                            var error = err.responseJSON.errors;
+                                            var error_array = Object.keys(error).map((key) => [key, error[key]]);
+                                            for(var a=0; a<error_array.length; a++ ){
+                                                ERR +='<li>' + error_array[a][1] +'</li>';
+                                            }
+                                        } else if(err.responseJSON && err.responseJSON.message) {
+                                            ERR += err.responseJSON.message;
+                                        } else {
+                                            ERR += 'An error occurred';
+                                        }
+                                        toastr.error(ERR);
+                                    }
+                                });
+                            } else {
+                                toastr.error(resp.message || 'Password verification failed');
+                            }
+                        },
+                        error: function(xhr) {
+                            var errorMsg = 'Password verification failed';
+                            if(xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMsg = xhr.responseJSON.message;
+                            }
+                            toastr.error(errorMsg);
+                        }
+                    });
+                }
+            });
+            return;
+        }
+
+        // For other cases (activate or admin), use the normal flow
+        var row="";
         var url = window.location.href;
         var parts = url.split('/');
         var urlid = parts.pop();
 
         Swal.fire({
-            title: "Are you sure want to "+$(this).attr('title')+" ?",
+            title: "Are you sure want to "+title+" ?",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
+            confirmButtonText: "Yes, "+title+" !"
         }).then(function(result) {
             if (result.value) {
                 $.ajax({
                     type:'POST',
                     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-                    url:  baseUrlAction()+'/admin/activate_deactivate_trainerqual',
+                    url: endpointUrl,
                     data:{
                         id: id,
                         tq_status: updatedStatus
@@ -5264,16 +5690,26 @@ $(function() {
                     success:function(res){
                         console.log(res);
                         if(res.status == "success") {
-                            //$('#trainerqualificationsschedule-table').hide();
                             toastr.success(res.message);
                             setTimeout(function(){
-                                reload_table2('#trainerqualificationsschedule-table','trainerqualification/schedules/'+urlid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer,3,"DESC");
-                                $('.modal-header .close').trigger('click');
+                                // Reload the appropriate table based on page
+                                if (isTrainerPage) {
+                                    // Reload trainer qualification schedules table
+                                    if ($.fn.DataTable.isDataTable('#trainer_qualification_schedules_table')) {
+                                        $('#trainer_qualification_schedules_table').DataTable().ajax.reload();
+                                    }
+                                    if ($.fn.DataTable.isDataTable('#trainerqualificationsschedule-table')) {
+                                        $('#trainerqualificationsschedule-table').DataTable().ajax.reload();
+                                    }
+                                } else {
+                                    // Admin page - reload admin table
+                                    reload_table2('#trainerqualificationsschedule-table','trainerqualification/schedules/'+urlid, trainerQualSched_colDefs, trainerQualSched_cols, tableQual_trainer,3,"DESC");
+                                    $('.modal-header .close').trigger('click');
+                                }
                             }, 100)
                         }
                         setTimeout(function(){
                             $(".alert-area-display").fadeOut('slow');
-                           // $('#trainerqualificationsschedule-table').show();
                         }, 1500)
                     }, error:function(err){
                         console.log(err);
@@ -6575,6 +7011,9 @@ function saveChangesSubject(){
 
     // Calculate the total units
     var totalUnits = lecUnits + labUnits;
+    var prerequisites = $('#edit_prerequisites').val() || [];
+    var customPrerequisite = $('#edit_custom_prerequisite').val() || null;
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -6586,6 +7025,9 @@ function saveChangesSubject(){
             lec_units: lecUnits,
             lab_units: labUnits,
             units: totalUnits,
+            credit: $('#ecredit').val(),
+            prerequisites: prerequisites,
+            custom_prerequisite: customPrerequisite,
             subj_status: 1
         },
         success:function(res){
@@ -7602,6 +8044,81 @@ function addNewAssessor(){
 }
 //Add New Assessor
 
+//Add New User
+$("#addNewUser").click(function(){
+    $("#addUserForm").submit();
+});
+
+$("#addUserForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#addNewUser').html("Processing...");
+    var form = $(this)[0];
+
+    if (form.checkValidity() ) {
+        addNewUser();
+    } else {
+        form.reportValidity();
+
+        $("#addNewUser").html("Add").fadeIn("slow");
+        setTimeout(function () {
+          $("#addUserForm input").removeClass('invalid-input');
+        }, 2000);
+
+    }
+});
+
+function addNewUser(){
+    var row="";
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/add-new-user-details',
+        data:{
+            fname: $('#user_fname').val(),
+            mname: $('#user_mname').val(),
+            lname: $('#user_lname').val(),
+            email: $('#user_email').val(),
+            roles_id: $('#user_role').val(),
+            status: 1
+        },
+        success:function(res){
+            $("#addNewUser").html("Add").fadeIn("slow");
+            if( res.status == "success" ){
+                $("#addUserForm input[type='text']").val("");
+                $("#addUserForm input[type='email']").val("");
+                $("#addUserForm select").val("");
+                $('#users-table').hide();
+                 toastr.success(res.message);
+                setTimeout(function(){
+                    reload_table('#users-table','admin/users_list', users_colDefs, users_cols, table_users);
+                    $('.modal-header .close').trigger('click');
+                    $('#addUserModal').modal('hide');
+                }, 2000)
+            }
+
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            row += ERR;
+            toastr.error(row);
+            $("#addNewUser").html("Add").fadeIn("slow");
+            $('#addUserModal').modal('hide');
+        }
+    });
+}
+//Add New User
+
 //show edit diploma curriculum modal
 $('#diploma-curriculum-table').on('click', '.editDiplomaCurriculumModal', function() {
     syDropDown("esy_");
@@ -7740,15 +8257,38 @@ $('#diploma-table').on('click', '.editDiplomaModal', function() {
 
 //show edit subject modal
 $('#subject-table').on('click', '.editSubjectModal', function() {
-    $('#esubj_code').val($(this)[0].getAttribute('data-code'));
-    $('#esubj_description').val($(this)[0].getAttribute('data-description'));
-    $('#elec_units').val($(this)[0].getAttribute('data-lec-units'));
-    $('#elab_units').val($(this)[0].getAttribute('data-lab-units'));
-    $('#subjid').val($(this)[0].getAttribute('data-id'));
+    var subjectId = $(this)[0].getAttribute('data-id');
+    $('#subjid').val(subjectId);
+    $('#esubj_code').val('');
+    $('#esubj_description').val('');
+    $('#elec_units').val(0);
+    $('#elab_units').val(0);
+    $('#ecredit').val(0);
+    $('#edit_custom_prerequisite').val('');
+    $('#edit_prerequisites').empty();
 
-    setTimeout(function(){
-        $('#editSubjectModal').modal('show');
-    }, 200)
+    $.ajax({
+        type: 'get',
+        url: baseUrlAction() + '/admin/get-subject-details/' + subjectId,
+        success: function(res) {
+            $('#esubj_code').val(res.subj_code || '');
+            $('#esubj_description').val(res.subj_description || '');
+            $('#elec_units').val(res.lec_units || 0);
+            $('#elab_units').val(res.lab_units || 0);
+            $('#ecredit').val(res.credit || 0);
+            $('#edit_custom_prerequisite').val(res.custom_prerequisite || '');
+
+            loadPrerequisiteSubjects('#edit_prerequisites', res.prerequisite_ids || [], subjectId);
+
+            setTimeout(function(){
+                $('#editSubjectModal').modal('show');
+            }, 200);
+        },
+        error: function(err) {
+            console.log('Unable to load subject details', err);
+            toastr.error('Unable to load subject details for editing.');
+        }
+    });
 });
 //show edit subject modal
 
@@ -9133,6 +9673,12 @@ function addNewSubject(){
     // Calculate the total units
     var totalUnits = lecUnits + labUnits;
 
+    // Get selected prerequisites
+    var prerequisites = $('#prerequisites').val() || [];
+
+    // Get custom prerequisite text
+    var customPrerequisite = $('#custom_prerequisite').val() || null;
+
     $.ajax({
         type:'post',
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -9143,12 +9689,18 @@ function addNewSubject(){
             lec_units: lecUnits,
             lab_units: labUnits,
             units: totalUnits, // Add the total units
+            credit: $('#credit').val(),
+            prerequisites: prerequisites,
+            custom_prerequisite: customPrerequisite,
             status: 1
         },
         success:function(res){
             $("#addNewSubject").html("Submit").fadeIn("slow");
             if( res.status == "success" ){
                 $("#addSubjectForm input[type='text']").val("");
+                $("#addSubjectForm input[type='number']").val("");
+                $('#prerequisites').val(null).trigger('change');
+                $('#custom_prerequisite').val("");
                 $('#subject-table').hide();
                 toastr.success(res.message);
                 setTimeout(function(){
@@ -9173,6 +9725,48 @@ function addNewSubject(){
             row += ERR;
             toastr.error(row);
             $("#addNewSubject").html("Submit").fadeIn("slow");
+        }
+    });
+}
+
+// Load prerequisites on modal show
+$(document).on('show.bs.modal', '#addSubjectModal', function() {
+    loadPrerequisiteSubjects('#prerequisites');
+});
+
+function loadPrerequisiteSubjects(selectSelector, selectedIds = [], excludeId = null){
+    var prerequisitesSelect = $(selectSelector);
+    prerequisitesSelect.empty();
+
+    var url = baseUrlAction() + '/list-subjects';
+    if (excludeId) {
+        url += '?exclude=' + encodeURIComponent(excludeId);
+    }
+
+    $.ajax({
+        type:'get',
+        url: url,
+        success:function(res){
+            console.log('loadPrerequisiteSubjects response:', res);
+
+            if(!res || res.length === 0){
+                prerequisitesSelect.append('<option value="" disabled>No subjects available</option>');
+            } else {
+                $.each(res, function(key, subject){
+                    var code = subject.subj_code || subject.code || '';
+                    var desc = subject.subj_description || subject.description || '';
+                    prerequisitesSelect.append('<option value="' + subject.id + '">' + code + ' - ' + desc + '</option>');
+                });
+            }
+
+            if (selectedIds && selectedIds.length > 0) {
+                prerequisitesSelect.val(selectedIds);
+            }
+
+            try{ prerequisitesSelect.trigger('change'); } catch(e){ /* ignore */ }
+        },
+        error:function(err){
+            console.log('Error loading subjects:', err);
         }
     });
 }

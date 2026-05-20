@@ -25,7 +25,100 @@ use Illuminate\Support\Facades\Auth;
 */
 
 Route::get('/', function () {
+    if (Auth::check()) {
+        // User is logged in, redirect to dashboard
+        return redirect()->route('dashboard');
+    }
+    // User is not logged in, redirect to login
     return redirect()->route('login');
+});
+
+// Generate PWA icons from dopi-logo.png
+Route::get('/generate-pwa-icons', function () {
+    $sourceImage = public_path('assets/media/dopi-logo.png');
+    $outputDir = public_path('assets/media/icons/');
+
+    // Create icons directory if it doesn't exist
+    if (!file_exists($outputDir)) {
+        mkdir($outputDir, 0755, true);
+    }
+
+    // Check if source image exists
+    if (!file_exists($sourceImage)) {
+        return response()->json(['error' => 'Source image not found: dopi-logo.png'], 404);
+    }
+
+    // Check if GD extension is available
+    if (!extension_loaded('gd')) {
+        return response()->json(['error' => 'GD extension is not loaded. Please enable it in php.ini'], 500);
+    }
+
+    // Required icon sizes for PWA
+    $sizes = [
+        192 => 'icon-192x192.png',
+        512 => 'icon-512x512.png',
+    ];
+
+    // Load the source image
+    $source = @imagecreatefrompng($sourceImage);
+    if (!$source) {
+        return response()->json(['error' => 'Failed to load source image. Make sure it\'s a valid PNG file.'], 500);
+    }
+
+    $sourceWidth = imagesx($source);
+    $sourceHeight = imagesy($source);
+
+    $results = [];
+
+    foreach ($sizes as $size => $filename) {
+        // Create a new image with the required size
+        $icon = imagecreatetruecolor($size, $size);
+
+        // Enable alpha blending and save alpha channel
+        imagealphablending($icon, false);
+        imagesavealpha($icon, true);
+
+        // Fill with transparent background
+        $transparent = imagecolorallocatealpha($icon, 0, 0, 0, 127);
+        imagefill($icon, 0, 0, $transparent);
+
+        // Calculate scaling to fit the image while maintaining aspect ratio
+        $scale = min($size / $sourceWidth, $size / $sourceHeight);
+        $newWidth = (int)($sourceWidth * $scale);
+        $newHeight = (int)($sourceHeight * $scale);
+
+        // Center the image
+        $x = (int)(($size - $newWidth) / 2);
+        $y = (int)(($size - $newHeight) / 2);
+
+        // Resize and copy the source image
+        imagecopyresampled(
+            $icon,
+            $source,
+            $x, $y, 0, 0,
+            $newWidth, $newHeight,
+            $sourceWidth, $sourceHeight
+        );
+
+        // Save the icon
+        $outputPath = $outputDir . $filename;
+        if (imagepng($icon, $outputPath, 9)) {
+            $results[] = "Created: $filename ({$size}x{$size})";
+        } else {
+            $results[] = "Failed to create: $filename";
+        }
+
+        imagedestroy($icon);
+    }
+
+    imagedestroy($source);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'PWA icons generated successfully!',
+        'results' => $results,
+        'icons_path' => '/assets/media/icons/'
+    ]);
 });
 
 
@@ -75,7 +168,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/reports/trainer-schedules/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainerSchedules'])->name('admin.reports.trainer-schedules');
     Route::get('/admin/reports/statistics/{format}', [App\Http\Controllers\DashboardController::class, 'reportStatistics'])->name('admin.reports.statistics');
     Route::get('/admin/reports/completion/{format}', [App\Http\Controllers\DashboardController::class, 'reportCompletion'])->name('admin.reports.completion');
-    
+
     // New Reports Routes with Date Range
     Route::get('/admin/reports/requested-documents', [App\Http\Controllers\DashboardController::class, 'viewRequestedDocuments'])->name('admin.reports.requested-documents.view');
     Route::get('/admin/reports/requested-documents/{format}', [App\Http\Controllers\DashboardController::class, 'reportRequestedDocuments'])->name('admin.reports.requested-documents');
@@ -85,6 +178,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/reports/assessed-students/{format}', [App\Http\Controllers\DashboardController::class, 'reportAssessedStudents'])->name('admin.reports.assessed-students');
     Route::get('/admin/reports/enrollee-qualification-type', [App\Http\Controllers\DashboardController::class, 'viewEnrolleeByQualificationType'])->name('admin.reports.enrollee-qualification-type.view');
     Route::get('/admin/reports/enrollee-qualification-type/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrolleeByQualificationType'])->name('admin.reports.enrollee-qualification-type');
+    Route::get('/admin/reports/scholarship', [App\Http\Controllers\DashboardController::class, 'viewScholarship'])->name('admin.reports.scholarship.view');
+    Route::get('/admin/reports/scholarship/{format}', [App\Http\Controllers\DashboardController::class, 'reportScholarship'])->name('admin.reports.scholarship');
+    Route::get('/admin/reports/assessment-status', [App\Http\Controllers\DashboardController::class, 'viewAssessmentStatus'])->name('admin.reports.assessment-status.view');
+    Route::get('/admin/reports/assessment-status/{format}', [App\Http\Controllers\DashboardController::class, 'reportAssessmentStatus'])->name('admin.reports.assessment-status');
 
 
     Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
@@ -104,6 +201,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('admin/subject', [App\Http\Controllers\AdminController::class, 'view_subjects']);
     Route::get('/subject', [App\Http\Controllers\AdminController::class, 'datatable_subject_list']);
+    Route::get('/admin/get-subject-details/{id}', [App\Http\Controllers\AdminController::class, 'getSubjectDetails']);
 
     Route::get('admin/diploma/curriculum/subjects_offering/{level}/{id}', [App\Http\Controllers\AdminController::class, 'view_subject_offering']);
     Route::get('/diploma/curriculum/subjects_offering/{id}', [App\Http\Controllers\AdminController::class, 'datatable_subject_offering_list']);
@@ -117,6 +215,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('admin/assessor', [App\Http\Controllers\AdminController::class, 'view_assessor']);
     Route::get('/admin/assessor_list', [App\Http\Controllers\AdminController::class, 'datatable_assessor_list']);
+
+    Route::get('admin/users', [App\Http\Controllers\AdminController::class, 'view_users']);
+    Route::get('/admin/users_list', [App\Http\Controllers\AdminController::class, 'datatable_users_list']);
 
     Route::get('admin/qualification', [App\Http\Controllers\AdminController::class, 'view_qualification']);
     Route::get('/admin/qualification_list', [App\Http\Controllers\AdminController::class, 'datatable_qualification_list']);
@@ -268,10 +369,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-assessor-details',[App\Http\Controllers\AdminController::class, 'addNewAssessorDetails']);
     //add new trainer
     Route::post('/admin/add-new-trainer-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerDetails']);
+    //add new user
+    Route::post('/admin/add-new-user-details',[App\Http\Controllers\AdminController::class, 'addNewUserDetails']);
     //verify the password when edit
     Route::post('/admin/verify_the_password',[App\Http\Controllers\AdminController::class, 'verifyThePassword']);
     //verify password for comply modal
     Route::post('/admin/verify-password-comply',[App\Http\Controllers\AdminController::class, 'verifyPasswordComply']);
+    Route::post('/admin/verify-password-end-qual',[App\Http\Controllers\AdminController::class, 'verifyPasswordEndQual']);
     //save comply grades
     Route::post('/admin/save-comply-grades',[App\Http\Controllers\AdminController::class, 'saveComplyGrades']);
     //view subject completion list
@@ -332,6 +436,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/update-status/{id}/{status}',[App\Http\Controllers\AdminController::class, 'updateStatus']);
     Route::post('/admin/reset-student-password',[App\Http\Controllers\AdminController::class, 'resetStudentPassword']);
+    Route::post('/admin/reset-user-password',[App\Http\Controllers\AdminController::class, 'resetUserPassword']);
 
     //activate deactivate
     Route::post('/admin/activate_deactivate_trainer',[App\Http\Controllers\AdminController::class, 'activateDeactivateTrainer']);
@@ -344,6 +449,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     //activate deactivate trainer
     Route::post('/admin/activate_deactivate_assessor',[App\Http\Controllers\AdminController::class, 'activateDeactivateAssessor']);
+
+    //activate deactivate user
+    Route::post('/admin/activate_deactivate_user',[App\Http\Controllers\AdminController::class, 'activateDeactivateUser']);
 
     //activate deactivate diploma
     Route::post('/admin/activate_deactivate_diploma',[App\Http\Controllers\AdminController::class, 'activateDeactivateDiploma']);
@@ -427,6 +535,8 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/dashboard', [App\Http\Controllers\TrainerController::class, 'index'])->name('trainer.dashboard');
     Route::get('/trainer/qualification', [App\Http\Controllers\TrainerController::class, 'qualification'])->name('trainer.qualification');
     Route::get('/trainer/qualification_schedules', [App\Http\Controllers\TrainerController::class, 'qualification_schedules'])->name('trainer.qualification_schedules');
+    Route::get('/trainer/schedules', [App\Http\Controllers\TrainerController::class, 'schedules'])->name('trainer.schedules');
+    Route::get('/trainer/schedules/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_schedules_list']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_list']);
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'saveEnrolleeGrades']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'getEnrolleeGrades']);
@@ -445,6 +555,8 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'datatable_viewgrades_modal']);
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'inputGrade']);
     Route::post('/trainer/save_changes_grade', [App\Http\Controllers\TrainerController::class, 'saveChangesIndividualGrade']);
+    Route::post('/trainer/activate_deactivate_trainerqual', [App\Http\Controllers\TrainerController::class, 'activateDeactivateTrainerQual']);
+    Route::post('/trainer/verify-password-end-qual', [App\Http\Controllers\TrainerController::class, 'verifyPasswordEndQual']);
 
 
     // Trainer-specific AJAX routes to avoid 403 errors

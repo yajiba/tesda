@@ -24,8 +24,15 @@ class Subjects extends Authenticatable
         'lec_units',
         'lab_units',
         'units',
+        'credit',
+        'custom_prerequisite',
         'subj_status',
     ];
+
+    public function prerequisites()
+    {
+        return $this->belongsToMany(Subjects::class, 'subject_prerequisites', 'subject_id', 'prerequisite_subject_id');
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -33,7 +40,7 @@ class Subjects extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-      
+
     ];
 
     /**
@@ -42,8 +49,8 @@ class Subjects extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
-       
+
     ];
 
-   
+
 }

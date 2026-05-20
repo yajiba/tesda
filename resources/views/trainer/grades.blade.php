@@ -45,6 +45,4 @@
         </div>
     </div>
     <!--end::Content-->
-
-        <script src="{{ asset('assets/js/datatables/trainer.js') }}"></script>
 </x-app-layout>

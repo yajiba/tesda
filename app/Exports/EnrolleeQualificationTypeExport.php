@@ -44,7 +44,7 @@ class EnrolleeQualificationTypeSummarySheet implements FromCollection, WithHeadi
 
     public function collection()
     {
-        return collect($this->data['categories'])->map(function ($categoryData, $category) {
+        $rows = collect($this->data['categories'])->map(function ($categoryData, $category) {
             return [
                 $category ?: 'Not Specified',
                 $categoryData['male'],
@@ -52,6 +52,21 @@ class EnrolleeQualificationTypeSummarySheet implements FromCollection, WithHeadi
                 $categoryData['total'],
             ];
         });
+
+        // Calculate totals
+        $totalMale = collect($this->data['categories'])->sum('male');
+        $totalFemale = collect($this->data['categories'])->sum('female');
+        $grandTotal = collect($this->data['categories'])->sum('total');
+
+        // Add totals row
+        $rows->push([
+            'TOTAL',
+            $totalMale,
+            $totalFemale,
+            $grandTotal,
+        ]);
+
+        return $rows;
     }
 
     public function headings(): array

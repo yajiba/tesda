@@ -14,6 +14,17 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller
 {
+    // Standard training program categories
+    private function getStandardCategories()
+    {
+        return [
+            'Mobile Training Program',
+            'Institution-based Training',
+            'Community-based Training',
+            'Enterprise-based Training'
+        ];
+    }
+
     // Helper method to get selected semester and school year for current user
     public function getSemSyUserlogged2(){
         $currentUser = auth()->user()->id;
@@ -442,7 +453,6 @@ class DashboardController extends Controller
                 'q.qual_description',
                 'qea.created_at as assessment_date'
             )
-            ->distinct()
             ->get();
 
         $assessedStudentsData = [
@@ -471,14 +481,15 @@ class DashboardController extends Controller
             )
             ->get();
 
-        $categories = $enrolleesByType->pluck('category')->unique()->filter()->toArray();
+        $standardCategories = $this->getStandardCategories();
         $enrolleeQualTypeData = [
             'categories' => [],
             'from_date' => $reportFromDate,
             'to_date' => $reportToDate
         ];
 
-        foreach ($categories as $category) {
+        // Ensure all standard categories are included, even if they have no enrollees
+        foreach ($standardCategories as $category) {
             $categoryEnrollees = $enrolleesByType->where('category', $category);
             $enrolleeQualTypeData['categories'][$category] = [
                 'male' => $categoryEnrollees->where('gender', 'Male')->unique('user_id')->count(),
@@ -487,6 +498,139 @@ class DashboardController extends Controller
                 'details' => $categoryEnrollees->unique('user_id')->values()
             ];
         }
+
+        // Scholarship Data
+        $scholarshipEnrollees = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qe.created_at', [$reportFromDate, $reportToDate])
+            ->where('qe.qe_status', 1)
+            ->whereNotNull('qe.scholarship')
+            ->where('qe.scholarship', '!=', '')
+            ->select(
+                'qe.scholarship',
+                'q.qual_description',
+                'up.gender',
+                'qe.user_id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name")
+            )
+            ->get();
+
+        // Get all unique scholarship types
+        $scholarshipTypes = $scholarshipEnrollees->pluck('scholarship')->unique()->filter()->sort()->values()->toArray();
+        
+        $scholarshipData = [
+            'scholarships' => [],
+            'from_date' => $reportFromDate,
+            'to_date' => $reportToDate
+        ];
+
+        // Group by scholarship type and gender
+        foreach ($scholarshipTypes as $scholarship) {
+            $scholarshipEnrolleesGroup = $scholarshipEnrollees->where('scholarship', $scholarship);
+            $scholarshipData['scholarships'][$scholarship] = [
+                'male' => $scholarshipEnrolleesGroup->where('gender', 'Male')->unique('user_id')->count(),
+                'female' => $scholarshipEnrolleesGroup->where('gender', 'Female')->unique('user_id')->count(),
+                'total' => $scholarshipEnrolleesGroup->unique('user_id')->count(),
+                'details' => $scholarshipEnrolleesGroup->unique('user_id')->values()
+            ];
+        }
+
+        // Assessment Status Data
+        $allEnrolleesForStatus = DB::table('qualification_enrollee_assessor as qea')
+            ->join('qualification_enrollee as qe', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qea.created_at', [$reportFromDate, $reportToDate])
+            ->select(
+                'qe.id as enrollee_id',
+                'qe.user_id',
+                'qe.qe_status',
+                'q.qual_description',
+                'up.gender',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'qea.id as assessor_record_id'
+            )
+            ->get();
+
+        // Categorize enrollees by assessment status
+        $assessedStatus = collect();
+        $ongoingStatus = collect();
+        $completedStatus = collect();
+
+        foreach ($allEnrolleesForStatus as $enrollee) {
+            // All enrollees in this list already have assessors (from the join)
+
+            // Get qualification ID from trainer_qualifications
+            $qualificationId = DB::table('qualification_enrollee as qe')
+                ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+                ->where('qe.id', $enrollee->enrollee_id)
+                ->value('tq.qualificationID');
+            
+            $totalCompetencies = DB::table('qualification_competencies')
+                ->where('qual_id', $qualificationId)
+                ->where('comp_status', 1)
+                ->count();
+
+            // Check trainer grades (enrollee_grade table)
+            $trainerGradesCount = DB::table('enrollee_grade')
+                ->where('qual_enrollee_id', $enrollee->enrollee_id)
+                ->whereNotNull('grades')
+                ->count();
+
+            // Check assessor grades (qualification_enrollee_assessor_grades table)
+            $assessorGradesCount = DB::table('qualification_enrollee_assessor_grades')
+                ->where('qual_enrollee_assessor_id', $enrollee->assessor_record_id)
+                ->whereNotNull('remarks')
+                ->where('remarks', '!=', '')
+                ->where('remarks', '!=', 'No Grade')
+                ->count();
+
+            // Check if assessor has "Not Yet Competent" remarks
+            $hasNotYetCompetent = DB::table('qualification_enrollee_assessor_grades')
+                ->where('qual_enrollee_assessor_id', $enrollee->assessor_record_id)
+                ->where('remarks', 'Not Yet Competent')
+                ->exists();
+
+            // Completed: Both Trainer AND Assessor have all grades
+            if ($totalCompetencies > 0 && 
+                $trainerGradesCount == $totalCompetencies && 
+                $assessorGradesCount == $totalCompetencies) {
+                $completedStatus->push($enrollee);
+            }
+            // Assessed: Assessor has graded but not yet competent
+            else if ($assessorGradesCount > 0 && $hasNotYetCompetent) {
+                $assessedStatus->push($enrollee);
+            }
+            // Ongoing: Has assessor assigned but assessment not complete
+            else {
+                $ongoingStatus->push($enrollee);
+            }
+        }
+
+        $assessmentStatusData = [
+            'assessed' => [
+                'male' => $assessedStatus->where('gender', 'Male')->count(),
+                'female' => $assessedStatus->where('gender', 'Female')->count(),
+                'total' => $assessedStatus->count()
+            ],
+            'ongoing' => [
+                'male' => $ongoingStatus->where('gender', 'Male')->count(),
+                'female' => $ongoingStatus->where('gender', 'Female')->count(),
+                'total' => $ongoingStatus->count()
+            ],
+            'completed' => [
+                'male' => $completedStatus->where('gender', 'Male')->count(),
+                'female' => $completedStatus->where('gender', 'Female')->count(),
+                'total' => $completedStatus->count()
+            ],
+            'from_date' => $reportFromDate,
+            'to_date' => $reportToDate
+        ];
 
         return view('admin.dashboard', compact(
             'total_users',
@@ -509,7 +653,9 @@ class DashboardController extends Controller
             'requestedDocumentsData',
             'classificationData',
             'assessedStudentsData',
-            'enrolleeQualTypeData'
+            'enrolleeQualTypeData',
+            'scholarshipData',
+            'assessmentStatusData'
         ));
     }
 
@@ -939,7 +1085,6 @@ class DashboardController extends Controller
                 'q.qual_description',
                 'qea.created_at as assessment_date'
             )
-            ->distinct()
             ->get();
 
         $data = [
@@ -975,14 +1120,15 @@ class DashboardController extends Controller
             )
             ->get();
 
-        $categories = $enrollees->pluck('category')->unique()->filter()->toArray();
+        $standardCategories = $this->getStandardCategories();
         $data = [
             'categories' => [],
             'from_date' => $fromDate,
             'to_date' => $toDate
         ];
 
-        foreach ($categories as $category) {
+        // Ensure all standard categories are included, even if they have no enrollees
+        foreach ($standardCategories as $category) {
             $categoryEnrollees = $enrollees->where('category', $category);
             $data['categories'][$category] = [
                 'male' => $categoryEnrollees->where('gender', 'Male')->unique('user_id')->count(),
@@ -1142,7 +1288,6 @@ class DashboardController extends Controller
                 'q.qual_description',
                 'qea.created_at as assessment_date'
             )
-            ->distinct()
             ->get();
 
         $data = [
@@ -1177,25 +1322,27 @@ class DashboardController extends Controller
                 'tq.category',
                 'q.qual_description',
                 'up.gender',
-                'qe.user_id'
+                'qe.user_id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name")
             )
             ->get();
 
-        // Group by category and gender
-        $categories = $enrollees->pluck('category')->unique()->filter()->toArray();
+        // Group by category and gender - ensure all standard categories are included
+        $standardCategories = $this->getStandardCategories();
         $data = [
             'categories' => [],
             'from_date' => $fromDate,
             'to_date' => $toDate
         ];
 
-        foreach ($categories as $category) {
+        // Ensure all standard categories are included, even if they have no enrollees
+        foreach ($standardCategories as $category) {
             $categoryEnrollees = $enrollees->where('category', $category);
             $data['categories'][$category] = [
                 'male' => $categoryEnrollees->where('gender', 'Male')->unique('user_id')->count(),
                 'female' => $categoryEnrollees->where('gender', 'Female')->unique('user_id')->count(),
                 'total' => $categoryEnrollees->unique('user_id')->count(),
-                'details' => $categoryEnrollees->values()
+                'details' => $categoryEnrollees->unique('user_id')->values()
             ];
         }
 
@@ -1250,5 +1397,329 @@ class DashboardController extends Controller
     private function exportEnrolleeByQualificationTypeExcel($data)
     {
         return Excel::download(new \App\Exports\EnrolleeQualificationTypeExport($data), 'enrollee_qualification_type_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
+    }
+
+    public function viewScholarship(Request $request)
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $enrollees = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qe.created_at', [$fromDate, $toDate])
+            ->where('qe.qe_status', 1)
+            ->whereNotNull('qe.scholarship')
+            ->where('qe.scholarship', '!=', '')
+            ->select(
+                'qe.scholarship',
+                'q.qual_description',
+                'up.gender',
+                'qe.user_id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name")
+            )
+            ->get();
+
+        // Get all unique scholarship types
+        $scholarshipTypes = $enrollees->pluck('scholarship')->unique()->filter()->sort()->values()->toArray();
+        
+        $data = [
+            'scholarships' => [],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        // Group by scholarship type and gender
+        foreach ($scholarshipTypes as $scholarship) {
+            $scholarshipEnrollees = $enrollees->where('scholarship', $scholarship);
+            $data['scholarships'][$scholarship] = [
+                'male' => $scholarshipEnrollees->where('gender', 'Male')->unique('user_id')->count(),
+                'female' => $scholarshipEnrollees->where('gender', 'Female')->unique('user_id')->count(),
+                'total' => $scholarshipEnrollees->unique('user_id')->count(),
+                'details' => $scholarshipEnrollees->unique('user_id')->values()
+            ];
+        }
+
+        return view('admin.reports.scholarship', compact('data'));
+    }
+
+    public function reportScholarship(Request $request, $format = 'pdf')
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        $enrollees = DB::table('qualification_enrollee as qe')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qe.created_at', [$fromDate, $toDate])
+            ->where('qe.qe_status', 1)
+            ->whereNotNull('qe.scholarship')
+            ->where('qe.scholarship', '!=', '')
+            ->select(
+                'qe.scholarship',
+                'q.qual_description',
+                'up.gender',
+                'qe.user_id',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name")
+            )
+            ->get();
+
+        // Get all unique scholarship types
+        $scholarshipTypes = $enrollees->pluck('scholarship')->unique()->filter()->sort()->values()->toArray();
+        
+        $data = [
+            'scholarships' => [],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        // Group by scholarship type and gender
+        foreach ($scholarshipTypes as $scholarship) {
+            $scholarshipEnrollees = $enrollees->where('scholarship', $scholarship);
+            $data['scholarships'][$scholarship] = [
+                'male' => $scholarshipEnrollees->where('gender', 'Male')->unique('user_id')->count(),
+                'female' => $scholarshipEnrollees->where('gender', 'Female')->unique('user_id')->count(),
+                'total' => $scholarshipEnrollees->unique('user_id')->count(),
+                'details' => $scholarshipEnrollees->unique('user_id')->values()
+            ];
+        }
+
+        if ($format === 'excel') {
+            return $this->exportScholarshipExcel($data);
+        } else {
+            return $this->exportScholarshipPDF($data);
+        }
+    }
+
+    private function exportScholarshipPDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.scholarship-pdf', compact('data'));
+        return $pdf->download('scholarship_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.pdf');
+    }
+
+    private function exportScholarshipExcel($data)
+    {
+        return Excel::download(new \App\Exports\ScholarshipExport($data), 'scholarship_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
+    }
+
+    public function viewAssessmentStatus(Request $request)
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        // Get all enrollees with assessors assigned in the date range (matching Assessed Students Report logic)
+        $allEnrollees = DB::table('qualification_enrollee_assessor as qea')
+            ->join('qualification_enrollee as qe', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qea.created_at', [$fromDate, $toDate])
+            ->select(
+                'qe.id as enrollee_id',
+                'qe.user_id',
+                'qe.qe_status',
+                'q.qual_description',
+                'up.gender',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'qea.id as assessor_record_id'
+            )
+            ->get();
+
+        // Categorize enrollees by assessment status
+        $assessed = collect();
+        $ongoing = collect();
+        $completed = collect();
+
+        foreach ($allEnrollees as $enrollee) {
+            // All enrollees in this list already have assessors (from the join)
+
+            // Get qualification ID from trainer_qualifications
+            $qualificationId = DB::table('qualification_enrollee as qe')
+                ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+                ->where('qe.id', $enrollee->enrollee_id)
+                ->value('tq.qualificationID');
+            
+            $totalCompetencies = DB::table('qualification_competencies')
+                ->where('qual_id', $qualificationId)
+                ->where('comp_status', 1)
+                ->count();
+
+            // Check trainer grades (enrollee_grade table)
+            $trainerGradesCount = DB::table('enrollee_grade')
+                ->where('qual_enrollee_id', $enrollee->enrollee_id)
+                ->whereNotNull('grades')
+                ->count();
+
+            // Check assessor grades (qualification_enrollee_assessor_grades table)
+            $assessorGradesCount = DB::table('qualification_enrollee_assessor_grades')
+                ->where('qual_enrollee_assessor_id', $enrollee->assessor_record_id)
+                ->whereNotNull('remarks')
+                ->where('remarks', '!=', '')
+                ->where('remarks', '!=', 'No Grade')
+                ->count();
+
+            // Check if assessor has "Not Yet Competent" remarks
+            $hasNotYetCompetent = DB::table('qualification_enrollee_assessor_grades')
+                ->where('qual_enrollee_assessor_id', $enrollee->assessor_record_id)
+                ->where('remarks', 'Not Yet Competent')
+                ->exists();
+
+            // Completed: Both Trainer AND Assessor have all grades
+            if ($totalCompetencies > 0 && 
+                $trainerGradesCount == $totalCompetencies && 
+                $assessorGradesCount == $totalCompetencies) {
+                $completed->push($enrollee);
+            }
+            // Assessed: Assessor has graded but not yet competent
+            else if ($assessorGradesCount > 0 && $hasNotYetCompetent) {
+                $assessed->push($enrollee);
+            }
+            // Ongoing: Has assessor assigned but assessment not complete
+            else {
+                $ongoing->push($enrollee);
+            }
+        }
+
+        $data = [
+            'assessed' => [
+                'male' => $assessed->where('gender', 'Male')->count(),
+                'female' => $assessed->where('gender', 'Female')->count(),
+                'total' => $assessed->count(),
+                'details' => $assessed->values()
+            ],
+            'ongoing' => [
+                'male' => $ongoing->where('gender', 'Male')->count(),
+                'female' => $ongoing->where('gender', 'Female')->count(),
+                'total' => $ongoing->count(),
+                'details' => $ongoing->values()
+            ],
+            'completed' => [
+                'male' => $completed->where('gender', 'Male')->count(),
+                'female' => $completed->where('gender', 'Female')->count(),
+                'total' => $completed->count(),
+                'details' => $completed->values()
+            ],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        return view('admin.reports.assessment-status', compact('data'));
+    }
+
+    public function reportAssessmentStatus(Request $request, $format = 'pdf')
+    {
+        $fromDate = $request->input('from_date', now()->startOfYear()->toDateString());
+        $toDate = $request->input('to_date', now()->toDateString());
+
+        // Get all enrollees with assessors assigned in the date range (matching Assessed Students Report logic)
+        $allEnrollees = DB::table('qualification_enrollee_assessor as qea')
+            ->join('qualification_enrollee as qe', 'qea.qual_enrollee_id', '=', 'qe.id')
+            ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+            ->join('qualification as q', 'tq.qualificationID', '=', 'q.id')
+            ->join('users as u', 'qe.user_id', '=', 'u.id')
+            ->leftJoin('user_profile as up', 'u.id', '=', 'up.user_id')
+            ->whereBetween('qea.created_at', [$fromDate, $toDate])
+            ->select(
+                'qe.id as enrollee_id',
+                'qe.user_id',
+                'qe.qe_status',
+                'q.qual_description',
+                'up.gender',
+                DB::raw("CONCAT(u.fname, ' ', COALESCE(u.mname, ''), ' ', u.lname) as student_name"),
+                'qea.id as assessor_record_id'
+            )
+            ->get();
+
+        // Categorize enrollees by assessment status
+        $assessed = collect();
+        $ongoing = collect();
+        $completed = collect();
+
+        foreach ($allEnrollees as $enrollee) {
+            // All enrollees in this list already have assessors (from the join)
+
+            // Check if completed (status = 2)
+            if ($enrollee->qe_status == 2) {
+                $completed->push($enrollee);
+                continue;
+            }
+
+            // Check if all competencies are assessed
+            // Use the assessor_record_id we already have from the query
+            if ($enrollee->assessor_record_id) {
+                // Get qualification ID from trainer_qualifications
+                $qualificationId = DB::table('qualification_enrollee as qe')
+                    ->join('trainer_qualifications as tq', 'qe.trainer_qualID', '=', 'tq.id')
+                    ->where('qe.id', $enrollee->enrollee_id)
+                    ->value('tq.qualificationID');
+                
+                $totalCompetencies = DB::table('qualification_competencies')
+                    ->where('qual_id', $qualificationId)
+                    ->where('comp_status', 1)
+                    ->count();
+
+                $assessedCompetencies = DB::table('qualification_enrollee_assessor_grades')
+                    ->where('qual_enrollee_assessor_id', $enrollee->assessor_record_id)
+                    ->whereNotNull('remarks')
+                    ->where('remarks', '!=', '')
+                    ->where('remarks', '!=', 'No Grade')
+                    ->count();
+
+                if ($totalCompetencies > 0 && $assessedCompetencies == $totalCompetencies) {
+                    $completed->push($enrollee);
+                } else if ($assessedCompetencies > 0) {
+                    $ongoing->push($enrollee);
+                } else {
+                    $assessed->push($enrollee);
+                }
+            } else {
+                $assessed->push($enrollee);
+            }
+        }
+
+        $data = [
+            'assessed' => [
+                'male' => $assessed->where('gender', 'Male')->count(),
+                'female' => $assessed->where('gender', 'Female')->count(),
+                'total' => $assessed->count(),
+                'details' => $assessed->values()
+            ],
+            'ongoing' => [
+                'male' => $ongoing->where('gender', 'Male')->count(),
+                'female' => $ongoing->where('gender', 'Female')->count(),
+                'total' => $ongoing->count(),
+                'details' => $ongoing->values()
+            ],
+            'completed' => [
+                'male' => $completed->where('gender', 'Male')->count(),
+                'female' => $completed->where('gender', 'Female')->count(),
+                'total' => $completed->count(),
+                'details' => $completed->values()
+            ],
+            'from_date' => $fromDate,
+            'to_date' => $toDate
+        ];
+
+        if ($format === 'excel') {
+            return $this->exportAssessmentStatusExcel($data);
+        } else {
+            return $this->exportAssessmentStatusPDF($data);
+        }
+    }
+
+    private function exportAssessmentStatusPDF($data)
+    {
+        $pdf = Pdf::loadView('admin.reports.assessment-status-pdf', compact('data'));
+        return $pdf->download('assessment_status_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.pdf');
+    }
+
+    private function exportAssessmentStatusExcel($data)
+    {
+        return Excel::download(new \App\Exports\AssessmentStatusExport($data), 'assessment_status_report_' . $data['from_date'] . '_to_' . $data['to_date'] . '.xlsx');
     }
 }

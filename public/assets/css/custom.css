@@ -19,6 +19,7 @@ div#table-action a {
 }
 .header-menu .menu-nav {
     align-items: center;
+    height: 60px;
 }
 a {
     text-decoration: unset;

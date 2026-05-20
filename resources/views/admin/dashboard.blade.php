@@ -515,6 +515,198 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Scholarship Report -->
+                    <div class="col-12 mb-10">
+                        <div class="card card-custom">
+                            <div class="card-header flex-wrap border-0 pt-6 pb-0">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label font-weight-bolder text-dark">Scholarship Report</span>
+                                    <span class="text-muted mt-1 font-weight-bold font-size-sm">TWSP, STEP, etc. - Separated by Gender</span>
+                                </h3>
+                                <div class="card-toolbar">
+                                    <a href="{{ route('admin.reports.scholarship.view') }}" class="btn btn-sm btn-primary font-weight-bolder mr-2">
+                                        <i class="fas fa-eye mr-2"></i>View Full Report
+                                    </a>
+                                    <a href="{{ route('admin.reports.scholarship', 'pdf') }}?from_date={{ $scholarshipData['from_date'] }}&to_date={{ $scholarshipData['to_date'] }}" class="btn btn-sm btn-danger font-weight-bolder mr-2">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                                    </a>
+                                    <a href="{{ route('admin.reports.scholarship', 'excel') }}?from_date={{ $scholarshipData['from_date'] }}&to_date={{ $scholarshipData['to_date'] }}" class="btn btn-sm btn-success font-weight-bolder">
+                                        <i class="fas fa-file-excel mr-2"></i>Excel
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Summary Table by Scholarship -->
+                                <div class="table-responsive mb-10">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Scholarship Type</th>
+                                                <th class="text-center">Male</th>
+                                                <th class="text-center">Female</th>
+                                                <th class="text-center">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @php
+                                                $totalMale = 0;
+                                                $totalFemale = 0;
+                                                $grandTotal = 0;
+                                            @endphp
+                                            @foreach($scholarshipData['scholarships'] as $scholarship => $scholarshipDataItem)
+                                            @php
+                                                $totalMale += $scholarshipDataItem['male'];
+                                                $totalFemale += $scholarshipDataItem['female'];
+                                                $grandTotal += $scholarshipDataItem['total'];
+                                            @endphp
+                                            <tr>
+                                                <td><strong>{{ $scholarship ?: 'Not Specified' }}</strong></td>
+                                                <td class="text-center">{{ $scholarshipDataItem['male'] }}</td>
+                                                <td class="text-center">{{ $scholarshipDataItem['female'] }}</td>
+                                                <td class="text-center"><strong>{{ $scholarshipDataItem['total'] }}</strong></td>
+                                            </tr>
+                                            @endforeach
+                                            @if(count($scholarshipData['scholarships']) > 0)
+                                            <tr class="bg-light">
+                                                <td><strong>TOTAL</strong></td>
+                                                <td class="text-center"><strong>{{ $totalMale }}</strong></td>
+                                                <td class="text-center"><strong>{{ $totalFemale }}</strong></td>
+                                                <td class="text-center"><strong>{{ $grandTotal }}</strong></td>
+                                            </tr>
+                                            @else
+                                            <tr>
+                                                <td colspan="4" class="text-center text-muted">No scholarship records found</td>
+                                            </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessment Status Report -->
+                    <div class="col-12 mb-10">
+                        <div class="card card-custom">
+                            <div class="card-header flex-wrap border-0 pt-6 pb-0">
+                                <h3 class="card-title align-items-start flex-column">
+                                    <span class="card-label font-weight-bolder text-dark">Assessment Status Report</span>
+                                    <span class="text-muted mt-1 font-weight-bold font-size-sm">Assessed, Ongoing, Completed - Separated by Gender</span>
+                                </h3>
+                                <div class="card-toolbar">
+                                    <a href="{{ route('admin.reports.assessment-status.view') }}" class="btn btn-sm btn-primary font-weight-bolder mr-2">
+                                        <i class="fas fa-eye mr-2"></i>View Full Report
+                                    </a>
+                                    <a href="{{ route('admin.reports.assessment-status', 'pdf') }}?from_date={{ $assessmentStatusData['from_date'] }}&to_date={{ $assessmentStatusData['to_date'] }}" class="btn btn-sm btn-danger font-weight-bolder mr-2">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                                    </a>
+                                    <a href="{{ route('admin.reports.assessment-status', 'excel') }}?from_date={{ $assessmentStatusData['from_date'] }}&to_date={{ $assessmentStatusData['to_date'] }}" class="btn btn-sm btn-success font-weight-bolder">
+                                        <i class="fas fa-file-excel mr-2"></i>Excel
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Summary Statistics -->
+                                <div class="row mb-5">
+                                    <div class="col-md-4">
+                                        <div class="card card-custom bg-light-info">
+                                            <div class="card-body text-center">
+                                                <h5 class="font-weight-bolder text-info mb-2">Assessed</h5>
+                                                <div class="d-flex justify-content-around mt-2">
+                                                    <div>
+                                                        <span class="text-muted font-size-sm">Male: </span>
+                                                        <strong class="text-dark">{{ $assessmentStatusData['assessed']['male'] }}</strong>
+                                                    </div>
+                                                    <div>
+                                                        <span class="text-muted font-size-sm">Female: </span>
+                                                        <strong class="text-dark">{{ $assessmentStatusData['assessed']['female'] }}</strong>
+                                                    </div>
+                                                </div>
+                                                <h2 class="font-weight-bolder text-info mt-2">{{ $assessmentStatusData['assessed']['total'] }}</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card card-custom bg-light-warning">
+                                            <div class="card-body text-center">
+                                                <h5 class="font-weight-bolder text-warning mb-2">Ongoing</h5>
+                                                <div class="d-flex justify-content-around mt-2">
+                                                    <div>
+                                                        <span class="text-muted font-size-sm">Male: </span>
+                                                        <strong class="text-dark">{{ $assessmentStatusData['ongoing']['male'] }}</strong>
+                                                    </div>
+                                                    <div>
+                                                        <span class="text-muted font-size-sm">Female: </span>
+                                                        <strong class="text-dark">{{ $assessmentStatusData['ongoing']['female'] }}</strong>
+                                                    </div>
+                                                </div>
+                                                <h2 class="font-weight-bolder text-warning mt-2">{{ $assessmentStatusData['ongoing']['total'] }}</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card card-custom bg-light-success">
+                                            <div class="card-body text-center">
+                                                <h5 class="font-weight-bolder text-success mb-2">Completed</h5>
+                                                <div class="d-flex justify-content-around mt-2">
+                                                    <div>
+                                                        <span class="text-muted font-size-sm">Male: </span>
+                                                        <strong class="text-dark">{{ $assessmentStatusData['completed']['male'] }}</strong>
+                                                    </div>
+                                                    <div>
+                                                        <span class="text-muted font-size-sm">Female: </span>
+                                                        <strong class="text-dark">{{ $assessmentStatusData['completed']['female'] }}</strong>
+                                                    </div>
+                                                </div>
+                                                <h2 class="font-weight-bolder text-success mt-2">{{ $assessmentStatusData['completed']['total'] }}</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Summary Table -->
+                                <div class="table-responsive mb-10">
+                                    <table class="table table-bordered table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Assessment Status</th>
+                                                <th class="text-center">Male</th>
+                                                <th class="text-center">Female</th>
+                                                <th class="text-center">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Assessed</strong></td>
+                                                <td class="text-center">{{ $assessmentStatusData['assessed']['male'] }}</td>
+                                                <td class="text-center">{{ $assessmentStatusData['assessed']['female'] }}</td>
+                                                <td class="text-center"><strong>{{ $assessmentStatusData['assessed']['total'] }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Ongoing</strong></td>
+                                                <td class="text-center">{{ $assessmentStatusData['ongoing']['male'] }}</td>
+                                                <td class="text-center">{{ $assessmentStatusData['ongoing']['female'] }}</td>
+                                                <td class="text-center"><strong>{{ $assessmentStatusData['ongoing']['total'] }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Completed</strong></td>
+                                                <td class="text-center">{{ $assessmentStatusData['completed']['male'] }}</td>
+                                                <td class="text-center">{{ $assessmentStatusData['completed']['female'] }}</td>
+                                                <td class="text-center"><strong>{{ $assessmentStatusData['completed']['total'] }}</strong></td>
+                                            </tr>
+                                            <tr class="bg-light">
+                                                <td><strong>TOTAL</strong></td>
+                                                <td class="text-center"><strong>{{ $assessmentStatusData['assessed']['male'] + $assessmentStatusData['ongoing']['male'] + $assessmentStatusData['completed']['male'] }}</strong></td>
+                                                <td class="text-center"><strong>{{ $assessmentStatusData['assessed']['female'] + $assessmentStatusData['ongoing']['female'] + $assessmentStatusData['completed']['female'] }}</strong></td>
+                                                <td class="text-center"><strong>{{ $assessmentStatusData['assessed']['total'] + $assessmentStatusData['ongoing']['total'] + $assessmentStatusData['completed']['total'] }}</strong></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Main Content Row -->

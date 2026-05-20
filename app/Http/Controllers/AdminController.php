@@ -1977,6 +1977,17 @@ class AdminController extends Controller
             'page_title' => 'Assessor'
         ]);
     }
+    public function view_users()
+    {
+        $users = User::whereHas('roles', function ($query) {
+            $query->whereNotIn('id', [4, 6]);
+        })->get();
+
+        return view('admin.users_list', [
+            'users' =>  $users,
+            'page_title' => 'Users'
+        ]);
+    }
     public function show_student_update($id)
     {
         $student = User::find($id);
@@ -2062,7 +2073,35 @@ class AdminController extends Controller
 
     public function datatable_subject_list($status = null)
     {
-        $subject = DB::table('subjects')->orderBy('id', 'desc')->get();
+        $subject = DB::table('subjects as s')
+            ->leftJoin('subject_prerequisites as sp', 'sp.subject_id', '=', 's.id')
+            ->leftJoin('subjects as ps', 'ps.id', '=', 'sp.prerequisite_subject_id')
+            ->select(
+                's.id',
+                's.subj_code',
+                's.subj_description',
+                's.lec_units',
+                's.lab_units',
+                's.units',
+                's.credit',
+                's.custom_prerequisite',
+                's.subj_status',
+                DB::raw("GROUP_CONCAT(DISTINCT CONCAT(ps.subj_code, ' - ', ps.subj_description) SEPARATOR ', ') as prerequisites")
+            )
+            ->groupBy(
+                's.id',
+                's.subj_code',
+                's.subj_description',
+                's.lec_units',
+                's.lab_units',
+                's.units',
+                's.credit',
+                's.custom_prerequisite',
+                's.subj_status'
+            )
+            ->orderBy('s.id', 'desc')
+            ->get();
+
         return DataTables::of($subject)->make(true);
 
     }
@@ -2131,6 +2170,15 @@ class AdminController extends Controller
             return DataTables::of($assessor)->make(true);
 
     }
+    public function datatable_users_list($status = null)
+    {
+        $users = User::with('roles')
+            ->whereHas('roles', function ($query) {
+                $query->whereNotIn('id', [4, 6]);
+            })->orderBy('id', 'desc')->get();
+        return DataTables::of($users)->make(true);
+
+    }
     public function dropdown_student_list(Request $request)
     {
         $htmldata = $request->all();
@@ -2191,8 +2239,38 @@ class AdminController extends Controller
     {
         $htmldata = $request->all();
 
-        $data = DB::table('subjects')->where('subj_status',1)->get();
-        return $data;
+        $data = DB::table('subjects')
+            ->where('subj_status', 1);
+
+        if ($request->filled('exclude')) {
+            $data->where('id', '<>', $request->input('exclude'));
+        }
+
+        return $data->get();
+    }
+
+    public function getSubjectDetails($id)
+    {
+        $subject = Subjects::with('prerequisites')->find($id);
+
+        if (!$subject) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject not found!'
+            ], 404);
+        }
+
+        return response()->json([
+            'id' => $subject->id,
+            'subj_code' => $subject->subj_code,
+            'subj_description' => $subject->subj_description,
+            'lec_units' => $subject->lec_units,
+            'lab_units' => $subject->lab_units,
+            'credit' => $subject->credit,
+            'custom_prerequisite' => $subject->custom_prerequisite,
+            'prerequisite_ids' => $subject->prerequisites->pluck('id')->toArray(),
+            'subj_status' => $subject->subj_status,
+        ], 200);
     }
     public function dropdown_subject_in_curr_list(Request $request, $id)
     {
@@ -2822,9 +2900,9 @@ class AdminController extends Controller
             try {
                 DB::beginTransaction();
                 $validatedUser = $request->validate([
-                    'fname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
-                    'mname' => 'nullable|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
-                    'lname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
+                    'fname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                    'mname' => 'nullable|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                    'lname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
                     'ext' => 'nullable|string|max:255',
                     'roles_id' => 'required|numeric',
                     'status' => 'required|numeric',
@@ -3258,6 +3336,10 @@ class AdminController extends Controller
                     'units' => 'required|numeric|max:20|gte:0|not_in:0',
                     'lec_units' => 'required|numeric|max:15',
                     'lab_units' => 'required|numeric|max:15',
+                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'prerequisites' => 'nullable|array',
+                    'prerequisites.*' => 'numeric|exists:subjects,id',
+                    'custom_prerequisite' => 'nullable|string|max:1000',
                 ],[
                     'subj_code.required' => 'The subject code is required.',
                     'subj_description.required' => 'The subject description is required.',
@@ -3266,35 +3348,26 @@ class AdminController extends Controller
                     'lab_units.max' => 'The laboratory units must not exceed 15.',
                     'lab_units.gte' => 'The laboratory units must not below 1.',
                     'units.not_in' => 'The Total units must not below 1.',
+                    'prerequisites.*.exists' => 'One or more selected prerequisites do not exist.',
                 ]);
+
+                // Extract prerequisites from validated data
+                $prerequisites = $validatedSubject['prerequisites'] ?? [];
+                unset($validatedSubject['prerequisites']);
+
                 $subject = Subjects::create($validatedSubject);
 
                 if($subject){
+                    // Attach prerequisites
+                    if (!empty($prerequisites)) {
+                        $subject->prerequisites()->attach($prerequisites);
+                    }
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::rollback();
-            }
-        }
-    }
-
-    public function enrollNewOfferedSubjects(Request $request){
-
-        $quer = DB::table('advising_enrolled_subjects')
-            ->where('advisingID', $request->input('advisingID'))
-            ->where('subjectOfferingID', $request->input('subjectOfferingID'))
-            ->where('status', 1)
-            ->get();
-
-        if($quer->count() > 0){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Subject already enrolled!'
-            ],422);
-        }else {
-            try {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
                 DB::beginTransaction();
                 $validatedSubject = $request->validate([
                     'advisingID' => 'required|numeric',
@@ -3496,6 +3569,77 @@ class AdminController extends Controller
                 DB::rollback();
             }
         }
+    }
+
+    public function addNewUserDetails(Request $request){
+
+        try {
+            DB::beginTransaction();
+            $validatedUser = $request->validate([
+                'fname' => ['required', 'string'],
+                'mname' => 'string|nullable',
+                'lname' => 'required|string',
+                'roles_id' => 'required|numeric',
+                'email' => 'required|email|unique:users,email',
+            ],
+            [
+                'fname.required' => "First name is required.",
+                'fname.string' => "The first name must be a string.",
+                'mname.string' => "The middle name must be a string.",
+                'lname.required' => "Last name is required.",
+                'lname.string' => "The last name must be a string.",
+                'roles_id.required' => "The role is required.",
+                'roles_id.numeric' => "The role must be a number.",
+                'email.required' => "The email is required.",
+                'email.email' => "Invalid email format.",
+                'email.unique' => "This email is already taken.",
+            ]
+            );
+            $validatedUser['password'] = Hash::make($validatedUser['lname']);
+            $user = User::create($validatedUser);
+
+            if($user){
+                // Create profile for the user with default values
+                $profile = Profile::create([
+                    'user_id' => $user->id,
+                    'uli' => 'N/A',
+                    'mobile' => '0000000000',
+                    'gender' => 'N/A',
+                    'civil_status' => 'N/A',
+                    'nationality' => 'Filipino',
+                    'birthdate' => '1990-01-01',
+                    'birth_region' => 'N/A',
+                    'birth_province' => 'N/A',
+                    'birth_city' => 'N/A',
+                    'birth_postal' => 'N/A',
+                    'street' => 'N/A',
+                    'region' => 'N/A',
+                    'province' => 'N/A',
+                    'city' => 'N/A',
+                    'barangay' => 'N/A',
+                    'postal' => 'N/A',
+                    'add_region' => 'N/A',
+                    'add_province' => 'N/A',
+                    'add_city' => 'N/A',
+                    'add_barangay' => 'N/A',
+                    'full_address' => 'N/A',
+                    'guardian_name' => 'N/A',
+                    'guardian_address' => 'N/A',
+                    'educational_att' => 'N/A',
+                    'elementary' => 'N/A',
+                    'elem_year_graduated' => 1990,
+                    'highschool' => 'N/A',
+                    'high_year_graduated' => 1990,
+                ]);
+
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'User Successfully Added!'], 200);
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+        }
+
     }
 
 
@@ -3924,9 +4068,9 @@ class AdminController extends Controller
                 DB::beginTransaction();
 
                 $validatedUser = $request->validate([
-                    'fname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
-                    'mname' => 'nullable|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
-                    'lname' => 'required|string|max:255|regex:/^[A-Za-z0-9\s]+$/',
+                    'fname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                    'mname' => 'nullable|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                    'lname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
                     'ext' => 'nullable|string|max:255',
                     'email' => 'required|email|unique:users,email,' . $user->id,
                 ]);
@@ -4034,6 +4178,28 @@ class AdminController extends Controller
 
             if (!$user) {
                 return response()->json(['status'=> 'failed', 'message' => 'Student not found'], 404);
+            }
+
+            // Reset password to last name
+            $user->password = Hash::make($request->new_password);
+            $user->save();
+
+            return response()->json(['status'=> 'success', 'message' => 'Password reset successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' => $e->getMessage()], 422);
+        }
+    }
+    public function resetUserPassword(Request $request){
+        try {
+            $request->validate([
+                'user_id' => 'required|numeric',
+                'new_password' => 'required|string'
+            ]);
+
+            $user = User::find($request->user_id);
+
+            if (!$user) {
+                return response()->json(['status'=> 'failed', 'message' => 'User not found'], 404);
             }
 
             // Reset password to last name
@@ -4822,6 +4988,28 @@ class AdminController extends Controller
             DB::rollback();
         }
     }
+    public function activateDeactivateUser(Request $request){
+
+        $user = User::find($request->input('id'));
+
+        try {
+            DB::beginTransaction();
+
+            $validatedUser = $request->validate([
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            $user_update = $user->update($validatedUser);
+
+            if($user_update){
+                DB::commit();
+                return response()->json(['status'=> 'success', 'message' => 'User Status Successfully Updated!'], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+            DB::rollback();
+        }
+    }
     public function activateDeactivateTrainerQual(Request $request){
 
         $trainerqual = TrainerQualification::find($request->input('id'));
@@ -4941,6 +5129,10 @@ class AdminController extends Controller
                     'lec_units' => 'required|numeric|max:15',
                     'lab_units' => 'required|numeric|max:15',
                     'units' => 'required|numeric|max:20|gte:0|not_in:0',
+                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'prerequisites' => 'nullable|array',
+                    'prerequisites.*' => 'numeric|exists:subjects,id',
+                    'custom_prerequisite' => 'nullable|string|max:1000',
                 ],[
                     'subj_code.required' => 'The subject code is required.',
                     'subj_description.required' => 'The subject description is required.',
@@ -4949,18 +5141,22 @@ class AdminController extends Controller
                     'lab_units.max' => 'The laboratory units must not exceed 15.',
                     'lab_units.gte' => 'The laboratory units must not below 1.',
                     'units.not_in' => 'The Total units must not below 1.',
+                    'prerequisites.*.exists' => 'One or more selected prerequisites do not exist.',
                 ]);
+
+                $prerequisites = $validatedSubject['prerequisites'] ?? [];
+                unset($validatedSubject['prerequisites']);
 
                 $subject_update = $subject->update($validatedSubject);
 
                 if($subject_update){
+                    $subject->prerequisites()->sync($prerequisites);
                     DB::commit();
                     return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Updated!'], 200);
                 }
             } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-
                 DB::rollback();
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
             }
         }
     }
@@ -5556,6 +5752,41 @@ class AdminController extends Controller
                     'message' => 'Password verified successfully',
                     'user_id' => $user->id,
                     'advEnrolledSubID' => $advEnrolledSubID
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid password. Please try again.'
+                ], 401);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Verify user password for ending qualification schedule
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function verifyPasswordEndQual(Request $request)
+    {
+        try {
+            $password = $request->input('password');
+            $trainerQualID = $request->input('trainerQualID');
+
+            // Get current authenticated user
+            $user = Auth::user();
+
+            // Verify password
+            if (Hash::check($password, $user->password)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Password verified successfully'
                 ]);
             } else {
                 return response()->json([
