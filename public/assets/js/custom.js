@@ -187,6 +187,12 @@ $(function() {
             const data = await response.json();
             $(''+field+'').html(build_options(data));
 
+            if (['#birth_city', '#city', '#ecity'].includes(field) && code == 112500000) {
+                if ($(''+field+' option[value="112509000"]').length === 0) {
+                    $(''+field+' option:first').after('<option value="112509000">Mati</option>');
+                }
+            }
+
         } catch (error) {
             console.error('Error:', error);
         }
@@ -199,6 +205,7 @@ $(function() {
 
     $('#birth_region').on('change', function(){
         let code = $(this).val();
+        console.log(code);
         $('#birth_province').removeAttr('disabled');
         fetchAndPopulate('#birth_province','regions',code,'provinces');
     });

@@ -41,6 +41,12 @@ async function fetchAndPopulate(field,type,code,subtype) {
         const data = await response.json();
         $(''+field+'').html(build_options(data));
 
+        if (['#birth_city', '#city', '#ecity'].includes(field) && code == 112500000) {
+            if ($(''+field+' option[value="112509000"]').length === 0) {
+                $(''+field+' option:first').after('<option value="112509000">Mati</option>');
+            }
+        }
+
     } catch (error) {
         console.error('Error:', error);
     }
@@ -561,6 +567,7 @@ $(function() {
     // Cascade dropdowns for Add Student - Birth Place
     $('#birth_region').change(function() {
         var region_code = $(this).val();
+        console.log(region_code);
         $('#birth_province').html('<option value="">--Select Province--</option>');
         $('#birth_city').html('<option value="">--Select City--</option>');
         if (region_code) {
@@ -571,6 +578,7 @@ $(function() {
     $('#birth_province').change(function() {
         var province_code = $(this).val();
         $('#birth_city').html('<option value="">--Select City--</option>');
+
         if (province_code) {
             fetchAndPopulate('#birth_city', 'provinces', province_code, 'municipalities');
         }
@@ -600,7 +608,13 @@ $(function() {
         var city_code = $(this).val();
         $('#barangay').html('<option value="">--Select Barangay--</option>');
         if (city_code) {
-            fetchAndPopulate('#barangay', 'municipalities', city_code, 'barangays');
+            if(city_code == 112509000){
+                fetchAndPopulate('#barangay', 'cities', city_code, 'barangays');
+
+            }else {
+                fetchAndPopulate('#barangay', 'municipalities', city_code, 'barangays');
+
+            }
         }
     });
 
@@ -645,9 +659,12 @@ $(function() {
     $('#ecity').change(function() {
         var city_code = $(this).val();
         $('#ebarangay').html('<option value="">--Select Barangay--</option>');
-        if (city_code) {
-            fetchAndPopulate('#ebarangay', 'municipalities', city_code, 'barangays');
-        }
+         if(city_code == 112509000){
+                fetchAndPopulate('#barangay', 'cities', city_code, 'barangays');
+            }else {
+                fetchAndPopulate('#barangay', 'municipalities', city_code, 'barangays');
+
+            }
     });
 
     //show edit students modal
@@ -1305,7 +1322,7 @@ $(function() {
                 add_province: $('#eadd_province').val(),
                 add_city: $('#eadd_city').val(),
                 add_barangay: $('#eadd_barangay').val(),
-                full_address: $('#street').val()+", "+$('#add_barangay').val()+", "+$('#add_city').val()+", "+$('#add_province').val()+", Philippines "+$('#postal').val(),
+                full_address: $('#estreet').val()+", "+$('#eadd_barangay').val()+", "+$('#eadd_city').val()+", "+$('#eadd_province').val()+", Philippines "+$('#epostal').val(),
                 guardian_name: $('#eguardian_name').val(),
                 guardian_address: $('#eguardian_address').val(),
                 educational_att: $('#eeducational_att').val(),
