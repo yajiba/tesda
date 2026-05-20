@@ -235,12 +235,12 @@ $(function() {
     $('#birth_province').on('change', function(){
         let code = $(this).val();
         $('#birth_city').removeAttr('disabled');
-        fetchAndPopulate('#birth_city','provinces',code,'municipalities');
+        fetchAndPopulate('#birth_city','provinces',code,'cities-municipalities');
     });
     $('#ebirth_province').on('change', function(){
         let code = $(this).val();
         $('#ebirth_city').removeAttr('disabled');
-        fetchAndPopulate('#ebirth_city','provinces',code,'municipalities');
+        fetchAndPopulate('#ebirth_city','provinces',code,'cities-municipalities');
     });
 
     $('#province').on('change', function(){
@@ -248,7 +248,7 @@ $(function() {
         var selectedOptionHtml = $(this).find('option:selected').text();
         $('#add_province').val(selectedOptionHtml);
         $('#city').removeAttr('disabled');
-        fetchAndPopulate('#city','provinces',code,'municipalities');
+        fetchAndPopulate('#city','provinces',code,'cities-municipalities');
     });
 
     $('#eprovince').on('change', function(){
@@ -256,7 +256,7 @@ $(function() {
         var selectedOptionHtml = $(this).find('option:selected').text();
         $('#add_province').val(selectedOptionHtml);
         $('#ecity').removeAttr('disabled');
-        fetchAndPopulate('#ecity','provinces',code,'municipalities');
+        fetchAndPopulate('#ecity','provinces',code,'cities-municipalities');
     });
 
     $('#city').on('change', function(){

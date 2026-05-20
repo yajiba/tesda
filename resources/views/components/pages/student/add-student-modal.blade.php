@@ -134,21 +134,22 @@
                                     </select>
                                 </div>
                             </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">City/State</label>
+                             <label class="col-xl-2 col-md-3 text-right col-form-label">City/Municipality</label>
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  city"
                                         id="birth_city" required="required"  >
-                                        <option value="">--Select City--</option>
+                                        <option value="">--Select City/Municipality--</option>
                                     </select>
                                 </div>
                             </div>
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">Postal Code</label>
+                              <label class="col-xl-1 col-md-2 text-right col-form-label">Postal Code</label>
                             <div class="col-xl-1 col-md-4">
                                 <input class="form-control form-control-lg " type="text"
                                     placeholder="8000" id="birth_postal" required />
                             </div>
                         </div>
+
 
                         <!--end::Heading-->
                         <div class="separator separator-dashed my-10"></div>
@@ -233,8 +234,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-
-                            <label class="col-xl-1 col-md-2 text-right col-form-label">City/State</label>
+                            <label class="col-xl-1 col-md-2 text-right col-form-label">Municipality</label>
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  city"
@@ -258,6 +258,7 @@
                                     placeholder="8000" id="postal" required />
                             </div>
                         </div>
+
 
                         <div class="separator separator-dashed my-10"></div>
                         <!--begin::Heading-->
