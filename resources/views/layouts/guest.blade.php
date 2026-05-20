@@ -42,10 +42,10 @@
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="{{ asset('manifest.json') }}">
-    
+
+    <!-- PWA Manifest (disabled) -->
+    <!-- <link rel="manifest" href="{{ asset('manifest.json') }}"> -->
+
     <!-- Apple Touch Icons -->
     <link rel="apple-touch-icon" href="{{ asset('assets/media/dopi-logo.png') }}">
     <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/dopi-logo.png') }}">
@@ -134,7 +134,7 @@
     <script src="{{ asset('/assets/js/pages/custom/login/login-general.js')}}"></script>
     <script src="{{ asset('/assets/js/usercustom.js')}}"></script>
     <!--end::Page Scripts-->
-    
+
     <!-- PWA Service Worker Registration -->
     <script src="{{ asset('js/pwa-register.js') }}"></script>
 </body>
