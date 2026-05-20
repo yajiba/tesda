@@ -290,7 +290,7 @@
                         <div class="form-group row">
                             <label class="col-xl-2 col-lg-2 text-right col-form-label"></label>
                             <div class="col-md-4 col-xl-4">
-                                <select name="educational_att" id="educational_att" class="form-control form-control-lg" required>
+                                <select name="eeducational_att" id="eeducational_att" class="form-control form-control-lg">
                                     <option value="">Select Educational Attainment</option>
                                     <option value="No Grade Completed">No Grade Completed</option>
                                     <option value="Elementary Undergraduate">Elementary Undergraduate</option>
