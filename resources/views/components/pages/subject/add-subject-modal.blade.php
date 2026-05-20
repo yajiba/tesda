@@ -28,7 +28,7 @@
                         <div class="form-group row justify-content-center">
                             <div class="col-xl-2 col-md-3">
                                 <label class="d-block col-form-label text-center mb-2">Lecture Hrs</label>
-                                <input class="form-control" type="number" value="3" id="lec_units"/>
+                                <input class="form-control" type="number" value="0" id="lec_units"/>
                             </div>
                             <div class="col-xl-2 col-md-3">
                                 <label class="d-block col-form-label text-center mb-2">Laboratory Hrs</label>
