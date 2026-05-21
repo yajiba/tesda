@@ -2933,9 +2933,9 @@ class AdminController extends Controller
             try {
                 DB::beginTransaction();
                 $validatedUser = $request->validate([
-                    'fname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'mname' => 'nullable|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'lname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                    'fname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
                     'ext' => 'nullable|string|max:255',
                     'roles_id' => 'required|numeric',
                     'status' => 'required|numeric',
@@ -4101,9 +4101,9 @@ class AdminController extends Controller
                 DB::beginTransaction();
 
                 $validatedUser = $request->validate([
-                    'fname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'mname' => 'nullable|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'lname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                   'fname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
                     'ext' => 'nullable|string|max:255',
                     'email' => 'required|email|unique:users,email,' . $user->id,
                 ]);
