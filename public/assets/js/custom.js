@@ -3066,6 +3066,7 @@ $(function() {
     //datatable for trainer qualification schedule===================================================
 
     //datatable for trainer subject schedule================================================
+    if ($('#trainerqualificationsSubjectschedule-table').length) {
         var trainerSubjectSched_colDefs = [
             { width: '10px', targets: [0] },
             { width: '50px', targets: [1] },
@@ -3109,11 +3110,15 @@ $(function() {
                     if(data.status ==1){
                         status = "Deactivate"
                     }
+                    var enrolledStudentsUrl = '/admin/trainer/subject-schedules/offering-enrolled-students/' + data.subOfferingID;
+                    if ($('#auth-user-role').val() == 'trainer') {
+                        enrolledStudentsUrl = '/trainer/class-schedules/offering-enrolled-students/' + data.subOfferingID;
+                    }
                     if(data.status ==1){
                         return `
                         <div id="table-action">
                             <div data-toggle="tooltip" title="" >
-                                <a href="/admin/trainer/subject-schedules/offering-enrolled-students/${data.subOfferingID}" class=""  title="View Enrolled Students" status="" >
+                                <a href="${enrolledStudentsUrl}" class=""  title="View Enrolled Students" status="" >
                                     <i class="fa fa-user text-success mr-1"></i>
                                 </a>
                             </div>
@@ -3139,20 +3144,23 @@ $(function() {
             }
             // Add more columns as needed
         ];
-        // Get the URL and extract the value after the last slash
-        var url = window.location.href;
-        var parts = url.split('/');
-        var id = parts.pop(); // This will give you the "1" in your example URL
+        var subjectSchedParts = window.location.href.split('/');
+        var subjectSchedId = subjectSchedParts.pop();
+        var subjectSchedUrl = baseUrlAction()+'/trainerqualification/subject-schedules/'+subjectSchedId;
+        if ($('#auth-user-role').val() == 'trainer') {
+            subjectSchedUrl = baseUrlAction()+'/trainer/class-schedules/datatable';
+        }
 
         var tableSubjectSched_trainer = $('#trainerqualificationsSubjectschedule-table').DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
-            ajax: baseUrlAction()+'/trainerqualification/subject-schedules/'+id,
+            ajax: subjectSchedUrl,
             columnDefs: trainerSubjectSched_colDefs,
             order: [[3, 'desc']],
             columns: trainerSubjectSched_cols
         });
+    }
     //datatable for trainer subject schedule===================================================
 
     //datatable for trainer subject schedule enrollee================================================
@@ -3204,16 +3212,19 @@ $(function() {
         // Add more columns as needed
     ];
 
-    // Get the URL and extract the value after the last slash
-    var url = window.location.href;
-    var parts = url.split('/');
-    var id = parts.pop(); // This will give you the "1" in your example URL
+    if ($('#trainerSubjectScheduleEnrollee-table').length) {
+    var enrolleeParts = window.location.href.split('/');
+    var enrolleeId = enrolleeParts.pop();
+    var subjectSchedEnrolleeUrl = baseUrlAction()+'/admin/trainer/subject-schedules/offering-enrolled-students/data/'+enrolleeId;
+    if ($('#auth-user-role').val() == 'trainer') {
+        subjectSchedEnrolleeUrl = baseUrlAction()+'/trainer/class-schedules/offering-enrolled-students/data/'+enrolleeId;
+    }
 
     var tableSubjectSchedEnrollee_trainer = $('#trainerSubjectScheduleEnrollee-table').DataTable({
         responsive: true,
         processing: true,
         serverSide: true,
-        ajax: baseUrlAction()+'/admin/trainer/subject-schedules/offering-enrolled-students/data/'+id,
+        ajax: subjectSchedEnrolleeUrl,
         columnDefs: trainerSubjectSchedEnrollee_colDefs,
         order: [[1, 'asc']],
         columns: trainerSubjectSchedEnrollee_cols,
@@ -3223,6 +3234,7 @@ $(function() {
             'copy', 'csv', 'excel', 'pdf', 'print' // Include the export buttons
         ]
     });
+    }
 
     //datatable for trainer subject schedule enrollee===================================================
 
@@ -4544,7 +4556,11 @@ $(function() {
                     });
                 });
                 setTimeout(function(){
-                    reload_table2('#trainerSubjectScheduleEnrollee-table','admin/trainer/subject-schedules/offering-enrolled-students/data/'+urlid, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
+                    var enrolleeReloadPath = 'admin/trainer/subject-schedules/offering-enrolled-students/data/'+urlid;
+                    if ($('#auth-user-role').val() == 'trainer') {
+                        enrolleeReloadPath = 'trainer/class-schedules/offering-enrolled-students/data/'+urlid;
+                    }
+                    reload_table2('#trainerSubjectScheduleEnrollee-table', enrolleeReloadPath, trainerSubjectSchedEnrollee_colDefs, trainerSubjectSchedEnrollee_cols, tableSubjectSchedEnrollee_trainer,1,"ASC");
                 }, 80)
             }
 
