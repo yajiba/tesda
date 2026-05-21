@@ -8271,6 +8271,7 @@ $('#subject-table').on('click', '.editSubjectModal', function() {
     $('#elab_units').val(0);
     $('#ecredit').val(0);
     $('#edit_custom_prerequisite').val('');
+    destroyPrerequisiteSelect2('#edit_prerequisites');
     $('#edit_prerequisites').empty();
 
     $.ajax({
@@ -9740,8 +9741,43 @@ $(document).on('show.bs.modal', '#addSubjectModal', function() {
     loadPrerequisiteSubjects('#prerequisites');
 });
 
+$(document).on('hidden.bs.modal', '#addSubjectModal, #editSubjectModal', function() {
+    destroyPrerequisiteSelect2('#prerequisites');
+    destroyPrerequisiteSelect2('#edit_prerequisites');
+});
+
+function destroyPrerequisiteSelect2(selectSelector) {
+    var $select = $(selectSelector);
+    if ($select.length && $select.hasClass('select2-hidden-accessible')) {
+        $select.select2('destroy');
+    }
+}
+
+function getPrerequisiteDropdownParent(selectSelector) {
+    var $modal = $(selectSelector).closest('.modal');
+    return $modal.length ? $modal : $(document.body);
+}
+
+function initPrerequisiteSelect2(selectSelector) {
+    var $select = $(selectSelector);
+    if (!$select.length || typeof $.fn.select2 !== 'function') {
+        return;
+    }
+
+    destroyPrerequisiteSelect2(selectSelector);
+
+    $select.select2({
+        placeholder: 'Search and select prerequisites...',
+        allowClear: true,
+        width: '100%',
+        closeOnSelect: false,
+        dropdownParent: getPrerequisiteDropdownParent(selectSelector)
+    });
+}
+
 function loadPrerequisiteSubjects(selectSelector, selectedIds = [], excludeId = null){
     var prerequisitesSelect = $(selectSelector);
+    destroyPrerequisiteSelect2(selectSelector);
     prerequisitesSelect.empty();
 
     var url = baseUrlAction() + '/list-subjects';
@@ -9753,8 +9789,6 @@ function loadPrerequisiteSubjects(selectSelector, selectedIds = [], excludeId = 
         type:'get',
         url: url,
         success:function(res){
-            console.log('loadPrerequisiteSubjects response:', res);
-
             if(!res || res.length === 0){
                 prerequisitesSelect.append('<option value="" disabled>No subjects available</option>');
             } else {
@@ -9765,11 +9799,11 @@ function loadPrerequisiteSubjects(selectSelector, selectedIds = [], excludeId = 
                 });
             }
 
-            if (selectedIds && selectedIds.length > 0) {
-                prerequisitesSelect.val(selectedIds);
-            }
+            initPrerequisiteSelect2(selectSelector);
 
-            try{ prerequisitesSelect.trigger('change'); } catch(e){ /* ignore */ }
+            if (selectedIds && selectedIds.length > 0) {
+                prerequisitesSelect.val(selectedIds.map(String)).trigger('change');
+            }
         },
         error:function(err){
             console.log('Error loading subjects:', err);
