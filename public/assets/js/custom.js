@@ -1419,10 +1419,10 @@ $(function() {
     var subject_colDefs = [
         { width: '10px', targets: [0] },
         { width: '220px', targets: [1] },
-        { width: '30px', targets: [2] },
-        { width: '30px', targets: [3] },
+        { width: '20px', targets: [2] },
+        { width: '20px', targets: [3] },
         { width: '20px', targets: [4] },
-        { width: '180px', targets: [5] },
+        { width: '80px', targets: [5] },
         { width: '20px', targets: [6] },
         { width: '20px', targets: [7] }
     ];
