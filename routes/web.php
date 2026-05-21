@@ -226,6 +226,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/retrieve-student-name-and-diploma/{id}', [App\Http\Controllers\AdminController::class, 'retrieve_student_name_and_diploma']);
     //list-subjects-advised',
     Route::get('/list-subjects-offered', [App\Http\Controllers\AdminController::class, 'dropdown_subject_offered_list']);
+    Route::get('/list-sections-by-diploma/{diplomaID}', [App\Http\Controllers\AdminController::class, 'get_distinct_sections_by_diploma']);
 
 
     //get qualification info to TOR display-subjects-enrolled
@@ -268,6 +269,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/add-new-subject-details',[App\Http\Controllers\AdminController::class, 'addNewSubjectDetails']);
     //enroll new offered subject in registration
     Route::post('/admin/enroll-new-offered-subject-details',[App\Http\Controllers\AdminController::class, 'enrollNewOfferedSubjects']);
+    //enroll to block
+    Route::post('/admin/enroll-to-block',[App\Http\Controllers\AdminController::class, 'enrollToBlock']);
+    //remove from block
+    Route::post('/admin/remove-from-block',[App\Http\Controllers\AdminController::class, 'removeFromBlock']);
     //add new qualification
     Route::post('/admin/add-new-qualification-details',[App\Http\Controllers\AdminController::class, 'addNewQualificationDetails']);
     //add new enrollee

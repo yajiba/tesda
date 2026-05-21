@@ -2304,6 +2304,46 @@ class AdminController extends Controller
 
         return $data;
     }
+    public function get_distinct_sections_by_diploma($diplomaID)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $w_semester = optional($selectedSemSy)->w_semester;
+
+        // Get all curriculum IDs for this diploma
+        $curriculumIds = DB::table('diploma_curriculum')
+                ->where('diplomaID', $diplomaID)
+                ->pluck('id')
+                ->toArray();
+
+        // Get all subject offerings for those curriculums
+        $allOfferings = DB::table('curriculum_subject_offering as cso')
+                ->whereIn('cso.diplomaCurriculumID', $curriculumIds)
+                ->where('cso.semester', $w_semester)
+                ->where('cso.sy', $w_sy)
+                ->where('cso.status', 1)
+                ->select('cso.section')
+                ->get()
+                ->toArray();
+
+        // Get distinct sections using PHP
+        $sections = [];
+        foreach ($allOfferings as $offering) {
+            if (!in_array($offering->section, $sections)) {
+                $sections[] = $offering->section;
+            }
+        }
+
+        sort($sections);
+
+        // Convert back to objects for consistency
+        $data = collect($sections)->map(function($section) {
+            return (object)['section' => $section];
+        });
+
+        return $data;
+    }
     public function retrieve_student_name_and_diploma(Request $request, $id)
     {
         $htmldata = $request->all();
@@ -6146,6 +6186,188 @@ class AdminController extends Controller
                 'status' => 'failed',
                 'message' => 'Error deleting credited subject: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    public function enrollToBlock(Request $request){
+        $advisingID = $request->input('advisingID');
+        $section = $request->input('section');
+
+        if(!$advisingID || !$section){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Missing required parameters'
+            ], 422);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Get the diploma ID from advising
+            $advising = DB::table('advising')
+                ->where('id', $advisingID)
+                ->first();
+
+            if(!$advising){
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Advising record not found'
+                ], 422);
+            }
+
+            $selectedSemSy = $this->getSemSyUserlogged2();
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $w_semester = optional($selectedSemSy)->w_semester;
+
+            // Get all subject offerings for the diploma and section
+            $subjectOfferings = DB::table('diploma_curriculum as dc')
+                ->join('curriculum_subject_offering as cso', 'cso.diplomaCurriculumID', '=', 'dc.id')
+                ->where('dc.diplomaID', $advising->diplomaID)
+                ->where('cso.section', $section)
+                ->where('cso.semester', $w_semester)
+                ->where('cso.sy', $w_sy)
+                ->where('cso.status', 1)
+                ->select('cso.id as csoID')
+                ->get();
+
+            if($subjectOfferings->isEmpty()){
+                DB::rollback();
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'No subjects found for the selected section'
+                ], 422);
+            }
+
+            $enrolledCount = 0;
+            $skippedCount = 0;
+
+            // Enroll student in all subjects in the block
+            foreach($subjectOfferings as $offering){
+                // Check if already enrolled
+                $alreadyEnrolled = DB::table('advising_enrolled_subjects')
+                    ->where('advisingID', $advisingID)
+                    ->where('subjectOfferingID', $offering->csoID)
+                    ->where('status', 1)
+                    ->exists();
+
+                if(!$alreadyEnrolled){
+                    AdvisingEnrolledSubjects::create([
+                        'advisingID' => $advisingID,
+                        'subjectOfferingID' => $offering->csoID,
+                        'grade' => 0,
+                        'status' => 0
+                    ]);
+                    $enrolledCount++;
+                } else {
+                    $skippedCount++;
+                }
+            }
+
+            DB::commit();
+
+            $message = "Successfully enrolled {$enrolledCount} subject(s) to block {$section}";
+            if($skippedCount > 0){
+                $message .= " ({$skippedCount} already enrolled)";
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $message
+            ], 200);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'status' => 'failed',
+                'message' => $e->getMessage()
+            ], 422);
+        }
+    }
+
+    public function removeFromBlock(Request $request){
+        $advisingID = $request->input('advisingID');
+        $section = $request->input('section');
+
+        if(!$advisingID || !$section){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Missing required parameters'
+            ], 422);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Get the diploma ID from advising
+            $advising = DB::table('advising')
+                ->where('id', $advisingID)
+                ->first();
+
+            if(!$advising){
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Advising record not found'
+                ], 422);
+            }
+
+            $selectedSemSy = $this->getSemSyUserlogged2();
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $w_semester = optional($selectedSemSy)->w_semester;
+
+            // Get all subject offerings for the diploma and section
+            $subjectOfferings = DB::table('diploma_curriculum as dc')
+                ->join('curriculum_subject_offering as cso', 'cso.diplomaCurriculumID', '=', 'dc.id')
+                ->where('dc.diplomaID', $advising->diplomaID)
+                ->where('cso.section', $section)
+                ->where('cso.semester', $w_semester)
+                ->where('cso.sy', $w_sy)
+                ->where('cso.status', 1)
+                ->select('cso.id as csoID')
+                ->get();
+
+            if($subjectOfferings->isEmpty()){
+                DB::rollback();
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'No subjects found for the selected section'
+                ], 422);
+            }
+
+            $removedCount = 0;
+            $notFoundCount = 0;
+
+            // Remove student from all subjects in the block
+            foreach($subjectOfferings as $offering){
+                $removed = DB::table('advising_enrolled_subjects')
+                    ->where('advisingID', $advisingID)
+                    ->where('subjectOfferingID', $offering->csoID)
+                    ->delete();
+
+                if($removed > 0){
+                    $removedCount++;
+                } else {
+                    $notFoundCount++;
+                }
+            }
+
+            DB::commit();
+
+            $message = "Successfully removed {$removedCount} subject(s) from block {$section}";
+            if($notFoundCount > 0){
+                $message .= " ({$notFoundCount} not found)";
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $message
+            ], 200);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'status' => 'failed',
+                'message' => $e->getMessage()
+            ], 422);
         }
     }
 

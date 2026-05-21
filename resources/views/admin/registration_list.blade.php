@@ -69,6 +69,8 @@
 	</div>
     <x-pages.subject.select-student-registration-modal />
     <x-pages.subject.select-subject-to-enroll-in-registration-modal />
+    <x-pages.subject.select-section-to-enroll-to-block-modal />
+    <x-pages.subject.select-section-to-remove-from-block-modal />
     
 	<div class="col-lg-8">
 		<!--begin::Advance Table Widget 4-->
@@ -83,8 +85,11 @@
                 </h3>
 		        <div class="card-toolbar">
 		            <a href="javascript:void(0)" id="selectStudentRegistration" class="btn btn-info font-weight-bolder font-size-sm mr-3">Select Student</a>
-		            <a href="javascript:void(0)" id="enrollNewSubjectOffering" class="btn btn-success btn-muted font-weight-bolder font-size-sm">Add Subject</a>
+		           {{--  <a href="javascript:void(0)" id="enrollNewSubjectOffering" class="btn btn-success btn-muted font-weight-bolder font-size-sm mr-2">Add Subject</a> --}}
+		            <a href="javascript:void(0)" id="enrollToBlockButton" class="btn btn-primary font-weight-bolder font-size-sm mr-2" style="display: none;">Enroll to Block</a>
+		            <a href="javascript:void(0)" id="removeToBlockButton" class="btn btn-danger font-weight-bolder font-size-sm" style="display: none;">Remove from Block</a>
                     <input type="hidden" id="advisingID" />
+                    <input type="hidden" id="advisingDiplomaID" />
 		        </div>
 		    </div>
 		    <!--end::Header-->
