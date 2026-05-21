@@ -452,6 +452,10 @@ Route::middleware(['auth', 'role:trainer'])->group(function () {
     Route::post('/trainer/schedules/qualification/input-grade', [App\Http\Controllers\TrainerController::class, 'saveEnrolleeGrades']);
     Route::get('/trainer/schedules/qualification/viewgrades/{id}/modal', [App\Http\Controllers\TrainerController::class, 'getEnrolleeGrades']);
     Route::get('/trainer/qualification/schedules', [App\Http\Controllers\TrainerController::class, 'datatable_qualificationschedule_list']);
+    Route::get('/trainer/class-schedules', [App\Http\Controllers\TrainerController::class, 'class_schedules'])->name('trainer.class_schedules');
+    Route::get('/trainer/class-schedules/datatable', [App\Http\Controllers\TrainerController::class, 'datatable_class_schedules_list']);
+    Route::get('/trainer/class-schedules/offering-enrolled-students/{id}', [App\Http\Controllers\TrainerController::class, 'view_class_schedule_enrollees']);
+    Route::get('/trainer/class-schedules/offering-enrolled-students/data/{id}', [App\Http\Controllers\TrainerController::class, 'datatable_class_schedule_enrollee_list']);
 
     // Trainer-specific datatable routes
     Route::get('/trainer/tmc', [App\Http\Controllers\TrainerController::class, 'datatable_trainer_tmc_list']);

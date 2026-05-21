@@ -3333,10 +3333,10 @@ class AdminController extends Controller
                 $validatedSubject = $request->validate([
                     'subj_code' => 'required|string',
                     'subj_description' => 'required|string',
-                    'units' => 'required|numeric|max:20|gte:0|not_in:0',
+                    'units' => 'required|numeric',
                     'lec_units' => 'required|numeric|max:15',
                     'lab_units' => 'required|numeric|max:15',
-                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'credit' => 'nullable|numeric',
                     'prerequisites' => 'nullable|array',
                     'prerequisites.*' => 'numeric|exists:subjects,id',
                     'custom_prerequisite' => 'nullable|string|max:1000',

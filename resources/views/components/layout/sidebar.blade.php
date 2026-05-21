@@ -62,10 +62,15 @@
 
                 @if (Auth::user()->roles->name == 'trainer')
                 <!-- Trainer Menu Items -->
+                <li class="menu-item {{ $page[4] == 'class-schedules' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
+                    href="/{{ Auth::user()->roles->name }}/class-schedules" class="menu-link "><span class="svg-icon menu-icon">
+                    <i class="fas fa-calendar-alt text-success"></i></span>
+                    <span class="menu-text">Class Schedules</span></a>
+                </li>
                 <li class="menu-item {{ $page[4] == 'qualification_schedules' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                     href="/{{ Auth::user()->roles->name }}/qualification_schedules" class="menu-link "><span class="svg-icon menu-icon">
                     <i class="fas fa-calendar-alt text-success"></i></span>
-                    <span class="menu-text">Training Schedules</span></a>
+                    <span class="menu-text">Assessment Schedules</span></a>
                 </li>
                 <li class="menu-item {{ $page[4] == 'students' ? ' menu-item-active' : '' }}" aria-haspopup="true"><a
                     href="/{{ Auth::user()->roles->name }}/students" class="menu-link "><span class="svg-icon menu-icon">

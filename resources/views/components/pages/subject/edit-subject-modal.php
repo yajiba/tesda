@@ -43,9 +43,9 @@
                         <div class="form-group row">
                             <label class="col-xl-3 col-lg-3 text-right col-form-label">Prerequisites</label>
                             <div class="col-lg-9 col-xl-6">
-                                <select class="form-control form-control-lg" id="edit_prerequisites" multiple>
+                                <select class="form-control form-control-lg subject-prerequisites-select" id="edit_prerequisites" multiple>
                                 </select>
-                                <small class="form-text text-muted mt-2">Select multiple prerequisites from the list above</small>
+                                <small class="form-text text-muted mt-2">Search and select one or more prerequisite subjects</small>
                             </div>
                         </div>
                         <div class="form-group row">
