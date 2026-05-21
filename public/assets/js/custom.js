@@ -1234,7 +1234,7 @@ $(function() {
         { data: 'year_level', name: 'year_level', title: 'Year Level' },
         { data: 'lec_units', name: 'lec_units', title: 'Lec' },
         { data: 'lab_units', name: 'lab_units', title: 'Lab' },
-        { data: 'units', name: 'units', title: 'Total' },
+        { data: 'credit', name: 'credit', title: 'Credit' },
         {
             data: 'status',
             name: 'status',
@@ -3459,7 +3459,17 @@ $(function() {
                 }
             }
         },
-        { data: 'remarks_trainor', name: 'remarks_trainor', title: 'Remarks (Trainer)' },
+        {
+            data: 'remarks_trainor',
+            name: 'remarks_trainor',
+            title: 'Remarks (Trainer)',
+            render: function(data, type, row) {
+                if (data === 'No Grade' || data === null || data === '' ) {
+                    return 'No Grade';
+                }
+                return data;
+            }
+        },
         {
             data: null,
             title: 'ACTIONS',

@@ -23,7 +23,7 @@
                                     <option value="">Select</option>
 
                                 </select>
-                                <span class="form-text text-muted">You can search student name by  <code>lastname, firstname, and middlename</code> attribute</span>
+                                <span class="form-text text-muted">You can search subject by  <code>subject code or description</code> attribute</span>
                             </div>
                         </div>
                         <div class="form-group row">
