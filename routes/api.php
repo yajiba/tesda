@@ -26,5 +26,12 @@ Route::controller(\App\Http\Controllers\API\AuthController::class)->group(functi
 Route::middleware('auth:sanctum')->group(function() {
     Route::get('/users', [\App\Http\Controllers\API\AuthController::class,'index'])->name('index');
     Route::get('/users/{id}', [\App\Http\Controllers\API\AuthController::class,'userwithid'])->name('index');
+});
 
+// External system integration — students (role id 4)
+Route::middleware('external.api')->prefix('external')->group(function () {
+    Route::post('/students', [\App\Http\Controllers\API\ExternalStudentController::class, 'store']);
+    Route::get('/students/{uli}', [\App\Http\Controllers\API\ExternalStudentController::class, 'show']);
+    Route::put('/students/{uli}', [\App\Http\Controllers\API\ExternalStudentController::class, 'update']);
+    Route::patch('/students/{uli}', [\App\Http\Controllers\API\ExternalStudentController::class, 'update']);
 });
