@@ -2488,7 +2488,40 @@ class AdminController extends Controller
         }
         return DataTables::of($trainerqualificationschedule)->make(true);
     }
+    public function enrollNewOfferedSubjects(Request $request){
 
+        $quer = DB::table('advising_enrolled_subjects')
+            ->where('advisingID', $request->input('advisingID'))
+            ->where('subjectOfferingID', $request->input('subjectOfferingID'))
+            ->where('status', 1)
+            ->get();
+
+        if($quer->count() > 0){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject already enrolled!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedSubject = $request->validate([
+                    'advisingID' => 'required|numeric',
+                    'subjectOfferingID' => 'required|numeric',
+                    'grade' => 'required|numeric',
+                    'status' => 'required|numeric'
+                ]);
+                $subject = AdvisingEnrolledSubjects::create($validatedSubject);
+
+                if($subject){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
     public function datatable_studentenrolledsubjects_list($id)
     {
         try {
