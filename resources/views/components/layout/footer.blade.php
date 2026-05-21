@@ -6,7 +6,7 @@
         <div class="text-dark order-2 order-md-1">
             <span class="text-muted font-weight-bold mr-2">{{ date('Y') }}©</span>
             {{ $appSettings['app_name'] ?? 'DOPI Student Information Management System' }}
-            <br/>Powered by <a href="" target="_blank" class="text-dark-75 text-hover-primary">APMEX</a>
+            <br/>Powered by <a href="https://acesse.one/52e7fef" target="_blank" class="text-dark-75 text-hover-primary">APMEX</a>
         </div>
         <!--end::Copyright-->
 
