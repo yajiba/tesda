@@ -2086,7 +2086,7 @@ class AdminController extends Controller
                 's.credit',
                 's.custom_prerequisite',
                 's.subj_status',
-                DB::raw("GROUP_CONCAT(DISTINCT CONCAT(ps.subj_code, ' - ', ps.subj_description) SEPARATOR ', ') as prerequisites")
+                DB::raw("GROUP_CONCAT(DISTINCT ps.subj_code SEPARATOR ', ') as prerequisites")
             )
             ->groupBy(
                 's.id',
