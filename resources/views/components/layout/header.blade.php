@@ -87,7 +87,7 @@
                         <li class="navi-item">
                             <form method="POST" action="{{ route('logout') }}" id="logout-form" style="display: inline; margin: 0; padding: 0;">
                                 @csrf
-                                <button type="submit" class="navi-link" style="background: none; border: none; cursor: pointer; width: 100%; text-align: left; padding: 0; margin: 0;" onclick="clearPWACache()">
+                                <button type="submit" class="navi-link" style="background: none; border: none; cursor: pointer; width: 100%; text-align: left; padding: 0; margin: 0;">
                                     <span class="navi-icon"><i class="la la-sign-out"></i></span>
                                     <span class="navi-text">{{ __('Log Out') }}</span>
                                 </button>
