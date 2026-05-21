@@ -9,15 +9,7 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#429dc4">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="DOPI SIMS">
     <meta name="description" content="DOPI Student Information Management System">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="msapplication-TileColor" content="#429dc4">
-    <meta name="msapplication-config" content="/browserconfig.xml">
 
     <title>DOPI Student Information System</title>
     <!--begin::Fonts-->
@@ -43,13 +35,6 @@
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
-    <!-- PWA Manifest (disabled) -->
-    <!-- <link rel="manifest" href="{{ asset('manifest.json') }}"> -->
-
-    <!-- Apple Touch Icons -->
-    <link rel="apple-touch-icon" href="{{ asset('assets/media/dopi-logo.png') }}">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('assets/media/dopi-logo.png') }}">
-    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('assets/media/dopi-logo.png') }}">
 </head>
 
 <body id="kt_body"
@@ -135,8 +120,13 @@
     <script src="{{ asset('/assets/js/usercustom.js')}}"></script>
     <!--end::Page Scripts-->
 
-    <!-- PWA Service Worker Registration -->
-    <script src="{{ asset('js/pwa-register.js') }}"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                registrations.forEach(function (registration) { registration.unregister(); });
+            });
+        }
+    </script>
 </body>
 <!--end::Body-->
 
