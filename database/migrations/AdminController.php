@@ -3076,6 +3076,101 @@ class AdminController extends Controller
         }
     }
 
+    public function enrollToBlock(Request $request){
+        $advisingID = $request->input('advisingID');
+        $section = $request->input('section');
+
+        if(!$advisingID || !$section){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Missing required parameters'
+            ], 422);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Get the diploma ID from advising
+            $advising = DB::table('advising')
+                ->where('id', $advisingID)
+                ->first();
+
+            if(!$advising){
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Advising record not found'
+                ], 422);
+            }
+
+            $selectedSemSy = $this->getSemSyUserlogged2();
+            $w_sy = optional($selectedSemSy)->w_sy;
+            $w_semester = optional($selectedSemSy)->w_semester;
+
+            // Get all subject offerings for the diploma and section
+            $subjectOfferings = DB::table('diploma_curriculum as dc')
+                ->join('curriculum_subject_offering as cso', 'cso.diplomaCurriculumID', '=', 'dc.id')
+                ->where('dc.diplomaID', $advising->diplomaID)
+                ->where('cso.section', $section)
+                ->where('cso.semester', $w_semester)
+                ->where('cso.sy', $w_sy)
+                ->where('cso.status', 1)
+                ->select('cso.id as csoID')
+                ->get();
+
+            if($subjectOfferings->isEmpty()){
+                DB::rollback();
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'No subjects found for the selected section'
+                ], 422);
+            }
+
+            $enrolledCount = 0;
+            $skippedCount = 0;
+
+            // Enroll student in all subjects in the block
+            foreach($subjectOfferings as $offering){
+                // Check if already enrolled
+                $alreadyEnrolled = DB::table('advising_enrolled_subjects')
+                    ->where('advisingID', $advisingID)
+                    ->where('subjectOfferingID', $offering->csoID)
+                    ->where('status', 1)
+                    ->exists();
+
+                if(!$alreadyEnrolled){
+                    AdvisingEnrolledSubjects::create([
+                        'advisingID' => $advisingID,
+                        'subjectOfferingID' => $offering->csoID,
+                        'grade' => 0,
+                        'status' => 0
+                    ]);
+                    $enrolledCount++;
+                } else {
+                    $skippedCount++;
+                }
+            }
+
+            DB::commit();
+
+            $message = "Successfully enrolled {$enrolledCount} subject(s) to block {$section}";
+            if($skippedCount > 0){
+                $message .= " ({$skippedCount} already enrolled)";
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $message
+            ], 200);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'status' => 'failed',
+                'message' => $e->getMessage()
+            ], 422);
+        }
+    }
+
     public function addNewQualificationDetails(Request $request){
 
         $qualification_exist = $this->if_exist('qualification','qual_description',$request->input('qual_description'));

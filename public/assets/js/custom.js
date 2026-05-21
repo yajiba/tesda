@@ -9332,7 +9332,11 @@ $('#selectStudentforRegistrationButton').on('click',  function() {
             $('#studentReg').data('id', data.user_id);
             $('#studentRegYear').html(data.adv_year_level+" - "+data.name);
             $('#advisingID').val(data.advisingID);
+            $('#advisingDiplomaID').val(data.diplomaID);
             $('#student-enrolled-curriculum-subject-offering-table').fadeIn();
+
+            // Show Enroll to Block button
+            $('#enrollToBlockButton').show();
 
             //datatable for student enrolled subjects===================================================
             tableStudentEnrolledSubjects_advising = $('#student-enrolled-curriculum-subject-offering-table').DataTable({
@@ -9356,6 +9360,13 @@ $('#selectStudentforRegistrationButton').on('click',  function() {
 
                     // Append the total units row to the table footer
                     $('#totalUnits').html("Total Units: "+totalUnits);
+
+                    // Show/hide Remove from Block button based on whether student has enrollments
+                    if(data.length > 0) {
+                        $('#removeToBlockButton').show();
+                    } else {
+                        $('#removeToBlockButton').hide();
+                    }
                 }
             });
             //datatable for student enrolled subjects===================================================
@@ -9536,10 +9547,318 @@ $('#enrollNewSubjectOffering').on('click',  function() {
 });
 //select subject offering to enroll
 
+//Enroll to Block button click handler
+$('#enrollToBlockButton').on('click', function() {
+    var test = $('#studentReg').data('id');
+    if(test!=""){
+        var diplomaID = $('#advisingDiplomaID').val();
+        
+        if(diplomaID == "" || diplomaID == null){
+            Swal.fire({
+                icon: 'warning',
+                title: 'No selected Program',
+                text: 'A student must be selected first!',
+            });
+            return;
+        }
+
+        $('.selectpickerSectionBlock').html("");
+        var selectElement = $('.selectpickerSectionBlock');
+        
+        $.ajax({
+            type:'get',
+            url: baseUrlAction()+'/list-sections-by-diploma/'+diplomaID,
+            data:{},
+            success:function(data){
+                    if(jQuery.isEmptyObject(data)){
+                        selectElement.append($('<option>',{ value: '', text: 'No sections available' }));
+                    }else{
+                        $.each(data, function(key,value){
+                            selectElement.append($('<option>', { value: value.section, text: value.section }));
+                        });
+                    }
+
+                    selectElement.selectpicker('refresh');
+                    $('#selectSectionToEnrollToBlockModal').modal('show');
+                    $('#selectedAdvisingIDBlock').val($('#advisingID').val());
+                }, error:function(err){
+                console.log(err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Failed to load sections',
+                });
+            }
+        });
+    }else{
+        Swal.fire({
+            icon: 'warning',
+            title: 'No selected Student',
+            text: 'A student must be selected first before enrolling to a block!',
+        });
+    }
+});
+//Enroll to Block button click handler
+
+//Remove to Block button click handler
+$('#removeToBlockButton').on('click', function() {
+    var test = $('#studentReg').data('id');
+    if(test!=""){
+        var diplomaID = $('#advisingDiplomaID').val();
+        
+        if(diplomaID == "" || diplomaID == null){
+            Swal.fire({
+                icon: 'warning',
+                title: 'No selected Program',
+                text: 'A student must be selected first!',
+            });
+            return;
+        }
+
+        $('.selectpickerSectionBlockRemove').html("");
+        var selectElement = $('.selectpickerSectionBlockRemove');
+        
+        $.ajax({
+            type:'get',
+            url: baseUrlAction()+'/list-sections-by-diploma/'+diplomaID,
+            data:{},
+            success:function(data){
+                    if(jQuery.isEmptyObject(data)){
+                        selectElement.append($('<option>',{ value: '', text: 'No sections available' }));
+                    }else{
+                        $.each(data, function(key,value){
+                            selectElement.append($('<option>', { value: value.section, text: value.section }));
+                        });
+                    }
+
+                    selectElement.selectpicker('refresh');
+                    $('#selectSectionToRemoveBlockModal').modal('show');
+                    $('#selectedAdvisingIDBlockRemove').val($('#advisingID').val());
+                }, error:function(err){
+                console.log(err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Failed to load sections',
+                });
+            }
+        });
+    }else{
+        Swal.fire({
+            icon: 'warning',
+            title: 'No selected Student',
+            text: 'A student must be selected first before removing from a block!',
+        });
+    }
+});
+//Remove to Block button click handler
+
 //Add New Subject offered subject in registration
 $("#selectSubjectToEnrollButton").click(function(){
     $("#addOfferedSubjectToAdvisedStudForm").submit();
 });
+
+//Enroll to Block submit handler
+$("#enrollToBlockSelectButton").click(function(){
+    $("#enrollToBlockForm").submit();
+});
+
+$("#enrollToBlockForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#enrollToBlockSelectButton').html("Processing...");
+    var form = $(this)[0];
+
+    if (form.checkValidity() ) {
+        enrollToBlock();
+    } else {
+        form.reportValidity();
+        $("#enrollToBlockSelectButton").html("Enroll").fadeIn("slow");
+        setTimeout(function () {
+          $("#enrollToBlockForm input").removeClass('invalid-input');
+        }, 2000);
+    }
+});
+
+function enrollToBlock(){
+    var advisingID = $('#selectedAdvisingIDBlock').val();
+    var section = $('#listOfSectionsBlock').val();
+
+    if(section == "" || section == null){
+        toastr.warning("Please select a section");
+        $("#enrollToBlockSelectButton").html("Enroll").fadeIn("slow");
+        return;
+    }
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/enroll-to-block',
+        data:{
+            advisingID: advisingID,
+            section: section
+        },
+        success:function(res){
+            $("#enrollToBlockSelectButton").html("Enroll").fadeIn("slow");
+            if( res.status == "success" ){
+                toastr.success(res.message);
+                $('#student-enrolled-curriculum-subject-offering-table').hide();
+                
+                // Destroy the existing DataTable instance
+                if ($.fn.DataTable.isDataTable('#student-enrolled-curriculum-subject-offering-table')) {
+                    $('#student-enrolled-curriculum-subject-offering-table').DataTable().destroy();
+
+                    setTimeout(function(){
+                        //datatable for student enrolled subjects===================================================
+                       var tableStudentEnrolledSubjects_advising = $('#student-enrolled-curriculum-subject-offering-table').DataTable({
+                           responsive: true,
+                           processing: true,
+                           serverSide: true,
+                           ajax: baseUrlAction()+'/studentenrolledsubjets/registration/'+advisingID,
+                           columnDefs: studentStudentEnrolledSubjects_colDefs,
+                           order: [[3, 'desc']],
+                           columns: studentStudentEnrolledSubjects_cols,
+                           footerCallback: function(row, data, start, end, display) {
+                               var api = this.api();
+
+                               // Calculate total units
+                               var totalUnits = api
+                                   .column(2) // column index of 'units'
+                                   .data()
+                                   .reduce(function(a, b) {
+                                       return parseFloat(a) + parseFloat(b);
+                                   }, 0);
+
+                               // Append the total units row to the table footer
+                               $('#totalUnits').html("Total Units: "+totalUnits);
+                           }
+                       });
+                       $('#student-enrolled-curriculum-subject-offering-table').fadeIn();
+                       //datatable for student enrolled subjects===================================================
+                       $('.modal-header .close').trigger('click');
+                   }, 100)
+                }
+            }
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            toastr.error(ERR);
+            $("#enrollToBlockSelectButton").html("Enroll").fadeIn("slow");
+        }
+    });
+}
+//Enroll to Block submit handler
+
+//Remove to Block submit handler
+$("#removeFromBlockSelectButton").click(function(){
+    $("#removeFromBlockForm").submit();
+});
+
+$("#removeFromBlockForm").submit(function (e) {
+    e.preventDefault();
+    toastr.clear();
+    $('#removeFromBlockSelectButton').html("Processing...");
+    var form = $(this)[0];
+
+    if (form.checkValidity() ) {
+        removeFromBlock();
+    } else {
+        form.reportValidity();
+        $("#removeFromBlockSelectButton").html("Remove").fadeIn("slow");
+        setTimeout(function () {
+          $("#removeFromBlockForm input").removeClass('invalid-input');
+        }, 2000);
+    }
+});
+
+function removeFromBlock(){
+    var advisingID = $('#selectedAdvisingIDBlockRemove').val();
+    var section = $('#listOfSectionsBlockRemove').val();
+
+    if(section == "" || section == null){
+        toastr.warning("Please select a section");
+        $("#removeFromBlockSelectButton").html("Remove").fadeIn("slow");
+        return;
+    }
+
+    $.ajax({
+        type:'post',
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        url:  baseUrlAction()+'/admin/remove-from-block',
+        data:{
+            advisingID: advisingID,
+            section: section
+        },
+        success:function(res){
+            $("#removeFromBlockSelectButton").html("Remove").fadeIn("slow");
+            if( res.status == "success" ){
+                toastr.success(res.message);
+                $('#student-enrolled-curriculum-subject-offering-table').hide();
+                
+                // Destroy the existing DataTable instance
+                if ($.fn.DataTable.isDataTable('#student-enrolled-curriculum-subject-offering-table')) {
+                    $('#student-enrolled-curriculum-subject-offering-table').DataTable().destroy();
+
+                    setTimeout(function(){
+                        //datatable for student enrolled subjects===================================================
+                       var tableStudentEnrolledSubjects_advising = $('#student-enrolled-curriculum-subject-offering-table').DataTable({
+                           responsive: true,
+                           processing: true,
+                           serverSide: true,
+                           ajax: baseUrlAction()+'/studentenrolledsubjets/registration/'+advisingID,
+                           columnDefs: studentStudentEnrolledSubjects_colDefs,
+                           order: [[3, 'desc']],
+                           columns: studentStudentEnrolledSubjects_cols,
+                           footerCallback: function(row, data, start, end, display) {
+                               var api = this.api();
+
+                               // Calculate total units
+                               var totalUnits = api
+                                   .column(2) // column index of 'units'
+                                   .data()
+                                   .reduce(function(a, b) {
+                                       return parseFloat(a) + parseFloat(b);
+                                   }, 0);
+
+                               // Append the total units row to the table footer
+                               $('#totalUnits').html("Total Units: "+totalUnits);
+                           }
+                       });
+                       $('#student-enrolled-curriculum-subject-offering-table').fadeIn();
+                       //datatable for student enrolled subjects===================================================
+                       $('.modal-header .close').trigger('click');
+                   }, 100)
+                }
+            }
+        }, error:function(err){
+            console.log(err);
+            ERR="";
+            if(err.responseJSON.errors) {
+                var error = err.responseJSON.errors;
+                var error_array = Object.keys(error).map((key) => [key, error[key]]);
+
+                for(var a=0; a<error_array.length; a++ ){
+                    ERR +='<li>' + error_array[a][1] +'</li>';
+                }
+            }else {
+                ERR +='<li>' + err.responseJSON.message +'</li>';
+            }
+            toastr.error(ERR);
+            $("#removeFromBlockSelectButton").html("Remove").fadeIn("slow");
+        }
+    });
+}
+//Remove to Block submit handler
 
 $("#addOfferedSubjectToAdvisedStudForm").submit(function (e) {
     e.preventDefault();
