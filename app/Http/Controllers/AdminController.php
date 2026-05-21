@@ -2031,7 +2031,7 @@ class AdminController extends Controller
                     'c.subj_description',
                     'c.lec_units',
                     'c.lab_units',
-                    'c.units',
+                    'c.credit',
                     'a.*'
                     )
                 ->orderBy('a.id', 'asc')

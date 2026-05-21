@@ -1234,7 +1234,7 @@ $(function() {
         { data: 'year_level', name: 'year_level', title: 'Year Level' },
         { data: 'lec_units', name: 'lec_units', title: 'Lec' },
         { data: 'lab_units', name: 'lab_units', title: 'Lab' },
-        { data: 'units', name: 'units', title: 'Total' },
+        { data: 'credit', name: 'credit', title: 'Credit' },
         {
             data: 'status',
             name: 'status',
