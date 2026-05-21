@@ -39,7 +39,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label class="col-xl-4 col-lg-3 text-right col-form-label">Year Level</label>
+                                    <label class="col-xl-4 col-lg-3 text-right col-form-label">School Year</label>
                                     <div class="col-lg-8 col-xl-8">
                                         <select disabled="true" class="form-control" id="syOf">
 
