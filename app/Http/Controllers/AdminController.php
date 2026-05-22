@@ -2086,7 +2086,7 @@ class AdminController extends Controller
                 's.credit',
                 's.custom_prerequisite',
                 's.subj_status',
-                DB::raw("GROUP_CONCAT(DISTINCT CONCAT(ps.subj_code, ' - ', ps.subj_description) SEPARATOR ', ') as prerequisites")
+                DB::raw("GROUP_CONCAT(DISTINCT ps.subj_code SEPARATOR ', ') as prerequisites")
             )
             ->groupBy(
                 's.id',
@@ -2242,9 +2242,9 @@ class AdminController extends Controller
         $data = DB::table('subjects')
             ->where('subj_status', 1);
 
-        if ($request->filled('exclude')) {
+        /* if ($request->filled('exclude')) {
             $data->where('id', '<>', $request->input('exclude'));
-        }
+        } */
 
         return $data->get();
     }
@@ -2528,7 +2528,40 @@ class AdminController extends Controller
         }
         return DataTables::of($trainerqualificationschedule)->make(true);
     }
+    public function enrollNewOfferedSubjects(Request $request){
 
+        $quer = DB::table('advising_enrolled_subjects')
+            ->where('advisingID', $request->input('advisingID'))
+            ->where('subjectOfferingID', $request->input('subjectOfferingID'))
+            ->where('status', 1)
+            ->get();
+
+        if($quer->count() > 0){
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Subject already enrolled!'
+            ],422);
+        }else {
+            try {
+                DB::beginTransaction();
+                $validatedSubject = $request->validate([
+                    'advisingID' => 'required|numeric',
+                    'subjectOfferingID' => 'required|numeric',
+                    'grade' => 'required|numeric',
+                    'status' => 'required|numeric'
+                ]);
+                $subject = AdvisingEnrolledSubjects::create($validatedSubject);
+
+                if($subject){
+                    DB::commit();
+                    return response()->json(['status'=> 'success', 'message' => 'Subject Successfully Added!'], 200);
+                }
+            } catch (\Exception $e) {
+                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
+                DB::rollback();
+            }
+        }
+    }
     public function datatable_studentenrolledsubjects_list($id)
     {
         try {
@@ -2940,9 +2973,9 @@ class AdminController extends Controller
             try {
                 DB::beginTransaction();
                 $validatedUser = $request->validate([
-                    'fname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'mname' => 'nullable|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'lname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                    'fname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
                     'ext' => 'nullable|string|max:255',
                     'roles_id' => 'required|numeric',
                     'status' => 'required|numeric',
@@ -3373,10 +3406,10 @@ class AdminController extends Controller
                 $validatedSubject = $request->validate([
                     'subj_code' => 'required|string',
                     'subj_description' => 'required|string',
-                    'units' => 'required|numeric|max:20|gte:0|not_in:0',
-                    'lec_units' => 'required|numeric|max:15',
-                    'lab_units' => 'required|numeric|max:15',
-                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'units' => 'required|numeric',
+                    'lec_units' => 'required|numeric',
+                    'lab_units' => 'required|numeric',
+                    'credit' => 'nullable|numeric',
                     'prerequisites' => 'nullable|array',
                     'prerequisites.*' => 'numeric|exists:subjects,id',
                     'custom_prerequisite' => 'nullable|string|max:1000',
@@ -4108,9 +4141,9 @@ class AdminController extends Controller
                 DB::beginTransaction();
 
                 $validatedUser = $request->validate([
-                    'fname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'mname' => 'nullable|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
-                    'lname' => 'required|string|max:255|regex:/^[\p{L}0-9\s\-]+$/u',
+                   'fname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
+                    'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
                     'ext' => 'nullable|string|max:255',
                     'email' => 'required|email|unique:users,email,' . $user->id,
                 ]);
@@ -5166,10 +5199,10 @@ class AdminController extends Controller
                 $validatedSubject = $request->validate([
                     'subj_code' => 'required|string',
                     'subj_description' => 'required|string',
-                    'lec_units' => 'required|numeric|max:15',
-                    'lab_units' => 'required|numeric|max:15',
-                    'units' => 'required|numeric|max:20|gte:0|not_in:0',
-                    'credit' => 'nullable|numeric|max:20|gte:0',
+                    'lec_units' => 'required|numeric',
+                    'lab_units' => 'required|numeric',
+                    'units' => 'required|numeric',
+                    'credit' => 'nullable|numeric',
                     'prerequisites' => 'nullable|array',
                     'prerequisites.*' => 'numeric|exists:subjects,id',
                     'custom_prerequisite' => 'nullable|string|max:1000',

@@ -87,6 +87,156 @@ class TrainerController extends Controller
         ]);
     }
 
+    public function class_schedules() {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if (!$selectedSemSy) {
+            return view('trainer.class_schedules', [
+                'trainerqualificationschedule' => collect(),
+                'page_title' => $this->show_trainer_name(Auth::id()),
+            ]);
+        }
+
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $trainerId = Auth::id();
+
+        $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
+            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+            ->join('users as c', 'c.id', '=', 'a.trainerID')
+            ->where('c.id', $trainerId)
+            ->where('a.status', 1)
+            ->where('a.sy', $w_sy)
+            ->where('a.semester', $w_semester)
+            ->select('a.*', 'b.*', 'c.*')
+            ->get();
+
+        return view('trainer.class_schedules', [
+            'trainerqualificationschedule' => $trainerqualificationschedule,
+            'page_title' => $this->show_trainer_name($trainerId),
+        ]);
+    }
+
+    public function datatable_class_schedules_list()
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if (!$selectedSemSy) {
+            return DataTables::of([])->make(true);
+        }
+
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+        $trainerId = Auth::id();
+
+        $trainerqualificationschedule = DB::table('curriculum_subject_offering as a')
+            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+            ->join('users as c', 'c.id', '=', 'a.trainerID')
+            ->where('c.id', $trainerId)
+            ->where('a.status', 1)
+            ->where('a.semester', $w_semester)
+            ->where('a.sy', $w_sy)
+            ->select(
+                'a.*',
+                'b.*',
+                'c.*',
+                'a.id as subOfferingID',
+                DB::raw('(SELECT name FROM diploma d, diploma_curriculum e WHERE d.id = e.diplomaID and e.id = a.diplomaCurriculumID) as diploma_name')
+            )
+            ->get();
+
+        return DataTables::of($trainerqualificationschedule)->make(true);
+    }
+
+    public function view_class_schedule_enrollees(Request $request, $id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if (!$selectedSemSy) {
+            return redirect()->route('trainer.class_schedules');
+        }
+
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $offering = DB::table('curriculum_subject_offering')
+            ->where('id', $id)
+            ->where('trainerID', Auth::id())
+            ->first();
+
+        if (!$offering) {
+            abort(403);
+        }
+
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('a.status', 1)
+            ->where('b.adv_sy', $w_sy)
+            ->where('b.adv_semester', $w_semester)
+            ->select(
+                'a.*',
+                'b.*',
+                'c.fname',
+                'c.mname',
+                'c.lname',
+                'd.*'
+            )
+            ->get();
+
+        return view('admin.trainerSubjectscheduleEnrollee_list', [
+            'trainerqualificationschedule' => $trainerqualificationschedule,
+            'page_title' => $this->show_subject_code_description_section($id),
+        ]);
+    }
+
+    public function datatable_class_schedule_enrollee_list($id)
+    {
+        $selectedSemSy = $this->getSemSyUserlogged2();
+        if (!$selectedSemSy) {
+            return DataTables::of([])->make(true);
+        }
+
+        $offering = DB::table('curriculum_subject_offering')
+            ->where('id', $id)
+            ->where('trainerID', Auth::id())
+            ->first();
+
+        if (!$offering) {
+            return DataTables::of([])->make(true);
+        }
+
+        $w_semester = optional($selectedSemSy)->w_semester;
+        $w_sy = optional($selectedSemSy)->w_sy;
+
+        $trainerqualificationschedule = DB::table('advising_enrolled_subjects as a')
+            ->join('advising as b', 'b.id', '=', 'a.advisingID')
+            ->join('users as c', 'c.id', '=', 'b.user_id')
+            ->join('curriculum_subject_offering as d', 'd.id', '=', 'a.subjectOfferingID')
+            ->where('a.subjectOfferingID', $id)
+            ->where('b.adv_sy', $w_sy)
+            ->where('b.adv_semester', $w_semester)
+            ->select(
+                'a.id as aesID',
+                'a.*',
+                'b.*',
+                'd.*',
+                DB::raw("CONCAT(c.lname, ', ', c.fname, ' ', c.mname) as fullname")
+            )
+            ->get();
+
+        return DataTables::of($trainerqualificationschedule)->make(true);
+    }
+
+    public function show_subject_code_description_section($id)
+    {
+        $data = DB::table('curriculum_subject_offering as a')
+            ->join('subjects as b', 'b.id', '=', 'a.subjectID')
+            ->where('a.id', $id)
+            ->first();
+
+        return $data->subj_code . ' ' . $data->subj_description . ' (' . $data->section . ')';
+    }
+
     private function calculateTrainerStats($trainerId, $w_sy)
     {
         // Total active qualification schedules for current SY
@@ -1410,7 +1560,7 @@ class TrainerController extends Controller
                 'id' => 'required',
                 'tq_status' => 'required',
             ]);
-            
+
             $trainerqual_update = $trainerqual->update($validatedTrainerQual);
 
             if($trainerqual_update){
