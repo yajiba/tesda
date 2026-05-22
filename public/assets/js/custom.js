@@ -9245,8 +9245,7 @@ var studentStudentEnrolledSubjects_colDefs = [
     { width: '80px', targets: [1] },
     { width: '20px', targets: [2] },
     { width: '30px', targets: [3] },
-    { width: '30px', targets: [4] },
-    { width: '20px', targets: [5] }
+    { width: '30px', targets: [4] }
 ];
 var studentStudentEnrolledSubjects_cols = [
     { data: 'subj_code', name: 'subj_code', title: 'Code' },
@@ -9258,44 +9257,6 @@ var studentStudentEnrolledSubjects_cols = [
         title: 'Trainer',
         render: function(data, type, row) {
             return data.fname + ' ' + (data.mname ? data.mname + ' ' : '') + data.lname;
-        }
-    },
-    {
-        data: null,
-        title: 'ACTIONS',
-        sortable:false,
-        render: function(data, type, row) {
-            var status = "Activate";
-            if(data.status ==1){
-                status = "Deactivate"
-            }
-
-            return `
-            <button type="button" class="btn btn-light-primary font-weight-bold font-size-6 px-4 py-1 mr-1 dropdown-toggle"
-                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                Actions
-            </button>
-            <div id="table-action">
-                <div data-toggle="tooltip" title="" >
-                <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">
-                <!--begin::Navigation-->
-                <ul class="navi flex-column navi-hover py-2">
-                    <li
-                        class="navi-header font-weight-bolder text-uppercase font-size-sm text-primary pb-2">
-                        Choose an option:
-                    </li>
-                    <li class="navi-item">
-                        <a class="removeEnrolledSubject" status="${data.aes_status}" href="javascript:void(0)" data-id="${data.aesID}" data-advising="${data.advisingID}" class="navi-link">
-                            <span class="navi-icon"><i class="la la-trash-o"></i></span>
-                            <span class="navi-text">Remove</span>
-                        </a>
-                    </li>
-
-                </ul>
-                <!--end::Navigation-->
-            </div>
-            `;
-
         }
     }
     // Add more columns as needed
