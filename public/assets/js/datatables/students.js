@@ -31,8 +31,28 @@ function build_options(params){
     }
     return shtml
 }
+
+function regionHasNoProvinces(region_code) {
+    return region_code === '130000000' || region_code === 130000000;
+}
+
+function handleRegionWithoutProvinces(region_code, provinceSelector, citySelector) {
+    if (regionHasNoProvinces(region_code)) {
+        $(provinceSelector)
+            .html('<option value="">--No Province Available--</option>')
+            .prop('disabled', true);
+        fetchAndPopulate(citySelector, 'regions', region_code, 'cities-municipalities');
+        return true;
+    }
+    $(provinceSelector).prop('disabled', false);
+    return false;
+}
+
 async function fetchAndPopulate(field,type,code,subtype) {
     try {
+        if ((code === null || code === undefined || code === '' || code === 'null' || code === 'undefined') && subtype) {
+            return;
+        }
         let region = getAddress(type,code,subtype);
         const response = await fetch(region.url);
         if (!response.ok) {
@@ -571,7 +591,9 @@ $(function() {
         $('#birth_province').html('<option value="">--Select Province--</option>');
         $('#birth_city').html('<option value="">--Select Municipality--</option>');
         if (region_code) {
-            fetchAndPopulate('#birth_province', 'regions', region_code, 'provinces');
+            if (!handleRegionWithoutProvinces(region_code, '#birth_province', '#birth_city')) {
+                fetchAndPopulate('#birth_province', 'regions', region_code, 'provinces');
+            }
         }
     });
 
@@ -592,7 +614,9 @@ $(function() {
         $('#city').html('<option value="">--Select City--</option>');
         $('#barangay').html('<option value="">--Select Barangay--</option>');
         if (region_code) {
-            fetchAndPopulate('#province', 'regions', region_code, 'provinces');
+            if (!handleRegionWithoutProvinces(region_code, '#province', '#city')) {
+                fetchAndPopulate('#province', 'regions', region_code, 'provinces');
+            }
         }
     });
 
@@ -625,7 +649,9 @@ $(function() {
         $('#ebirth_province').html('<option value="">--Select Province--</option>');
         $('#ebirth_city').html('<option value="">--Select City--</option>');
         if (region_code) {
-            fetchAndPopulate('#ebirth_province', 'regions', region_code, 'provinces');
+            if (!handleRegionWithoutProvinces(region_code, '#ebirth_province', '#ebirth_city')) {
+                fetchAndPopulate('#ebirth_province', 'regions', region_code, 'provinces');
+            }
         }
     });
 
@@ -640,32 +666,45 @@ $(function() {
     // Cascade dropdowns for Edit Student - Address
     $('#eregion').change(function() {
         var region_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#eadd_region').val(selectedOptionHtml);
         $('#eprovince').html('<option value="">--Select Province--</option>');
         $('#ecity').html('<option value="">--Select City--</option>');
         $('#ebarangay').html('<option value="">--Select Barangay--</option>');
         if (region_code) {
-            fetchAndPopulate('#eprovince', 'regions', region_code, 'provinces');
+            if (!handleRegionWithoutProvinces(region_code, '#eprovince', '#ecity')) {
+                fetchAndPopulate('#eprovince', 'regions', region_code, 'provinces');
+            }
         }
     });
 
     $('#eprovince').change(function() {
         var province_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#eadd_province').val(selectedOptionHtml);
         $('#ecity').html('<option value="">--Select City--</option>');
         $('#ebarangay').html('<option value="">--Select Barangay--</option>');
         if (province_code) {
-            fetchAndPopulate('#ecity', 'provinces', province_code, 'municipalities');
+            fetchAndPopulate('#ecity', 'provinces', province_code, 'cities-municipalities');
         }
     });
 
     $('#ecity').change(function() {
         var city_code = $(this).val();
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#eadd_city').val(selectedOptionHtml);
         $('#ebarangay').html('<option value="">--Select Barangay--</option>');
          if(city_code == 112509000){
-                fetchAndPopulate('#barangay', 'cities', city_code, 'barangays');
+                fetchAndPopulate('#ebarangay', 'cities', city_code, 'barangays');
             }else {
-                fetchAndPopulate('#barangay', 'municipalities', city_code, 'barangays');
+                fetchAndPopulate('#ebarangay', 'municipalities', city_code, 'barangays');
 
             }
+    });
+
+    $('#ebarangay').change(function() {
+        var selectedOptionHtml = $(this).find('option:selected').text();
+        $('#eadd_barangay').val(selectedOptionHtml);
     });
 
     //show edit students modal
@@ -676,29 +715,45 @@ $(function() {
 
         $('#ebirth_province').removeAttr('disabled');
 
-            let birth_region_code = $(this)[0].getAttribute('data-birth_region');
-            let birth_province_code = $(this)[0].getAttribute('data-birth_province');
-            let birth_city_code = $(this)[0].getAttribute('data-birth_city');
+            function normalizeCode(value) {
+                if (value === null || value === undefined) {
+                    return '';
+                }
+                var trimmed = String(value).trim();
+                return (trimmed === '' || trimmed === 'null' || trimmed === 'undefined') ? '' : trimmed;
+            }
 
-            let region_code = $(this)[0].getAttribute('data-region');
-            let province_code = $(this)[0].getAttribute('data-province');
-            let city_code = $(this)[0].getAttribute('data-city');
-            let brgy_code = $(this)[0].getAttribute('data-barangay');
+            let birth_region_code = normalizeCode($(this)[0].getAttribute('data-birth_region'));
+            let birth_province_code = normalizeCode($(this)[0].getAttribute('data-birth_province'));
+            let birth_city_code = normalizeCode($(this)[0].getAttribute('data-birth_city'));
+
+            let region_code = normalizeCode($(this)[0].getAttribute('data-region'));
+            let province_code = normalizeCode($(this)[0].getAttribute('data-province'));
+            let city_code = normalizeCode($(this)[0].getAttribute('data-city'));
+            let brgy_code = normalizeCode($(this)[0].getAttribute('data-barangay'));
 
             // First populate birth region dropdown with all regions, then set value
             fetchAndPopulate('#ebirth_region', 'regions', null, null)
                 .then(() => {
                     // Once regions are populated, set the birth region
                     $('#ebirth_region').val(birth_region_code);
+                    if (!birth_region_code) {
+                        return Promise.resolve();
+                    }
+                    if (regionHasNoProvinces(birth_region_code)) {
+                        handleRegionWithoutProvinces(birth_region_code, '#ebirth_province', '#ebirth_city');
+                        return fetchAndPopulate('#ebirth_city', 'regions', birth_region_code, 'cities-municipalities');
+                    }
                     return fetchAndPopulate('#ebirth_province', 'regions', birth_region_code, 'provinces');
                 })
                 .then(() => {
-                    // Once provinces are populated, set the province and populate cities
                     $('#ebirth_province').val(birth_province_code);
+                    if (!birth_province_code) {
+                        return Promise.resolve();
+                    }
                     return fetchAndPopulate('#ebirth_city', 'provinces', birth_province_code, 'cities-municipalities');
                 })
                 .then(() => {
-                    // Once cities are populated, set the city
                     $('#ebirth_city').val(birth_city_code);
                 })
                 .catch(error => {
@@ -710,20 +765,37 @@ $(function() {
                 .then(() => {
                     // Once regions are populated, set the region
                     $('#eregion').val(region_code);
+                    $('#eadd_region').val($('#eregion option:selected').text());
+                    if (!region_code) {
+                        return Promise.resolve();
+                    }
+                    if (regionHasNoProvinces(region_code)) {
+                        handleRegionWithoutProvinces(region_code, '#eprovince', '#ecity');
+                        return fetchAndPopulate('#ecity', 'regions', region_code, 'cities-municipalities');
+                    }
                     return fetchAndPopulate('#eprovince', 'regions', region_code, 'provinces');
                 })
                 .then(() => {
-                    // Once provinces are populated, set the province and populate cities
                     $('#eprovince').val(province_code);
-                    return fetchAndPopulate('#ecity', 'provinces', province_code, 'municipalities');
+                    $('#eadd_province').val($('#eprovince option:selected').text());
+                    if (!province_code) {
+                        return Promise.resolve();
+                    }
+                    return fetchAndPopulate('#ecity', 'provinces', province_code, 'cities-municipalities');
                 })
                 .then(() => {
-                    // Once cities are populated, set the city
                     $('#ecity').val(city_code);
-                    return fetchAndPopulate('#ebarangay','municipalities',city_code,'barangays');
+                    $('#eadd_city').val($('#ecity option:selected').text());
+                    if (!city_code) {
+                        return Promise.resolve();
+                    }
+                    if (city_code == 112509000) {
+                        return fetchAndPopulate('#ebarangay', 'cities', city_code, 'barangays');
+                    }
+                    return fetchAndPopulate('#ebarangay', 'cities-municipalities', city_code, 'barangays');
                 }).then(() => {
-                    // Once barangays are populated, set the barangay
                     $('#ebarangay').val(brgy_code);
+                    $('#eadd_barangay').val($('#ebarangay option:selected').text());
                 })
                 .catch(error => {
                     console.error('Error during fetch and populate:', error);
@@ -1137,6 +1209,7 @@ $(function() {
                     $('.doc_other').fadeOut();
                     $('.doc_tor').fadeOut();
                     $('.doc_note').fadeOut();
+                    $('#nationality').val("Filipino");
                     $("#addStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
                     // Reset photo widget
                     var blankImageUrl = baseUrlAction() + '/assets/media/users/blank.png';

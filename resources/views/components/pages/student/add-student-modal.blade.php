@@ -129,7 +129,7 @@
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  province"
-                                        id="birth_province" required="required"  >
+                                        id="birth_province">
                                         <option value="">--Select Province--</option>
                                     </select>
                                 </div>
@@ -227,7 +227,7 @@
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  province"
-                                        id="province" required="required"  >
+                                        id="province">
                                         <option value="">--Select Province--</option>
                                     </select>
                                 </div>
