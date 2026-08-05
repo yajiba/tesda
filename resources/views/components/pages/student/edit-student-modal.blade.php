@@ -187,7 +187,7 @@
                                 <div class="input-group input-group-lg ">
                                     <div class="input-group-prepend"><span class="input-group-text"><i
                                                 class="la la-at"></i></span></div>
-                                    <input type="email" class="form-control form-control-lg "
+                                    <input type="text" class="form-control form-control-lg "
                                         id="eemail" placeholder="jonh@gmail.com" required/>
                                 </div>
                                 <span class="form-text text-muted">We'll never share your email with anyone

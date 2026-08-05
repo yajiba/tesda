@@ -2979,7 +2979,7 @@ class AdminController extends Controller
                     'ext' => 'nullable|string|max:255',
                     'roles_id' => 'required|numeric',
                     'status' => 'required|numeric',
-                    'email' => 'required|email|unique:users,email',
+                    'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email'],
                 ]);
                 $validatedUser['password'] = Hash::make($request->input('lname'));
                 $validatedUser['status'] = 1;
@@ -3503,7 +3503,7 @@ class AdminController extends Controller
                     'lname' => 'required|string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
-                    'email' => 'required|email|unique:users,email',
+                    'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email'],
                 ],
                 [
                     'fname.required' => "First name is required.",
@@ -3582,7 +3582,7 @@ class AdminController extends Controller
                     'lname' => 'required|string',
                     'password' => 'required|string',
                     'roles_id' => 'required|numeric',
-                    'email' => 'required|email|unique:users,email',
+                    'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email'],
                 ],
                 [
                     'fname.required' => 'The first name is required.',
@@ -3653,7 +3653,7 @@ class AdminController extends Controller
                 'mname' => 'string|nullable',
                 'lname' => 'required|string',
                 'roles_id' => 'required|numeric',
-                'email' => 'required|email|unique:users,email',
+                'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email'],
             ],
             [
                 'fname.required' => "First name is required.",
@@ -4145,7 +4145,7 @@ class AdminController extends Controller
                     'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
                     'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
                     'ext' => 'nullable|string|max:255',
-                    'email' => 'required|email|unique:users,email,' . $user->id,
+                    'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email,' . $user->id],
                 ]);
                 $user_update = $user->update($validatedUser);
                 $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
