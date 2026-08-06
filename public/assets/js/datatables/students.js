@@ -69,23 +69,14 @@ function error_alert(message, type){
 
 $(function() {
 
-    $('.eclassification #eclassification-24').click(function(){
+    $('.classification #eclassification-24').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            $('.class_specify').fadeIn();
+            $('.eclass_specify').fadeIn();
         } else {
-            $('.class_specify').fadeOut();
+            $('.eclass_specify').fadeOut();
         }
 
-    });
-
-    $('.classification #classification-9').click(function(){
-        var isChecked = $(this).prop('checked');
-        if (isChecked) {
-            $('.ip_ethnicity').fadeIn();
-        } else {
-            $('.ip_ethnicity').fadeOut();
-        }
     });
 
     $('.classification #eclassification-9').click(function(){
@@ -97,28 +88,28 @@ $(function() {
         }
     });
 
-    $('.esubdocuments #esubdocuments-17').click(function(){
+    $('.subdocuments #esubdocuments-17').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            $('.doc_other').fadeIn();
+            $('.edoc_other').fadeIn();
         } else {
-            $('.doc_other').fadeOut();
+            $('.edoc_other').fadeOut();
         }
     });
-    $('.esubdocuments #esubdocuments-11').click(function(){
+    $('.subdocuments #esubdocuments-11').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            $('.doc_tor').fadeIn();
+            $('.edoc_tor').fadeIn();
         } else {
-            $('.doc_tor').fadeOut();
+            $('.edoc_tor').fadeOut();
         }
     });
-    $('.esubdocuments #esubdocuments-16').click(function(){
+    $('.subdocuments #esubdocuments-16').click(function(){
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            $('.doc_note').fadeIn();
+            $('.edoc_note').fadeIn();
         } else {
-            $('.doc_note').fadeOut();
+            $('.edoc_note').fadeOut();
         }
     });
     $('[data-toggle="tooltip"]').tooltip();
@@ -1338,7 +1329,7 @@ $(function() {
                 remarks:  $('#eremarks').val(),
                 other_class_desc:  $('#eother_class').val(),
                 other_doc_desc:  $('#edoc_class').val(),
-                doc_tor_desc:  $('#teor_school').val(),
+                doc_tor_desc:  $('#etor_school').val(),
                 doc_note_desc:  $('#eprom_note').val(),
                 ip_ethnicity:  $('#eip_ethnicity').val(),
                 photo: photoData

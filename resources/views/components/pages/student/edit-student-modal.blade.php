@@ -374,7 +374,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <div class="form-group row class_specify mt-5 " style="display: none">
+                        <div class="form-group row eclass_specify mt-5 " style="display: none">
 
                             <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
                             <div class="col-md-4 col-xl-4">
@@ -413,7 +413,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <div class="form-group row doc_other " style="display: none">
+                        <div class="form-group row edoc_other " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
@@ -421,14 +421,14 @@
                             </div>
 
                         </div>
-                        <div class="form-group row doc_tor " style="display: none">
+                        <div class="form-group row edoc_tor " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
                                     id="etor_school" />
                             </div>
                         </div>
-                        <div class="form-group row doc_note " style="display: none">
+                        <div class="form-group row edoc_note " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Note</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
