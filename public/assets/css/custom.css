@@ -105,3 +105,8 @@ div#filter-status {
 .Note{
     color: red;
 }
+
+
+div#setSemSyModal {
+    height: 500px
+}
