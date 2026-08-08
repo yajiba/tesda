@@ -297,20 +297,42 @@ class DashboardController extends Controller
             }
         }
 
-        // Education data (filtered by selected sem/sy)
+        // Education data from student profiles
         $education_data = [
-            'Elementary' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
-                LEFT JOIN user_profile up ON a.user_id = up.user_id
-                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att = 'Elementary'",
-                [$w_semester, $w_sy])[0]->total ?? 0,
-            'High School' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
-                LEFT JOIN user_profile up ON a.user_id = up.user_id
-                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att IN ('High School', 'Highschool')",
-                [$w_semester, $w_sy])[0]->total ?? 0,
-            'College' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
-                LEFT JOIN user_profile up ON a.user_id = up.user_id
-                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att = 'College'",
-                [$w_semester, $w_sy])[0]->total ?? 0
+            'Elementary' => DB::table('users as u')
+                ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+                ->where('u.roles_id', 4)
+                ->where('u.status', 1)
+                ->whereNotNull('up.educational_att')
+                ->where('up.educational_att', '!=', '')
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(up.educational_att) LIKE ?', ['%elementary%']);
+                })
+                ->distinct()
+                ->count('u.id'),
+            'High School' => DB::table('users as u')
+                ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+                ->where('u.roles_id', 4)
+                ->where('u.status', 1)
+                ->whereNotNull('up.educational_att')
+                ->where('up.educational_att', '!=', '')
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(up.educational_att) LIKE ?', ['%high school%'])
+                        ->orWhereRaw('LOWER(up.educational_att) LIKE ?', ['%highschool%']);
+                })
+                ->distinct()
+                ->count('u.id'),
+            'College' => DB::table('users as u')
+                ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+                ->where('u.roles_id', 4)
+                ->where('u.status', 1)
+                ->whereNotNull('up.educational_att')
+                ->where('up.educational_att', '!=', '')
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(up.educational_att) LIKE ?', ['%college%']);
+                })
+                ->distinct()
+                ->count('u.id')
         ];
 
         // Civil status data (filtered by selected sem/sy)
