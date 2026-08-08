@@ -314,6 +314,8 @@ $(function() {
         { data: null, sortable:false, name: 'id', title: '',
             render: function(data, type, row) {
                 var number = KTUtil.getRandomInt(1, 10);
+                var gender = (row.profile && row.profile.gender) || row.gender || '';
+                var normalizedGender = String(gender).trim().toLowerCase();
 
                     var avatarsGirl = {
                         1: {'file': '002-girl.svg'},
@@ -341,16 +343,17 @@ $(function() {
                     };
 
                     var user_img = '';
+                    var profilePhoto = row.profile && row.profile.photo ? row.profile.photo : '';
 
-                    if (data.gender == 'Female') {
+                    if (['female', 'f'].includes(normalizedGender)) {
                         user_img = avatarsGirl[number].file;
                     } else {
                         user_img = avatarsBoy[number].file;
                     }
                     var avatar_image ='<img class="h-75 align-self-end list-photo" src="/assets/media/svg/avatars/' + user_img + '" alt="photo"/>';
 
-                    if (data.profile && data.profile.photo !== null) {
-                        avatar_image = '<img class="h-75 align-self-end list-photo" src="'+data.profile.photo+'" alt="photo"/>';
+                    if (profilePhoto) {
+                        avatar_image = '<img class="h-75 align-self-end list-photo" src="'+profilePhoto+'" alt="photo"/>';
                     }
 
                     var output = '<div class="d-flex align-items-center">\

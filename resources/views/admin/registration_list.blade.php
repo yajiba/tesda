@@ -82,7 +82,7 @@
                     <span class="mt-3 font-weight-bold font-size-sm" style="color: #bb0909 " id="totalUnits"></span> 
                 </h3>
 		        <div class="card-toolbar">
-		            <a href="javascript:void(0)" id="selectStudentRegistration" class="btn btn-info font-weight-bolder font-size-sm mr-3">Select Student</a>
+		            <a href="javascript:void(0)" id="selectStudentRegistration" class="btn btn-info font-weight-bolder font-size-sm mr-3">Select Advised Student</a>
 		            <a href="javascript:void(0)" id="enrollNewSubjectOffering" class="btn btn-success btn-muted font-weight-bolder font-size-sm">Add Subject</a>
                     <input type="hidden" id="advisingID" />
 		        </div>

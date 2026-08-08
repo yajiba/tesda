@@ -31,7 +31,7 @@
                                     <div class="d-flex align-items-center justify-content-between pt-5">
                                         <div class="d-flex align-items-center">
                                             <span class="text-dark-75 font-weight-bolder font-size-2x">{{number_format($total_users)}}</span>
-                                            <span class="text-muted font-weight-bold ml-2">registered</span>
+                                            <span class="text-muted font-weight-bold ml-2">registrations</span>
                                         </div>
                                         <div class="d-flex align-items-center">
                                             <span class="text-success font-weight-bold font-size-sm">
