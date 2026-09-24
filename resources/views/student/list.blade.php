@@ -32,10 +32,10 @@
                                 <!--views compoment-->
                             </div>
                             <div class="dropdown dropdown-inline">
-                                <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
+                                <!-- <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <span class="svg-icon svg-icon-md">
-                                        <!--begin::Svg Icon | path:../assets/media/svg/icons/Design/PenAndRuller.svg--><svg
+                                       <svg
                                             xmlns="http://www.w3.org/2000/svg"
                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px"
                                             viewBox="0 0 24 24" version="1.1">
@@ -50,9 +50,9 @@
                                                     fill="#000000"></path>
                                             </g>
                                         </svg>
-                                        <!--end::Svg Icon-->
+                                       
                                     </span> Export
-                                </button>
+                                </button> -->
 
                                 <!--begin::Dropdown Menu-->
                                 <div class="dropdown-menu dropdown-menu-sm dropdown-menu-right">

@@ -103,17 +103,20 @@ class DashboardController extends Controller
         $w_semester = optional($selectedSemSy)->w_semester;
         $w_sy = optional($selectedSemSy)->w_sy;
 
-        // Total Students: Filtered by selected sem/sy
+    /*     // Total Students: Filtered by selected sem/sy
         $total_users = DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
             INNER JOIN users u ON u.id = a.user_id
             WHERE a.adv_semester = ? AND a.adv_sy = ? AND u.roles_id = 4 AND u.status = 1",
-            [$w_semester, $w_sy])[0]->total ?? 0;
-
-        // Recent registrations this month
-        $recent_registrations = DB::select("SELECT COUNT(DISTINCT user_id) as total FROM advising
-            WHERE adv_semester = ? AND adv_sy = ?
-            AND MONTH(created_at) = ? AND YEAR(created_at) = ?",
-            [$w_semester, $w_sy, now()->month, now()->year])[0]->total ?? 0;
+            [$w_semester, $w_sy])[0]->total ?? 0; */
+         $total_users = DB::select("SELECT COUNT(u.id) as total FROM users u
+            LEFT JOIN user_profile up ON u.id = up.user_id
+            WHERE u.roles_id = 4 AND u.status = 1")[0]->total ?? 0;
+      // Recent registrations this month
+        $recent_registrations = DB::select("SELECT COUNT(u.id) as total FROM users u
+            LEFT JOIN user_profile up ON u.id = up.user_id
+            WHERE u.roles_id = 4 AND u.status = 1
+            AND MONTH(u.created_at) = ? AND YEAR(u.created_at) = ?",
+            [now()->month, now()->year])[0]->total ?? 0; 
 
         // Active Trainers: All-time (role ID 5 is trainer based on seeder)
         $active_trainers = DB::table('users')
@@ -294,20 +297,42 @@ class DashboardController extends Controller
             }
         }
 
-        // Education data (filtered by selected sem/sy)
+        // Education data from student profiles
         $education_data = [
-            'Elementary' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
-                LEFT JOIN user_profile up ON a.user_id = up.user_id
-                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att = 'Elementary'",
-                [$w_semester, $w_sy])[0]->total ?? 0,
-            'High School' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
-                LEFT JOIN user_profile up ON a.user_id = up.user_id
-                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att IN ('High School', 'Highschool')",
-                [$w_semester, $w_sy])[0]->total ?? 0,
-            'College' => DB::select("SELECT COUNT(DISTINCT a.user_id) as total FROM advising a
-                LEFT JOIN user_profile up ON a.user_id = up.user_id
-                WHERE a.adv_semester = ? AND a.adv_sy = ? AND up.educational_att = 'College'",
-                [$w_semester, $w_sy])[0]->total ?? 0
+            'Elementary' => DB::table('users as u')
+                ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+                ->where('u.roles_id', 4)
+                ->where('u.status', 1)
+                ->whereNotNull('up.educational_att')
+                ->where('up.educational_att', '!=', '')
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(up.educational_att) LIKE ?', ['%elementary%']);
+                })
+                ->distinct()
+                ->count('u.id'),
+            'High School' => DB::table('users as u')
+                ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+                ->where('u.roles_id', 4)
+                ->where('u.status', 1)
+                ->whereNotNull('up.educational_att')
+                ->where('up.educational_att', '!=', '')
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(up.educational_att) LIKE ?', ['%high school%'])
+                        ->orWhereRaw('LOWER(up.educational_att) LIKE ?', ['%highschool%']);
+                })
+                ->distinct()
+                ->count('u.id'),
+            'College' => DB::table('users as u')
+                ->join('user_profile as up', 'u.id', '=', 'up.user_id')
+                ->where('u.roles_id', 4)
+                ->where('u.status', 1)
+                ->whereNotNull('up.educational_att')
+                ->where('up.educational_att', '!=', '')
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(up.educational_att) LIKE ?', ['%college%']);
+                })
+                ->distinct()
+                ->count('u.id')
         ];
 
         // Civil status data (filtered by selected sem/sy)

@@ -129,7 +129,7 @@
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  province"
-                                        id="birth_province" required="required"  >
+                                        id="birth_province">
                                         <option value="">--Select Province--</option>
                                     </select>
                                 </div>
@@ -189,7 +189,7 @@
                                 <div class="input-group input-group-lg ">
                                     <div class="input-group-prepend"><span class="input-group-text"><i
                                                 class="la la-at"></i></span></div>
-                                    <input type="email" class="form-control form-control-lg "
+                                    <input type="text" class="form-control form-control-lg "
                                         id="email" placeholder="jonh@gmail.com" required/>
                                 </div>
                                 <span class="form-text text-muted">We'll never share your email with anyone
@@ -227,7 +227,7 @@
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  province"
-                                        id="province" required="required"  >
+                                        id="province">
                                         <option value="">--Select Province--</option>
                                     </select>
                                 </div>

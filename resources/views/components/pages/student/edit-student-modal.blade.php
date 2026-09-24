@@ -128,7 +128,7 @@
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  province"
-                                        id="ebirth_province" required="required"  >
+                                        id="ebirth_province">
                                         <option value="">--Select Province--</option>
                                     </select>
                                 </div>
@@ -187,7 +187,7 @@
                                 <div class="input-group input-group-lg ">
                                     <div class="input-group-prepend"><span class="input-group-text"><i
                                                 class="la la-at"></i></span></div>
-                                    <input type="email" class="form-control form-control-lg "
+                                    <input type="text" class="form-control form-control-lg "
                                         id="eemail" placeholder="jonh@gmail.com" required/>
                                 </div>
                                 <span class="form-text text-muted">We'll never share your email with anyone
@@ -225,7 +225,7 @@
                             <div class="col-xl-2 col-md-4">
                                 <div class="input-group input-group-lg ">
                                     <select class="form-control form-control-lg  province"
-                                        id="eprovince" required="required"  >
+                                        id="eprovince">
                                         <option value="">--Select Province--</option>
                                     </select>
                                 </div>
@@ -374,7 +374,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <div class="form-group row class_specify mt-5 " style="display: none">
+                        <div class="form-group row eclass_specify mt-5 " style="display: none">
 
                             <label class="col-xl-3 col-md-5 text-right col-form-label">Please Specify</label>
                             <div class="col-md-4 col-xl-4">
@@ -413,7 +413,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <div class="form-group row doc_other " style="display: none">
+                        <div class="form-group row edoc_other " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
@@ -421,14 +421,14 @@
                             </div>
 
                         </div>
-                        <div class="form-group row doc_tor " style="display: none">
+                        <div class="form-group row edoc_tor " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Please Specify what School</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
                                     id="etor_school" />
                             </div>
                         </div>
-                        <div class="form-group row doc_note " style="display: none">
+                        <div class="form-group row edoc_note " style="display: none">
                             <label class="col-xl-1 col-md-2 text-right col-form-label">Note</label>
                             <div class="col-md-4 col-xl-4">
                                 <input class="form-control form-control-lg " type="text"
