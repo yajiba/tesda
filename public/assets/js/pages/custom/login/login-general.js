@@ -201,8 +201,12 @@ var KTLogin = function() {
             _login = $('#kt_login');
 
             _handleSignInForm();
-            _handleSignUpForm();
-            _handleForgotForm();
+            if (document.getElementById('kt_login_signup_form')) {
+                _handleSignUpForm();
+            }
+            if (document.querySelector('form#kt_login_forgot_form')) {
+                _handleForgotForm();
+            }
         }
     };
 }();

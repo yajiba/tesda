@@ -150,9 +150,8 @@ class DashboardController extends Controller
             ->where('cso.sy', $w_sy)
             ->where('cso.status', 1)
             ->where('d.status', 1)
-            ->select('d.id')
             ->distinct()
-            ->count();
+            ->count('d.id');
 
         // Current enrollments
         $current_enrollments = DB::table('advising_enrolled_subjects as aes')
