@@ -25,7 +25,7 @@
                 <img class="portal-logo" src="{{ $logo ?: asset('assets/media/dopi-logo.png') }}" alt="">
                 <strong>Davao Oriental<br>Polytechnic Institute</strong>
                 <b>DOPI-SIMS</b>
-                <span>{{ preg_replace('/^DOPI\s+/i', '', $appSettings['app_name'] ?? 'Student Information Management System') }}</span>
+                <span class="portal-subtitle">Student Information Management System</span>
                 <div class="portal-divider" aria-hidden="true"><i class="la la-graduation-cap"></i></div>
                 <p>Connecting students, faculty,<br>and academic services.</p>
                 <img class="portal-campus" src="{{ asset('assets/media/front-1.png') }}" alt="Davao Oriental Polytechnic Institute campus">

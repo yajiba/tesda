@@ -43,8 +43,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Mail\Mailer;
-use App\Models\Classification;
-use App\Models\Document;
 use App\Rules\CheckAge;
 use Illuminate\Support\Facades\Mail;
 use Yajra\DataTables\DataTables;
@@ -1264,15 +1262,8 @@ class AdminController extends Controller
     }
     public function view()
     {
-        $users = User::whereHas('roles', function ($query) {
-            $query->where('id', 4);
-        })->get();
-        $classifications = Classification::all();
-        $documents = Document::all();
         return view('student.list', [
-            'students' => $users,
-            'classifications' => $classifications,
-            'documents' => $documents,
+            'studentCount' => User::where('roles_id', 4)->count(),
             'page_title' => 'Students',
         ]);
 
@@ -1988,15 +1979,6 @@ class AdminController extends Controller
             'page_title' => 'Users'
         ]);
     }
-    public function show_student_update($id)
-    {
-        $student = User::find($id);
-        return view('student.update', [
-            'student' =>  $student,
-            'page_title' => $student->fname." ".$student->lname
-        ]);
-
-    }
     public function datatable_diploma_list($status = null)
     {
         $diploma = DB::table('diploma')->orderBy('id', 'desc')->get();
@@ -2237,14 +2219,14 @@ class AdminController extends Controller
     }
     public function dropdown_subject_list(Request $request)
     {
-        $htmldata = $request->all();
-
-        $data = DB::table('subjects')
-            ->where('subj_status', 1);
-
-        /* if ($request->filled('exclude')) {
-            $data->where('id', '<>', $request->input('exclude'));
-        } */
+        $data = DB::table('subjects')->where('subj_status', 1);
+        if ($request->has('q')) {
+            $term = $request->validate(['q' => 'nullable|string|max:100'])['q'];
+            $data->where(function ($query) use ($term) {
+                $query->where('subj_code', 'like', "%$term%")
+                    ->orWhere('subj_description', 'like', "%$term%");
+            })->select('id', 'subj_code', 'subj_description')->orderBy('subj_code')->limit(30);
+        }
 
         return $data->get();
     }
@@ -2950,141 +2932,6 @@ class AdminController extends Controller
         return $found;
     }
 
-    public function addNewStudentDetails(Request $request){
-        $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'));
-        $uli_exist = $this->if_exist('user_profile','uli',$request->input('uli'));
-        $email_exist = $this->if_exist('users','email',$request->input('email'));
-        if($user_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'User already existed'
-            ],422);
-        }else if($uli_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'ULI already existed'
-            ],422);
-        }else if($email_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Email already existed'
-            ],422);
-        }else {
-            try {
-                DB::beginTransaction();
-                $validatedUser = $request->validate([
-                    'fname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
-                    'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
-                    'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
-                    'ext' => 'nullable|string|max:255',
-                    'roles_id' => 'required|numeric',
-                    'status' => 'required|numeric',
-                    'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email'],
-                ]);
-                $validatedUser['password'] = Hash::make($request->input('lname'));
-                $validatedUser['status'] = 1;
-                 $user = User::create($validatedUser);
-
-
-                $validatedProfile = $request->validate([
-                    'uli' => 'required|string',
-                    'mobile' => 'required|numeric|min:10',
-                    'tel'=> 'nullable|string',
-                    'gender'=> 'required|string',
-                    'civil_status'=> 'required|string',
-                    'nationality'=> 'required|string',
-                    'photo'=> 'nullable|string',
-                    'birthdate'=> 'required|string',
-                    'birth_region'=> 'required|string',
-                    'birth_province'=> 'nullable|string',
-                    'birth_city'=> 'required|string',
-                    'birth_postal'=> 'required|string',
-                    'street'=> 'required|string',
-                    'barangay'=> 'required|string',
-                    'region'=> 'required|string',
-                    'province'=> 'nullable|string',
-                    'city'=> 'required|string',
-                    'postal'=> 'required|string',
-                    'full_address'=> 'required|string',
-                    'add_region'=> 'required|string',
-                    'add_province'=> 'nullable|string',
-                    'add_city'=> 'required|string',
-                    'add_barangay'=> 'required|string',
-                    'guardian_name'=> 'required|string',
-                    'guardian_address'=> 'required|string',
-                    'educational_att'=> 'required|string',
-                    'last_school_att'=> 'nullable|string',
-                    'last_school_att_year'=> 'nullable|string',
-                    'highschool'=> 'required|string',
-                    'high_year_graduated'=> 'required|string',
-                    'elementary'=> 'required|string',
-                    'elem_year_graduated'=> 'required|string',
-                    'classifications'=> 'required|string',
-                    'submitted_documents'=> 'required|string',
-                    'other_class_desc'=> 'nullable|string',
-                    'other_doc_desc'=> 'nullable|string',
-                    'doc_tor_desc'=> 'nullable|string',
-                    'doc_note_desc'=> 'nullable|string',
-                    'remarks'=> 'nullable|string',
-                    'ip_ethnicity'=> 'nullable|string',
-
-                ]);
-                $validatedProfile['user_id'] = $user->id;
-
-                // Handle photo upload if provided - save as blob
-                if ($request->has('photo') && !empty($request->photo)) {
-                    // Store the base64 data directly as blob
-                    $validatedProfile['photo'] = $request->photo;
-                } else {
-                    $validatedProfile['photo'] = null;
-                }
-
-                $profile = Profile::create($validatedProfile);
-
-                // Save credited subjects if provided
-                if($user && $profile){
-                    if($request->has('credited_subjects') && is_array($request->credited_subjects) && count($request->credited_subjects) > 0){
-                        $creditedSubjects = $request->credited_subjects;
-                        $source = $request->input('credit_source', 'Transfer');
-                        $remarks = $request->input('credit_remarks');
-                        $currentSem = $request->input('credit_semester');
-                        $currentSy = $request->input('credit_sy');
-                        $processedBy = auth()->id();
-
-                        // Get grades from the credited_subjects_grades array
-                        $creditedSubjectsGrades = $request->input('credited_subjects_grades', []);
-
-                        foreach($creditedSubjects as $subjectId){
-                            // Get grade from the grades array, otherwise default to 3 (passing)
-                            $grade = isset($creditedSubjectsGrades[$subjectId])
-                                ? $creditedSubjectsGrades[$subjectId]
-                                : ($request->input('credit_grade_' . $subjectId, 3));
-
-                            DB::table('credited_subjects')->insert([
-                                'user_id' => $user->id,
-                                'subjectID' => $subjectId,
-                                'grade' => $grade,
-                                'semester' => $currentSem,
-                                'sy' => $currentSy,
-                                'source' => $source,
-                                'remarks' => $remarks,
-                                'processed_by' => $processedBy,
-                                'status' => 1,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ]);
-                        }
-                    }
-
-                    DB::commit();
-                    return response()->json(['status'=> 'success', 'message' => 'Successfully Added Student!'], 200);
-                }
-            } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-                DB::rollback();
-            }
-        }
-    }
 
     public function addNewDiplomaDetails(Request $request){
 
@@ -4116,110 +3963,6 @@ class AdminController extends Controller
        }
     }
 
-    public function editStudentDetails(Request $request){
-        $user = User::find($request->input('id'));
-        $user_exist = $this->checkUserExistence($request->input('fname'),$request->input('lname'),$request->input('mname'),$request->input('id'));
-
-        $email_exist = $this->if_exist('users','email',$request->input('email'),$request->input('id'));
-        if($user_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'User already existed'
-            ],422);
-        }else if($email_exist){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'Email already existed'
-            ],422);
-        }else if(!$user){
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'User not found!'
-            ],404);
-        }else {
-            try {
-                DB::beginTransaction();
-
-                $validatedUser = $request->validate([
-                   'fname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
-                    'mname' => "nullable|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
-                    'lname' => "required|string|max:255|regex:/^[\p{L}\s.'-]+$/u",
-                    'ext' => 'nullable|string|max:255',
-                    'email' => ['required','string','max:255','regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/u','unique:users,email,' . $user->id],
-                ]);
-                $user_update = $user->update($validatedUser);
-                $address = $request->input('street').", ".$request->input('add_barangay').", ".$request->input('add_city').", ".$request->input('add_province').", ".$request->input('add_region').", ".$request->input('postal');
-
-
-                $validatedProfile = $request->validate([
-                    'uli' => 'required|string|unique:users,email,' . $user->id,
-                    'mobile' => 'required|numeric|min:10',
-                    'tel'=> 'nullable|string',
-                    'gender'=> 'required|string',
-                    'civil_status'=> 'required|string',
-                    'nationality'=> 'required|string',
-                    'photo'=> 'nullable|string',
-                    'birthdate'=> 'required|string',
-                    'birth_region'=> 'required|string',
-                    'birth_province'=> 'nullable|string',
-                    'birth_city'=> 'required|string',
-                    'birth_postal'=> 'required|string',
-                    'street'=> 'required|string',
-                    'barangay'=> 'required|string',
-                    'region'=> 'required|string',
-                    'province'=> 'nullable|string',
-                    'city'=> 'required|string',
-                    'postal'=> 'required|string',
-                    'add_region'=> 'required|string',
-                    'add_province'=> 'nullable|string',
-                    'add_city'=> 'required|string',
-                    'add_barangay'=> 'required|string',
-                    'guardian_name'=> 'required|string',
-                    'guardian_address'=> 'required|string',
-                    'educational_att'=> 'required|string',
-                    'last_school_att'=> 'nullable|string',
-                    'last_school_att_year'=> 'nullable|string',
-                    'highschool'=> 'required|string',
-                    'high_year_graduated'=> 'required|string',
-                    'elementary'=> 'required|string',
-                    'elem_year_graduated'=> 'required|string',
-                    'classifications'=> 'required|string',
-                    'submitted_documents'=> 'required|string',
-                    'other_class_desc'=> 'nullable|string',
-                    'other_doc_desc'=> 'nullable|string',
-                    'doc_tor_desc'=> 'nullable|string',
-                    'doc_note_desc'=> 'nullable|string',
-                    'remarks'=> 'nullable|string',
-                    'ip_ethnicity'=> 'nullable|string',
-
-                ]);
-
-                $validatedProfile['address'] = $address;
-
-                // Handle photo upload - only update if new photo provided
-                if ($request->has('photo') && !empty($request->photo)) {
-                    $validatedProfile['photo'] = $request->photo;
-                } else {
-                    // Remove photo from update array to keep existing photo
-                    unset($validatedProfile['photo']);
-                }
-
-                $profile =  $user->profile;
-
-                $profile->update($validatedProfile);
-
-                if($user_update && $profile){
-                    DB::commit();
-                    return response()->json(['status'=> 'success', 'message' => 'Successfully Updated Student!'], 200);
-                }
-            } catch (\Exception $e) {
-                return response()->json(['status'=> 'failed', 'message' =>  $e->getMessage()], 422);
-
-                DB::rollback();
-
-            }
-        }
-    }
 
     public function updateStatus(Request $request,$id,$status){
         $s = 1;

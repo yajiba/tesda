@@ -14,23 +14,13 @@
                         <h3 class="card-title align-items-start flex-column">
                             <span class="card-label font-weight-bolder text-dark"> {{ $page_title }} Management</span>
                             <span class="text-muted mt-1 font-weight-bold font-size-sm">Manage over
-                                {{ number_format(count($students)) }} students</span>
+                                {{ number_format($studentCount) }} students</span>
                         </h3>
 
 
                         <div class="card-toolbar">
                             <!--begin::Dropdown-->
-                            <div class="dropdown dropdown-inline mr-2" ">
-                                <!--begin::Trigger Modal-->
-                                <a href="#" class="btn btn-success font-weight-bolder font-size-sm"
-                                    aria-haspopup="true" aria-expanded="false" data-toggle="modal"
-                                    data-target="#addStudentModal"><!--#updateStudentModal #exampleModalSizeLg-->
-                                    Add Student
-                                </a>
-                                <x-pages.student.add-student-modal :classifications="$classifications" :documents="$documents" />
-                                {{-- <x-pages.student.add-student-modal-neil /> --}}
-                                <!--views compoment-->
-                            </div>
+                            <a href="{{ route('student.create') }}" class="btn font-weight-bold text-white" style="background:#086B9C">Add Student</a>
                             <div class="dropdown dropdown-inline">
                                 <!-- <button type="button" class="btn btn-light-primary font-weight-bolder dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -125,7 +115,6 @@
                         </table>
 
                     </div>
-                    <x-pages.student.edit-student-modal :classifications="$classifications" :documents="$documents" />
                     <x-pages.student.credited-subjects-modal />
                     <!--end::Body-->
                 </div>
@@ -137,5 +126,9 @@
 
     </div>
     <!--end::Content-->
+    @if(session('student_saved'))
+        @push('scripts')
+            <script>toastr.success(@json(session('student_saved')));</script>
+        @endpush
+    @endif
 </x-app-layout>
-

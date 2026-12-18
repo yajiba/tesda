@@ -50,6 +50,14 @@
     background: var(--portal-gold);
 }
 .portal-brand b { font: 700 clamp(34px, 4vw, 49px)/1.1 Poppins, sans-serif; }
+.portal-subtitle {
+    max-width: 100%;
+    margin-top: 4px;
+    font-size: clamp(14px, 1.4vw, 17px);
+    font-weight: 400;
+    line-height: 1.4;
+    text-wrap: balance;
+}
 .portal-divider, .portal-support { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .portal-divider { width: 80%; margin-top: 10px; }
 .portal-divider i { font-size: 34px; color: inherit; }
