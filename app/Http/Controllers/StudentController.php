@@ -264,7 +264,7 @@ class StudentController extends Controller
     }
     public function datatable_list($status = null)
     {
-         $users = User::with('profile')
+        $users = User::with('profile:user_id,photo,mobile,gender,civil_status,birthdate')
             ->whereHas('roles', function ($query) {
                 $query->where('id', 4);
             });

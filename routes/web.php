@@ -5,6 +5,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\RegistrarController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentRegistrationController;
+use App\Http\Controllers\InstitutionalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\AssessorController;
@@ -37,9 +39,9 @@ Route::get('dashboard', function () {
     $user = Auth::user();
     return redirect()->route(''.$user->roles->name.'.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/students/{status}', [App\Http\Controllers\StudentController::class, 'datatable_list']);
     Route::get('/students', [App\Http\Controllers\StudentController::class, 'datatable_list']);
-Route::middleware(['auth', 'role:admin'])->group(function () {
     //Route::get('/download-word', [AdminController::class, 'exportWord_2']);
      //get qualification info to TOR
      Route::post('/qualification-info-tor',[App\Http\Controllers\AdminController::class, 'qualificationInfoTor']);
@@ -69,10 +71,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/export-word_HD/{id}', [App\Http\Controllers\AdminController::class, 'exportWord_HD']);
     Route::get('/admin/export-qualification-grades/{id}', [App\Http\Controllers\AdminController::class, 'exportQualificationGrades']);
 
-    Route::get('/admin/dashboard',[App\Http\Controllers\DashboardController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/admin/dashboard', [InstitutionalController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/admin/dashboard/{panel}', [InstitutionalController::class, 'panel'])->whereIn('panel', ['analytics','operations'])->name('admin.insights.panel');
+    Route::get('/admin/reports/explore/{report}/{format?}', [InstitutionalController::class, 'report'])
+        ->whereIn('format', ['pdf','excel','csv','print'])->name('admin.insights.report');
 
     // Reports Routes
-    Route::get('/admin/reports', [App\Http\Controllers\DashboardController::class, 'reports'])->name('admin.reports');
+    Route::get('/admin/reports', [InstitutionalController::class, 'center'])->name('admin.reports');
     Route::get('/admin/reports/students/{format}', [App\Http\Controllers\DashboardController::class, 'reportStudents'])->name('admin.reports.students');
     Route::get('/admin/reports/enrollments/{format}', [App\Http\Controllers\DashboardController::class, 'reportEnrollments'])->name('admin.reports.enrollments');
     Route::get('/admin/reports/trainers/{format}', [App\Http\Controllers\DashboardController::class, 'reportTrainers'])->name('admin.reports.trainers');
@@ -96,7 +101,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 
     Route::get('/admin/students', [App\Http\Controllers\AdminController::class, 'view'])->name('student.list');
-    Route::get('/admin/student/{id}', [App\Http\Controllers\AdminController::class, 'show_student_update'])->name('student.update');
+    Route::get('/admin/students/create', [StudentRegistrationController::class, 'form'])->name('student.create');
+    Route::get('/admin/student/{id}', [StudentRegistrationController::class, 'form'])->whereNumber('id')->name('student.update');
+    Route::post('/admin/students/validate/{step}', [StudentRegistrationController::class, 'validateStep'])->where('step', '[1-4]')->name('student.validate');
 
     //Datatables
 
@@ -247,7 +254,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/trainer/schedules/qualification/input-grade',[App\Http\Controllers\AdminController::class, 'inputGrade']);
 
     //add new student
-    Route::post('/admin/add-new-student-details',[App\Http\Controllers\AdminController::class, 'addNewStudentDetails']);
+    Route::post('/admin/add-new-student-details', [StudentRegistrationController::class, 'save'])->name('student.store');
 
     //credited subjects
     Route::get('/admin/student/credited-subjects/{id}',[App\Http\Controllers\AdminController::class, 'getCreditedSubjects']);
@@ -310,7 +317,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //add new trainer qualification schedule
     Route::post('/admin/add-new-trainers-qualification-schedule-details',[App\Http\Controllers\AdminController::class, 'addNewTrainerQualScheduleDetails']);
     //edit student details
-    Route::post('/admin/edit-student-details',[App\Http\Controllers\AdminController::class, 'editStudentDetails']);
+    Route::post('/admin/edit-student-details', [StudentRegistrationController::class, 'save'])->name('student.save');
     //save changes diploma
     Route::post('/admin/save-changes-diploma',[App\Http\Controllers\AdminController::class, 'saveChangesDiplomaDetails']);
     //save changes diploma curriculum

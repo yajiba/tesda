@@ -36,6 +36,32 @@ a {
     width: 100%;
     height: 50px !important;
 }
+/* The theme reserves an extra 54px for the optional fixed page toolbar. */
+@media (min-width: 992px) {
+    body.header-fixed.subheader-fixed #kt_wrapper:not(:has(#kt_subheader)) {
+        padding-top: 65px;
+    }
+}
+#kt_aside,
+#kt_aside_menu,
+#kt_brand {
+    background: #0b2d50;
+}
+#kt_aside_menu .menu-link .menu-text {
+    color: #f8fafc;
+    font: 500 14px/1.45 "Segoe UI", sans-serif;
+}
+#kt_aside_menu .menu-link .menu-icon i {
+    color: #cbd5e1 !important;
+}
+#kt_aside_menu .menu-section .menu-text {
+    color: #cbd5e1;
+}
+#kt_aside_menu .menu-item-active > .menu-link,
+#kt_aside_menu .menu-link:focus-visible {
+    background: #086b9c;
+    box-shadow: inset 4px 0 #eac85d;
+}
 .brand .brand-logo {
     align-items: center;
     color:#fff;

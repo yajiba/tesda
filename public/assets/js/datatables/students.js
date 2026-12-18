@@ -1,76 +1,18 @@
+async function studentConfirm(title, text, action, cancel = 'Cancel', destructive = true) {
+    const result = await Swal.fire({
+        titleText: title, text, icon: destructive ? 'warning' : 'question',
+        showCancelButton: true, focusCancel: true,
+        confirmButtonText: action, cancelButtonText: cancel,
+        confirmButtonColor: destructive ? '#DC2626' : '#086B9C',
+        cancelButtonColor: '#475569'
+    });
+    return !!(result.isConfirmed || result.value);
+}
+
 function baseUrlAction(){
     return location.protocol + "//" + location.host + "";
 }
 
-function getAddress(type,code,subtype) {
-    if(code == null) {
-        var settings = {
-            "url": "https://psgc.gitlab.io/api/"+type+"/",
-            "method": "GET",
-            "timeout": 0,
-          };
-    }else{
-        var settings = {
-            "url": "https://psgc.gitlab.io/api/"+type+"/"+code+"/"+subtype,
-            "method": "GET",
-            "timeout": 0,
-          };
-    }
-
-
-      return settings;
-
-}
-function build_options(params){
-    var shtml = "";
-    shtml += '<option value="">--Select Option--</option>';
-    for(var i=0; i<params.length;i++){
-        shtml += '<option value="' + params[i].code + '">';
-        shtml +=  params[i].name ;
-        shtml += '</option>';
-    }
-    return shtml
-}
-
-function regionHasNoProvinces(region_code) {
-    return region_code === '130000000' || region_code === 130000000;
-}
-
-function handleRegionWithoutProvinces(region_code, provinceSelector, citySelector) {
-    if (regionHasNoProvinces(region_code)) {
-        $(provinceSelector)
-            .html('<option value="">--No Province Available--</option>')
-            .prop('disabled', true);
-        fetchAndPopulate(citySelector, 'regions', region_code, 'cities-municipalities');
-        return true;
-    }
-    $(provinceSelector).prop('disabled', false);
-    return false;
-}
-
-async function fetchAndPopulate(field,type,code,subtype) {
-    try {
-        if ((code === null || code === undefined || code === '' || code === 'null' || code === 'undefined') && subtype) {
-            return;
-        }
-        let region = getAddress(type,code,subtype);
-        const response = await fetch(region.url);
-        if (!response.ok) {
-            throw new Error("Network error");
-        }
-        const data = await response.json();
-        $(''+field+'').html(build_options(data));
-
-       /*  if (['#birth_city', '#city', '#ecity'].includes(field) && code == 112500000) {
-            if ($(''+field+' option[value="112509000"]').length === 0) {
-                $(''+field+' option:first').after('<option value="112509000">Mati</option>');
-            }
-        } */
-
-    } catch (error) {
-        console.error('Error:', error);
-    }
-}
 
 
 
@@ -89,54 +31,11 @@ function error_alert(message, type){
 
 $(function() {
 
-    $('.classification #eclassification-24').click(function(){
-        var isChecked = $(this).prop('checked');
-        if (isChecked) {
-            $('.eclass_specify').fadeIn();
-        } else {
-            $('.eclass_specify').fadeOut();
-        }
-
-    });
-
-    $('.classification #eclassification-9').click(function(){
-        var isChecked = $(this).prop('checked');
-        if (isChecked) {
-            $('.eip_ethnicity').fadeIn();
-        } else {
-            $('.eip_ethnicity').fadeOut();
-        }
-    });
-
-    $('.subdocuments #esubdocuments-17').click(function(){
-        var isChecked = $(this).prop('checked');
-        if (isChecked) {
-            $('.edoc_other').fadeIn();
-        } else {
-            $('.edoc_other').fadeOut();
-        }
-    });
-    $('.subdocuments #esubdocuments-11').click(function(){
-        var isChecked = $(this).prop('checked');
-        if (isChecked) {
-            $('.edoc_tor').fadeIn();
-        } else {
-            $('.edoc_tor').fadeOut();
-        }
-    });
-    $('.subdocuments #esubdocuments-16').click(function(){
-        var isChecked = $(this).prop('checked');
-        if (isChecked) {
-            $('.edoc_note').fadeIn();
-        } else {
-            $('.edoc_note').fadeOut();
-        }
-    });
     $('[data-toggle="tooltip"]').tooltip();
     getCurrentTime();
     setInterval(getCurrentTime, 1000);
     $('#export-pdf').click(function(){
-        console.log("Generating PDF.....")
+
         const element = document.getElementById('student-table');
         // Choose the element and save the PDF for your user.
         html2pdf().from(element).save();
@@ -458,55 +357,9 @@ $(function() {
                         </a>
                     </div>
                     <div class="" data-toggle="tooltip" title="" data-placement="left" data-original-title="Edit Student">
-                        <button style="border:none"
-                        data-id="${data.id}"
-                        data-uli="${data.profile.uli}"
-                        data-fname="${data.fname}"
-                        data-mname="${data.mname}"
-                        data-lname="${data.lname}"
-                        data-ext="${data.ext}"
-                        data-gender="${data.profile.gender}"
-                        data-civil_status="${data.profile.civil_status}"
-                        data-birthdate="${data.profile.birthdate}"
-                        data-nationality="${data.profile.nationality}"
-                        data-birth_region="${data.profile.birth_region}"
-                        data-birth_province="${data.profile.birth_province}"
-                        data-birth_city="${data.profile.birth_city}"
-                        data-birth_postal="${data.profile.birth_postal}"
-                        data-mobile="${data.profile.mobile}"
-                        data-tel="${data.profile.tel}"
-                        data-email="${data.email}"
-                        data-street="${data.profile.street}"
-                        data-region="${data.profile.region}"
-                        data-province="${data.profile.province}"
-                        data-city="${data.profile.city}"
-                        data-barangay="${data.profile.barangay}"
-                        data-postal="${data.profile.postal}"
-                        data-add_region="${data.profile.add_region}"
-                        data-add_province="${data.profile.add_province}"
-                        data-add_city="${data.profile.add_city}"
-                        data-add_barangay="${data.profile.add_barangay}"
-                        data-guardian_name="${data.profile.guardian_name}"
-                        data-guardian_address="${data.profile.guardian_address}"
-                        data-elementary="${data.profile.elementary}"
-                        data-elem_year_graduated="${data.profile.elem_year_graduated}"
-                        data-highschool="${data.profile.highschool}"
-                        data-high_year_graduated="${data.profile.high_year_graduated}"
-                        data-educational_att="${data.profile.educational_att}"
-                        data-last_school_att="${data.profile.last_school_att}"
-                        data-last_school_att_year="${data.profile.last_school_att_year}"
-                        data-classifications="${data.profile.classifications}"
-                        data-submitted_documents="${data.profile.submitted_documents}"
-                        data-other_class_desc="${data.profile.other_class_desc}"
-                        data-other_doc_desc="${data.profile.other_doc_desc}"
-                        data-doc_tor_desc="${data.profile.doc_tor_desc}"
-                        data-doc_note_desc="${data.profile.doc_note_desc}"
-                        data-remarks="${data.profile.remarks}"
-                        data-photo="${data.profile.photo || ''}"
-                        data-ip_ethnicity="${data.profile.ip_ethnicity || ''}"
-                        class="editStudentModal table-action" title="Edit Student" aria-haspopup="true" aria-expanded="false" >
+                        <a href="/admin/student/${data.id}" class="table-action" title="Edit Student" aria-label="Edit student">
                             <i class="la la-edit icon-lg"></i>
-                        </button>
+                        </a>
                     </div>
                     <div data-toggle="tooltip" title="" data-placement="left" data-original-title="Reset Password">
                         <a href="javascript:void(0)" title="Reset Password to Last Name" data-id="${data.id}" data-lname="${data.lname}" class="reset_password_action">
@@ -547,505 +400,6 @@ $(function() {
     });
 
 
-    // Reset edit student modal when hidden
-    $('#editStudentModalForm').on('hidden.bs.modal', function() {
-        // Reset photo to blank
-        var blankImageUrl = baseUrlAction() + '/assets/media/users/blank.png';
-        $('#kt_image_edit_student .image-input-wrapper').css('background-image', 'url(' + blankImageUrl + ')');
-        $('#edit_student_photo').val('');
-
-        // Clear all checkboxes
-        $("#editStudentForm input[type='checkbox']").prop("checked", false);
-        $('.eclass_specify').hide();
-        $('.eip_ethnicity').hide();
-        $('.edoc_other').hide();
-        $('.edoc_tor').hide();
-        $('.edoc_note').hide();
-    });
-
-    // Initialize region dropdowns when add student modal is shown
-    $('#addStudentModal').on('show.bs.modal', function() {
-        // Populate birth region dropdown
-        fetchAndPopulate('#birth_region', 'regions', null, null)
-            .catch(error => {
-                console.error('Error loading birth regions:', error);
-            });
-
-        // Populate address region dropdown
-        fetchAndPopulate('#region', 'regions', null, null)
-            .catch(error => {
-                console.error('Error loading address regions:', error);
-            });
-    });
-
-    // Cascade dropdowns for Add Student - Birth Place
-    $('#birth_region').change(function() {
-        var region_code = $(this).val();
-        console.log(region_code);
-        $('#birth_province').html('<option value="">--Select Province--</option>');
-        $('#birth_city').html('<option value="">--Select Municipality--</option>');
-        if (region_code) {
-            if (!handleRegionWithoutProvinces(region_code, '#birth_province', '#birth_city')) {
-                fetchAndPopulate('#birth_province', 'regions', region_code, 'provinces');
-            }
-        }
-    });
-
-
-
-    $('#birth_province').change(function() {
-        var province_code = $(this).val();
-        $('#birth_city').html('<option value="">--Select City--</option>');
-        if (province_code) {
-            fetchAndPopulate('#birth_city', 'provinces', province_code, 'cities-municipalities');
-        }
-    });
-
-    // Cascade dropdowns for Add Student - Address
-    $('#region').change(function() {
-        var region_code = $(this).val();
-        $('#province').html('<option value="">--Select Province--</option>');
-        $('#city').html('<option value="">--Select City--</option>');
-        $('#barangay').html('<option value="">--Select Barangay--</option>');
-        if (region_code) {
-            if (!handleRegionWithoutProvinces(region_code, '#province', '#city')) {
-                fetchAndPopulate('#province', 'regions', region_code, 'provinces');
-            }
-        }
-    });
-
-    $('#province').change(function() {
-        var province_code = $(this).val();
-        $('#city').html('<option value="">--Select City--</option>');
-        $('#barangay').html('<option value="">--Select Barangay--</option>');
-        if (province_code) {
-            fetchAndPopulate('#city', 'provinces', province_code, 'cities-municipalities');
-        }
-    });
-
-    $('#city').change(function() {
-        var city_code = $(this).val();
-        $('#barangay').html('<option value="">--Select Barangay--</option>');
-        if (city_code) {
-            if(city_code == 112509000){
-                fetchAndPopulate('#barangay', 'cities', city_code, 'barangays');
-
-            }else {
-                fetchAndPopulate('#barangay', 'cities-municipalities', city_code, 'barangays');
-
-            }
-        }
-    });
-
-    // Cascade dropdowns for Edit Student - Birth Place
-    $('#ebirth_region').change(function() {
-        var region_code = $(this).val();
-        $('#ebirth_province').html('<option value="">--Select Province--</option>');
-        $('#ebirth_city').html('<option value="">--Select City--</option>');
-        if (region_code) {
-            if (!handleRegionWithoutProvinces(region_code, '#ebirth_province', '#ebirth_city')) {
-                fetchAndPopulate('#ebirth_province', 'regions', region_code, 'provinces');
-            }
-        }
-    });
-
-    $('#ebirth_province').change(function() {
-        var province_code = $(this).val();
-        $('#ebirth_city').html('<option value="">--Select City--</option>');
-        if (province_code) {
-            fetchAndPopulate('#ebirth_city', 'provinces', province_code, 'cities-municipalities');
-        }
-    });
-
-    // Cascade dropdowns for Edit Student - Address
-    $('#eregion').change(function() {
-        var region_code = $(this).val();
-        var selectedOptionHtml = $(this).find('option:selected').text();
-        $('#eadd_region').val(selectedOptionHtml);
-        $('#eprovince').html('<option value="">--Select Province--</option>');
-        $('#ecity').html('<option value="">--Select City--</option>');
-        $('#ebarangay').html('<option value="">--Select Barangay--</option>');
-        if (region_code) {
-            if (!handleRegionWithoutProvinces(region_code, '#eprovince', '#ecity')) {
-                fetchAndPopulate('#eprovince', 'regions', region_code, 'provinces');
-            }
-        }
-    });
-
-    $('#eprovince').change(function() {
-        var province_code = $(this).val();
-        var selectedOptionHtml = $(this).find('option:selected').text();
-        $('#eadd_province').val(selectedOptionHtml);
-        $('#ecity').html('<option value="">--Select City--</option>');
-        $('#ebarangay').html('<option value="">--Select Barangay--</option>');
-        if (province_code) {
-            fetchAndPopulate('#ecity', 'provinces', province_code, 'cities-municipalities');
-        }
-    });
-
-    $('#ecity').change(function() {
-        var city_code = $(this).val();
-        var selectedOptionHtml = $(this).find('option:selected').text();
-        $('#eadd_city').val(selectedOptionHtml);
-        $('#ebarangay').html('<option value="">--Select Barangay--</option>');
-         if(city_code == 112509000){
-                fetchAndPopulate('#ebarangay', 'cities', city_code, 'barangays');
-            }else {
-                fetchAndPopulate('#ebarangay', 'municipalities', city_code, 'barangays');
-
-            }
-    });
-
-    $('#ebarangay').change(function() {
-        var selectedOptionHtml = $(this).find('option:selected').text();
-        $('#eadd_barangay').val(selectedOptionHtml);
-    });
-
-    //show edit students modal
-    $('#student-table').on('click', '.editStudentModal', function() {
-        let mname = ($(this)[0].getAttribute('data-mname') !='null')?$(this)[0].getAttribute('data-mname'):'';
-        $('#editStudentModalFormLabel').html('Update Information | '+$(this)[0].getAttribute('data-lname')+", "+$(this)[0].getAttribute('data-fname')+" "+mname);
-
-
-        $('#ebirth_province').removeAttr('disabled');
-
-            function normalizeCode(value) {
-                if (value === null || value === undefined) {
-                    return '';
-                }
-                var trimmed = String(value).trim();
-                return (trimmed === '' || trimmed === 'null' || trimmed === 'undefined') ? '' : trimmed;
-            }
-
-            let birth_region_code = normalizeCode($(this)[0].getAttribute('data-birth_region'));
-            let birth_province_code = normalizeCode($(this)[0].getAttribute('data-birth_province'));
-            let birth_city_code = normalizeCode($(this)[0].getAttribute('data-birth_city'));
-
-            let region_code = normalizeCode($(this)[0].getAttribute('data-region'));
-            let province_code = normalizeCode($(this)[0].getAttribute('data-province'));
-            let city_code = normalizeCode($(this)[0].getAttribute('data-city'));
-            let brgy_code = normalizeCode($(this)[0].getAttribute('data-barangay'));
-
-            // First populate birth region dropdown with all regions, then set value
-            fetchAndPopulate('#ebirth_region', 'regions', null, null)
-                .then(() => {
-                    // Once regions are populated, set the birth region
-                    $('#ebirth_region').val(birth_region_code);
-                    if (!birth_region_code) {
-                        return Promise.resolve();
-                    }
-                    if (regionHasNoProvinces(birth_region_code)) {
-                        handleRegionWithoutProvinces(birth_region_code, '#ebirth_province', '#ebirth_city');
-                        return fetchAndPopulate('#ebirth_city', 'regions', birth_region_code, 'cities-municipalities');
-                    }
-                    return fetchAndPopulate('#ebirth_province', 'regions', birth_region_code, 'provinces');
-                })
-                .then(() => {
-                    $('#ebirth_province').val(birth_province_code);
-                    if (!birth_province_code) {
-                        return Promise.resolve();
-                    }
-                    return fetchAndPopulate('#ebirth_city', 'provinces', birth_province_code, 'cities-municipalities');
-                })
-                .then(() => {
-                    $('#ebirth_city').val(birth_city_code);
-                })
-                .catch(error => {
-                    console.error('Error during fetch and populate:', error);
-                });
-
-            // First populate address region dropdown with all regions, then set value
-            fetchAndPopulate('#eregion', 'regions', null, null)
-                .then(() => {
-                    // Once regions are populated, set the region
-                    $('#eregion').val(region_code);
-                    $('#eadd_region').val($('#eregion option:selected').text());
-                    if (!region_code) {
-                        return Promise.resolve();
-                    }
-                    if (regionHasNoProvinces(region_code)) {
-                        handleRegionWithoutProvinces(region_code, '#eprovince', '#ecity');
-                        return fetchAndPopulate('#ecity', 'regions', region_code, 'cities-municipalities');
-                    }
-                    return fetchAndPopulate('#eprovince', 'regions', region_code, 'provinces');
-                })
-                .then(() => {
-                    $('#eprovince').val(province_code);
-                    $('#eadd_province').val($('#eprovince option:selected').text());
-                    if (!province_code) {
-                        return Promise.resolve();
-                    }
-                    return fetchAndPopulate('#ecity', 'provinces', province_code, 'cities-municipalities');
-                })
-                .then(() => {
-                    $('#ecity').val(city_code);
-                    $('#eadd_city').val($('#ecity option:selected').text());
-                    if (!city_code) {
-                        return Promise.resolve();
-                    }
-                    if (city_code == 112509000) {
-                        return fetchAndPopulate('#ebarangay', 'cities', city_code, 'barangays');
-                    }
-                    return fetchAndPopulate('#ebarangay', 'cities-municipalities', city_code, 'barangays');
-                }).then(() => {
-                    $('#ebarangay').val(brgy_code);
-                    $('#eadd_barangay').val($('#ebarangay option:selected').text());
-                })
-                .catch(error => {
-                    console.error('Error during fetch and populate:', error);
-                });
-
-
-
-
-
-        /*  $('#ebirth_province').removeAttr('disabled');
-        $('#ebirth_province').ph_locations( 'fetch_list', [{"region_code": $(this)[0].getAttribute('data-birth_region')}]);
-
-        $('#ebirth_city').removeAttr('disabled');
-        $('#ebirth_city').ph_locations( 'fetch_list', [{"province_code": $(this)[0].getAttribute('data-birth_province')}]);
-
-        $('#eprovince').removeAttr('disabled');
-        $('#eprovince').ph_locations( 'fetch_list', [{"region_code": $(this)[0].getAttribute('data-region')}]);
-
-        $('#ecity').removeAttr('disabled');
-        $('#ecity').ph_locations( 'fetch_list', [{"province_code": $(this)[0].getAttribute('data-province')}]);
-
-        $('#ebarangay').removeAttr('disabled');
-        $('#ebarangay').ph_locations( 'fetch_list', [{"city_code": $(this)[0].getAttribute('data-city')}]);
- */
-        $('#eid').val($(this)[0].getAttribute('data-id'));
-        $('#euli').val($(this)[0].getAttribute('data-uli'));
-        $('#efname').val($(this)[0].getAttribute('data-fname'));
-        $('#emname').val(($(this)[0].getAttribute('data-mname') !='null')?$(this)[0].getAttribute('data-mname'):'');
-        $('#elname').val($(this)[0].getAttribute('data-lname'));
-        $('#eext').val(($(this)[0].getAttribute('data-ext') !='null')?$(this)[0].getAttribute('data-ext'):'');
-        $('#egender').val($(this)[0].getAttribute('data-gender')).attr("selected", "selected");
-        $('#ecivil_status').val($(this)[0].getAttribute('data-civil_status')).attr("selected", "selected");
-        $('#ebdate').val($(this)[0].getAttribute('data-birthdate'));
-        $('#enationality').val($(this)[0].getAttribute('data-nationality'));
-
-       /*  $('#ebirth_region').val($(this)[0].getAttribute('data-birth_region')).attr("selected", "selected");
-        $('#ebirth_province').val($(this)[0].getAttribute('data-birth_province')).attr("selected", "selected");
-        $('#ebirth_city').val($(this)[0].getAttribute('data-birth_city')).attr("selected", "selected");
-
- */
-        $('#ebirth_postal').val($(this)[0].getAttribute('data-birth_postal'));
-        $('#emobile').val($(this)[0].getAttribute('data-mobile'));
-        $('#etel').val(($(this)[0].getAttribute('data-tel') !='null')?$(this)[0].getAttribute('data-tel'):'');
-        $('#eemail').val($(this)[0].getAttribute('data-email'));
-
-        $('#estreet').val($(this)[0].getAttribute('data-street'));
-        /* $('#eregion').val($(this)[0].getAttribute('data-region')).attr("selected", "selected");
-        $('#eprovince').val($(this)[0].getAttribute('data-province')).attr("selected", "selected");
-        $('#ecity').val($(this)[0].getAttribute('data-city')).attr("selected", "selected");
-        $('#ebarangay').val($(this)[0].getAttribute('data-barangay')).attr("selected", "selected");
-         */$('#epostal').val($(this)[0].getAttribute('data-postal')).attr("selected", "selected");
-        $('#eadd_region').val($(this)[0].getAttribute('data-add_region'));
-        $('#eadd_province').val($(this)[0].getAttribute('data-add_province'));
-        $('#eadd_city').val($(this)[0].getAttribute('data-add_city'));
-        $('#eadd_barangay').val($(this)[0].getAttribute('data-add_barangay'));
-
-        $('#eguardian_name').val($(this)[0].getAttribute('data-guardian_name'));
-        $('#eguardian_address').val($(this)[0].getAttribute('data-guardian_address'));
-        $('#eelementary').val($(this)[0].getAttribute('data-elementary'));
-        $('#eelem_year').val($(this)[0].getAttribute('data-elem_year_graduated'));
-        $('#ehighschool').val($(this)[0].getAttribute('data-highschool'));
-        $('#ehigh_year').val($(this)[0].getAttribute('data-high_year_graduated'));
-        $('#eeducational_att').val($(this)[0].getAttribute('data-educational_att'));
-        $('#elast_school_att').val($(this)[0].getAttribute('data-last_school_att'));
-        $('#elast_school_att_year').val($(this)[0].getAttribute('data-last_school_att_year'));
-        let classification = JSON.parse($(this)[0].getAttribute('data-classifications'));
-        let eother_class = ($(this)[0].getAttribute('data-other_class_desc') !='null')?$(this)[0].getAttribute('data-other_class_desc'):'';
-        let edoc_class =($(this)[0].getAttribute('data-other_doc_desc') !='null')?$(this)[0].getAttribute('data-other_doc_desc'):'';
-        let etor_school = ($(this)[0].getAttribute('data-doc_tor_desc') !='null')?$(this)[0].getAttribute('data-doc_tor_desc'):'';
-        let eprom_note =($(this)[0].getAttribute('data-doc_note_desc') !='null')?$(this)[0].getAttribute('data-doc_note_desc'):'';
-        let eremarks = ($(this)[0].getAttribute('data-remarks') !='null')?$(this)[0].getAttribute('data-remarks'):'';
-        let eip_ethnicity = ($(this)[0].getAttribute('data-ip_ethnicity') !='null')?$(this)[0].getAttribute('data-ip_ethnicity'):'';
-        classification.forEach(function(cls) {
-            $('#eclassification-'+cls).prop("checked", true);
-            if(cls == 24) {
-                $('.eclass_specify').show();
-                $('#eother_class').val(eother_class);
-            }
-            if(cls == 9) {
-                $('.eip_ethnicity').show();
-                $('#eip_ethnicity').val(eip_ethnicity);
-            }
-          });
-        let documents = JSON.parse($(this)[0].getAttribute('data-submitted_documents'));
-        documents.forEach(function(dcs) {
-            $('#esubdocuments-'+dcs).prop("checked", true);
-            if(dcs == 17) {
-                $('.edoc_other ').show();
-                $('#edoc_class').val(edoc_class);
-            }
-            if(dcs == 11) {
-                $('.edoc_tor  ').show();
-                $('#etor_school').val(etor_school);
-            }
-            if(dcs == 16) {
-                $('.edoc_note    ').show();
-                $('#eprom_note').val(eprom_note);
-            }
-         });
-         $('#eremarks').val(eremarks);
-
-        // Load existing photo if available
-        var photoData = $(this)[0].getAttribute('data-photo');
-        if (photoData && photoData !== 'null' && photoData.trim() !== '') {
-            $('#kt_image_edit_student .image-input-wrapper').css('background-image', 'url(' + photoData + ')');
-        } else {
-            var blankImageUrl = baseUrlAction() + '/assets/media/users/blank.png';
-            $('#kt_image_edit_student .image-input-wrapper').css('background-image', 'url(' + blankImageUrl + ')');
-        }
-
-        setTimeout(function(){
-            $('#editStudentModalForm').modal('show');
-        }, 200)
-
-    });
-    // Load subjects for credited subjects dropdown when modal opens
-    $('#addStudentModal').on('shown.bs.modal', function () {
-        // Initialize select2 for credited subjects
-        if (!$('#credited_subjects').hasClass('select2-hidden-accessible')) {
-            $('#credited_subjects').select2({
-                placeholder: 'Select subjects to credit',
-                allowClear: true,
-                width: '100%'
-            });
-        }
-
-        // Load subjects from API
-        $.ajax({
-            type: 'get',
-            url: baseUrlAction() + '/list-subjects',
-            data: {},
-            success: function(data) {
-                $('#credited_subjects').empty();
-                if (jQuery.isEmptyObject(data)) {
-                    $('#credited_subjects').append($('<option>', { value: '', text: 'No subjects available' }));
-                } else {
-                    $.each(data, function(key, value) {
-                        var name = value.subj_code + ' - ' + value.subj_description;
-                        $('#credited_subjects').append($('<option>', { value: value.id, text: name }));
-                    });
-                }
-                $('#credited_subjects').select2('destroy').select2({
-                    placeholder: 'Select subjects to credit',
-                    allowClear: true,
-                    width: '100%'
-                });
-
-                // Store subject data for later use
-                window.creditedSubjectsData = {};
-                $.each(data, function(key, value) {
-                    window.creditedSubjectsData[value.id] = value;
-                });
-            },
-            error: function(err) {
-                console.log(err);
-                $('#credited_subjects').empty().append($('<option>', { value: '', text: 'Error loading subjects' }));
-            }
-        });
-
-        // Handle subject selection change to show grade inputs
-        $('#credited_subjects').on('change', function() {
-            updateCreditedSubjectsGradeInputs();
-        });
-    });
-
-    // Function to update grade inputs based on selected subjects
-    function updateCreditedSubjectsGradeInputs() {
-        var selectedSubjects = $('#credited_subjects').val() || [];
-        var gradeInputsContainer = $('#credited_subjects_grade_inputs');
-        var gradesSection = $('#credited_subjects_grades');
-
-        gradeInputsContainer.empty();
-
-        if (selectedSubjects.length > 0) {
-            gradesSection.show();
-
-            // Create a row container for columns
-            var rowHtml = '<div class="row">';
-
-            $.each(selectedSubjects, function(index, subjectId) {
-                var subjectData = window.creditedSubjectsData[subjectId];
-                if (subjectData) {
-                    var subjectName = subjectData.subj_code + ' - ' + subjectData.subj_description;
-                    // Calculate column width based on number of subjects (max 4 per row)
-                    var colWidth = selectedSubjects.length <= 4 ? Math.floor(12 / selectedSubjects.length) : 3;
-                    var gradeInputHtml = `
-                        <div class="col-xl-${colWidth} col-md-${colWidth} col-lg-${colWidth} mb-3">
-                            <div class="form-group credited-subject-grade-row" data-subject-id="${subjectId}">
-                                <label class="col-form-label font-weight-bold mb-2">${subjectName}</label>
-                                <input class="form-control form-control-lg credited-subject-grade text-center"
-                                    type="number"
-                                    id="credit_grade_${subjectId}"
-                                    name="credit_grade_${subjectId}"
-                                    min="1"
-                                    max="5"
-                                    step="0.1"
-                                    placeholder="1-5"
-                                    value="3"
-                                    required />
-                                <span class="form-text text-muted small mt-1 d-block text-center">Grade (1-5)</span>
-                            </div>
-                        </div>
-                    `;
-                    rowHtml += gradeInputHtml;
-                }
-            });
-
-            rowHtml += '</div>';
-            gradeInputsContainer.append(rowHtml);
-        } else {
-            gradesSection.hide();
-        }
-    }
-
-    // Clear credited subjects when modal is closed
-    $('#addStudentModal').on('hidden.bs.modal', function () {
-        $('#credited_subjects').val(null).trigger('change');
-        $('#credit_source').val('');
-        $('#credit_remarks').val('');
-        $('#credited_subjects_grade_inputs').empty();
-        $('#credited_subjects_grades').hide();
-    });
-
-    $("#addNewStudent").click(function(){
-        $("#addStudentForm").submit();
-    });
-
-    //Add New Student
-    $("#addStudentForm").submit(function (e) {
-        e.preventDefault();
-        toastr.clear();
-        $('#addNewStudent').html("Processing...");
-        var form = $(this)[0];
-        var classification = form.querySelectorAll('input[name="classification[]"]');
-        var documents = form.querySelectorAll('input[name="subdocuments[]"]');
-        var checkedCountClass = Array.from(classification).filter(checkbox => checkbox.checked).length;
-        var checkedCountDoc = Array.from(documents).filter(checkbox => checkbox.checked).length;
-
-        if (form.checkValidity() && checkedCountClass > 0 && checkedCountDoc > 0) {
-            addNewStudent();
-        } else {
-            form.reportValidity();
-            if (checkedCountClass === 0) {
-                toastr.error("Please select at least one classification.", "Error");
-            }else if (checkedCountDoc === 0) {
-                toastr.error("Please select at least one sumitted document.", "Error");
-            }
-            $(this).find('input:invalid').addClass('invalid-input');
-            $("#addNewStudent").html("Submit").fadeIn("slow");
-            setTimeout(function () {
-              $("#addStudentForm input").removeClass('invalid-input');
-
-            }, 2000);
-
-        }
-    });
     function getCurrentTime() {
         const now = Date.now();
         const performanceTime = performance.now();
@@ -1081,161 +435,6 @@ $(function() {
         resolve(formated_date);
         });
     }
-    // Initialize image input for add student photo
-    var addStudentPhoto = new KTImageInput('kt_image_add_student');
-
-    // Initialize image input for edit student photo
-    var editStudentPhoto = new KTImageInput('kt_image_edit_student');
-
-    function addNewStudent(){
-        var classCheck = $('input[type="checkbox"][name="classification[]"]:checked');
-        var documentCheck = $('input[type="checkbox"][name="subdocuments[]"]:checked');
-        var selectedClassification = [];
-        classCheck.each(function () {
-            selectedClassification.push($(this).val());
-        });
-
-        var selectedDocs = [];
-        documentCheck.each(function () {
-            selectedDocs.push($(this).val());
-        });
-
-        // Get photo data
-        var photoData = '';
-        var photoInput = document.getElementById('add_student_photo');
-        if (photoInput && photoInput.files && photoInput.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                photoData = e.target.result;
-                submitStudentData(selectedClassification, selectedDocs, photoData);
-            };
-            reader.readAsDataURL(photoInput.files[0]);
-        } else {
-            submitStudentData(selectedClassification, selectedDocs, photoData);
-        }
-    }
-
-    function submitStudentData(selectedClassification, selectedDocs, photoData){
-        var row="";
-        $.ajax({
-            type:'post',
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            url:  baseUrlAction()+'/admin/add-new-student-details',
-            data:{
-                uli: $('#uli').val(),
-                fname: $('#fname').val(),
-                mname: $('#mname').val(),
-                lname: $('#lname').val(),
-                ext: $('#ext').val(),
-                gender: $('#gender').val(),
-                civil_status: $('#civil_status').val(),
-                birthdate: $('#bdate').val(),
-                nationality: $('#nationality').val(),
-                birth_region: $('#birth_region').val(),
-                birth_province: $('#birth_province').val(),
-                birth_city: $('#birth_city').val(),
-                birth_postal: $('#birth_postal').val(),
-                mobile: $('#mobile').val(),
-                tel: $('#tel').val(),
-                email: $('#email').val(),
-                street: $('#street').val(),
-                region: $('#region').val(),
-                province: $('#province').val(),
-                city: $('#city').val(),
-                barangay: $('#barangay').val(),
-                photo: photoData,
-                postal: $('#postal').val(),
-                 add_region: $('#add_region').val(),
-                add_province: $('#add_province').val(),
-                add_city: $('#add_city').val(),
-                add_barangay: $('#add_barangay').val(),
-                full_address: $('#street').val()+", "+$('#add_barangay').val()+", "+$('#add_city').val()+", "+$('#add_province').val()+", Philippines "+$('#postal').val(),
-                guardian_name: $('#guardian_name').val(),
-                guardian_address: $('#guardian_address').val(),
-                educational_att: $('#educational_att').val(),
-                last_school_att: $('#last_school_att').val(),
-                last_school_att_year: $('#last_school_att_year').val(),
-                highschool: $('#highschool').val(),
-                high_year_graduated: $('#high_year').val(),
-                elementary: $('#elementary').val(),
-                elem_year_graduated: $('#elem_year').val(),
-                classifications: JSON.stringify(selectedClassification),
-                submitted_documents: JSON.stringify(selectedDocs),
-                remarks:  $('#remarks').val(),
-                other_class_desc:  $('#other_class').val(),
-                other_doc_desc:  $('#doc_class').val(),
-                doc_tor_desc:  $('#tor_school').val(),
-                doc_note_desc:  $('#prom_note').val(),
-                ip_ethnicity:  $('#ip_ethnicity').val(),
-                photo: photoData,
-                roles_id: 4,
-                status: 4,
-                credited_subjects: $('#credited_subjects').val() || [],
-                credit_source: $('#credit_source').val() || 'Transfer',
-                credit_remarks: $('#credit_remarks').val() || '',
-                credit_semester: null, // Can be set if needed
-                credit_sy: null, // Can be set if needed
-                // Collect grades for each selected subject
-                credited_subjects_grades: (function() {
-                    var grades = {};
-                    $('.credited-subject-grade').each(function() {
-                        var subjectId = $(this).closest('.credited-subject-grade-row').data('subject-id');
-                        var grade = $(this).val();
-                        if (subjectId && grade) {
-                            grades[subjectId] = grade;
-                        }
-                    });
-                    return grades;
-                })(),
-            },
-            success:function(res){
-
-                $("#addNewStudent").html("Submit").fadeIn("slow");
-                if( res.status == "success" ){
-                    $("#addStudentForm input[type='text']").val("");
-                    $("#addStudentForm input[type='email']").val("");
-                    $("#addStudentForm input[type='tel']").val("");
-                    $("#addStudentForm input[type='text']").val("");
-                    $("#addStudentForm input[type='number']").val("");
-                    $("#addStudentForm input[type='file']").val("");
-                    $('.class_specify').fadeOut();
-                    $('.ip_ethnicity').fadeOut();
-                    $('.doc_other').fadeOut();
-                    $('.doc_tor').fadeOut();
-                    $('.doc_note').fadeOut();
-                    $('#nationality').val("Filipino");
-                    $("#addStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
-                    // Reset photo widget
-                    var blankImageUrl = baseUrlAction() + '/assets/media/users/blank.png';
-                    $('#kt_image_add_student .image-input-wrapper').css('background-image', 'url(' + blankImageUrl + ')');
-                  /*   reset_address(); */
-                    $('#student-table').hide();
-                     toastr.success(res.message);
-                    setTimeout(function(){
-                        reload_table('#student-table','students');
-                        $('.modal-header .close').trigger('click');
-                    }, 3000)
-                }
-
-            }, error:function(err){
-                console.log(err);
-                ERR="";
-                if(err.responseJSON.errors) {
-                    var error = err.responseJSON.errors;
-                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
-
-                    for(var a=0; a<error_array.length; a++ ){
-                        ERR +='<li>' + error_array[a][1] +'</li>';
-                    }
-                }else {
-                    ERR +='<li>' + err.responseJSON.message +'</li>';
-                }
-                row += ERR;
-                toastr.error(row);
-                $("#addNewStudent").html("Submit").fadeIn("slow");
-            }
-        });
-    }
     function requestForm(){
 
         var row="";
@@ -1258,7 +457,7 @@ $(function() {
                 }
 
             }, error:function(err){
-                console.log(err);
+
                 ERR="";
                 if(err.responseJSON.errors) {
                     var error = err.responseJSON.errors;
@@ -1282,7 +481,7 @@ $(function() {
     });
 
         $("#request-document-form").submit(function (e) {
-            console.log("test");
+
             e.preventDefault();
             toastr.clear();
 
@@ -1301,168 +500,6 @@ $(function() {
 
 
 
-    $("#editStudentForm").submit(function (e) {
-        e.preventDefault();
-        toastr.clear();
-
-        $('#editStudent').html("Processing...");
-        var form = $(this)[0];
-        var classification = form.querySelectorAll('input[name="eclassification[]"]');
-        var documents = form.querySelectorAll('input[name="esubdocuments[]"]');
-        var checkedCountClass = Array.from(classification).filter(checkbox => checkbox.checked).length;
-        var checkedCountDoc = Array.from(documents).filter(checkbox => checkbox.checked).length;
-
-        if (form.checkValidity() && checkedCountClass > 0 && checkedCountDoc > 0) {
-            // Get photo data before updating
-            var photoData = '';
-            var photoInput = document.getElementById('edit_student_photo');
-            if (photoInput && photoInput.files && photoInput.files[0]) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
-                    photoData = e.target.result;
-                    UpdateStudent(photoData);
-                };
-                reader.readAsDataURL(photoInput.files[0]);
-            } else {
-                UpdateStudent(photoData);
-            }
-        } else {
-            form.reportValidity();
-            if (checkedCountClass === 0) {
-                toastr.error("Please select at least one classification.", "Error");
-            }else if (checkedCountDoc === 0) {
-                toastr.error("Please select at least one sumitted document.", "Error");
-            }
-            $(this).find('input:invalid').addClass('invalid-input');
-            $("#editStudent").html("Submit").fadeIn("slow");
-            setTimeout(function () {
-              $("#editStudentForm input").removeClass('invalid-input');
-
-            }, 2000);
-
-        }
-    });
-
-    function UpdateStudent(photoData){
-
-        var classCheck = $('input[type="checkbox"][name="eclassification[]"]:checked');
-        var documentCheck = $('input[type="checkbox"][name="esubdocuments[]"]:checked');
-        var selectedClassification = [];
-        classCheck.each(function () {
-            selectedClassification.push($(this).val());
-        });
-
-        var selectedDocs = [];
-        documentCheck.each(function () {
-            selectedDocs.push($(this).val());
-        });
-
-        var row="";
-        $.ajax({
-            type:'post',
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            url:  baseUrlAction()+'/admin/edit-student-details',
-            data:{
-                id: $('#eid').val(),
-                uli: $('#euli').val(),
-                fname: $('#efname').val(),
-                mname: $('#emname').val(),
-                lname: $('#elname').val(),
-                ext: $('#eext').val(),
-                gender: $('#egender').val(),
-                civil_status: $('#ecivil_status').val(),
-                birthdate: $('#ebdate').val(),
-                nationality: $('#enationality').val(),
-                birth_region: $('#ebirth_region').val(),
-                birth_province: $('#ebirth_province').val(),
-                birth_city: $('#ebirth_city').val(),
-                birth_postal: $('#ebirth_postal').val(),
-                mobile: $('#emobile').val(),
-                tel: $('#etel').val(),
-                email: $('#eemail').val(),
-                street: $('#estreet').val(),
-                region: $('#eregion').val(),
-                province: $('#eprovince').val(),
-                city: $('#ecity').val(),
-                barangay: $('#ebarangay').val(),
-                postal: $('#epostal').val(),
-                add_region: $('#eadd_region').val(),
-                add_province: $('#eadd_province').val(),
-                add_city: $('#eadd_city').val(),
-                add_barangay: $('#eadd_barangay').val(),
-                full_address: $('#estreet').val()+", "+$('#eadd_barangay').val()+", "+$('#eadd_city').val()+", "+$('#eadd_province').val()+", Philippines "+$('#epostal').val(),
-                guardian_name: $('#eguardian_name').val(),
-                guardian_address: $('#eguardian_address').val(),
-                educational_att: $('#eeducational_att').val(),
-                last_school_att: $('#elast_school_att').val(),
-                last_school_att_year: $('#elast_school_att_year').val(),
-                highschool: $('#ehighschool').val(),
-                high_year_graduated: $('#ehigh_year').val(),
-                elementary: $('#eelementary').val(),
-                elem_year_graduated: $('#eelem_year').val(),
-                classifications: JSON.stringify(selectedClassification),
-                submitted_documents: JSON.stringify(selectedDocs),
-                remarks:  $('#eremarks').val(),
-                other_class_desc:  $('#eother_class').val(),
-                other_doc_desc:  $('#edoc_class').val(),
-                doc_tor_desc:  $('#etor_school').val(),
-                doc_note_desc:  $('#eprom_note').val(),
-                ip_ethnicity:  $('#eip_ethnicity').val(),
-                photo: photoData
-
-            },
-            success:function(res){
-                $("#editStudent").html("Submit").fadeIn("slow");
-                if( res.status == "success" ){
-                    $("#editStudentForm input[type='text']").val("");
-                    $("#editStudentForm input[type='email']").val("");
-                    $("#editStudentForm input[type='tel']").val("");
-                    $("#editStudentForm input[type='text']").val("");
-                    $("#editStudentForm input[type='number']").val("");
-                    $('.eclass_specify').fadeOut();
-                    $('.eip_ethnicity').fadeOut();
-                    $('.edoc_other').fadeOut();
-                    $('.edoc_tor').fadeOut();
-                    $('.edoc_note').fadeOut();
-                    $("#editStudentForm input[type='checkbox']").prop("checked", false); // Uncheck checkboxes
-                   /*  reset_address(); */
-
-                    // Reset photo widget
-                    var blankImageUrl = baseUrlAction() + '/assets/media/users/blank.png';
-                    $('#kt_image_edit_student .image-input-wrapper').css('background-image', 'url(' + blankImageUrl + ')');
-                    $('#edit_student_photo').val('');
-
-                    $('#student-table').hide();
-                     toastr.success(res.message);
-                    setTimeout(function(){
-                        reload_table('#student-table','students');
-                        $('.modal-header .close').trigger('click');
-                    }, 3000)
-                }
-
-            }, error:function(err){
-                console.log(err);
-                ERR="";
-                if(err.responseJSON.errors) {
-                    var error = err.responseJSON.errors;
-                    var error_array = Object.keys(error).map((key) => [key, error[key]]);
-
-                    for(var a=0; a<error_array.length; a++ ){
-                        ERR +='<li>' + error_array[a][1] +'</li>';
-                    }
-                }else {
-                    ERR +='<li>' + err.responseJSON.message +'</li>';
-                }
-                row += ERR;
-                toastr.error(row);
-                $("#editStudent").html("Submit").fadeIn("slow");
-            }
-        });
-    }
-
-    $("#editStudent").click(function(){
-        $("#editStudentForm").submit();
-    });
 
     //datatable for requested documents=====================================================================
     var requested_docs_colDefs = [
@@ -1621,7 +658,7 @@ $(function() {
                 }
 
             }, error:function(err){
-                console.log(err);
+
                 ERR="";
                 if(err.responseJSON.errors) {
                     var error = err.responseJSON.errors;
@@ -1645,13 +682,13 @@ $(function() {
     $('#student-table').on('click', '.trash_action', function(e) {
         var status =  $(this).attr('status');
         var id =  $(this).attr('id');
-        Swal.fire({
-            title: "Are you sure want to "+$(this).attr('title')+" ?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Yes, "+$(this).attr('title')+" !"
-        }).then(function(result) {
-            if (result.value) {
+        const name = $(this).closest('tr').find('.view-credited-subjects').attr('data-student-name');
+        const active = status === '1';
+        const action = active ? 'Deactivate' : 'Activate';
+        studentConfirm(action + ' ' + name + '?',
+            active ? 'This disables the student account and keeps academic records.' : 'This restores access to the student account.',
+            action, 'Cancel', active).then(function(confirmed) {
+            if (confirmed) {
                 $.ajax({
                     type:'GET',
                     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -1672,9 +709,8 @@ $(function() {
                                 reload_table('#student-table','students');
                             }
                         })
-                    }, error:function(err){
-                        console.log(err);
-
+                    }, error:function(){
+                        toastr.error('Unable to update the student account. Please try again.');
                     },
                 });
 
@@ -1687,15 +723,9 @@ $(function() {
         var studentId = $(this).attr('data-id');
         var lastName = $(this).attr('data-lname');
 
-        Swal.fire({
-            title: "Reset Password?",
-            text: "The password will be reset to the student's last name: " + lastName,
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, Reset Password",
-            cancelButtonText: "Cancel"
-        }).then(function(result) {
-            if (result.value) {
+        studentConfirm('Reset password?', 'Reset the password to the student’s last name (' + lastName + ').',
+            'Reset password').then(function(confirmed) {
+            if (confirmed) {
                 $.ajax({
                     type: 'POST',
                     headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -1713,7 +743,7 @@ $(function() {
                         });
                     },
                     error: function(err) {
-                        console.log(err);
+
                         Swal.fire({
                             title: "Error!",
                             text: "Failed to reset password. Please try again.",
@@ -1879,24 +909,25 @@ $(function() {
 
                 if (response.data && response.data.length > 0) {
                     $.each(response.data, function(index, item) {
+                        const escape = value => $('<div>').text(value ?? '').html().replace(/"/g, '&quot;');
                         var row = `
                             <tr>
-                                <td>${item.subj_code || ''}</td>
-                                <td>${item.subj_description || ''}</td>
+                                <td>${escape(item.subj_code || '')}</td>
+                                <td>${escape(item.subj_description || '')}</td>
                                 <td>${item.grade || ''}</td>
-                                <td>${item.source || '-'}</td>
-                                <td>${item.semester || '-'}</td>
-                                <td>${item.sy || '-'}</td>
-                                <td>${item.remarks || '-'}</td>
+                                <td>${escape(item.source || '-')}</td>
+                                <td>${escape(item.semester || '-')}</td>
+                                <td>${escape(item.sy || '-')}</td>
+                                <td>${escape(item.remarks || '-')}</td>
                                 <td>
                                     <button class="btn btn-sm btn-primary edit-credited-subject"
                                         data-id="${item.id}"
                                         data-subject-id="${item.subjectID}"
                                         data-grade="${item.grade}"
-                                        data-source="${item.source || ''}"
-                                        data-semester="${item.semester || ''}"
-                                        data-sy="${item.sy || ''}"
-                                        data-remarks="${item.remarks || ''}">
+                                        data-source="${escape(item.source || '')}"
+                                        data-semester="${escape(item.semester || '')}"
+                                        data-sy="${escape(item.sy || '')}"
+                                        data-remarks="${escape(item.remarks || '')}">
                                         <i class="la la-edit"></i> Edit
                                     </button>
                                     <button class="btn btn-sm btn-danger delete-credited-subject"
@@ -1913,7 +944,7 @@ $(function() {
                 }
             },
             error: function(err) {
-                console.log(err);
+
                 toastr.error('Error loading credited subjects');
             }
         });
@@ -1961,7 +992,7 @@ $(function() {
                 }
             },
             error: function(err) {
-                console.log(err);
+
             }
         });
     }
@@ -1999,7 +1030,7 @@ $(function() {
                     }
                 },
                 error: function(err) {
-                    console.log(err);
+
                     var errorMsg = 'Error saving credited subject';
                     if (err.responseJSON && err.responseJSON.message) {
                         errorMsg = err.responseJSON.message;
@@ -2013,8 +1044,9 @@ $(function() {
     });
 
     // Delete credited subject
-    $(document).on('click', '.delete-credited-subject', function() {
-        if (confirm('Are you sure you want to delete this credited subject?')) {
+    $(document).on('click', '.delete-credited-subject', async function() {
+        const code = $(this).closest('tr').find('td:first').text();
+        if (await studentConfirm('Remove credit for ' + code + '?', 'This removes the subject from the active credits for ' + $('#credited_student_name').text() + '.', 'Remove credit')) {
             var id = $(this).data('id');
             $.ajax({
                 type: 'DELETE',
@@ -2029,7 +1061,7 @@ $(function() {
                     }
                 },
                 error: function(err) {
-                    console.log(err);
+
                     toastr.error('Error deleting credited subject');
                 }
             });

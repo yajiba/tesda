@@ -174,10 +174,10 @@
                         <span class="badge badge-warning ml-2" id="counterRequestedDocumentsPending" style="display: none;">0</span>
                     </a>
                 </li>
-                <li class="menu-item {{ $page[4] == 'reports' ? ' menu-item-active' : '' }}" aria-haspopup="true">
-                    <a href="/{{ Auth::user()->roles->name }}/reports" class="menu-link">
+                <li class="menu-item {{ request()->is('admin/reports*') ? ' menu-item-active' : '' }}">
+                    <a href="{{ route('admin.reports') }}" class="menu-link" @if(request()->routeIs('admin.reports')) aria-current="page" @endif>
                         <span class="svg-icon menu-icon"><i class="fas fa-file-alt text-warning"></i></span>
-                        <span class="menu-text">Reports</span>
+                        <span class="menu-text">Reports Center</span>
                     </a>
                 </li>
 

@@ -29,7 +29,7 @@
     <link href="{{ asset('/assets/css/themes/layout/brand/dark.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('/assets/css/themes/layout/aside/dark.css') }}" rel="stylesheet" type="text/css" />
 
-    <link href="{{ asset('/assets/css/custom.css') }}?v=1.4" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('/assets/css/custom.css') }}?v=1.6" rel="stylesheet" type="text/css" />
     <link href="{{ asset('/assets/css/custom-responsive.css') }}" rel="stylesheet" type="text/css" />
     <!--end::Layout Themes-->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">

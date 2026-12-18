@@ -1,0 +1,159 @@
+.registration {
+    --navy: #0B2D50;
+    --blue: #086B9C;
+    --secondary: #167DA4;
+    --gold: #EAC85D;
+    --paper: #F8FAFC;
+    --line: #CBD5E1;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --success: #15803D;
+    --warning: #B45309;
+    --danger: #DC2626;
+    color: var(--ink);
+    font: 15px/1.45 "Segoe UI", sans-serif;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    background: var(--paper);
+    overflow-wrap: anywhere;
+}
+#kt_wrapper:has(.registration) { min-width: 0; background: #F8FAFC; }
+.registration [hidden] { display: none !important; }
+.registration * { min-width: 0; scroll-margin-block: 145px 100px; }
+.registration h1, .registration h2, .registration h3, .registration h4 {
+    font: 600 18px/1.35 Poppins, sans-serif;
+    color: var(--navy);
+    margin: 0 0 6px;
+}
+.registration h1 { font-size: 26px; margin-top: 12px; }
+.registration h2 { border-left: 4px solid var(--gold); padding-left: 12px; }
+.registration h3 { font-size: 16px; margin-bottom: 16px; }
+.registration h4 { font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+.registration p { color: #526277; margin: 0 0 18px; }
+.registration a, .registration button { color: var(--blue); font-weight: 600; }
+.registration button {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 8px 16px;
+    min-height: 44px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+.registration button:hover:not(:disabled) { background: #edf7fc; }
+.registration button:disabled { color: var(--muted); cursor: default; }
+.registration button.reg-primary { background: var(--blue); color: white; border-color: var(--blue); }
+.registration button.reg-primary:hover:not(:disabled) { background: var(--navy); }
+.registration button.reg-primary:disabled { background: #536c7e; }
+.reg-layout { display: grid; grid-template-columns: 248px minmax(0,1fr); }
+.registration form { border: 1px solid #dce4ec; border-radius: 16px; background: white; box-shadow: 0 4px 14px #0B2D5008; }
+.reg-layout aside { border-right: 1px solid #e2e8f0; }
+.reg-progress { position: sticky; top: 132px; padding: 24px 16px; color: var(--navy); }
+.reg-progress strong { display: block; font-size: 17px; margin-bottom: 8px; }
+.reg-progress progress { display: block; width: 100%; height: 10px; margin: 8px 0 18px; accent-color: var(--secondary); }
+.reg-progress button {
+    display: flex; gap: 10px; text-align: left; align-items: center;
+    width: 100%; border: 0; padding: 12px 8px; margin-top: 6px;
+}
+.reg-progress button span {
+    display: grid; place-items: center; flex: 0 0 30px; height: 30px;
+    border: 1px solid var(--line); border-radius: 50%;
+}
+.reg-progress button[aria-current=step] { color: var(--blue); background: #e8f4fb; }
+.reg-progress [aria-current=step] span { background: var(--blue); color: white; border: 0; }
+.reg-progress .done span { background: var(--success); color: white; border: 0; }
+.reg-progress .invalid span { background: var(--danger); color: white; border: 0; }
+.reg-body { padding: 28px; container-type: inline-size; }
+.reg-section { margin: 24px 0; border-top: 1px solid #e2e8f0; padding-top: 22px; }
+.reg-section:last-child { margin-bottom: 0; }
+.reg-grid, .reg-checks { display: grid; gap: 18px 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.reg-schools { grid-template-columns: 3fr 1fr; }
+.reg-field:only-child, .reg-field:has(fieldset), [data-field=uli], [data-field=street] { grid-column: 1 / -1; }
+.registration label, .registration legend { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.registration legend { font-size: 16px; color: var(--navy); }
+.reg-required, .reg-error, #reg-message, .reg-photo [data-remove] { color: var(--danger); }
+.reg-error:not(:empty), #reg-message:not(:empty) { font-size: 13px; margin-block: 6px; }
+.reg-control { display: flex; align-items: center; gap: 8px; }
+.registration :is(input:not([type=checkbox],[type=radio],[type=file],.select2-search__field),select,textarea,.select2-selection) {
+    width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 9px;
+    border: 1px solid var(--line); font: 15px "Segoe UI", sans-serif; background: white; color: var(--ink);
+}
+.registration textarea { resize: vertical; }
+.registration :is(input,select,textarea):is(:disabled,[readonly]) { background: #f1f5f9; color: #526277; }
+.registration :focus-visible, .registration .select2-container--focus .select2-selection {
+    outline: 3px solid #086B9C45; outline-offset: 2px; border-color: var(--blue);
+}
+.registration .has-error :is(input,select,textarea,.select2-selection) { border-color: var(--danger); }
+.reg-photo { display: flex; align-items: center; gap: 16px; }
+.reg-photo img { border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--line); }
+.reg-photo p { margin: 6px 0 0; font-size: 13px; }
+.reg-photo input[type=file] { display: none; }
+.reg-photo button { padding: 6px 10px; font-size: 14px; margin-bottom: 4px; }
+.reg-checks { gap: 8px; }
+.reg-checks label {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+    border-radius: 9px; border: 1px solid var(--line); font-weight: 500; margin: 0; cursor: pointer;
+}
+.reg-checks label:has(:checked) { border-color: var(--blue); background: #edf8ff; color: var(--navy); }
+.registration :is([type=checkbox],[type=radio]) { width: 19px; height: 19px; flex-shrink: 0; accent-color: var(--blue); }
+.registration input[role=switch] {
+    appearance: none; width: 38px; height: 22px; padding: 3px;
+    border-radius: 12px; background: var(--muted); cursor: pointer;
+}
+.registration input[role=switch]::before {
+    content: ""; display: block; width: 16px; height: 16px; background: white; border-radius: 50%;
+}
+.registration input[role=switch]:checked { background: var(--blue); }
+.registration input[role=switch]:checked::before { transform: translateX(16px); }
+.registration input[type=file]::file-selector-button {
+    color: var(--blue); background: white; border: 1px solid var(--line);
+    border-radius: 9px; min-height: 44px; padding-inline: 12px;
+}
+.reg-count { display: inline-block; background: #e8f4fb; color: var(--blue); border-radius: 14px; font-size: 13px; padding: 4px 10px; }
+.registration .select2-container { max-width: 100%; }
+.registration .select2-selection .select2-selection__choice { white-space: normal; max-width: 100%; color: var(--navy); }
+.registration .select2-selection .select2-search__field { max-width: 100%; }
+#reg-grades:not(:empty), #reg-credit-details { margin-top: 16px; }
+#reg-grades input { margin-top: 6px; }
+#reg-review > div { padding: 14px 0; border-top: 1px solid #e2e8f0; }
+#reg-review p { margin-bottom: 4px; white-space: pre-line; }
+#reg-review strong { color: var(--ink); margin-right: 6px; }
+#reg-review button { border: none; font-size: 14px; }
+.registration footer {
+    display: flex; align-items: center; gap: 12px; position: sticky; bottom: 0; z-index: 10;
+    background: white; padding: 14px 24px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e2e8f0; border-radius: 0 0 16px 16px;
+}
+.registration footer a { margin-right: auto; padding-block: 10px; color: #475569; }
+@container (min-width: 760px) {
+    .reg-checks, [data-step="2"] .reg-section:first-of-type .reg-grid { grid-template-columns: repeat(3,1fr); }
+    [data-step="1"] .reg-grid { grid-template-columns: repeat(4,1fr); }
+}
+@container (max-width: 540px) {
+    .reg-grid, .reg-checks { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 1100px), (max-height: 550px) {
+    .reg-layout { display: block; }
+    .reg-layout aside { border: none; }
+    .reg-progress { position: static; padding: 16px 20px 0; }
+    .reg-progress strong { display: none; }
+    .reg-progress nav { display: flex; gap: 4px; }
+    .reg-progress button { justify-content: center; font-size: 0; margin: 0; padding: 4px; gap: 0; }
+    .reg-progress button span { font-size: 14px; }
+    .reg-progress progress { margin-bottom: 6px; }
+    .reg-body { padding: 20px; }
+}
+@media (max-width: 640px) {
+    .registration { padding: 16px; }
+    .registration h1 { font-size: 24px; }
+    .reg-body, .reg-progress { padding: 16px; }
+    .reg-progress { padding-bottom: 0; }
+    .registration footer { gap: 6px; padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); font-size: 13px; }
+    .registration footer button { padding: 6px; }
+    .reg-photo { flex-wrap: wrap; }
+    .registration input, .registration select { font-size: 16px; }
+}
+@media (max-width: 380px) {
+    .registration footer { flex-wrap: wrap; }
+}
